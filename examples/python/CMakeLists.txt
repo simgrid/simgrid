@@ -13,6 +13,7 @@ foreach(example actor-create actor-daemon actor-join actor-kill actor-migrate ac
         activityset-testany activityset-waitall activityset-waitallfor activityset-waitany
         app-bittorrent app-chainsend app-masterworkers app-token-ring
         cloud-capping cloud-migration cloud-simple
+        dag-failure-scheduling
         dht-chord dht-kademlia
         comm-dependent comm-wait comm-failure comm-host2host comm-pingpong
         comm-ready comm-suspend comm-throttling comm-waituntil
@@ -57,6 +58,7 @@ set(tesh_files    ${tesh_files}   examples/python/actor-create/actor-create_d.xm
                                   examples/python/actor-lifetime/actor-lifetime_d.xml
                                   examples/python/app-bittorrent/app-bittorrent_d.xml
                                   examples/python/app-masterworkers/app-masterworkers_d.xml
+                                  examples/python/dag-failure-scheduling/workflow.json
                                   examples/python/dht-chord/dht-chord_d.xml
                                   examples/python/dht-kademlia/dht-kademlia_d.xml
                                   examples/python/io-file-remote/io-file-remote_d.xml
