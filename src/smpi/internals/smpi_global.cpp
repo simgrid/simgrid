@@ -312,7 +312,7 @@ static int smpi_run_entry_point(const F& entry_point, const std::string& executa
     }
     auto self = smpi_process();
     // CHECK: each rank must call MPI_Finalize()
-    if (not self->finalized())
+    if (not self->finalized() && self->comm_world())
       XBT_CWARN(smpi_linting, "SMPI rank %d did not call MPI_Finalize() before ending its execution. Its state is %s",
                 self->comm_world()->rank(), self->get_state_str());
 
