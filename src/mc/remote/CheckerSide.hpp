@@ -9,6 +9,7 @@
 #include "src/mc/api/Aid.hpp"
 #include "src/mc/mc_forward.hpp"
 #include "src/mc/remote/Channel.hpp"
+#include "src/mc/smemory/MemoryAccessTrace.hpp"
 #include "src/mc/transition/Transition.hpp"
 
 #include <memory>
@@ -30,6 +31,11 @@ class CheckerSide {
   bool is_one_way = false;
   // When max-depth is reached, we kill the child process but we don't want to report this as a failure
   bool killed_by_us_ = false;
+
+  /* The memory accesses of the transitions that this process replayed, by position in the execution. They may differ
+   * from the ones of their first execution, done by another process (e.g., with another memory layout). Null for the
+   * transitions that this process executed first, whose Transition holds the accesses. Inherited by the clones. */
+  std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>> replayed_traces_;
 
   /* Handles one waitpid() status of our ptraced child: resumes it if stopped, reports its crash if any (noreturn).
    * Returns whether the child is still alive, i.e. whether more statuses are to come. */
@@ -68,11 +74,16 @@ public:
    *  Does not return if the application failed an assertion or crashed: the failure gets reported instead. */
   void peek_assertion_failure();
 
-  /** Ask the application to run a full sequence of transition. The checker will receive |to_replay_and_actor_status|
-   *  answers of type actor_status. */
-  std::vector<uint64_t> handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                                      std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                                      bool debug, uintptr_t location, bool check_traces);
+  /** Ask the application to run a full sequence of transition, starting from the state of depth start_depth. The
+   *  memory accesses of to_replay are stored in replayed_traces_. The checker will receive
+   *  |to_replay_and_actor_status| answers of type actor_status. */
+  void handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
+                     std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+                     unsigned long start_depth, bool debug, uintptr_t location);
+  const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
+  {
+    return replayed_traces_;
+  }
 
   /** Read the aid in the SIMCALL_EXECUTE message that is expected to be next on the wire */
   Aid get_aid_of_next_transition();

@@ -34,13 +34,16 @@ std::vector<std::string> describe_data_race(const McDataRace& race, const char* 
           "happen in any order."};
 }
 
-void RaceDetector::check(const Execution& exec)
+void RaceDetector::check(const Execution& exec,
+                         const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& replayed_traces)
 {
-  // Find the prefix of the execution that did not change since the previous call. The execution only changes at its
-  // end, and each transition belongs to a single state of the exploration tree, so the first match from the end gives
-  // the common prefix.
+  auto replayed = [&replayed_traces](size_t e) {
+    return e < replayed_traces.size() ? replayed_traces[e] : std::shared_ptr<const smemory::MemoryAccessTrace>();
+  };
+  // Find the prefix of the execution that did not change since the previous call (see the top of RaceDetector.hpp)
   size_t common = std::min(known_.size(), exec.size());
-  while (common > 0 && known_[common - 1].get() != exec.get_transition_for_handle(common - 1))
+  while (common > 0 && (known_[common - 1].first.get() != exec.get_transition_for_handle(common - 1) ||
+                        known_[common - 1].second != replayed(common - 1)))
     common--;
   known_.resize(common);
 
@@ -56,11 +59,13 @@ void RaceDetector::check(const Execution& exec)
 
   for (Execution::EventHandle e = first; e < exec.size(); e++) {
     if (e >= known_.size())
-      known_.emplace_back(exec.get_event_with_handle(e).get_transition());
-    if (exec.get_transition_for_handle(e)->get_memory_trace_or_null() != nullptr) {
+      known_.emplace_back(exec.get_event_with_handle(e).get_transition(), replayed(e));
+    const auto& [transition, replayed_trace] = known_[e];
+    const auto* trace = replayed_trace != nullptr ? replayed_trace.get() : transition->get_memory_trace_or_null();
+    if (trace != nullptr && not trace->empty()) {
       last_applied_ = e; // Set before applying, so that the shadow gets rebuilt after a race
       try {
-        apply(exec, e);
+        apply(exec, e, *trace);
       } catch (McDataRace& race) {
         // Add the rank of the transition after which each racing segment started: the predecessor of its event
         auto segment_start = [&exec](Epoch epoch) -> std::optional<unsigned> {
@@ -75,7 +80,7 @@ void RaceDetector::check(const Execution& exec)
   }
 }
 
-void RaceDetector::apply(const Execution& exec, Execution::EventHandle e)
+void RaceDetector::apply(const Execution& exec, Execution::EventHandle e, const smemory::MemoryAccessTrace& trace)
 {
   const Event& event = exec.get_event_with_handle(e);
   const Aid actor    = event.get_transition()->aid_;
@@ -90,7 +95,7 @@ void RaceDetector::apply(const Execution& exec, Execution::EventHandle e)
   thread_vc.clocks[actor.value()] = Epoch(actor, Clock(e + 1));
 
   applied_count_++;
-  shadow_.apply_transition(*event.get_transition()->get_memory_trace_or_null(), actor, thread_vc);
+  shadow_.apply_transition(trace, actor, thread_vc);
 }
 
 } // namespace simgrid::mc::odpor

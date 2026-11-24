@@ -251,7 +251,9 @@ std::unique_ptr<CheckerSide> CheckerSide::clone(int master_socket, const std::st
     }
   }
 
-  return std::make_unique<CheckerSide>(sock, this);
+  auto clone              = std::make_unique<CheckerSide>(sock, this);
+  clone->replayed_traces_ = replayed_traces_;
+  return clone;
 }
 
 void CheckerSide::peek_assertion_failure()
@@ -297,10 +299,9 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
   return nullptr;
 }
 
-std::vector<uint64_t>
-CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                           std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status, bool debug,
-                           uintptr_t location, bool check_traces)
+void CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
+                                std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+                                unsigned long start_depth, bool debug, uintptr_t location)
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;
 
@@ -308,7 +309,6 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
   replay_msg.type                  = MessageType::REPLAY;
   replay_msg.debug                 = debug;
   replay_msg.watch                 = location;
-  replay_msg.check_traces          = check_traces;
   replay_msg.length                = msg_length;
 
   Aid::storage_type* aids  = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
@@ -347,17 +347,16 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
 
   xbt_assert(get_channel().send() == 0, "Could not send message to the app: %s", strerror(errno));
 
-  std::vector<uint64_t> trace_hashes;
-  if (check_traces && not to_replay.empty()) { // One hash per transition of to_replay
-    auto [more, hashes] = get_channel().receive(sizeof(uint64_t) * to_replay.size());
-    xbt_assert(more, "Could not receive the hashes of the memory traces of the replay");
-    trace_hashes.assign(static_cast<uint64_t*>(hashes), static_cast<uint64_t*>(hashes) + to_replay.size());
+  replayed_traces_.resize(start_depth);
+  for (size_t j = 0; j < to_replay.size(); j++) {
+    auto trace = std::make_shared<smemory::MemoryAccessTrace>();
+    trace->deserialize(get_channel());
+    replayed_traces_.push_back(std::move(trace));
   }
 
   // Wait for the application to signal that it is waiting
   if (to_replay_and_actor_status.size() == 0)
     sync_with_app();
-  return trace_hashes;
 }
 
 void CheckerSide::finalize(bool terminate_asap)

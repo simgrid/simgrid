@@ -140,7 +140,7 @@ void DFSExplorer::step_exploration(odpor::Execution& S, Aid next_actor, stack_t&
 
   S.push_transition(executed_transition);
   if (race_detector_.has_value())
-    race_detector_->check(S);
+    race_detector_->check(S, get_remote_app().get_replayed_traces());
 
   // Backtrack if we reached the maximum depth
   if (size_t max = _sg_mc_max_depth; max > 0 && state_stack.size() > max) {

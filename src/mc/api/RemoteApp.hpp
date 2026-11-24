@@ -77,14 +77,21 @@ public:
    *  be replayed and asked for actor status.
    *
    *  At each step, the first component is the aid to replay and the second component is the time_considered.
+   *  start_depth is the depth of the state from which the application replays the sequence.
    *
    *  If debug is true, the application is requested to display all debug info during the replay.
    *  If location is provided, this is watched during the replay.
    *
    *  @note: this call should be followed by |to_replay_and_actor_status| calls to get_actors_status. */
-  std::vector<uint64_t> replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                                        std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                                        bool debug = false, uintptr_t location = 0, bool check_traces = false);
+  void replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
+                       std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+                       unsigned long start_depth, bool debug = false, uintptr_t location = 0);
+
+  /** The memory accesses of the transitions replayed by the current application process (see CheckerSide) */
+  const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
+  {
+    return checker_side_->get_replayed_traces();
+  }
 
   /** Read the aid in the SIMCALL_EXECUTE message that is expected to be next on the wire */
   Aid get_aid_of_next_transition() const { return checker_side_->get_aid_of_next_transition(); }

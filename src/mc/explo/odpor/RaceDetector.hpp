@@ -10,10 +10,15 @@
  * When the verified application is compiled with the smemory LLVM pass, each load and store calls the smemory runtime,
  * which records the access in the MemoryAccessTrace of the current actor. When the checker executes the pending
  * simcall of an actor, the application sends back the corresponding transition along with the actor's trace, and
- * empties that trace. When the application replays a transition that the checker already knows, it empties the trace
- * without sending it. So each Transition carries the accesses that its actor did since its previous transition: we
- * call this a segment of the actor. Transition::get_memory_trace_or_null() returns nullptr when the segment did no
- * access.
+ * empties that trace. So each Transition carries the accesses that its actor did since its previous transition: we call
+ * this a segment of the actor. Transition::get_memory_trace_or_null() returns nullptr when the segment did no access.
+ *
+ * When the checker backtracks, a new application process replays the transitions that lead to the target state. This
+ * process may not do the same accesses as the one that first executed them: its memory layout may differ (for instance
+ * because the application does not do the same work for the checker when it replays), and so may the addresses of its
+ * heap blocks or stacks. So the application sends back the accesses of each replayed transition, which the checker
+ * keeps per process (CheckerSide::get_replayed_traces()). The accesses compared by the detector thus all come from the
+ * current process, even if the application allocates memory differently in each process.
  *
  * # Which accesses race
  *
@@ -51,9 +56,11 @@
  * transition does not search for races. A RaceDetector is not thread-safe: each thread must have its own.
  *
  * check() applies the events that are new since the previous call. To find them, it remembers the transitions that it
- * saw (known_), and compares them to the execution from its end: the execution only changes at its end, and each
- * transition belongs to a single state of the exploration tree, so the first match gives the prefix that did not
- * change. Holding these transitions also prevents their addresses from being reused by new transitions.
+ * saw and their replayed accesses (known_), and compares them to the execution from its end: the execution only
+ * changes at its end, and each transition belongs to a single state of the exploration tree, so the first match from
+ * the end gives the prefix that did not change. The replayed accesses of a position are only shared by the processes
+ * that inherited them from a common ancestor (through clones), which also share all the positions before it. Holding
+ * these transitions and accesses also prevents their addresses from being reused.
  *
  * The shadow memory only describes the current branch of the exploration. When an event whose accesses were applied
  * is no longer in the execution (the explorer backtracked over it), the shadow is reset and rebuilt from scratch with
@@ -86,20 +93,22 @@ std::vector<std::string> describe_data_race(const McDataRace& race, const char* 
 /** Detects the data races of the executions explored by the model checker (see the top of this file). */
 class RaceDetector {
   smemory::SlabTrackState shadow_;
-  // The transitions of the execution prefix that check() saw. Holding them prevents their addresses from being reused.
-  std::vector<TransitionPtr> known_;
+  // The events of the execution prefix that check() saw: their transition, and their replayed accesses if any
+  std::vector<std::pair<TransitionPtr, std::shared_ptr<const smemory::MemoryAccessTrace>>> known_;
   // Index of the last event whose accesses are in the shadow, if any
   std::optional<Execution::EventHandle> last_applied_;
 
   unsigned long rebuild_count_ = 0; // For statistics
   unsigned long applied_count_ = 0; // For statistics
 
-  void apply(const Execution& exec, Execution::EventHandle e);
+  void apply(const Execution& exec, Execution::EventHandle e, const smemory::MemoryAccessTrace& trace);
 
 public:
   /** Applies the accesses of the events that are new since the previous call, rebuilding the shadow if needed.
-   *  Throws McDataRace on the first race. */
-  void check(const Execution& exec);
+   *  replayed_traces gives the accesses of the events that the application process replayed, by position (null for the
+   *  others, whose transition holds the accesses). Throws McDataRace on the first race. */
+  void check(const Execution& exec,
+             const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& replayed_traces = {});
 
   unsigned long get_rebuild_count() const { return rebuild_count_; }
   unsigned long get_applied_count() const { return applied_count_; }

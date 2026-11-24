@@ -168,8 +168,9 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
   if (not more_times)
     ::_Exit(0); // Nobody's listening to that process anymore => exit as quickly as possible.
 
-  // The hashes of the memory traces of the first part of the replay, whose traces are not sent to the checker
-  std::vector<uint64_t> trace_hashes;
+  // The memory accesses of the transitions of the first part. This process may not do the same accesses as the one that
+  // first executed them, for instance if its memory layout differs, so they are sent back once all are replayed.
+  std::vector<smemory::MemoryAccessTrace> traces;
   XBT_DEBUG("Going to replay %u transitions", replay_size - 1);
   unsigned i = 0;
   for (; i < replay_size; i++) {
@@ -203,18 +204,17 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
       XBT_INFO("***********************************************************************************");
     }
 
-    if (msg->check_traces)
-      trace_hashes.push_back(actor->get_memory_trace()->hash());
     actor->simcall_handle(times_considered);
-    // The checker already knows the accesses done by this actor before this transition: forget them, so that they are
-    // not sent again with the next transition of this actor
-    actor->get_memory_trace()->clear();
+    traces.push_back(std::move(*actor->get_memory_trace()));
+    actor->get_memory_trace()->clear(); // A moved-from map is valid but unspecified
     simgrid::mc::execute_actors();
   }
   i++;
-  if (not trace_hashes.empty())
-    xbt_assert(channel_.send(trace_hashes.data(), sizeof(uint64_t) * trace_hashes.size()) == 0,
-               "Could not send the hashes of the memory traces to model-checker: %s", strerror(errno));
+  for (auto& trace : traces)
+    trace.serialize(channel_);
+  if (not traces.empty())
+    xbt_assert(channel_.send() == 0, "Could not send the memory traces of the replay to model-checker: %s",
+               strerror(errno));
   XBT_DEBUG("Now going to ask for actor status for the next %u transitions", replay_size - i - 1);
   if (i >= replay_size)
     // Say the server that the replay is over and that it should proceed

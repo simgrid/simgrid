@@ -1026,12 +1026,12 @@ include teshsuite/mc/smemory/late-heap.c
 include teshsuite/mc/smemory/late-heap.tesh
 include teshsuite/mc/smemory/main-last-access.c
 include teshsuite/mc/smemory/main-last-access.tesh
-include teshsuite/mc/smemory/nondeterministic.c
-include teshsuite/mc/smemory/nondeterministic.tesh
 include teshsuite/mc/smemory/plusplus.c
 include teshsuite/mc/smemory/plusplus.tesh
 include teshsuite/mc/smemory/read-then-write.c
 include teshsuite/mc/smemory/read-then-write.tesh
+include teshsuite/mc/smemory/replayed-race.c
+include teshsuite/mc/smemory/replayed-race.tesh
 include teshsuite/mc/smemory/same-offset.c
 include teshsuite/mc/smemory/same-offset.tesh
 include teshsuite/mc/smemory/shared-stack.c
