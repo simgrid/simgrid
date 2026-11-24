@@ -39,6 +39,7 @@ class Exploration : public xbt::Extendable<Exploration> {
   std::unique_ptr<RemoteApp> remote_app_;
   static std::unique_ptr<ExplorationStrategy> strategy_;
   static Exploration* instance_;
+  static std::vector<std::string> command_line_; // Of simgrid-mc, to tell how to replay an execution
 
   int errors_       = 0; // Amount of errors seen so far; tested against model-check/max-errors
 
@@ -62,6 +63,7 @@ public:
   virtual ~Exploration();
 
   static Exploration* get_instance() { return instance_; }
+  static void set_command_line(std::vector<std::string> command_line) { command_line_ = std::move(command_line); }
   static ExplorationStrategy* get_strategy() { return strategy_.get(); }
   // No copy:
   Exploration(Exploration const&)            = delete;

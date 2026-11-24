@@ -26,9 +26,12 @@
 #include <cstdint>
 #include <memory>
 #include <signal.h>
+#include <string_view>
 #include <sys/wait.h>
 #include <utility>
 #include <vector>
+
+extern char** environ;
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_explo, mc, "Generic exploration algorithm of the model-checker");
 
@@ -38,6 +41,7 @@ static simgrid::config::Flag<std::string> cfg_dot_output_file{
     "model-check/dot-output", "Name of dot output file corresponding to graph state", ""};
 
 Exploration* Exploration::instance_                         = nullptr; // singleton instance
+std::vector<std::string> Exploration::command_line_;
 std::unique_ptr<ExplorationStrategy> Exploration::strategy_ = std::make_unique<ExplorationStrategy>();
 
 xbt::signal<void(State&, RemoteApp&)> Exploration::on_restore_state_signal;
@@ -314,15 +318,41 @@ void Exploration::log_data_race(const McDataRace& e, const RecordTrace& trace)
   XBT_INFO("Execution leading to the race:");
   for (auto const& frame : get_textual_trace(trace, &e))
     XBT_INFO("  %s", frame.c_str());
-  if (xbt_log_no_loc)
+  if (xbt_log_no_loc) {
     XBT_INFO("To see the source line of each access, rerun this execution through simgrid-mc with the same options, "
              "adding --cfg=model-check/replay:'%s' (the --cfg=model-check/watch option is also useful to get more "
              "information, but I cannot tell the exact option to pass because --log=no_loc is used)",
              trace.to_string().c_str());
-  else
-    XBT_INFO("To see the source line of each access, rerun this execution through simgrid-mc with the same options, "
-             "adding --cfg=model-check/replay:'%s' --cfg=model-check/watch:%p",
-             trace.to_string().c_str(), reinterpret_cast<void*>(e.location_));
+    return;
+  }
+
+  // The command replaying this execution: the variables of sthread, then the command line of simgrid-mc with the replay
+  // options first (some options are only accepted once the replay is set), instead of those it may already have
+  const std::string replay = "--cfg=model-check/replay:";
+  const std::string watch  = "--cfg=model-check/watch:";
+  auto quote               = [](std::string_view word) {
+    if (not word.empty() &&
+        word.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-+=%@:,./") ==
+            std::string_view::npos)
+      return std::string(word);
+    std::string res = "'";
+    for (char c : word)
+      res += c == '\'' ? "'\\''" : std::string(1, c);
+    return res + "'";
+  };
+  std::string command;
+  for (char** env = environ; *env != nullptr; env++)
+    if (std::string_view var(*env); var.starts_with("STHREAD_")) {
+      size_t equal = var.find('=');
+      command += std::string(var.substr(0, equal + 1)) + quote(var.substr(equal + 1)) + " ";
+    }
+  command += quote(command_line_.empty() ? "simgrid-mc" : command_line_[0]) + " " + quote(replay + trace.to_string()) +
+             " " + watch + xbt::string_printf("%p", reinterpret_cast<void*>(e.location_));
+  for (size_t i = 1; i < command_line_.size(); i++)
+    if (not command_line_[i].starts_with(replay) && not command_line_[i].starts_with(watch))
+      command += " " + quote(command_line_[i]);
+  XBT_INFO("To see the source line of each access, replay this execution with:");
+  XBT_INFO("  %s", command.c_str());
 }
 
 void Exploration::report_data_race(const McDataRace& e)

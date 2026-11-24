@@ -83,7 +83,8 @@ int main(int argc, char** argv)
     // Pass the options of simgrid-mc (before the executable name, except "--sthread") to the application, the replay
     // path first, as some options are only accepted once it is set. Under sthread, they go through STHREAD_ARGS, after
     // the options it already holds: the engine of sthread would otherwise parse the whole command line, including the
-    // options of the verified program.
+    // options of the verified program. This also applies without --sthread when STHREAD_ARGS is set, as sthread then
+    // ignores the command line (the application may be linked with sthread, or preloaded through model-check/setenv).
     std::vector<char*> options;
     for (i = 1; argv_copy[i] != nullptr && argv_copy[i][0] == '-'; i++)
       if (strcmp(argv_copy[i], "--sthread") != 0)
@@ -91,8 +92,7 @@ int main(int argc, char** argv)
     std::stable_partition(options.begin(), options.end(), [&replay_arg](const char* option) {
       return std::string_view(option).starts_with(replay_arg);
     });
-    if (want_sthread) {
-      const char* env  = getenv("STHREAD_ARGS");
+    if (const char* env = getenv("STHREAD_ARGS"); want_sthread || env != nullptr) {
       std::string args = env == nullptr ? "" : env;
       for (const char* option : options)
         args += (args.empty() ? "" : " ") + std::string(option);
@@ -123,6 +123,7 @@ int main(int argc, char** argv)
     xbt_abort();
   }
 
+  Exploration::set_command_line({argv_copy.begin(), argv_copy.end() - 1}); // Without the final nullptr
   sg_config_init(&argc, argv);
 #ifdef STHREAD_PATH /* only on Linux for now */
   if (want_sthread) {
