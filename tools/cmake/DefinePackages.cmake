@@ -1062,6 +1062,7 @@ set(CMAKEFILES_TXT
 
   teshsuite/kernel/CMakeLists.txt
   teshsuite/mc/CMakeLists.txt
+  teshsuite/mc/data-race-test/CMakeLists.txt
   teshsuite/models/CMakeLists.txt
   teshsuite/platforms/CMakeLists.txt
   teshsuite/python/CMakeLists.txt

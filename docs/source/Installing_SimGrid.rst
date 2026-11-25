@@ -304,6 +304,9 @@ enable_smemory_avx2 (on/OFF)
 enable_testsuite_dpu (on/OFF)
   Adds several extra tests for the model checker module (targeting threaded applications), from https://github.com/cesaro/dpu.
 
+enable_testsuite_DRT (on/OFF)
+  Adds many extra tests for the sthread and smemory modules (targeting threaded applications), from https://code.google.com/archive/p/data-race-test/
+
 enable_testsuite_McMini (on/OFF)
   Adds several extra tests for the model checker module (targeting threaded applications), from https://github.com/mcminickpt/mcmini.
 

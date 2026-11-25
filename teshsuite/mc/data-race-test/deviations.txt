@@ -1,0 +1,114 @@
+# The tests whose outcome under simgrid-mc differs from the one they announce, as "test_name outcome reason".
+# The outcome is race, no-race, deadlock, crash, checker-crash, timeout or other (see data-race-test.py).
+# README.md explains each category.
+
+# True races, that a happens-before detector misses on a single execution but that the exploration finds
+test46 race True race (labeled FN)
+test47 race True race (labeled TP, not detected by pure happens-before)
+test65 race True race (labeled TP)
+test139 race True race (labeled FN)
+test148 race True race (labeled FN)
+ThreadPoolFNTests.TwoProducersOneConsumer race True race (labeled FN)
+PositiveTests.test122 race True race (labeled TP), although sthread does not intercept rwlocks
+NegativeTests.test75 race True race: only a sleep orders the second sem_trywait after the write
+
+# Dynamic annotations, that only announce the expected races here
+test56 race ANNOTATE_BENIGN_RACE
+test59 race ANNOTATE_CONDVAR_SIGNAL (user-defined synchronization)
+NegativeTests.BenignRaceInDtor race ANNOTATE_BENIGN_RACE
+NegativeTests.AnnotateIgnoreWritesTest race ANNOTATE_IGNORE_WRITES_BEGIN/END
+NegativeTests.AnnotateIgnoreReadsTest race ANNOTATE_IGNORE_READS_BEGIN/END
+NegativeTests.EnableRaceDetectionTest race ANNOTATE_ENABLE_RACE_DETECTION
+NegativeTests.test125 race ANNOTATE_PURE_HAPPENS_BEFORE_MUTEX, on a rwlock that sthread does not intercept
+
+# Hidden synchronization: StealthNotification polls a flag that only the annotations hide from the detector
+NegativeTests.FlushVsJoin race StealthNotification
+test51 timeout StealthNotification
+test52 timeout StealthNotification
+test94 timeout StealthNotification
+test102 timeout StealthNotification
+test143 timeout StealthNotification
+PositiveTests.FalseNegativeOfFastModeTest timeout StealthNotification
+PositiveTests.RaceDetectedAfterJoin timeout StealthNotification
+PositiveTests.LockThenNoLock timeout StealthNotification
+PositiveTests.test146 timeout StealthNotification
+MutexNotPhbTests.MutexNotPhbTest timeout StealthNotification
+
+# Tool configuration (ignore and suppression files) of the original ThreadSanitizer
+IgnoreTests.DirectCallToFunR race Needs an ignore file
+IgnoreTests.IndirectCallToFunR race Needs an ignore file
+SuppressionTests.TemplateTypesSuppressionTest race Needs a suppression file
+SuppressionTests.VeryLongTypeArgumentTest race Needs a suppression file
+
+# Synchronization primitives that sthread does not intercept
+test27 race pthread_spin_lock
+test153 race pthread_spin_lock
+test108 race pthread_once
+NegativeTests.PthreadOnceTest race pthread_once
+test114 race Thread-safe static initialization (__cxa_guard_acquire)
+test117 crash Thread-safe static initialization: libstdc++ sees a recursive one (single system thread)
+NegativeTests.PerThreadTest race Thread-local variables are shared, as all threads share a single system thread
+TSDTests.TSDDestructorTest crash The destructors of pthread_key_create are not called
+
+# Barriers initialized in static constructors, before sthread starts: their use then crashes
+NegativeTests.Barrier crash Barrier initialized before main
+test76 crash Barrier initialized before main
+test77 crash Barrier initialized before main
+test78 crash Barrier initialized before main
+
+# Timed waits: the exploration considers that they may expire, whatever their duration
+test19 crash Mutex::AwaitWithTimeout expires
+test25 crash Mutex::ReaderLockWhenWithTimeout expires
+test99 timeout CondVar::WaitWithTimeout in a loop
+
+# Unbounded executions (polling loops) or too many interleavings: the exploration does not complete, or overflows the
+# stack of simgrid-mc
+test22 checker-crash Polling loop with CondVar::WaitWithTimeout
+test61 checker-crash Polling loop
+test68 checker-crash Polling loop
+test69 checker-crash Polling loop
+PositiveTests.HarmfulRaceInDtorA checker-crash Polling loop
+NegativeTests.BenignRaceTest checker-crash Polling loop
+test23 timeout Too long to explore
+test38 timeout Too long to explore
+test40 timeout Too long to explore
+test53 timeout Too long to explore
+test54 timeout Too long to explore
+test92 timeout Too long to explore
+test103 timeout Too long to explore
+test142 timeout Too long to explore
+NegativeTests.PublisherReader timeout Too long to explore
+NegativeTests.PublisherAccessor timeout Too long to explore
+
+# More than 31 threads, the limit of the model checker
+test109 checker-crash More than 31 threads
+test503 checker-crash More than 31 threads
+NegativeTests.MmapTest checker-crash More than 31 threads
+
+# Accesses done inside the libc, which is not instrumented
+PositiveTests.RaceInStrlen1 no-race Race inside strlen
+PositiveTests.RaceInStrlen2 no-race Race inside strlen
+PositiveTests.RaceInStrcpy no-race Race inside strcpy
+PositiveTests.RaceInStrchr no-race Race inside strchr
+PositiveTests.RaceInStrchrnul no-race Race inside strchrnul
+PositiveTests.RaceInMemchr no-race Race inside memchr
+PositiveTests.RaceInStrrchr no-race Race inside strrchr
+PositiveTests.RaceInStrcmp no-race Race inside strcmp
+PositiveTests.RaceInStrncmp no-race Race inside strncmp
+PrintfTests.RaceOnFwriteArgument no-race Race inside fwrite
+PrintfTests.RaceOnPutsArgument no-race Race inside puts
+
+# System calls and environment
+NegativeTests.MmapRegressionTest race mmap at a fixed address: the new mapping keeps the accesses of the old one
+NegativeTests.epollTest race Synchronization through epoll
+NegativeTests.FileIOSynchronization crash Synchronization through a file: the interception of sthread reads 0 byte
+NegativeTests.SocketIOSynchronization timeout Synchronization through a socket
+NegativeTests.test141 crash sthread refuses to unlink a file that it did not see created
+NegativeTests.GetAddrInfoTest crash getaddrinfo fails without network
+NegativeTests.PthreadCreateFailureTest crash Expects pthread_create to fail, which sthread does not do
+LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mutex owned by another thread
+
+# Not understood yet
+test79 race Mutex-protected std::map::swap: possible false positive of smemory
+test134 race Mutex-protected std::map::swap: possible false positive of smemory
+NegativeTests.CyclicBarrierTest crash Assertion on the phases of a reused barrier

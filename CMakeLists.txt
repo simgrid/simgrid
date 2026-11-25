@@ -1130,6 +1130,7 @@ message("          smemory interception ......: ${SIMGRID_HAVE_SMEMORY} (AVX ver
 message("          MBI testsuite .............: ${enable_testsuite_smpi_MBI}")
 message("          MBB testsuite .............: ${enable_testsuite_smpi_MBB} (level ${MBB_LEVEL})")
 message("          McMini testsuite ..........: ${enable_testsuite_McMini}")
+message("          Data-Race-Test testsuite ..: ${enable_testsuite_DRT}")
 message("")
 message("        Maintainer mode .............: ${enable_maintainer_mode}")
 message("        Documentation ...............: ${enable_documentation}")

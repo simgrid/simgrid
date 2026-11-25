@@ -88,6 +88,7 @@ endif()
 option(enable_testsuite_smpi_MBB "Whether the test suite from MPI-BugBench should be built (see also MBB_LEVEL)." off)
 
 option(enable_testsuite_McMini "Whether the test suite from McMini should be built." off)
+option(enable_testsuite_DRT    "Whether the Data-Race-Test suite should be built (needs smemory)." off)
 option(enable_testsuite_dpu    "Whether the test suite from DPU should be built." off)
 
 # Internal targets used by jenkins
