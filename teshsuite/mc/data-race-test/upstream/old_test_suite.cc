@@ -29,8 +29,8 @@
  These tests are likely to be moved to googletest framework over time.
 */
 
+#include "testing_mock.h"
 #include <algorithm>
-#include <gtest/gtest.h>
 #include <ostream>
 #include <string>
 

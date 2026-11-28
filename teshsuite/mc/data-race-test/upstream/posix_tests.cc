@@ -44,6 +44,7 @@
 #include <sys/types.h>
 #include <sys/uio.h>
 #include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include <queue>
@@ -56,7 +57,6 @@
 
 #include "gtest_fixture_injection.h"
 #include "test_utils.h"
-#include <gtest/gtest.h>
 
 static CondVar CV;
 static int COND = 0;

@@ -37,11 +37,6 @@
 
 #include "dynamic_annotations.h"
 
-#ifdef __GNUC__
-/* valgrind.h uses gcc extensions so it won't build with other compilers */
-#include "third_party/valgrind/valgrind.h"
-#endif
-
 /* Compiler-based ThreadSanitizer defines
    DYNAMIC_ANNOTATIONS_EXTERNAL_IMPL = 1
    and provides its own definitions of the functions. */

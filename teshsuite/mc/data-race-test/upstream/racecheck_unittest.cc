@@ -45,7 +45,6 @@
 #include "test_utils.h"
 
 #include "gtest_fixture_injection.h"
-#include <gtest/gtest.h>
 
 // The tests are
 // - Stability tests (marked STAB)

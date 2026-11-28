@@ -82,7 +82,6 @@ NegativeTests.PublisherAccessor timeout Too long to explore
 
 # More than 31 threads, the limit of the model checker
 test109 checker-crash More than 31 threads
-test503 checker-crash More than 31 threads
 NegativeTests.MmapTest checker-crash More than 31 threads
 
 # Accesses done inside the libc, which is not instrumented

@@ -1,10 +1,10 @@
 # data-race-test test suite
 
 The `upstream/` directory holds the tests of data-race-test, the project of the first ThreadSanitizer (the one based on
-Valgrind), by Google. They were written from 2008 to compare data race detectors (Helgrind, DRD, ThreadSanitizer) on small
-programs, each describing a synchronization scenario and whether it has a data race. Valgrind ships a 2008 copy of them
-(`drd/tests/tsan_unittest.cpp`), while `upstream/` comes from the last revision (4440) of the project, which has about 100 more
-tests. We retrieved this code from https://code.google.com/archive/p/data-race-test/ in November 2026.
+Valgrind), by Google. They were written from 2008 to compare data race detectors (Helgrind, DRD, ThreadSanitizer) on
+small programs, each describing a synchronization scenario and whether it has a data race. Valgrind ships a 2008 copy of
+them (`drd/tests/tsan_unittest.cpp`), while `upstream/` comes from the last revision (4440) of the project, which has
+about 100 more tests. We retrieved this code from https://code.google.com/archive/p/data-race-test/ in November 2026.
 
 - `racecheck_unittest.cc` and `posix_tests.cc`: the tests.
 - `old_test_suite.{h,cc}`, `test_utils.{h,cc}`, `gtest_fixture_injection.h`: the test infrastructure, written for
@@ -14,19 +14,25 @@ tests. We retrieved this code from https://code.google.com/archive/p/data-race-t
 - `dynamic_annotations.{h,c}`: the annotations used by the tests to give their expected races, and by some tests to
   describe a synchronization that the tool cannot see.
 
-The files of `upstream/` are not modified, so that they can be diffed against the archive.
+The files of `upstream/` are only changed as follows, besides being formatted with clang-format:
+
+- `gtest_fixture_injection.h` includes `testing_mock.h` and `dynamic_annotations.h`, as clang-format may now sort it
+  first among the includes. The other files no longer include `<gtest/gtest.h>` (`old_test_suite.cc`, which is not
+  compiled, includes `testing_mock.h` instead).
+- `dynamic_annotations.c` does not include `valgrind.h`: it then detects Valgrind through the `RUNNING_ON_VALGRIND`
+  environment variable.
+- `posix_tests.cc` includes `<sys/wait.h>`, that newer versions of the libc no longer include indirectly.
 
 ## Running the tests
 
-Configure SimGrid with `-Denable_testsuite_data_race_test=ON`, which needs sthread and smemory, then run
+Configure SimGrid with `-Denable_testsuite_DRT=ON`, which needs sthread and smemory, then run
 `ctest -R drt-`. Each test is a separate ctest case, named after the test: `drt-test01` for the tests registered with
 `REGISTER_TEST`, and `drt-PositiveTests.LockThenNoLock` for the ones written with googletest's `TEST`. The tests that
 upstream does not run by default (`EXCLUDE_FROM_ALL`, `RACE_DEMO`, `DISABLED_`) are left out, as well as the stress and
-performance tests, that no exhaustive exploration can complete: 207 tests remain.
+performance tests, that no exhaustive exploration can complete: 206 tests remain.
 
 - `main.cpp` runs the test given on the command line, and `testing_mock.h` replaces the part of googletest that the
-  tests use. The build generates the headers of googletest and Valgrind that the upstream files include: the first
-  one includes `testing_mock.h`, the second one is empty.
+  tests use.
 - `annotations.c` answers the queries of the tests as ThreadSanitizer in pure happens-before mode, which is what the
   model checker is, and prints the races that the tests announce with `ANNOTATE_EXPECT_RACE`. The other annotations
   do nothing.
@@ -37,7 +43,7 @@ performance tests, that no exhaustive exploration can complete: 207 tests remain
 
 ## Status
 
-On November 2026, 121 tests give the outcome that they announce: 51 races and 70 correct programs. The 86 others are
+On November 2026, 121 tests give the outcome that they announce: 51 races and 70 correct programs. The 85 others are
 listed in `deviations.txt`, with the outcome that they currently give. This was measured on a single core: on a
 faster machine, some timeouts may become another outcome.
 
@@ -80,7 +86,7 @@ faster machine, some timeouts may become another outcome.
 - **Unbounded executions and long explorations (16 tests).** Six tests poll a condition in a loop (test22, test61,
   test68, test69, `HarmfulRaceInDtorA`, `BenignRaceTest`): their executions are unbounded, and the depth-first
   exploration overflows the stack of `simgrid-mc` (`checker-crash`). Ten others do not complete in 60 seconds.
-- **More than 31 threads (3 tests).** test109, test503 and `MmapTest` exceed the limit of the model checker.
+- **More than 31 threads (2 tests).** test109 and `MmapTest` exceed the limit of the model checker.
 - **Accesses inside the libc (11 tests).** The libc is not instrumented, so the races in the string functions
   (`RaceInStrlen1` and the 8 following tests) and on the arguments of `fwrite` and `puts` (`PrintfTests`) are missed.
 - **System calls and environment (8 tests).** Synchronization through `epoll`, files or sockets is not modeled
@@ -97,7 +103,7 @@ faster machine, some timeouts may become another outcome.
 - **Model checker.**
   - The depth-first exploration recurses once per transition, so unbounded executions overflow the stack of
     `simgrid-mc` instead of reaching a timeout or a depth limit (6 tests).
-  - The limit of 31 threads (3 tests).
+  - The limit of 31 threads (2 tests).
   - The failed assertion of `CyclicBarrierTest` on a reused barrier, which may be a bug of the barriers.
 - **sthread.**
   - Barriers initialized before `main` (4 tests): sthread could remember the barriers that the libc initialized for

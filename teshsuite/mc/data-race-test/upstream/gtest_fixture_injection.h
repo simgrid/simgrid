@@ -37,9 +37,8 @@
 // not ::testing::Test
 // and call RacecheckFixture::TearDown() from your TearDown()
 
-#ifndef TEST
-#error Please include gtest_fixture_injection.h after <gtest/gtest.h>
-#endif
+#include "dynamic_annotations.h"
+#include "testing_mock.h"
 
 class RacecheckFixture : public ::testing::Test {
 public:
