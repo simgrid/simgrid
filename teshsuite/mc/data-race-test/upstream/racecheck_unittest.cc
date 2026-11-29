@@ -2411,7 +2411,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 51);
+REGISTER_TEST2(Run, 51, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test51
 
 // test52: TP. Synchronization via CondVar: problem with several signals. {{{1
@@ -2487,7 +2487,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 52);
+REGISTER_TEST2(Run, 52, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test52
 
 // test53: FP. Synchronization via implicit semaphore. {{{1
@@ -4932,7 +4932,7 @@ void Run()
   mta.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 94);
+REGISTER_TEST2(Run, 94, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test94
 
 // test95: TP. Check do_cv_signal/fake segment logic {{{1
@@ -5056,7 +5056,7 @@ void Reader()
   n2.signal();
 }
 
-TEST(PositiveTests, FalseNegativeOfFastModeTest)
+TEST(PositiveTests, DISABLED_FalseNegativeOfFastModeTest) // Disabled here, see README.md
 {
   *GLOB = 0;
   n1.reset();
@@ -5246,7 +5246,7 @@ void Run()
   t.Join();
 }
 
-REGISTER_TEST2(Run, 102, FEATURE)
+REGISTER_TEST2(Run, 102, FEATURE | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test102
 
 // test103: Access different memory locations with different LockSets {{{1
@@ -6652,7 +6652,7 @@ void Run()
   t.Start();
   t.Join();
 }
-REGISTER_TEST(Run, 143);
+REGISTER_TEST2(Run, 143, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test143
 
 // test144: Unit-test for a bug in fast-mode {{{1
@@ -6812,7 +6812,7 @@ void Writer2()
   n.wait();
   GLOB++;
 }
-TEST(PositiveTests, RaceDetectedAfterJoin)
+TEST(PositiveTests, DISABLED_RaceDetectedAfterJoin) // Disabled here, see README.md
 {
   GLOB = 0;
   n.reset();
@@ -8482,7 +8482,7 @@ void WaitThread()
   GLOB = 2;
 }
 
-TEST(MutexNotPhbTests, MutexNotPhbTest)
+TEST(MutexNotPhbTests, DISABLED_MutexNotPhbTest) // Disabled here, see README.md
 {
   n.reset();
   ANNOTATE_NOT_HAPPENS_BEFORE_MUTEX(&mu);

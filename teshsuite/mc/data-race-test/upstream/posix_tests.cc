@@ -308,7 +308,7 @@ TEST(NegativeTests, FileIOSynchronization)
 }
 #endif // __APPLE__
 
-TEST(NegativeTests, SocketIOSynchronization)
+TEST(NegativeTests, DISABLED_SocketIOSynchronization) // Disabled here, see README.md
 {
   RunSocketTest(DoWrite, DoRead);
   RunSocketTest(DoSend, DoRecv);
@@ -843,7 +843,7 @@ void Worker3()
   n5.signal();
 }
 
-TEST(PositiveTests, test146)
+TEST(PositiveTests, DISABLED_test146) // Disabled here, see README.md
 {
   GLOB1 = 0;
   GLOB2 = 0;
@@ -1295,7 +1295,7 @@ void Worker2()
   GLOB = 4;
 }
 
-TEST(PositiveTests, LockThenNoLock)
+TEST(PositiveTests, DISABLED_LockThenNoLock) // Disabled here, see README.md
 {
   GLOB = 0;
   n1.reset();

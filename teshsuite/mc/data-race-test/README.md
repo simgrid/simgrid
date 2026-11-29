@@ -31,7 +31,24 @@ Configure SimGrid with `-Denable_testsuite_DRT=ON`, which needs sthread and smem
 `ctest -R drt-`. Each test is a separate ctest case, named after the test: `drt-test01` for the tests registered with
 `REGISTER_TEST`, and `drt-PositiveTests.LockThenNoLock` for the ones written with googletest's `TEST`. The tests that
 upstream does not run by default (`EXCLUDE_FROM_ALL`, `RACE_DEMO`, `DISABLED_`) are left out, as well as the stress and
-performance tests, that no exhaustive exploration can complete: 205 tests remain.
+performance tests, that no exhaustive exploration can complete, and the tests disabled here (see below): 194 tests
+remain.
+
+### Disabled tests
+
+These tests make the program run forever without any transition, so `simgrid-mc` waits for it forever. They are
+marked `DISABLED_` or `EXCLUDE_FROM_ALL` in `upstream/` until sthread intercepts the functions that they rely on:
+
+- The tests using `StealthNotification` to order their threads: test51, test52, test94, test102, test143,
+  `FalseNegativeOfFastModeTest`, `RaceDetectedAfterJoin`, `LockThenNoLock`, `test146` and `MutexNotPhbTest`. This
+  class of `test_utils.h` makes a thread wait for another one by spinning on `sched_yield()`, which sthread does not
+  intercept: the waiting thread never gives control back. sthread should intercept `sched_yield()` as a yield of the
+  actor (`simgrid::s4u::this_actor::yield()`). The polling loop would then be an unbounded execution of the program,
+  which the model checker should detect instead of exploring it forever.
+- `SocketIOSynchronization`, which synchronizes two threads through a socket: the reading thread blocks in a real
+  `read()`, and with it all the threads of sthread, which share a single system thread. sthread should intercept the
+  operations on sockets and pipes (`socket`, `socketpair`, `pipe`, `read`, `write`, `recv`, `send`, `accept`,
+  `connect`, `poll`, `select`, `epoll_wait`) as simcalls that block the actor until its peer acts.
 
 - `main.cpp` runs the test given on the command line, and `testing_mock.h` replaces the part of googletest that the
   tests use.
@@ -46,7 +63,7 @@ performance tests, that no exhaustive exploration can complete: 205 tests remain
 
 ## Status
 
-On November 2026, 124 tests give the outcome that they announce: 51 races and 73 correct programs. The 81 others are
+On November 2026, 124 tests give the outcome that they announce: 51 races and 73 correct programs. The 70 others are
 listed in `deviations.txt`, with the outcome that they currently give.
 
 ### Tests that pass
@@ -70,10 +87,10 @@ listed in `deviations.txt`, with the outcome that they currently give.
 - **Dynamic annotations (7 tests).** The model checker ignores the annotations describing benign races, ignored
   accesses or user-defined synchronization (test56, test59, test125, `BenignRaceInDtor`, `AnnotateIgnoreReadsTest`,
   `AnnotateIgnoreWritesTest`, `EnableRaceDetectionTest`), so it reports the races that they hide.
-- **StealthNotification (11 tests).** This class of `test_utils.h` makes a thread wait for another one by polling a
-  flag hidden from the detector by annotations, to order the threads without any synchronization. The model checker
-  either reports the race on that flag, or explores the polling loop until the timeout. These tests could be adapted
-  by replacing the class with an explicit order, test by test.
+- **StealthNotification (1 test).** This class of `test_utils.h` makes a thread wait for another one by polling a
+  flag hidden from the detector by annotations, to order the threads without any synchronization. In
+  `FlushVsJoin`, the model checker reports the race on that flag. The other tests using this class are disabled (see
+  above).
 - **Tool configuration (4 tests).** `IgnoreTests` and `SuppressionTests` need the ignore and suppression files of the
   original ThreadSanitizer: they are candidates for removal.
 - **Primitives that sthread does not intercept (8 tests).** Spin locks (test27, test153), `pthread_once` (test108,
@@ -96,11 +113,11 @@ listed in `deviations.txt`, with the outcome that they currently give.
 - **More than 31 threads (2 tests).** test109 and `MmapTest` exceed the limit of the model checker.
 - **Accesses inside the libc (11 tests).** The libc is not instrumented, so the races in the string functions
   (`RaceInStrlen1` and the 8 following tests) and on the arguments of `fwrite` and `puts` (`PrintfTests`) are missed.
-- **System calls and environment (7 tests).** Synchronization through `epoll`, files or sockets is not modeled
-  (`epollTest`, `FileIOSynchronization`, `SocketIOSynchronization`), and sthread refuses to `unlink` a file that it did
-  not see created (test141). A mapping at a fixed address keeps the accesses of the previous one (`MmapRegressionTest`).
-  `PthreadCreateFailureTest` expects `pthread_create` to fail, and SimGrid refuses to unlock a mutex owned by another
-  thread (`UnlockingALockHeldByAnotherThread`).
+- **System calls and environment (6 tests).** Synchronization through `epoll` or files is not modeled (`epollTest`,
+  `FileIOSynchronization`), and sthread refuses to `unlink` a file that it did not see created (test141). A mapping at a
+  fixed address keeps the accesses of the previous one (`MmapRegressionTest`). `PthreadCreateFailureTest` expects
+  `pthread_create` to fail, and SimGrid refuses to unlock a mutex owned by another thread
+  (`UnlockingALockHeldByAnotherThread`).
 
 ### Work to do, by component
 
@@ -114,7 +131,8 @@ listed in `deviations.txt`, with the outcome that they currently give.
   - Spin locks, `pthread_once` and `__cxa_guard_*` (5 tests), which only need to be intercepted.
   - Thread-local variables and the destructors of `pthread_key_create` (2 tests), which need each simulated thread to
     have its own thread-local storage.
-  - The synchronization through files and sockets (3 tests), and `unlink` of a file not created through sthread.
+  - The synchronization through files (2 tests), and `unlink` of a file not created through sthread. The
+    interceptions needed by the disabled tests are listed above.
 - **smemory.**
   - The accesses inside the libc (11 tests): the string functions and `fwrite` or `puts` could record the accesses to
     their arguments, as SMPI does for the buffers of its communications.
@@ -127,8 +145,7 @@ listed in `deviations.txt`, with the outcome that they currently give.
 - **The tests.**
   - Remove the tests of the original tool's configuration (`IgnoreTests`, `SuppressionTests`) and of its error paths
     (`PthreadCreateFailureTest`, `UnlockingALockHeldByAnotherThread`).
-  - Make the 7 tests with a true race announce it, and replace `StealthNotification` by an explicit order in the 11
-    tests that use it.
+  - Make the 7 tests with a true race announce it.
   - The timed waits that must not expire (test19, test25, test99), and the tests that are too long to explore (10
     tests), may be shortened or removed.
 

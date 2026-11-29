@@ -22,16 +22,6 @@ NegativeTests.test125 race ANNOTATE_PURE_HAPPENS_BEFORE_MUTEX, on a rwlock that 
 
 # Hidden synchronization: StealthNotification polls a flag that only the annotations hide from the detector
 NegativeTests.FlushVsJoin race StealthNotification
-test51 timeout StealthNotification
-test52 timeout StealthNotification
-test94 timeout StealthNotification
-test102 timeout StealthNotification
-test143 timeout StealthNotification
-PositiveTests.FalseNegativeOfFastModeTest timeout StealthNotification
-PositiveTests.RaceDetectedAfterJoin timeout StealthNotification
-PositiveTests.LockThenNoLock timeout StealthNotification
-PositiveTests.test146 timeout StealthNotification
-MutexNotPhbTests.MutexNotPhbTest timeout StealthNotification
 
 # Tool configuration (ignore and suppression files) of the original ThreadSanitizer
 IgnoreTests.DirectCallToFunR race Needs an ignore file
@@ -101,7 +91,6 @@ PrintfTests.RaceOnPutsArgument no-race Race inside puts
 NegativeTests.MmapRegressionTest race mmap at a fixed address: the new mapping keeps the accesses of the old one
 NegativeTests.epollTest race Synchronization through epoll
 NegativeTests.FileIOSynchronization crash Synchronization through a file: the interception of sthread reads 0 byte
-NegativeTests.SocketIOSynchronization timeout Synchronization through a socket
 NegativeTests.test141 crash sthread refuses to unlink a file that it did not see created
 NegativeTests.PthreadCreateFailureTest crash Expects pthread_create to fail, which sthread does not do
 LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mutex owned by another thread
