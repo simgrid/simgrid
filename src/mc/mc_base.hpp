@@ -9,6 +9,8 @@
 #include "simgrid/forward.h"
 #include <vector>
 
+#include <string>
+
 namespace simgrid::mc {
 
 /** Execute everything which is invisible
@@ -18,6 +20,9 @@ namespace simgrid::mc {
  *  returns to the caller which can handle the visible (and ready) simcalls.
  */
 XBT_PRIVATE void execute_actors();
+
+/** The explanation given when an actor exceeds model-check/transition-timeout, in exploration and in replay */
+XBT_PRIVATE std::string transition_timeout_message();
 
 XBT_PRIVATE extern std::vector<double> processes_time;
 

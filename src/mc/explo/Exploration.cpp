@@ -13,6 +13,7 @@
 #include "src/mc/explo/ReductedExplorer.hpp"
 #include "src/mc/explo/odpor/Execution.hpp"
 #include "src/mc/explo/odpor/RaceDetector.hpp"
+#include "src/mc/mc_base.hpp"
 #include "src/mc/mc_config.hpp"
 #include "src/mc/mc_environ.h"
 #include "src/mc/mc_exit.hpp"
@@ -172,6 +173,19 @@ void Exploration::run_critical_exploration_on_need(ExitStatus error)
 
 XBT_ATTRIB_NORETURN void Exploration::report_crash(int status)
 {
+  if (WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM) { // Sent by execute_actors() in the application
+    XBT_INFO("*************************************************");
+    XBT_INFO("** AN ACTOR DOES NOT REACH ITS NEXT TRANSITION **");
+    XBT_INFO("*************************************************");
+    XBT_INFO("%s", transition_timeout_message().c_str());
+    XBT_INFO("Counter-example execution trace:");
+    for (auto const& s : get_textual_trace())
+      XBT_INFO("  %s", s.c_str());
+    XBT_INFO("You can debug the problem (and see the whole details) by rerunning it through simgrid-mc with the same "
+             "options, adding --cfg=model-check/replay:'%s'",
+             get_record_trace().to_string().c_str());
+    throw McError(ExitStatus::TRANSITION_TIMEOUT);
+  }
   if (is_looking_for_critical)
     // already looking for critical
     throw McWarning(ExitStatus::PROGRAM_CRASH);

@@ -19,6 +19,9 @@
 /** Environment variable passing the value of model-check/watch to the application */
 #define MC_ENV_WATCH "SIMGRID_MC_WATCH"
 
+/** Environment variable passing the value of model-check/transition-timeout to the application */
+#define MC_ENV_TRANSITION_TIMEOUT "SIMGRID_MC_TRANSITION_TIMEOUT"
+
 /** Environment variable used to request additional system statistics.
  */
 #define MC_ENV_SYSTEM_STATISTICS "SIMGRID_MC_SYSTEM_STATISTICS"

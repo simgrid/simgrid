@@ -243,6 +243,12 @@ simgrid::config::Flag<std::string> _sg_mc_buffering{
 simgrid::config::Flag<int> _sg_mc_max_depth{"model-check/max-depth", "Maximal exploration depth (default: 100000)",
                                             100000, [](int) { _mc_cfg_cb_check("max depth value"); }};
 
+simgrid::config::Flag<int> _sg_mc_transition_timeout{
+    "model-check/transition-timeout",
+    "Maximal time (in seconds) that an actor may run without reaching its next transition, before the exploration "
+    "stops with an error (0: no limit)",
+    10};
+
 simgrid::config::Flag<int> _sg_mc_max_errors{
     "model-check/max-errors",
     "Maximal amount of errors to accept before stopping the exploration (negative value for no maximum).", 0};

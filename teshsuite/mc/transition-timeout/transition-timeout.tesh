@@ -1,0 +1,35 @@
+#!/usr/bin/env tesh
+
+! expect return 6
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/transition-timeout:3 ${bindir:=.}/transition-timeout ${platfdir}/small_platform.xml --log=no_loc
+> [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/transition-timeout' to '3'
+> [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
+> [0.000000] [mc_explo/INFO] *************************************************
+> [0.000000] [mc_explo/INFO] ** AN ACTOR DOES NOT REACH ITS NEXT TRANSITION **
+> [0.000000] [mc_explo/INFO] *************************************************
+> [0.000000] [mc_explo/INFO] An actor ran for more than 3 seconds without reaching its next transition (a synchronization, a communication, or any other call to SimGrid). It may loop forever without synchronizing with the others, for instance by spinning on a variable (maybe calling sched_yield()), or be blocked in a system call that SimGrid does not intercept (on a socket or a pipe, for instance). To find such a system call, replay the execution under strace -f: the last system calls of the program show the one that blocks. If the actor only needs more time, increase the limit with --cfg=model-check/transition-timeout:<seconds> (0 for no limit).
+> [0.000000] [mc_explo/INFO] Counter-example execution trace:
+> [0.000000] [mc_explo/INFO]   Actor 1 in simcall MUTEX_ASYNC_LOCK(mutex: 0, owner: 1)
+> [0.000000] [mc_explo/INFO]   Actor 1 in simcall MUTEX_WAIT(mutex: 0, owner: 1)
+> [0.000000] [mc_explo/INFO]   Actor 1 in simcall MUTEX_UNLOCK(mutex: 0, owner: -1)
+> [0.000000] [mc_explo/INFO] You can debug the problem (and see the whole details) by rerunning it through simgrid-mc with the same options, adding --cfg=model-check/replay:'1;1;1'
+
+# The replay of this execution stops for the same reason
+! expect return 6
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/transition-timeout:3 "--cfg=model-check/replay:1;1;1" ${bindir:=.}/transition-timeout ${platfdir}/small_platform.xml --log=no_loc
+> [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;1;1'
+> [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/transition-timeout' to '3'
+> [0.000000] [mc_record/INFO] path=1;1;1
+> [0.000000] [mc_record/INFO] The backtrace of each transition will not be shown because of --log=no_loc
+> [0.000000] [mc_record/INFO] ***********************************************************************************
+> [0.000000] [mc_record/INFO] * Path chunk #1 '1/0' Actor looper(pid:1): MUTEX_ASYNC_LOCK(mutex_id:0 owner:none)
+> [0.000000] [mc_record/INFO] ***********************************************************************************
+> [0.000000] [mc_record/INFO] ***********************************************************************************
+> [0.000000] [mc_record/INFO] * Path chunk #2 '1/0' Actor looper(pid:1): MUTEX_WAIT(mutex_id:0 owner:1)
+> [0.000000] [mc_record/INFO] ***********************************************************************************
+> [0.000000] [mc_record/INFO] ***********************************************************************************
+> [0.000000] [mc_record/INFO] * Path chunk #3 '1/0' Actor looper(pid:1): MUTEX_UNLOCK(mutex_id:0 owner:1)
+> [0.000000] [mc_record/INFO] ***********************************************************************************
+>
+> ** AN ACTOR DOES NOT REACH ITS NEXT TRANSITION **
+> An actor ran for more than 3 seconds without reaching its next transition (a synchronization, a communication, or any other call to SimGrid). It may loop forever without synchronizing with the others, for instance by spinning on a variable (maybe calling sched_yield()), or be blocked in a system call that SimGrid does not intercept (on a socket or a pipe, for instance). To find such a system call, replay the execution under strace -f: the last system calls of the program show the one that blocks. If the actor only needs more time, increase the limit with --cfg=model-check/transition-timeout:<seconds> (0 for no limit).

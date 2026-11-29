@@ -1083,6 +1083,8 @@ include teshsuite/mc/smemory/struct-copy.c
 include teshsuite/mc/smemory/struct-copy.tesh
 include teshsuite/mc/smemory/write-before-create.c
 include teshsuite/mc/smemory/write-before-create.tesh
+include teshsuite/mc/transition-timeout/transition-timeout.cpp
+include teshsuite/mc/transition-timeout/transition-timeout.tesh
 include teshsuite/models/cloud-matrix/cloud-matrix.cpp
 include teshsuite/models/cloud-matrix/cloud-matrix.py
 include teshsuite/models/cm02-set-lat-bw/cm02-set-lat-bw-bmf.tesh

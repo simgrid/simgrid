@@ -19,6 +19,7 @@
 #include "xbt/string.hpp"
 
 #include <cerrno>
+#include <csignal>
 #include <cstring>
 #include <fstream>
 #include <memory>
@@ -47,8 +48,21 @@ static TransitionPtr create_mc_transition(kernel::actor::ActorImpl* actor, Chann
   return t;
 }
 
+// The message of on_replay_timeout(), built beforehand as a signal handler cannot format it
+static std::string replay_timeout_message;
+static void on_replay_timeout(int)
+{
+  [[maybe_unused]] auto written = write(STDERR_FILENO, replay_timeout_message.data(), replay_timeout_message.size());
+  _exit(static_cast<int>(ExitStatus::TRANSITION_TIMEOUT));
+}
+
 void RecordTrace::replay() const
 {
+  // execute_actors() arms an alarm while the actors run: explain why the replay stops if it rings
+  replay_timeout_message =
+      "\n** AN ACTOR DOES NOT REACH ITS NEXT TRANSITION **\n" + transition_timeout_message() + "\n";
+  signal(SIGALRM, on_replay_timeout);
+
   simgrid::mc::execute_actors();
   auto* engine = kernel::EngineImpl::get_instance();
 

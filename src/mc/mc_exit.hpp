@@ -15,13 +15,14 @@
 namespace simgrid::mc {
 
 enum class ExitStatus {
-  SUCCESS         = 0,
-  SAFETY          = 1,
-  DEADLOCK        = 2,
-  NON_DETERMINISM = 3,
-  PROGRAM_CRASH   = 4,
-  DATA_RACE       = 5,
-  ERROR           = 63
+  SUCCESS            = 0,
+  SAFETY             = 1,
+  DEADLOCK           = 2,
+  NON_DETERMINISM    = 3,
+  PROGRAM_CRASH      = 4,
+  DATA_RACE          = 5,
+  TRANSITION_TIMEOUT = 6,
+  ERROR              = 63
 };
 
 struct McError : public std::exception {

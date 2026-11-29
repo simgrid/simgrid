@@ -10,6 +10,9 @@
 #include "src/mc/mc.h"
 #include "src/mc/mc_config.hpp"
 #include "src/mc/mc_replay.hpp"
+#include "xbt/string.hpp"
+
+#include <unistd.h>
 
 XBT_LOG_NEW_DEFAULT_CATEGORY(mc, "All MC categories");
 bool simgrid_mc_replay_show_backtraces = false;
@@ -23,7 +26,11 @@ void execute_actors()
   XBT_DEBUG("execute_actors: %lu of %zu to run (%s)", engine->get_actor_to_run_count(), engine->get_actor_count(),
             (MC_record_replay_is_active() ? "replay active" : "no replay"));
   while (engine->has_actors_to_run()) {
+    // An actor that does not reach its next transition in time is killed by SIGALRM, which the checker reports (see
+    // Exploration::report_crash())
+    alarm(_sg_mc_transition_timeout);
     engine->run_all_actors();
+    alarm(0);
     for (auto const& actor : engine->get_actors_that_ran()) {
       const kernel::actor::Simcall* req = &actor->simcall_;
       if (req->call_ != kernel::actor::Simcall::Type::NONE && not simgrid::mc::request_is_visible(req))
@@ -31,6 +38,18 @@ void execute_actors()
     }
   }
   XBT_DEBUG("all actors are done!");
+}
+
+std::string transition_timeout_message()
+{
+  return xbt::string_printf(
+      "An actor ran for more than %d seconds without reaching its next transition (a synchronization, a "
+      "communication, or any other call to SimGrid). It may loop forever without synchronizing with the others, for "
+      "instance by spinning on a variable (maybe calling sched_yield()), or be blocked in a system call that SimGrid "
+      "does not intercept (on a socket or a pipe, for instance). To find such a system call, replay the execution "
+      "under strace -f: the last system calls of the program show the one that blocks. If the actor only needs more "
+      "time, increase the limit with --cfg=model-check/transition-timeout:<seconds> (0 for no limit).",
+      _sg_mc_transition_timeout.get());
 }
 
 static const char* warning_message =

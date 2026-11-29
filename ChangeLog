@@ -47,6 +47,8 @@ Model-Checker:
  - New compile option enable_lib_in_sthread to embed SimGrid within sthread, to enable the verification of simgrid 
    in simgrid [Mt]
  - Support MPI_Probe, as a transition that is only enabled when a matching message is in the mailbox (AI-assisted).
+ - New option: model-check/transition-timeout. That's the maximal time (in seconds) that an actor may run without reaching
+   its next transition, before the exploration timeouts (AI-assisted).
 
 Core:
  - Allow to switch dynamically the stacktrace backend. --cfg=debug/stacktrace:addr2line is super slow but very robust [Mt].

@@ -70,6 +70,10 @@ AppSide* AppSide::get()
   const char* fd_env = std::getenv(MC_ENV_SOCKET_FD);
   int fd             = xbt_str_parse_int(fd_env, "Not a number in variable '" MC_ENV_SOCKET_FD "'");
   XBT_DEBUG("Model-checked application found socket FD %i", fd);
+  if (const char* timeout = std::getenv(MC_ENV_TRANSITION_TIMEOUT))
+    simgrid::config::set_value(
+        "model-check/transition-timeout",
+        static_cast<int>(xbt_str_parse_int(timeout, "Not a number in variable '" MC_ENV_TRANSITION_TIMEOUT "'")));
 
   instance_ = std::make_unique<simgrid::mc::AppSide>(fd);
 

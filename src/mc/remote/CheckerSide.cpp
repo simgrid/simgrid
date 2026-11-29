@@ -70,6 +70,7 @@ XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<
 #endif
 
   setenv(MC_ENV_SOCKET_FD, std::to_string(socket).c_str(), 1);
+  setenv(MC_ENV_TRANSITION_TIMEOUT, std::to_string(_sg_mc_transition_timeout.get()).c_str(), 1);
 
   /* Setup the tokenizer that parses the cfg:model-check/setenv parameter */
   using Tokenizer = boost::tokenizer<boost::char_separator<char>>;

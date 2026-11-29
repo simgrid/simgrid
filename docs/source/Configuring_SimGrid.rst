@@ -124,6 +124,7 @@ Existing Configuration Items
 - **model-check/strategy:** :ref:`cfg=model-check/strategy`
 - **model-check/timeout:** :ref:`cfg=model-check/timeout`
 - **model-check/timeout-soft:** :ref:`cfg=model-check/timeout-soft`
+- **model-check/transition-timeout:** :ref:`cfg=model-check/transition-timeout`
 
 - **network/bandwidth-factor:** :ref:`cfg=network/bandwidth-factor`
 - **network/crosstraffic:** :ref:`cfg=network/crosstraffic`
@@ -689,6 +690,19 @@ exploration graph of the model checker. If this limit is reached, a
 logging message is sent and the results might not be exact.
 
 By default, the exploration is limited to the depth of 100000. 0 means 'no limit'. Do not use a negative value here.
+
+.. _cfg=model-check/transition-timeout:
+
+Duration Limit of a Transition
+..............................
+
+The ``model-check/transition-timeout`` sets the maximal time (in seconds) that an actor may run without reaching its
+next transition, that is, a synchronization, a communication or any other call to SimGrid. When an actor exceeds it,
+the exploration stops with the exit code 6, and displays the execution that leads to the long transition. It usually
+reveals an actor that loops forever without synchronizing with the others (for instance by spinning on a variable), or
+that is blocked in a system call that SimGrid does not intercept: replaying the execution under ``strace -f`` shows
+the last system calls of the program. The replay stops with the same exit code when an actor exceeds the limit. By
+default, the limit is 10 seconds. 0 means 'no limit'.
 
 .. _cfg=model-check/max-errors:
 
