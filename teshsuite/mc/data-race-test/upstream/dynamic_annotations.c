@@ -166,12 +166,6 @@ void DYNAMIC_ANNOTATIONS_NAME(AnnotateNewMemory)(const char* file, int line, con
   DYNAMIC_ANNOTATIONS_IMPL
 }
 
-void DYNAMIC_ANNOTATIONS_NAME(AnnotateExpectRace)(const char* file, int line, const volatile void* mem,
-                                                  const char* description)
-{
-  DYNAMIC_ANNOTATIONS_IMPL
-}
-
 void DYNAMIC_ANNOTATIONS_NAME(AnnotateFlushExpectedRaces)(const char* file, int line)
 {
   DYNAMIC_ANNOTATIONS_IMPL

@@ -22,6 +22,7 @@ The files of `upstream/` are only changed as follows, besides being formatted wi
 - `dynamic_annotations.c` does not include `valgrind.h`: it then detects Valgrind through the `RUNNING_ON_VALGRIND`
   environment variable.
 - `posix_tests.cc` includes `<sys/wait.h>`, that newer versions of the libc no longer include indirectly.
+- `dynamic_annotations.c` does not define `AnnotateExpectRace()`, which `annotations.c` defines.
 - `EnableRaceDetectionTest` does 1 iteration instead of 1000, which only made it longer.
 - `GetAddrInfoTest` is removed: it only checks `getaddrinfo()`, and its outcome depends on the network.
 

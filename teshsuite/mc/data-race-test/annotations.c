@@ -7,17 +7,15 @@
  *
  * The tests give their expected races with ANNOTATE_EXPECT_RACE, printed here so that data-race-test.py knows the
  * expected outcome. Many expectations are only given to ThreadSanitizer, depending on its mode: the queries of the
- * tests are answered as by ThreadSanitizer in pure happens-before mode, which is what the model checker is.
- *
- * This file does not include dynamic_annotations.h, as its declarations would make these definitions weak, like the
- * empty ones of upstream/dynamic_annotations.c that they replace. */
+ * tests are answered as by ThreadSanitizer in pure happens-before mode, which is what the model checker is. */
+
+#include "dynamic_annotations.h"
 
 #include <stdio.h>
 #include <string.h>
 
-// Called by the tests
+// Called by the tests (declared in test_utils.h, a C++ header)
 const char* ThreadSanitizerQuery(const char* query);
-void AnnotateExpectRace(const char* file, int line, const volatile void* mem, const char* description);
 
 const char* ThreadSanitizerQuery(const char* query)
 {

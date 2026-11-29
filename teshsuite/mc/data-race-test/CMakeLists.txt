@@ -13,8 +13,7 @@ if(enable_testsuite_DRT)
   # A single program runs any test, given by its name
   add_executable(data-race-test EXCLUDE_FROM_ALL main.cpp annotations.c ${upstream_sources})
   target_include_directories(data-race-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/upstream)
-  target_compile_definitions(data-race-test PRIVATE OS_linux DYNAMIC_ANNOTATIONS_ENABLED=1
-                                                    DYNAMIC_ANNOTATIONS_WANT_ATTRIBUTE_WEAK)
+  target_compile_definitions(data-race-test PRIVATE OS_linux DYNAMIC_ANNOTATIONS_ENABLED=1)
   # Instrument the memory accesses, without optimization, which removes the accesses whose result is not used
   target_compile_options(data-race-test PRIVATE -O0 -fpass-plugin=$<TARGET_FILE:smemory_pass>)
   target_link_libraries(data-race-test sthread)
@@ -25,7 +24,6 @@ if(enable_testsuite_DRT)
 
   # One test case per test, except the ones that upstream does not run by default (EXCLUDE_FROM_ALL, RACE_DEMO and
   # DISABLED_), and the stress and performance tests, that no exhaustive exploration can complete
-  set(count 0)
   foreach(source racecheck_unittest.cc posix_tests.cc)
     file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/upstream/${source} lines
          REGEX "^ *(REGISTER_TEST2?\\(Run, *[0-9]+|TEST\\([A-Za-z0-9_]+, *[A-Za-z0-9_]+\\))")
@@ -51,11 +49,9 @@ if(enable_testsuite_DRT)
                  COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/data-race-test.py
                          ${CMAKE_BINARY_DIR}/bin/simgrid-mc $<TARGET_FILE:sthread> $<TARGET_FILE:data-race-test>
                          ${CMAKE_CURRENT_SOURCE_DIR}/deviations.txt ${name})
-        math(EXPR count "${count} + 1")
       endif()
     endforeach()
   endforeach()
-  message(STATUS "data-race-test: ${count} tests")
 endif()
 
 # Add the needed files to the distribution
