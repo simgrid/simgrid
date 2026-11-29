@@ -34,15 +34,11 @@ int main(int argc, char* argv[])
   int length;
   if (sscanf(argv[1], "test%d%n", &id, &length) == 1 && argv[1][length] == '\0' && TheMapOfTests->contains(id)) {
     (*TheMapOfTests)[id].Run();
-    ANNOTATE_FLUSH_EXPECTED_RACES();
     return 0;
   }
   auto const& registry = testing::internal::registry();
   if (auto it = registry.find(argv[1]); it != registry.end()) {
-    auto test = it->second();
-    test->SetUp();
-    test->TestBody();
-    test->TearDown();
+    it->second()->TestBody();
     return 0;
   }
   fprintf(stderr, "Unknown test: %s\n", argv[1]);

@@ -2,7 +2,7 @@
 
 # Integrates the tests of data-race-test (see README.md) into the SimGrid build chain when asked to.
 
-set(upstream_sources racecheck_unittest.cc posix_tests.cc test_utils.cc dynamic_annotations.c)
+set(upstream_sources racecheck_unittest.cc posix_tests.cc dynamic_annotations.c)
 list(TRANSFORM upstream_sources PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/upstream/)
 
 if(enable_testsuite_DRT)
@@ -66,9 +66,7 @@ set(teshsuite_src ${teshsuite_src} ${upstream_sources}
                   ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp
                   ${CMAKE_CURRENT_SOURCE_DIR}/README.md
                   ${CMAKE_CURRENT_SOURCE_DIR}/testing_mock.h
-                  ${CMAKE_CURRENT_SOURCE_DIR}/upstream/gtest_fixture_injection.h
                   ${CMAKE_CURRENT_SOURCE_DIR}/upstream/dynamic_annotations.h
-                  ${CMAKE_CURRENT_SOURCE_DIR}/upstream/old_test_suite.cc
                   ${CMAKE_CURRENT_SOURCE_DIR}/upstream/old_test_suite.h
                   ${CMAKE_CURRENT_SOURCE_DIR}/upstream/test_utils.h
                   ${CMAKE_CURRENT_SOURCE_DIR}/upstream/thread_wrappers.h

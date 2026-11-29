@@ -7,7 +7,7 @@
  * are registered by name in a map, and run one at a time by main.cpp, so that each test is a separate exploration of
  * the model checker. A failed expectation aborts the program, which the model checker reports as a crash.
  *
- * The upstream files include it instead of <gtest/gtest.h>, through gtest_fixture_injection.h. */
+ * The upstream files include it instead of <gtest/gtest.h>. */
 
 #ifndef DATA_RACE_TEST_TESTING_MOCK_H
 #define DATA_RACE_TEST_TESTING_MOCK_H
@@ -24,9 +24,7 @@ namespace testing {
 
 class Test {
 public:
-  virtual ~Test() = default;
-  virtual void SetUp() {}
-  virtual void TearDown() {}
+  virtual ~Test()         = default;
   virtual void TestBody() = 0;
 };
 

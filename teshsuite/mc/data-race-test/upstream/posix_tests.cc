@@ -55,8 +55,8 @@
 #include <sys/epoll.h>
 #endif // OS_linux
 
-#include "gtest_fixture_injection.h"
 #include "test_utils.h"
+#include "testing_mock.h"
 
 static CondVar CV;
 static int COND = 0;

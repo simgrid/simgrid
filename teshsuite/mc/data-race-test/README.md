@@ -7,8 +7,7 @@ them (`drd/tests/tsan_unittest.cpp`), while `upstream/` comes from the last revi
 about 100 more tests. We retrieved this code from https://code.google.com/archive/p/data-race-test/ in November 2026.
 
 - `racecheck_unittest.cc` and `posix_tests.cc`: the tests.
-- `old_test_suite.{h,cc}`, `test_utils.{h,cc}`, `gtest_fixture_injection.h`: the test infrastructure, written for
-  googletest.
+- `old_test_suite.h` and `test_utils.h`: the test infrastructure.
 - `thread_wrappers.h` and `thread_wrappers_pthread.h`: the thread, mutex, condition variable, barrier and queue classes
   used by the tests, written with pthread.
 - `dynamic_annotations.{h,c}`: the annotations used by the tests to give their expected races, and by some tests to
@@ -16,9 +15,10 @@ about 100 more tests. We retrieved this code from https://code.google.com/archiv
 
 The files of `upstream/` are only changed as follows, besides being formatted with clang-format:
 
-- `gtest_fixture_injection.h` includes `testing_mock.h` and `dynamic_annotations.h`, as clang-format may now sort it
-  first among the includes. The other files no longer include `<gtest/gtest.h>` (`old_test_suite.cc`, which is not
-  compiled, includes `testing_mock.h` instead).
+- The tests include `testing_mock.h` instead of `<gtest/gtest.h>` and `gtest_fixture_injection.h`. The latter
+  only flushed the expected races at the end of each test, which does nothing here, so it is not kept.
+- `old_test_suite.cc` and `test_utils.cc` are not kept: `main.cpp` replaces the first one, and `annotations.c` the only
+  function of the second one.
 - `dynamic_annotations.c` does not include `valgrind.h`: it then detects Valgrind through the `RUNNING_ON_VALGRIND`
   environment variable.
 - `posix_tests.cc` includes `<sys/wait.h>`, that newer versions of the libc no longer include indirectly.
@@ -135,5 +135,5 @@ listed in `deviations.txt`, with the outcome that they currently give.
 ## License
 
 The tests and their infrastructure are under the GPL (version 2 or later), as stated in their headers.
-`dynamic_annotations.{h,c}` and `gtest_fixture_injection.h` are under a BSD-style license. These programs are only used
+`dynamic_annotations.{h,c}` are under a BSD-style license. These programs are only used
 for testing and are not linked with the SimGrid library.
