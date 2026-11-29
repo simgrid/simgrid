@@ -106,6 +106,10 @@ public:
   bool suspended_ = false;
 
   std::unique_ptr<mc::smemory::MemoryAccessTrace> memory_accesses_trace_;
+  /* The blocks that the application freed since the last transition of this actor, only freed by its next one (see
+   * delay_free()) */
+  std::vector<void*> delayed_frees_;
+  void release_delayed_frees();
   /* the activities on which the actor is currently blocked with a wait(). There is more than one e.g. in a wait_any() */
   std::vector<activity::ActivityImplPtr> waiting_synchros_; 
   /* the activities linked to that actor. They are canceled when it dies, suspend/resumed when it is */
@@ -132,6 +136,10 @@ public:
   }
 
   simgrid::mc::smemory::MemoryAccessTrace* get_memory_trace() { return memory_accesses_trace_.get(); }
+  /** Free this block of the application when the next transition of this actor is executed. The race detector applies
+   *  the accesses of a segment at the transition that ends it, while the actor did them right after the transition
+   *  that starts it: another actor reusing the block earlier could get its accesses applied before the free. */
+  void delay_free(void* ptr) { delayed_frees_.push_back(ptr); }
 
   /* S4U/implem interfaces */
 private:

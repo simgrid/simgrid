@@ -10,8 +10,10 @@
 #include "src/sthread/sthread.h"
 #include "xbt/log.h"
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdint>
+#include <cstring>
 #include <malloc.h>
 #include <unordered_set>
 
@@ -100,15 +102,17 @@ static void record_allocation(void* ptr)
   in_observer = false;
 }
 
-static void record_free(void* ptr)
+// Records the free of a block, and returns whether it is a block of the application
+static bool record_free(void* ptr)
 {
   if (ptr == nullptr || in_observer)
-    return;
+    return false;
   in_observer      = true;
   bool application = application_blocks().erase(ptr) > 0;
   in_observer      = false;
   if (application)
     create_memory_access(MemOpType::Write, reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
+  return application;
 }
 
 void* malloc(size_t size)
@@ -125,15 +129,29 @@ void* calloc(size_t count, size_t size)
 }
 void* realloc(void* ptr, size_t size)
 {
-  record_free(ptr); // The old block may be moved: consider it freed
-  void* res = __libc_realloc(ptr, size);
-  record_allocation(res);
+  if (ptr == nullptr)
+    return malloc(size);
+  if (in_observer || not application_blocks().contains(ptr))
+    return __libc_realloc(ptr, size);
+  // Copy the block of the application into a new one, so that the old one is freed by free() (maybe later)
+  void* res = size == 0 ? nullptr : malloc(size);
+  if (size != 0 && res == nullptr)
+    return nullptr; // The old block is kept
+  if (res != nullptr)
+    memcpy(res, ptr, std::min(size, malloc_usable_size(ptr)));
+  free(ptr);
   return res;
 }
 void free(void* ptr)
 {
-  record_free(ptr);
-  __libc_free(ptr);
+  // A block freed by an actor of the application is only freed at its next transition (see ActorImpl::delay_free())
+  auto* issuer = sthread_is_enabled() ? simgrid::kernel::actor::ActorImpl::self() : nullptr;
+  if (record_free(ptr) && issuer != nullptr) {
+    in_observer = true;
+    issuer->delay_free(ptr);
+    in_observer = false;
+  } else
+    __libc_free(ptr);
 }
 void* memalign(size_t alignment, size_t size)
 {

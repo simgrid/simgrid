@@ -55,6 +55,7 @@ ActorImpl::~ActorImpl()
     s4u::Actor::on_destruction(*get_ciface());
     get_ciface()->on_this_destruction(*get_ciface());
   }
+  release_delayed_frees();
 #if SIMGRID_HAVE_MC
   memory_accesses_trace_.reset();
 #endif
@@ -527,6 +528,13 @@ void create_maestro(const std::function<void()>& code)
 }
 
 /** (in kernel mode) unpack the simcall and activate the handler */
+void ActorImpl::release_delayed_frees()
+{
+  for (void* ptr : delayed_frees_)
+    free(ptr);
+  delayed_frees_.clear();
+}
+
 void ActorImpl::simcall_handle(int times_considered)
 {
   XBT_DEBUG("Handling simcall %p: %s(%ld) %s (times_considered:%d)", &simcall_, simcall_.issuer_->get_cname(),
@@ -535,6 +543,7 @@ void ActorImpl::simcall_handle(int times_considered)
             times_considered);
   if (simcall_.observer_ != nullptr)
     simcall_.observer_->prepare(times_considered);
+  release_delayed_frees(); // The segment of this actor ends with this transition
   if (wannadie())
     return;
 

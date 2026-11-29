@@ -43,7 +43,7 @@ performance tests, that no exhaustive exploration can complete: 206 tests remain
 
 ## Status
 
-On November 2026, 122 tests give the outcome that they announce: 51 races and 71 correct programs. The 84 others are
+On November 2026, 124 tests give the outcome that they announce: 51 races and 73 correct programs. The 82 others are
 listed in `deviations.txt`, with the outcome that they currently give. This was measured on a single core: on a
 faster machine, some timeouts may become another outcome.
 
@@ -53,6 +53,8 @@ faster machine, some timeouts may become another outcome.
   variables), semaphores, thread creation and join, and the producer-consumer queues and thread pools of
   `thread_wrappers.h`, built on them.
 - Races on global variables, on the heap, and on the stack of the main thread or of other threads (`MemoryTypes`).
+- Blocks freed by a thread and reallocated by another one (test79, test134): smemory frees the blocks of the
+  application at the next transition of their actor, so that the race detector applies the free before any reuse.
 - Accesses of various sizes and alignments (`WeirdSizesTests`), signals (`Signals`), and the tests that upstream
   labels FP: false positives of the hybrid detectors of the time, that a pure happens-before detector avoids.
 
@@ -94,8 +96,6 @@ faster machine, some timeouts may become another outcome.
   not see created (test141). A mapping at a fixed address keeps the accesses of the previous one
   (`MmapRegressionTest`). `GetAddrInfoTest` needs the network, `PthreadCreateFailureTest` expects `pthread_create` to
   fail, and SimGrid refuses to unlock a mutex owned by another thread (`UnlockingALockHeldByAnotherThread`).
-- **Not understood yet (2 tests).** test79 and test134 swap a `std::map` under a mutex, which seems correctly
-  synchronized: this may be a false positive of smemory.
 
 ### Work to do, by component
 
@@ -113,9 +113,12 @@ faster machine, some timeouts may become another outcome.
 - **smemory.**
   - The accesses inside the libc (11 tests): the string functions and `fwrite` or `puts` could record the accesses to
     their arguments, as SMPI does for the buffers of its communications.
-  - test79 and test134: check whether the race on `std::map::swap` is a false positive.
   - The annotations (7 tests): `ANNOTATE_BENIGN_RACE` and the ignored accesses could be supported, user-defined
     synchronization is harder.
+  - In replay mode, SimGrid displays the backtrace of each transition with code that may call the instrumented template
+    functions of the application (e.g. `std::char_traits<char>::copy`, to which the dynamic linker binds calls of the
+    libstdc++). These accesses are recorded as accesses of the actor, and may report spurious races (seen when
+    replaying an execution of test79): the observer should ignore the accesses done while sthread is disabled.
 - **The tests.**
   - Remove the tests of the original tool's configuration (`IgnoreTests`, `SuppressionTests`) and of its error paths
     (`GetAddrInfoTest`, `PthreadCreateFailureTest`, `UnlockingALockHeldByAnotherThread`).

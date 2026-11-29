@@ -1,0 +1,10 @@
+#!/usr/bin/env tesh
+
+$ ${clang:=clang} -g -fpass-plugin=${smemory_pass} reused-block.c ${libsthread} -o ${bindir:=.}/teshsuite/mc/reused-block/reused-block
+> Successfully instrumented 6 read operations and 5 writes operations
+
+! ignore .*LD_PRELOAD.*
+! ignore .*sthread is intercepting.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/reused-block/reused-block --log=xbt_cfg.thresh:critical
+> [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
+> [0.000000] [mc_dfs/INFO] DFS exploration ended. 26 unique states visited; 2 explored traces (2 transition replays, 27 states visited overall)
