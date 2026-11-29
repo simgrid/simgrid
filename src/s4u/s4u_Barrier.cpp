@@ -38,12 +38,17 @@ int Barrier::wait()
 
   if (MC_is_active() || MC_record_replay_is_active()) { // Split in 2 simcalls for transition persistency
     kernel::actor::BarrierObserver lock_observer{issuer, mc::Transition::Type::BARRIER_ASYNC_LOCK, pimpl_};
-    auto acquisition =
-        kernel::actor::simcall_answered([issuer, this] { return pimpl_->acquire_async(issuer); }, &lock_observer);
+    auto acquisition = kernel::actor::simcall_answered(
+        [issuer, &lock_observer, this] {
+          auto res = pimpl_->acquire_async(issuer);
+          lock_observer.set_result(pimpl_->was_last());
+          return res;
+        },
+        &lock_observer);
 
     kernel::actor::BarrierObserver wait_observer{issuer, mc::Transition::Type::BARRIER_WAIT, acquisition.get()};
-    return kernel::actor::simcall_blocking([issuer, acquisition] { acquisition->wait_for(issuer, -1); },
-                                           &wait_observer);
+    kernel::actor::simcall_blocking([issuer, acquisition] { acquisition->wait_for(issuer, -1); }, &wait_observer);
+    return lock_observer.get_result();
 
   } else { // Do it in one simcall only
     kernel::activity::BarrierAcquisitionImpl* acqui = nullptr; // unused here, but must be typed to pick the right ctor

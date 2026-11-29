@@ -43,7 +43,7 @@ performance tests, that no exhaustive exploration can complete: 206 tests remain
 
 ## Status
 
-On November 2026, 121 tests give the outcome that they announce: 51 races and 70 correct programs. The 85 others are
+On November 2026, 122 tests give the outcome that they announce: 51 races and 71 correct programs. The 84 others are
 listed in `deviations.txt`, with the outcome that they currently give. This was measured on a single core: on a
 faster machine, some timeouts may become another outcome.
 
@@ -94,9 +94,8 @@ faster machine, some timeouts may become another outcome.
   not see created (test141). A mapping at a fixed address keeps the accesses of the previous one
   (`MmapRegressionTest`). `GetAddrInfoTest` needs the network, `PthreadCreateFailureTest` expects `pthread_create` to
   fail, and SimGrid refuses to unlock a mutex owned by another thread (`UnlockingALockHeldByAnotherThread`).
-- **Not understood yet (3 tests).** test79 and test134 swap a `std::map` under a mutex, which seems correctly
-  synchronized: this may be a false positive of smemory. `CyclicBarrierTest` fails an assertion on the phases of a
-  reused barrier.
+- **Not understood yet (2 tests).** test79 and test134 swap a `std::map` under a mutex, which seems correctly
+  synchronized: this may be a false positive of smemory.
 
 ### Work to do, by component
 
@@ -104,7 +103,6 @@ faster machine, some timeouts may become another outcome.
   - The depth-first exploration recurses once per transition, so unbounded executions overflow the stack of
     `simgrid-mc` instead of reaching a timeout or a depth limit (6 tests).
   - The limit of 31 threads (2 tests).
-  - The failed assertion of `CyclicBarrierTest` on a reused barrier, which may be a bug of the barriers.
 - **sthread.**
   - Barriers initialized before `main` (4 tests): sthread could remember the barriers that the libc initialized for
     it, and create its own ones on their first use within the simulation.

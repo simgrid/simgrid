@@ -110,4 +110,3 @@ LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mu
 # Not understood yet
 test79 race Mutex-protected std::map::swap: possible false positive of smemory
 test134 race Mutex-protected std::map::swap: possible false positive of smemory
-NegativeTests.CyclicBarrierTest crash Assertion on the phases of a reused barrier

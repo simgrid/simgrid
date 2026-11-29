@@ -9,7 +9,7 @@ foreach(x free-race large-transition late-heap main-last-access read-then-write 
   set(${x}_ext c)
 endforeach()
 
-foreach(x random-bug mutex-handling plusplus free-race large-transition late-heap main-last-access read-then-write
+foreach(x barrier-last random-bug mutex-handling plusplus free-race large-transition late-heap main-last-access read-then-write
          replayed-race same-offset shared-stack struct-copy write-before-create)
 
   if(NOT DEFINED ${x}_directory)
@@ -54,6 +54,7 @@ ADD_TESH(mc-random-bug-replay                --setenv platfdir=${CMAKE_HOME_DIRE
 IF(SIMGRID_HAVE_MC)
   ADD_TESH(tesh-mc-mutex-handling-dpor         --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/mutex-handling --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/mutex-handling mutex-handling.tesh --cfg=model-check/reduction:dpor)
   ADD_TESH(tesh-mc-without-mutex-handling-dpor --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/mutex-handling --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/mutex-handling without-mutex-handling.tesh --cfg=model-check/reduction:dpor)
+  ADD_TESH(mc-barrier-last                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/barrier-last --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/barrier-last barrier-last.tesh)
   ADD_TESH(mc-random-bug                       --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/random-bug --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/random-bug random-bug.tesh)
 ENDIF()
 if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY)
