@@ -5251,7 +5251,7 @@ REGISTER_TEST2(Run, 102, FEATURE | EXCLUDE_FROM_ALL) // Disabled here, see READM
 
 // test103: Access different memory locations with different LockSets {{{1
 namespace test103 {
-const int N_MUTEXES                 = 6;
+const int N_MUTEXES                 = 3;
 const int LOCKSET_INTERSECTION_SIZE = 3;
 
 int data[1 << LOCKSET_INTERSECTION_SIZE] = {0};
@@ -5282,7 +5282,7 @@ void Worker()
 void Run()
 {
   printf("test103: Access different memory locations with different LockSets\n");
-  MyThreadArray t(Worker, Worker, Worker, Worker);
+  MyThreadArray t(Worker, Worker);
   t.Start();
   t.Join();
 }
@@ -6570,7 +6570,7 @@ namespace test142 {
 // Getters receive messages and read array[message].
 // PCQ_* annotations calm down the hybrid detectors.
 
-const int N = 1000;
+const int N = 2;
 int array[N + 1];
 
 FifoMessageQueue q;

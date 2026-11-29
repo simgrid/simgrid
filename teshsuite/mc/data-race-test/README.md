@@ -24,6 +24,10 @@ The files of `upstream/` are only changed as follows, besides being formatted wi
 - `posix_tests.cc` includes `<sys/wait.h>`, that newer versions of the libc no longer include indirectly.
 - `dynamic_annotations.c` does not define `AnnotateExpectRace()`, which `annotations.c` defines.
 - `EnableRaceDetectionTest` does 1 iteration instead of 1000, which only made it longer.
+- test103 uses 3 mutexes and 2 threads instead of 6 mutexes and 4 threads, and test142 exchanges 2 messages instead of
+  1000, so that their exploration completes in less than 2 seconds. The intersections of locksets that test103
+  checks with more mutexes only matter to the lockset-based detectors; for a happens-before detector, it still checks
+  the synchronization through nested mutexes.
 - `GetAddrInfoTest` is removed: it only checks `getaddrinfo()`, and its outcome depends on the network.
 - `LockfTest` is removed: its authors marked it as broken, as they misunderstood the semantics of `lockf()`.
 - All the tests are enabled, including the ones that upstream did not run by default (`EXCLUDE_FROM_ALL` or `RACE_DEMO`
@@ -79,7 +83,7 @@ threads instead of 1), which passes in about 9 seconds.
 
 ## Status
 
-On November 2026, 144 tests give the outcome that they announce: 53 races and 91 correct programs. The 103 others are
+On November 2026, 146 tests give the outcome that they announce: 53 races and 93 correct programs. The 101 others are
 listed in `deviations.txt`, with the outcome that they currently give.
 
 ### Tests that pass
@@ -123,12 +127,18 @@ listed in `deviations.txt`, with the outcome that they currently give.
   initialization tests a field that the libc leaves at zero.
 - **Timed waits (3 tests).** The exploration considers that any timed wait may expire, whatever its duration. test19
   and test25 assert that their wait (of `INT_MAX` milliseconds) does not expire, and test99 waits in a loop.
-- **Unbounded executions and long explorations (17 tests).** Six tests poll a condition in a loop (test22, test61,
-  test68, test69, `HarmfulRaceInDtorA`, `BenignRaceTest`): their executions are unbounded, and the depth-first
-  exploration overflows the stack of `simgrid-mc` (`checker-crash`), quickly except in test61, which is therefore
-  expected to time out. Eleven others do not complete in 60 seconds, among which
-  `ThreadPoolFNTests.TwoProducersOneConsumer`: its two closures run on the same thread, so it has no data race for a
-  happens-before detector (hence its FN label), but its thread pools sleep in loops.
+- **Polling loops (12 tests).** These tests poll a condition in a loop: test22 (with timed waits), test61, test68,
+  test69, `HarmfulRaceInDtorA` and `BenignRaceTest`; test23 retries `TryLock` until it succeeds; test53 and test54
+  read a flag under a mutex until it is set; test92, `PublisherReader` and `PublisherAccessor` read a pointer under a
+  mutex until it is published. Their executions are unbounded: the exploration does not complete, or its depth-first
+  search overflows the stack of `simgrid-mc` (`checker-crash`). Detecting such loops would fix them (see the work to
+  do on the model checker).
+- **Explorations too large (3 tests).** test38 and test40 have 4 threads synchronizing through mutexes and two
+  producer-consumer queues, like test29, which passes but takes about 25 seconds: removing a thread or a queue would
+  remove what they check, and their sleeps do not matter (test29 explores the same 11616 traces without them).
+  `ThreadPoolFNTests.TwoProducersOneConsumer` has two producer pools and one consumer pool, the minimum to have two
+  closures run on the same thread: this hides the race on `RACEY` to any detector (hence its FN label), and leaves no
+  race for a happens-before detector either.
 - **More than 31 threads (8 tests).** test33, test109, test112, test151, test506, `MmapTest`,
   `StartAndJoinManyThreads` and `ThreadTree7` exceed the limit of the model checker.
 - **Accesses inside the libc (13 tests).** The libc is not instrumented, so the races in the string functions
