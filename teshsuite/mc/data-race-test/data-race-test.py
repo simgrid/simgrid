@@ -11,7 +11,8 @@ Usage: data-race-test.py simgrid-mc libsthread data-race-test deviations.txt tes
 
 The outcome is one of: race (a data race is reported), no-race (the exploration completes without finding any),
 deadlock, crash (the program crashes or fails an assertion), checker-crash (simgrid-mc itself is killed by a signal),
-timeout, or other.
+no-transition (an actor runs for too long without reaching its next transition), timeout, unknown-test (the program
+does not know the test), or other.
 
 The expected outcome is given by the test itself: it is race if the test announces an expected race (printed by
 annotations.c when the test calls ANNOTATE_EXPECT_RACE), and no-race otherwise. deviations.txt overrides it for the
@@ -50,8 +51,10 @@ proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, t
 try:
     output = proc.communicate(timeout=TIMEOUT_EXPECTED if expected == "timeout" else TIMEOUT)[0]
     outcome = "checker-crash" if proc.returncode < 0 else "other"  # simgrid-mc itself was killed by a signal
-    for (pattern, result) in [("Found a data race", "race"), ("DEADLOCK DETECTED", "deadlock"),
-                              ("CRASH IN THE PROGRAM", "crash"), ("exploration ended", "no-race")]:
+    for (pattern, result) in [("Unknown test: ", "unknown-test"), ("Found a data race", "race"),
+                              ("DEADLOCK DETECTED", "deadlock"), ("CRASH IN THE PROGRAM", "crash"),
+                              ("DOES NOT REACH ITS NEXT TRANSITION", "no-transition"),
+                              ("exploration ended", "no-race")]:
         if pattern in output:
             outcome = result
             break

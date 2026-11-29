@@ -1218,57 +1218,6 @@ TEST(NegativeTests, epollTest)
 }
 #endif // OS_linux
 } // namespace NegativeTests_epoll
-namespace NegativeTests_LockfTest { // {{{1
-
-class ShmMutex {
-public:
-  ShmMutex() : fd_(-1) {}
-  void set_fd(int fd)
-  {
-    CHECK(fd_ == -1);
-    fd_ = fd;
-  }
-  void Lock() { LockOrUnlockInternal(true); }
-  void Unlock() { LockOrUnlockInternal(false); }
-
-private:
-  void LockOrUnlockInternal(bool lock)
-  {
-    CHECK(fd_ >= 0);
-    while (lockf(fd_, lock ? F_LOCK : F_ULOCK, 0) < 0) {
-      if (errno == EINTR) {
-        continue;
-      } else if (errno == ENOLCK) {
-        usleep(5000);
-        continue;
-      }
-      CHECK(0);
-    }
-  }
-
-  int fd_;
-} mu;
-
-int GLOB;
-
-void Worker()
-{
-  mu.Lock();
-  GLOB++;
-  mu.Unlock();
-}
-
-// This test is broken because lockf semantics were not understood correctly.
-// See http://code.google.com/p/chromium/issues/detail?id=45083
-TEST(NegativeTests, DISABLED_LockfTest)
-{
-  mu.set_fd(1 /* stdout */);
-  MyThreadArray mta(Worker, Worker);
-  mta.Start();
-  mta.Join();
-}
-
-} // namespace NegativeTests_LockfTest
 namespace PositiveTests_LockThenNoLock { // {{{1
 // Regression test for a bug fixed by r2312
 int GLOB;
@@ -1446,7 +1395,7 @@ void Worker2()
 // Disabled because fun_r:mktime and fun_r:__mktime_internal don't suppress
 // the reports below mktime
 // http://code.google.com/p/data-race-test/issues/detail?id=63
-TEST(NegativeTests, DISABLED_MktimeTest)
+TEST(NegativeTests, MktimeTest)
 {
   MyThreadArray t(Worker2, Worker2);
   t.Start();

@@ -1,5 +1,5 @@
 # The tests whose outcome under simgrid-mc differs from the one they announce, as "test_name outcome reason".
-# The outcome is race, no-race, deadlock, crash, checker-crash, timeout or other (see data-race-test.py).
+# The outcome is race, no-race, deadlock, crash, checker-crash, no-transition, timeout or other (see data-race-test.py).
 # README.md explains each category.
 
 # True races, that a happens-before detector misses on a single execution but that the exploration finds
@@ -10,6 +10,8 @@ test139 race True race (labeled FN)
 test148 race True race (labeled FN)
 PositiveTests.test122 race True race (labeled TP), although sthread does not intercept rwlocks
 NegativeTests.test75 race True race: only a sleep orders the second sem_trywait after the write
+test83 race Object published without synchronization
+test137 race True race (labeled TP)
 
 # Dynamic annotations, that only announce the expected races here
 test56 race ANNOTATE_BENIGN_RACE
@@ -28,6 +30,7 @@ IgnoreTests.DirectCallToFunR race Needs an ignore file
 IgnoreTests.IndirectCallToFunR race Needs an ignore file
 SuppressionTests.TemplateTypesSuppressionTest race Needs a suppression file
 SuppressionTests.VeryLongTypeArgumentTest race Needs a suppression file
+test128 race Needs a suppression file
 
 # Synchronization primitives that sthread does not intercept
 test27 race pthread_spin_lock
@@ -73,6 +76,12 @@ NegativeTests.PublisherAccessor timeout Too long to explore
 # More than 31 threads, the limit of the model checker
 test109 checker-crash More than 31 threads
 NegativeTests.MmapTest checker-crash More than 31 threads
+test33 checker-crash More than 31 threads
+test112 checker-crash More than 31 threads
+test151 checker-crash More than 31 threads
+test506 checker-crash More than 31 threads
+StressTests.StartAndJoinManyThreads checker-crash More than 31 threads
+StressTests.ThreadTree7 checker-crash More than 31 threads
 
 # Accesses done inside the libc, which is not instrumented
 PositiveTests.RaceInStrlen1 no-race Race inside strlen
@@ -86,6 +95,8 @@ PositiveTests.RaceInStrcmp no-race Race inside strcmp
 PositiveTests.RaceInStrncmp no-race Race inside strncmp
 PrintfTests.RaceOnFwriteArgument no-race Race inside fwrite
 PrintfTests.RaceOnPutsArgument no-race Race inside puts
+PrintfTests.RaceOnPrintfArgument no-race Race inside printf
+PrintfTests.RaceOnOutputArgument no-race Race inside sprintf
 
 # System calls and environment
 NegativeTests.MmapRegressionTest race mmap at a fixed address: the new mapping keeps the accesses of the old one
@@ -94,3 +105,33 @@ NegativeTests.FileIOSynchronization crash Synchronization through a file: the in
 NegativeTests.test141 crash sthread refuses to unlink a file that it did not see created
 NegativeTests.PthreadCreateFailureTest crash Expects pthread_create to fail, which sthread does not do
 LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mutex owned by another thread
+test55 crash Releases a mutex locked by another thread (synchronization with TryLock)
+test124 crash Destroys a locked mutex, which SimGrid refuses
+
+# Long executions (stress tests): the depth-first exploration overflows the stack of simgrid-mc
+test35 checker-crash Long execution
+test62 checker-crash Long execution
+test82 checker-crash Long execution
+test154 checker-crash Long execution
+test400 checker-crash Long execution
+test502 checker-crash Long execution
+test503 checker-crash Long execution
+test510 checker-crash Long execution
+StressTests.ManyLockSetsTest checker-crash Long execution
+StressTests.ManyLocksUnlocks checker-crash Long execution
+StressTests.ManyLocksUnlocks2 checker-crash Long execution
+
+# Atomics, that smemory does not support yet
+test80 crash Reference counting with atomics: the program crashes
+test81 crash Reference counting with atomics: the program crashes
+test401 race Reference counting with atomics
+
+# Tests of features of the original ThreadSanitizer: their race (or absence of race) is not announced as expected here
+test89 race Test of the debug information of the reports
+test100 race Test of the initialization bit
+test107 no-race Test of ANNOTATE_EXPECT_RACE itself
+
+# Not understood yet
+test73 crash Stress test: the program aborts
+StressTests.DifferentSizeAccessStressTest race Accesses of different sizes
+StressTests.FlushStateTest race Uses ANNOTATE_FLUSH_STATE

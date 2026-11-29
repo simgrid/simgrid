@@ -25,20 +25,28 @@ The files of `upstream/` are only changed as follows, besides being formatted wi
 - `dynamic_annotations.c` does not define `AnnotateExpectRace()`, which `annotations.c` defines.
 - `EnableRaceDetectionTest` does 1 iteration instead of 1000, which only made it longer.
 - `GetAddrInfoTest` is removed: it only checks `getaddrinfo()`, and its outcome depends on the network.
+- `LockfTest` is removed: its authors marked it as broken, as they misunderstood the semantics of `lockf()`.
+- All the tests are enabled, including the ones that upstream did not run by default (`EXCLUDE_FROM_ALL` or `RACE_DEMO`
+  flags, `DISABLED_` prefix): the stress and performance tests, the demonstrations of false positives of the original
+  detectors, the tests of its features and the tests that its authors disabled. A test that does not pass here is our
+  problem, whatever its upstream status. The only `DISABLED_` and `EXCLUDE_FROM_ALL` markers left are the ones of the
+  tests disabled here (see below), marked by a comment, and two variants of `PerThreadTest` and `SimpleDeathTest`
+  that are only compiled on Windows.
 
 ## Running the tests
 
 Configure SimGrid with `-Denable_testsuite_DRT=ON`, which needs sthread and smemory, then run
 `ctest -R drt-`. Each test is a separate ctest case, named after the test: `drt-test01` for the tests registered with
-`REGISTER_TEST`, and `drt-PositiveTests.LockThenNoLock` for the ones written with googletest's `TEST`. The tests that
-upstream does not run by default (`EXCLUDE_FROM_ALL`, `RACE_DEMO`, `DISABLED_`) are left out, as well as the stress and
-performance tests, that no exhaustive exploration can complete, and the tests disabled here (see below): 194 tests
-remain.
+`REGISTER_TEST`, and `drt-PositiveTests.LockThenNoLock` for the ones written with googletest's `TEST`. All the tests are
+run, except the ones disabled here (see below): 247 tests.
 
 ### Disabled tests
 
-These tests make the program run forever without any transition, so `simgrid-mc` waits for it forever. They are
-marked `DISABLED_` or `EXCLUDE_FROM_ALL` in `upstream/` until sthread intercepts the functions that they rely on:
+The tests disabled here are marked `DISABLED_` or `EXCLUDE_FROM_ALL` in `upstream/`, with a comment.
+
+Some tests make the program run forever without any transition: `simgrid-mc` stops them after
+`model-check/transition-timeout` (10 seconds by default). They are disabled until sthread intercepts the functions
+that they rely on:
 
 - The tests using `StealthNotification` to order their threads: test51, test52, test94, test102, test143,
   `FalseNegativeOfFastModeTest`, `RaceDetectedAfterJoin`, `LockThenNoLock`, `test146` and `MutexNotPhbTest`. This
@@ -50,6 +58,13 @@ marked `DISABLED_` or `EXCLUDE_FROM_ALL` in `upstream/` until sthread intercepts
   `read()`, and with it all the threads of sthread, which share a single system thread. sthread should intercept the
   operations on sockets and pipes (`socket`, `socketpair`, `pipe`, `read`, `write`, `recv`, `send`, `accept`,
   `connect`, `poll`, `select`, `epoll_wait`) as simcalls that block the actor until its peer acts.
+- test58, whose two threads synchronize by spinning on two flags, without any synchronization primitive. Handling it
+  needs to detect such spin loops (see the work to do on the model checker).
+
+Some stress and performance tests do not complete in 20 seconds, as their exploration is too large: test72, test509,
+test512, test513, and `ManySmallObjectsTwoThreadsTest`. `ManyAccessesNoRace2Test`, `ManyAccessesNoRace4Test`,
+`ManyAccessesNoRace8Test` and `ManyAccessesNoRace16Test` are only larger variants of `ManyAccessesNoRace1Test` (2 to 16
+threads instead of 1), which passes in about 9 seconds.
 
 - `main.cpp` runs the test given on the command line, and `testing_mock.h` replaces the part of googletest that the
   tests use.
@@ -64,7 +79,7 @@ marked `DISABLED_` or `EXCLUDE_FROM_ALL` in `upstream/` until sthread intercepts
 
 ## Status
 
-On November 2026, 124 tests give the outcome that they announce: 51 races and 73 correct programs. The 70 others are
+On November 2026, 144 tests give the outcome that they announce: 53 races and 91 correct programs. The 103 others are
 listed in `deviations.txt`, with the outcome that they currently give.
 
 ### Tests that pass
@@ -77,12 +92,15 @@ listed in `deviations.txt`, with the outcome that they currently give.
   application at the next transition of their actor, so that the race detector applies the free before any reuse.
 - Accesses of various sizes and alignments (`WeirdSizesTests`), signals (`Signals`), and the tests that upstream
   labels FP: false positives of the hybrid detectors of the time, that a pure happens-before detector avoids.
+- Some stress and performance tests that upstream did not run by default, like `ManyAccessesNoRace1Test`, test504,
+  test505, test507, test508 and test511, and tests of `std::string` (`EmptyRepTest`, `StdStringDtorVsAssign`,
+  test116).
 
 ### Tests that fail
 
-- **True races found by the exhaustive exploration (7 tests).** test46, test47, test65, test139, test148 and
-  `PositiveTests.test122` are labeled as true races, but only announced to the detectors that could find them on a
-  single execution. `NegativeTests.test75` is labeled as
+- **True races found by the exhaustive exploration (9 tests).** test46, test47, test65, test137, test139, test148
+  and `PositiveTests.test122` are labeled as true races, but only announced to the detectors that could find them on
+  a single execution. test83 publishes an object without synchronization. `NegativeTests.test75` is labeled as
   correct, but only a sleep orders its `sem_trywait` after the write. Reporting these races is right: these tests
   could be fixed upstream-style, by announcing their race.
 - **Dynamic annotations (7 tests).** The model checker ignores the annotations describing benign races, ignored
@@ -92,8 +110,8 @@ listed in `deviations.txt`, with the outcome that they currently give.
   flag hidden from the detector by annotations, to order the threads without any synchronization. In
   `FlushVsJoin`, the model checker reports the race on that flag. The other tests using this class are disabled (see
   above).
-- **Tool configuration (4 tests).** `IgnoreTests` and `SuppressionTests` need the ignore and suppression files of the
-  original ThreadSanitizer: they are candidates for removal.
+- **Tool configuration (5 tests).** `IgnoreTests`, `SuppressionTests` and test128 need the ignore and suppression files
+  of the original ThreadSanitizer: they are candidates for removal.
 - **Primitives that sthread does not intercept (8 tests).** Spin locks (test27, test153), `pthread_once` (test108,
   `PthreadOnceTest`), and the thread-safe initialization of static variables (test114; in test117, libstdc++ even
   sees a recursive initialization). All the threads of sthread run on a single system thread, so they also share
@@ -111,21 +129,35 @@ listed in `deviations.txt`, with the outcome that they currently give.
   expected to time out. Eleven others do not complete in 60 seconds, among which
   `ThreadPoolFNTests.TwoProducersOneConsumer`: its two closures run on the same thread, so it has no data race for a
   happens-before detector (hence its FN label), but its thread pools sleep in loops.
-- **More than 31 threads (2 tests).** test109 and `MmapTest` exceed the limit of the model checker.
-- **Accesses inside the libc (11 tests).** The libc is not instrumented, so the races in the string functions
-  (`RaceInStrlen1` and the 8 following tests) and on the arguments of `fwrite` and `puts` (`PrintfTests`) are missed.
+- **More than 31 threads (8 tests).** test33, test109, test112, test151, test506, `MmapTest`,
+  `StartAndJoinManyThreads` and `ThreadTree7` exceed the limit of the model checker.
+- **Accesses inside the libc (13 tests).** The libc is not instrumented, so the races in the string functions
+  (`RaceInStrlen1` and the 8 following tests) and on the arguments of `fwrite`, `puts`, `printf` and `sprintf`
+  (`PrintfTests`) are missed.
 - **System calls and environment (6 tests).** Synchronization through `epoll` or files is not modeled (`epollTest`,
   `FileIOSynchronization`), and sthread refuses to `unlink` a file that it did not see created (test141). A mapping at a
   fixed address keeps the accesses of the previous one (`MmapRegressionTest`). `PthreadCreateFailureTest` expects
-  `pthread_create` to fail, and SimGrid refuses to unlock a mutex owned by another thread
-  (`UnlockingALockHeldByAnotherThread`).
+  `pthread_create` to fail. SimGrid refuses to unlock a mutex owned by another thread
+  (`UnlockingALockHeldByAnotherThread`, and test55, which synchronizes with `TryLock`), and to destroy a locked mutex
+  (test124).
+- **Long executions (11 tests).** Stress tests (test35, test62, test82, test154, test400, test502, test503, test510,
+  `ManyLockSetsTest`, `ManyLocksUnlocks` and `ManyLocksUnlocks2`) do so many operations that the depth-first
+  exploration overflows the stack of `simgrid-mc`.
+- **Atomics (3 tests).** smemory does not support atomic operations yet: test80 and test81, which count references
+  with atomics, crash, and test401 reports a race.
+- **Tests of features of the original detector (3 tests).** test89 (debug information of the reports), test100
+  (initialization bit) and test107 (`ANNOTATE_EXPECT_RACE` itself) do not announce the outcome that they have here.
+- **Not understood yet (3 tests).** test73 (a stress test whose program aborts), `DifferentSizeAccessStressTest` and
+  `FlushStateTest`, which report a race.
 
 ### Work to do, by component
 
 - **Model checker.**
-  - The depth-first exploration recurses once per transition, so unbounded executions overflow the stack of
-    `simgrid-mc` instead of reaching a timeout or a depth limit (6 tests).
-  - The limit of 31 threads (2 tests).
+  - The depth-first exploration recurses once per transition, so unbounded or long executions overflow the stack of
+    `simgrid-mc` instead of reaching a timeout or a depth limit (17 tests).
+  - The limit of 31 threads (8 tests).
+  - The detection of spin loops, which make the program run forever with or without transitions (test58, and the
+    tests using `StealthNotification` once sthread intercepts `sched_yield()`).
 - **sthread.**
   - Barriers initialized before `main` (4 tests): sthread could remember the barriers that the libc initialized for
     it, and create its own ones on their first use within the simulation.
@@ -135,6 +167,7 @@ listed in `deviations.txt`, with the outcome that they currently give.
   - The synchronization through files (2 tests), and `unlink` of a file not created through sthread. The
     interceptions needed by the disabled tests are listed above.
 - **smemory.**
+  - The atomic operations (3 tests).
   - The accesses inside the libc (11 tests): the string functions and `fwrite` or `puts` could record the accesses to
     their arguments, as SMPI does for the buffers of its communications.
   - The annotations (7 tests): `ANNOTATE_BENIGN_RACE` and the ignored accesses could be supported, user-defined
