@@ -313,10 +313,14 @@ public:
 
         Dwarf_Addr addr        = (Dwarf_Addr)((long)buffer[i] - 1);
         const DwelfResolved& r = dwelf_resolve_addr(addr);
+        if (r.func == "__mcsimgrid_write()" || r.func == "__mcsimgrid_read()" ||
+            r.func.starts_with("create_memory_access(")) { // Called by the above, maybe as a tail call
+          // A memory access of the application: show the code doing it, even if it is called from within sthread
+          begin = i + 1;
+          break;
+        }
         if (r.func == "simgrid::xbt::Backtrace::Backtrace(bool)" || r.func == "xbt_backtrace_display_current()" ||
-            r.func == "__mcsimgrid_write()" || r.func == "__mcsimgrid_read()" ||
-            // TODO: starts_with in C++20 instead of rfind
-            r.func.rfind("sthread_", 0) != std::string::npos)
+            r.func.starts_with("sthread_"))
           begin = i + 1;
       }
       for (unsigned i = nptrs - 1; i > 0; i--) {

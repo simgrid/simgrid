@@ -10,6 +10,7 @@
 #include "xbt/backtrace.hpp"
 #include "xbt/base.h"
 #include <cstdint>
+#include <span>
 #include <vector>
 #include <xbt/config.hpp>
 
@@ -46,7 +47,11 @@ extern XBT_PUBLIC simgrid::config::Flag<int> _sg_mc_cached_states_interval;
 extern XBT_PUBLIC simgrid::config::Flag<bool> _sg_mc_nofork;
 extern XBT_PUBLIC simgrid::config::Flag<bool> _sg_mc_search_critical_transition;
 extern XBT_PUBLIC simgrid::config::Flag<int> _sg_mc_soft_timeout;
-extern XBT_PUBLIC std::vector<uintptr_t>& get_mc_watch_addresses();
+/** The addresses watched with model-check/watch, or with the environment variable MC_ENV_WATCH. They are kept in a
+ *  fixed array and the variable is parsed without allocating memory, so that watching an address does not change the
+ *  addresses of the application. */
+XBT_PUBLIC std::span<const uintptr_t> get_mc_watch_addresses();
+XBT_PUBLIC void add_mc_watch_address(uintptr_t address);
 
 /** An access to a watched address, recorded during the replay to show where it was done if it races */
 struct WatchedAccess {

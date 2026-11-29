@@ -4,11 +4,14 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include "src/mc/mc_config.hpp"
+#include "src/mc/mc_environ.h"
 #include "src/mc/mc_replay.hpp"
 #include "src/simgrid/sg_config.hpp"
 #include "xbt/asserts.h"
 #include "xbt/config.hpp"
+#include <array>
 #include <boost/algorithm/string.hpp>
+#include <cstdlib>
 #include <exception>
 #include <fstream>
 #include <simgrid/modelchecker.h>
@@ -86,10 +89,31 @@ simgrid::mc::ReductionMode simgrid::mc::get_model_checking_reduction()
   return cfg_mc_reduction_value;
 }
 
-std::vector<uintptr_t>& get_mc_watch_addresses()
+static std::array<uintptr_t, 16> watched_addresses;
+static size_t watched_count = 0;
+
+void add_mc_watch_address(uintptr_t address)
 {
-  static std::vector<uintptr_t> addresses;
-  return addresses;
+  xbt_assert(watched_count < watched_addresses.size(), "Cannot watch more than %zu addresses",
+             watched_addresses.size());
+  watched_addresses[watched_count++] = address;
+}
+
+std::span<const uintptr_t> get_mc_watch_addresses()
+{
+  static bool environment_parsed = false;
+  if (not environment_parsed) {
+    environment_parsed = true;
+    const char* value  = getenv(MC_ENV_WATCH); // Comma-separated hexadecimal addresses
+    while (value != nullptr && *value != '\0') {
+      char* end;
+      add_mc_watch_address(std::strtoul(value, &end, 16));
+      xbt_assert(end != value && (*end == ',' || *end == '\0'), "Invalid value of %s: %s", MC_ENV_WATCH,
+                 getenv(MC_ENV_WATCH));
+      value = *end == ',' ? end + 1 : end;
+    }
+  }
+  return {watched_addresses.data(), watched_count};
 }
 
 std::vector<WatchedAccess>& get_mc_watched_accesses()
@@ -121,7 +145,7 @@ static simgrid::config::Flag<std::string> _cfg_mc_watch{
         boost::algorithm::split(result, value, boost::is_any_of(","));
         for (const auto& s : result) {
           auto addr = std::stoul(s, 0, 16);
-          get_mc_watch_addresses().push_back(addr);
+          add_mc_watch_address(addr);
         }
       } catch (const std::exception& e) {
         throw std::string("Invalid value for model-check/watch: ") + e.what();

@@ -74,18 +74,18 @@ XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<
   /* Setup the tokenizer that parses the cfg:model-check/setenv parameter */
   using Tokenizer = boost::tokenizer<boost::char_separator<char>>;
   boost::char_separator<char> semicol_sep(";");
-  boost::char_separator<char> equal_sep("=");
   Tokenizer token_vars(_sg_mc_setenv.get(), semicol_sep); /* Iterate over all FOO=foo parts */
   for (const auto& token : token_vars) {
-    std::vector<std::string> kv;
-    Tokenizer token_kv(token, equal_sep);
-    for (const auto& t : token_kv) /* Iterate over 'FOO' and then 'foo' in that 'FOO=foo' */
-      kv.push_back(t);
-    xbt_assert(kv.size() == 2, "Parse error on 'model-check/setenv' value %s. Does it contain an equal sign?",
-               token.c_str());
-    XBT_VERB("setenv '%s'='%s'", kv[0].c_str(), kv[1].c_str());
-    setenv(kv[0].c_str(), kv[1].c_str(), 1);
+    size_t equal = token.find('='); // The value may contain other equal signs (e.g. STHREAD_ARGS=--cfg=a:b)
+    xbt_assert(equal != std::string::npos && equal > 0,
+               "Parse error on 'model-check/setenv' value %s. Does it contain an equal sign?", token.c_str());
+    XBT_VERB("setenv '%s'='%s'", token.substr(0, equal).c_str(), token.substr(equal + 1).c_str());
+    setenv(token.substr(0, equal).c_str(), token.substr(equal + 1).c_str(), 1);
   }
+
+  // The application watches the same addresses as the checker
+  if (auto watch = simgrid::config::get_value<std::string>("model-check/watch"); not watch.empty())
+    setenv(MC_ENV_WATCH, watch.c_str(), 1);
 
   /* Resets the signals that may have been intercepted within McSimGrid. MacOSX does not reset it upon fork()? */
   std::signal(SIGINT, SIG_DFL);

@@ -11,17 +11,22 @@
 #include "src/mc/explo/odpor/RaceDetector.hpp"
 #include "src/mc/mc_base.hpp"
 #include "src/mc/mc_config.hpp"
+#include "src/mc/mc_environ.h"
 #include "src/mc/mc_exit.hpp"
 #include "src/mc/mc_replay.hpp"
 #include "src/mc/transition/Transition.hpp"
 #include "xbt/asserts.h"
+#include "xbt/string.hpp"
 
+#include <cerrno>
 #include <cstring>
 #include <fstream>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unistd.h>
+#include <vector>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_record, mc, "Logging specific to MC record/replay facility");
 
@@ -119,9 +124,26 @@ void RecordTrace::replay() const
       log_access(lines[1], e.first_mem_op_, e.first_mem_type_);
       log_access(lines[2], e.second_mem_op_, e.second_mem_type_);
       XBT_INFO("%s", lines[3].c_str());
-      if (not xbt_log_no_loc && get_mc_watch_addresses().empty())
-        XBT_INFO("To see the source line of each access, add --cfg=model-check/watch:%p to this command",
-                 reinterpret_cast<void*>(e.location_));
+      if (not xbt_log_no_loc && get_mc_watch_addresses().empty()) {
+        // Rerun this replay once, watching the racing address to show where each access was done. The address is
+        // only known now: the replay does not have the same memory layout as the exploration that found the race. It
+        // goes through the environment, which does not change the memory layout, unlike a command-line option.
+        auto watch = xbt::string_printf("%p", reinterpret_cast<void*>(e.location_));
+        XBT_INFO("Replaying again, watching %s to see the source line of each access", watch.c_str());
+        setenv(MC_ENV_WATCH, watch.c_str(), 1);
+        std::vector<std::string> args;
+        std::ifstream cmdline("/proc/self/cmdline");
+        for (std::string arg; std::getline(cmdline, arg, '\0');)
+          args.push_back(arg);
+        std::vector<char*> argv;
+        for (auto& arg : args)
+          argv.push_back(arg.data());
+        argv.push_back(nullptr);
+        execv("/proc/self/exe", argv.data());
+        XBT_WARN("Could not replay again (%s): add --cfg=model-check/watch:%s to this command to see the source line "
+                 "of each access",
+                 strerror(errno), watch.c_str());
+      }
 
       abort();
     }

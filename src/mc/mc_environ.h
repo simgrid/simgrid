@@ -16,6 +16,9 @@
  */
 #define MC_ENV_SOCKET_FD "SIMGRID_MC_SOCKET_FD"
 
+/** Environment variable passing the value of model-check/watch to the application */
+#define MC_ENV_WATCH "SIMGRID_MC_WATCH"
+
 /** Environment variable used to request additional system statistics.
  */
 #define MC_ENV_SYSTEM_STATISTICS "SIMGRID_MC_SYSTEM_STATISTICS"

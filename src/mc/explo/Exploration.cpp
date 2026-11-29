@@ -327,7 +327,8 @@ void Exploration::log_data_race(const McDataRace& e, const RecordTrace& trace)
   }
 
   // The command replaying this execution: the variables of sthread, then the command line of simgrid-mc with the replay
-  // options first (some options are only accepted once the replay is set), instead of those it may already have
+  // option first (some options are only accepted once the replay is set), instead of the replay and watch options that
+  // it may already have. The replay watches the racing address itself, as its memory layout differs from this one.
   const std::string replay = "--cfg=model-check/replay:";
   const std::string watch  = "--cfg=model-check/watch:";
   auto quote               = [](std::string_view word) {
@@ -346,8 +347,7 @@ void Exploration::log_data_race(const McDataRace& e, const RecordTrace& trace)
       size_t equal = var.find('=');
       command += std::string(var.substr(0, equal + 1)) + quote(var.substr(equal + 1)) + " ";
     }
-  command += quote(command_line_.empty() ? "simgrid-mc" : command_line_[0]) + " " + quote(replay + trace.to_string()) +
-             " " + watch + xbt::string_printf("%p", reinterpret_cast<void*>(e.location_));
+  command += quote(command_line_.empty() ? "simgrid-mc" : command_line_[0]) + " " + quote(replay + trace.to_string());
   for (size_t i = 1; i < command_line_.size(); i++)
     if (not command_line_[i].starts_with(replay) && not command_line_[i].starts_with(watch))
       command += " " + quote(command_line_[i]);
