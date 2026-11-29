@@ -24,9 +24,12 @@ XBT_LOG_EXTERNAL_DEFAULT_CATEGORY(smemory);
 // Whether we are inside the observer, which must not observe itself (it may allocate memory, for instance)
 static bool in_observer = false;
 
+// Only the accesses of the application are observed. SimGrid runs with sthread disabled, also when the application
+// calls it, and it may still run instrumented code: the dynamic linker binds its calls to the template functions
+// instantiated by the application (e.g. std::char_traits<char>::copy) to the instrumented instances of the application.
 static void create_memory_access(MemOpType type, uintptr_t where, uint64_t size)
 {
-  if (in_observer)
+  if (in_observer || not sthread_is_enabled())
     return;
   in_observer = true;
 

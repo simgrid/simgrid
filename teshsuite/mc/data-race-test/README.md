@@ -172,10 +172,6 @@ listed in `deviations.txt`, with the outcome that they currently give.
     their arguments, as SMPI does for the buffers of its communications.
   - The annotations (7 tests): `ANNOTATE_BENIGN_RACE` and the ignored accesses could be supported, user-defined
     synchronization is harder.
-  - In replay mode, SimGrid displays the backtrace of each transition with code that may call the instrumented template
-    functions of the application (e.g. `std::char_traits<char>::copy`, to which the dynamic linker binds calls of the
-    libstdc++). These accesses are recorded as accesses of the actor, and may report spurious races (seen when
-    replaying an execution of test79): the observer should ignore the accesses done while sthread is disabled.
 - **The tests.**
   - Remove the tests of the original tool's configuration (`IgnoreTests`, `SuppressionTests`) and of its error paths
     (`PthreadCreateFailureTest`, `UnlockingALockHeldByAnotherThread`).

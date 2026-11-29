@@ -4,14 +4,15 @@
 set(plusplus_directory smemory)
 set(plusplus_ext c)
 foreach(x free-race large-transition late-heap main-last-access read-then-write replayed-race reused-block same-offset
-         shared-stack struct-copy write-before-create)
+         shared-stack simgrid-templates struct-copy write-before-create)
   set(${x}_directory smemory)
   set(${x}_ext c)
 endforeach()
+set(simgrid-templates_ext cpp)
 
 foreach(x barrier-last random-bug mutex-handling transition-timeout plusplus free-race large-transition late-heap
-         main-last-access read-then-write replayed-race reused-block same-offset shared-stack struct-copy
-         write-before-create)
+         main-last-access read-then-write replayed-race reused-block same-offset shared-stack simgrid-templates
+         struct-copy write-before-create)
 
   if(NOT DEFINED ${x}_directory)
     set(${x}_directory ${x})
@@ -61,8 +62,8 @@ IF(SIMGRID_HAVE_MC)
 ENDIF()
 if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY)
   foreach(x plusplus free-race large-transition late-heap main-last-access read-then-write replayed-race reused-block
-            same-offset shared-stack struct-copy write-before-create)
-    ADD_TESH(mc-mem-${x} --setenv bindir=${CMAKE_BINARY_DIR} --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv "clang=${CMAKE_C_COMPILER}" --setenv "smemory_pass=$<TARGET_FILE:smemory_pass>" --setenv "libsthread=$<TARGET_FILE:sthread>" --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/smemory ${x}.tesh)
+            same-offset shared-stack simgrid-templates struct-copy write-before-create)
+    ADD_TESH(mc-mem-${x} --setenv bindir=${CMAKE_BINARY_DIR} --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv "clang=${CMAKE_C_COMPILER}" --setenv "clangxx=${CMAKE_CXX_COMPILER}" --setenv "smemory_pass=$<TARGET_FILE:smemory_pass>" --setenv "libsthread=$<TARGET_FILE:sthread>" --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/smemory ${x}.tesh)
   endforeach()
   add_dependencies(tests-mc smemory_pass)
 ENDIF()

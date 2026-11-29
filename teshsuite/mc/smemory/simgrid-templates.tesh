@@ -1,0 +1,11 @@
+#!/usr/bin/env tesh
+
+# The number of instrumented accesses depends on the headers of the libstdc++. The rpath is needed in replay mode, which
+# does not apply model-check/setenv.
+! output ignore
+$ ${clangxx:=clang++} -std=c++20 -g -O0 -fpass-plugin=${smemory_pass} simgrid-templates.cpp ${libsthread} -Wl,-rpath,${libdir} -o ${bindir:=.}/teshsuite/mc/simgrid-templates/simgrid-templates
+
+# Replay an execution without --log=no_loc, so that the backtrace of each transition is shown: it must not report any
+# race (the output, with these backtraces, depends on the machine)
+! output ignore
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --cfg=model-check/setenv:LD_PRELOAD=${libsthread} --cfg=model-check/replay:'1;1;2;2;2;2;1;3;3;3;3;1;1' -- ${bindir:=.}/teshsuite/mc/simgrid-templates/simgrid-templates
