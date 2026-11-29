@@ -207,7 +207,8 @@ void DFSExplorer::explore(odpor::Execution& S, stack_t& state_stack)
     if (_sg_mc_eta_steps != 0 and explored_traces_ % abs(_sg_mc_eta_steps) == 0)
       XBT_INFO("Explored a total of %.5e/%.5e states. Hence %3.2f completion rate",
                (double)State::get_expanded_states(), state_stack.front()->get_expected_total_children(),
-               100 * (double)State::get_expanded_states() / state_stack.front()->get_expected_total_children());
+               std::min(99.99, 100.0 * (double)State::get_expanded_states() /
+                                   state_stack.front()->get_expected_total_children()));
 
     report_correct_execution(s);
     if (_sg_mc_debug_optimality)

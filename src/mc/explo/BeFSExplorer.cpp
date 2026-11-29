@@ -164,7 +164,9 @@ void BeFSExplorer::run()
                  "traces/second). Hence %3.2f%% completion rate. Completion in %.2f hours.",
                  explored_traces_, now, (double)State::get_expanded_states(),
                  initial_state->get_expected_total_children(), states_per_sec, ((double)explored_traces_) / now,
-                 100 * (double)State::get_expanded_states() / initial_state->get_expected_total_children(), ETA);
+                 std::min(99.99, 100.0 * static_cast<double>(State::get_expanded_states()) /
+                                     initial_state->get_expected_total_children()),
+                 ETA);
       }
 
       this->backtrack();
