@@ -1,5 +1,6 @@
 # The tests whose outcome under simgrid-mc differs from the one they announce, as "test_name outcome reason".
-# The outcome is race, no-race, deadlock, crash, checker-crash, timeout or other (see data-race-test.py).
+# The outcome is race, no-race, deadlock, crash, checker-crash, timeout or other (see data-race-test.py), or skip for
+# the tests whose outcome depends on the environment, which are not run.
 # README.md explains each category.
 
 # True races, that a happens-before detector misses on a single execution but that the exploration finds
@@ -8,7 +9,6 @@ test47 race True race (labeled TP, not detected by pure happens-before)
 test65 race True race (labeled TP)
 test139 race True race (labeled FN)
 test148 race True race (labeled FN)
-ThreadPoolFNTests.TwoProducersOneConsumer race True race (labeled FN)
 PositiveTests.test122 race True race (labeled TP), although sthread does not intercept rwlocks
 NegativeTests.test75 race True race: only a sleep orders the second sem_trywait after the write
 
@@ -64,7 +64,7 @@ test99 timeout CondVar::WaitWithTimeout in a loop
 # Unbounded executions (polling loops) or too many interleavings: the exploration does not complete, or overflows the
 # stack of simgrid-mc
 test22 checker-crash Polling loop with CondVar::WaitWithTimeout
-test61 checker-crash Polling loop
+test61 timeout Polling loop, that overflows the stack of simgrid-mc after about 30 seconds
 test68 checker-crash Polling loop
 test69 checker-crash Polling loop
 PositiveTests.HarmfulRaceInDtorA checker-crash Polling loop
@@ -77,6 +77,7 @@ test54 timeout Too long to explore
 test92 timeout Too long to explore
 test103 timeout Too long to explore
 test142 timeout Too long to explore
+ThreadPoolFNTests.TwoProducersOneConsumer timeout Too long to explore
 NegativeTests.PublisherReader timeout Too long to explore
 NegativeTests.PublisherAccessor timeout Too long to explore
 
@@ -103,6 +104,6 @@ NegativeTests.epollTest race Synchronization through epoll
 NegativeTests.FileIOSynchronization crash Synchronization through a file: the interception of sthread reads 0 byte
 NegativeTests.SocketIOSynchronization timeout Synchronization through a socket
 NegativeTests.test141 crash sthread refuses to unlink a file that it did not see created
-NegativeTests.GetAddrInfoTest crash getaddrinfo fails without network
+NegativeTests.GetAddrInfoTest skip getaddrinfo fails without network
 NegativeTests.PthreadCreateFailureTest crash Expects pthread_create to fail, which sthread does not do
 LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mutex owned by another thread

@@ -22,6 +22,7 @@ The files of `upstream/` are only changed as follows, besides being formatted wi
 - `dynamic_annotations.c` does not include `valgrind.h`: it then detects Valgrind through the `RUNNING_ON_VALGRIND`
   environment variable.
 - `posix_tests.cc` includes `<sys/wait.h>`, that newer versions of the libc no longer include indirectly.
+- `EnableRaceDetectionTest` does 1 iteration instead of 1000, which only made it longer.
 
 ## Running the tests
 
@@ -29,7 +30,8 @@ Configure SimGrid with `-Denable_testsuite_DRT=ON`, which needs sthread and smem
 `ctest -R drt-`. Each test is a separate ctest case, named after the test: `drt-test01` for the tests registered with
 `REGISTER_TEST`, and `drt-PositiveTests.LockThenNoLock` for the ones written with googletest's `TEST`. The tests that
 upstream does not run by default (`EXCLUDE_FROM_ALL`, `RACE_DEMO`, `DISABLED_`) are left out, as well as the stress and
-performance tests, that no exhaustive exploration can complete: 206 tests remain.
+performance tests, that no exhaustive exploration can complete, and the tests that `deviations.txt` skips because
+their outcome depends on the environment: 205 tests remain.
 
 - `main.cpp` runs the test given on the command line, and `testing_mock.h` replaces the part of googletest that the
   tests use.
@@ -39,13 +41,13 @@ performance tests, that no exhaustive exploration can complete: 206 tests remain
 - `data-race-test.py` runs a test under `simgrid-mc` (ODPOR reduction, at most 60 seconds), and checks its outcome:
   a race is expected if the test announces one. `deviations.txt` lists the tests whose outcome differs, with the
   reason. The outcome is one of `race`, `no-race`, `deadlock`, `crash` (of the program), `checker-crash` (of
-  `simgrid-mc`), `timeout` or `other`.
+  `simgrid-mc`), `timeout` or `other`. The tests expected to time out only run for half a second, which checks that
+  nothing happens meanwhile (a crash or a race) without spending a minute on each.
 
 ## Status
 
-On November 2026, 124 tests give the outcome that they announce: 51 races and 73 correct programs. The 82 others are
-listed in `deviations.txt`, with the outcome that they currently give. This was measured on a single core: on a
-faster machine, some timeouts may become another outcome.
+On November 2026, 124 tests give the outcome that they announce: 51 races and 73 correct programs. The 81 others are
+listed in `deviations.txt`, with the outcome that they currently give.
 
 ### Tests that pass
 
@@ -60,9 +62,9 @@ faster machine, some timeouts may become another outcome.
 
 ### Tests that fail
 
-- **True races found by the exhaustive exploration (8 tests).** test46, test47, test65, test139, test148,
-  `ThreadPoolFNTests.TwoProducersOneConsumer` and `PositiveTests.test122` are labeled as true races, but only
-  announced to the detectors that could find them on a single execution. `NegativeTests.test75` is labeled as
+- **True races found by the exhaustive exploration (7 tests).** test46, test47, test65, test139, test148 and
+  `PositiveTests.test122` are labeled as true races, but only announced to the detectors that could find them on a
+  single execution. `NegativeTests.test75` is labeled as
   correct, but only a sleep orders its `sem_trywait` after the write. Reporting these races is right: these tests
   could be fixed upstream-style, by announcing their race.
 - **Dynamic annotations (7 tests).** The model checker ignores the annotations describing benign races, ignored
@@ -85,17 +87,21 @@ faster machine, some timeouts may become another outcome.
   initialization tests a field that the libc leaves at zero.
 - **Timed waits (3 tests).** The exploration considers that any timed wait may expire, whatever its duration. test19
   and test25 assert that their wait (of `INT_MAX` milliseconds) does not expire, and test99 waits in a loop.
-- **Unbounded executions and long explorations (16 tests).** Six tests poll a condition in a loop (test22, test61,
+- **Unbounded executions and long explorations (17 tests).** Six tests poll a condition in a loop (test22, test61,
   test68, test69, `HarmfulRaceInDtorA`, `BenignRaceTest`): their executions are unbounded, and the depth-first
-  exploration overflows the stack of `simgrid-mc` (`checker-crash`). Ten others do not complete in 60 seconds.
+  exploration overflows the stack of `simgrid-mc` (`checker-crash`), quickly except in test61, which is therefore
+  expected to time out. Eleven others do not complete in 60 seconds, among which
+  `ThreadPoolFNTests.TwoProducersOneConsumer`: its two closures run on the same thread, so it has no data race for a
+  happens-before detector (hence its FN label), but its thread pools sleep in loops.
 - **More than 31 threads (2 tests).** test109 and `MmapTest` exceed the limit of the model checker.
 - **Accesses inside the libc (11 tests).** The libc is not instrumented, so the races in the string functions
   (`RaceInStrlen1` and the 8 following tests) and on the arguments of `fwrite` and `puts` (`PrintfTests`) are missed.
-- **System calls and environment (8 tests).** Synchronization through `epoll`, files or sockets is not modeled
-  (`epollTest`, `FileIOSynchronization`, `SocketIOSynchronization`), and sthread refuses to `unlink` a file that it did
-  not see created (test141). A mapping at a fixed address keeps the accesses of the previous one
-  (`MmapRegressionTest`). `GetAddrInfoTest` needs the network, `PthreadCreateFailureTest` expects `pthread_create` to
-  fail, and SimGrid refuses to unlock a mutex owned by another thread (`UnlockingALockHeldByAnotherThread`).
+- **System calls and environment (8 tests, one of them skipped).** Synchronization through `epoll`, files or sockets is
+  not modeled (`epollTest`, `FileIOSynchronization`, `SocketIOSynchronization`), and sthread refuses to `unlink` a file
+  that it did not see created (test141). A mapping at a fixed address keeps the accesses of the previous one
+  (`MmapRegressionTest`). `GetAddrInfoTest` needs the network (skipped), `PthreadCreateFailureTest` expects
+  `pthread_create` to fail, and SimGrid refuses to unlock a mutex owned by another thread
+  (`UnlockingALockHeldByAnotherThread`).
 
 ### Work to do, by component
 

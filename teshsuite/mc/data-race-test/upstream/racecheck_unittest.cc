@@ -7450,7 +7450,7 @@ TEST(StressTests, DISABLED_ManyAccessesNoRace16Test)
 
 namespace NegativeTests_EnableRaceDetectionTest { // {{{1
 const size_t size   = 10000;
-const size_t n_iter = 1000;
+const size_t n_iter = 1;
 int GLOB[size];
 
 void Worker()

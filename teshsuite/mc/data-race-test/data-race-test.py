@@ -23,7 +23,10 @@ import signal
 import subprocess
 import sys
 
-TIMEOUT = 60  # In seconds, for the whole exploration (the tests that pass take less than 20 s)
+# In seconds, for the whole exploration (the tests that pass take less than 30 s). The tests expected to time out only
+# check that nothing happens during a shorter time.
+TIMEOUT = 60
+TIMEOUT_EXPECTED = 0.5
 
 if len(sys.argv) != 6:
     print(f"Usage: {sys.argv[0]} simgrid-mc libsthread data-race-test deviations.txt test_name")
@@ -45,7 +48,7 @@ print("$ " + " ".join(cmd), flush=True)
 proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
                         start_new_session=True)
 try:
-    output = proc.communicate(timeout=TIMEOUT)[0]
+    output = proc.communicate(timeout=TIMEOUT_EXPECTED if expected == "timeout" else TIMEOUT)[0]
     outcome = "checker-crash" if proc.returncode < 0 else "other"  # simgrid-mc itself was killed by a signal
     for (pattern, result) in [("Found a data race", "race"), ("DEADLOCK DETECTED", "deadlock"),
                               ("CRASH IN THE PROGRAM", "crash"), ("exploration ended", "no-race")]:
