@@ -209,8 +209,8 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
 
 static void handle_sigalarm(int)
 {
-  perror("Going to die of SIGALRM");
-  xbt_die("The child process failed to connect within the 5 seconds time limit. The model-checker is bailing out now.");
+  perror("Going to die of SIGALRM (the child process failed to connect within the 5 seconds time limit). Reason");
+  xbt_die("The model-checker is bailing out now.");
 }
 
 std::unique_ptr<CheckerSide> CheckerSide::clone(int master_socket, const std::string& master_socket_name)
