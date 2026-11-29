@@ -107,6 +107,8 @@ Test suites (AI-assisted):
    See teshsuite/smpi/MBB/README.md
  - MBI: Activate the GlobalConcurrency tests and fix all the things. This collection now passes.
    See teshsuite/smpi/MBI/README.md
+ - McMini: Incorporate a bunch of tests that were missing from our import.
+   See teshsuite/mc/mcmini/README.md
 
 ----------------------------------------------------------------------------
 

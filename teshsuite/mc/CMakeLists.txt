@@ -79,6 +79,12 @@ endif()
 ###
 ### McMini tests
 
+# The helper sources of some tests (see mcmini/README.md for the tests that are not imported)
+set(mcmini_philosophers_custom_semaphores_ok_helpers       mcmini/CustomSemaphore.c)
+set(mcmini_philosophers_custom_semaphores_deadlock_helpers mcmini/CustomSemaphore.c)
+set(teshsuite_src ${teshsuite_src} ${CMAKE_CURRENT_SOURCE_DIR}/mcmini/CustomSemaphore.c
+                  ${CMAKE_CURRENT_SOURCE_DIR}/mcmini/CustomSemaphore.h ${CMAKE_CURRENT_SOURCE_DIR}/mcmini/README.md)
+
 foreach(x
             simple_barrier_ok              simple_barrier_deadlock
             simple_barrier_with_threads_ok simple_barrier_with_threads_deadlock
@@ -86,8 +92,8 @@ foreach(x
             simple_cond_ok                 simple_cond_deadlock
             simple_cond_broadcast_ok       simple_cond_broadcast_deadlock
 
-#            simple_cond_broadcast_with_semaphore_ok 
-      	     simple_cond_broadcast_with_semaphore_deadlock1  simple_cond_broadcast_with_semaphore_deadlock2
+             simple_cond_broadcast_with_semaphore_ok
+             simple_cond_broadcast_with_semaphore_deadlock1  simple_cond_broadcast_with_semaphore_deadlock2
 
              simple_mutex_ok simple_mutex_deadlock
              simple_mutex_with_threads_ok simple_mutex_with_threads_deadlock
@@ -101,9 +107,17 @@ foreach(x
              barber_shop_ok             barber_shop_deadlock
              philosophers_semaphores_ok philosophers_semaphores_deadlock
              philosophers_mutex_ok      philosophers_mutex_deadlock
-             producer_consumer_ok       producer_consumer_deadlock    
-             
-             # philosophers_spurious_deadlock # infinite no-op loop             
+             philosophers_custom_semaphores_ok philosophers_custom_semaphores_deadlock
+             producer_consumer_ok       producer_consumer_deadlock
+
+             reader_two_writers_cond_ok
+             reader_writer_cond_ok
+             reader_writer_cond_reader_preferred_ok   reader_writer_cond_reader_preferred_deadlock
+             reader_writer_fifo_ok
+             reader_writer_mostly_writer_preferred_ok reader_writer_mostly_writer_preferred_deadlock
+             reader_writer_writer_preferred_ok
+
+             # philosophers_spurious_deadlock # infinite no-op loop
              # producer_consumer_spurious_nok # infinite no-op loop
              )
 
@@ -111,7 +125,7 @@ foreach(x
   set(tesh_files     ${tesh_files}    ${CMAKE_CURRENT_SOURCE_DIR}/mcmini/${x}.tesh)
 
   if(${enable_sthread} AND ${enable_testsuite_McMini} AND SIMGRID_HAVE_MC AND (NOT DEFINED _${example}_disable))
-    add_executable       (mcmini-${x}  EXCLUDE_FROM_ALL mcmini/${x}.c)         
+    add_executable       (mcmini-${x}  EXCLUDE_FROM_ALL mcmini/${x}.c ${mcmini_${x}_helpers})
     set_target_properties(mcmini-${x}  PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/mcmini)
     target_link_libraries(mcmini-${x}  PRIVATE Threads::Threads)
     add_dependencies(tests-mc mcmini-${x})
