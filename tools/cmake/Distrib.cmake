@@ -129,32 +129,28 @@ add_custom_target(dist-dir
   )
 add_dependencies(dist-dir maintainer_files)
 
-set(dirs_in_tarball "")
+# Copy all the files at once: list them, pack them from the source tree, and unpack them in the distribution directory
+set(dist_files "")
 foreach(file ${source_to_pack})
-  #message(${file})
   # This damn prefix is still set somewhere (seems to be in subdirs)
   string(REPLACE "${CMAKE_HOME_DIRECTORY}/" "" file "${file}")
 
   # Prepare the list of files to include in the python sdist, one per line
   set(PYTHON_SOURCES "${PYTHON_SOURCES}\ninclude ${file}")
-
-  # Create the directory on need
-  get_filename_component(file_location ${file} PATH)
-  string(REGEX MATCH ";${file_location};" OPERATION "${dirs_in_tarball}")
-  if(NOT OPERATION)
-    set(dirs_in_tarball "${dirs_in_tarball};${file_location};")
-    add_custom_command(
-      TARGET dist-dir
-      POST_BUILD
-      COMMAND ${CMAKE_COMMAND} -E make_directory ${PROJECT_NAME}-${release_version}/${file_location}/)
-  endif()
-
-  # Actually copy the file
-  add_custom_command(
-    TARGET dist-dir
-    POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_HOME_DIRECTORY}/${file} ${PROJECT_NAME}-${release_version}/${file_location})
+  # The archive refuses the paths containing '..'
+  get_filename_component(normalized ${file} ABSOLUTE BASE_DIR ${CMAKE_HOME_DIRECTORY})
+  string(REPLACE "${CMAKE_HOME_DIRECTORY}/" "" normalized "${normalized}")
+  string(APPEND dist_files "${normalized}\n")
 endforeach(file ${source_to_pack})
+file(WRITE ${CMAKE_BINARY_DIR}/dist-files.txt "${dist_files}")
+add_custom_command(
+  TARGET dist-dir
+  POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_HOME_DIRECTORY}
+          ${CMAKE_COMMAND} -E tar cf ${CMAKE_BINARY_DIR}/dist-files.tar --files-from=${CMAKE_BINARY_DIR}/dist-files.txt
+  COMMAND ${CMAKE_COMMAND} -E chdir ${PROJECT_NAME}-${release_version}
+          ${CMAKE_COMMAND} -E tar xf ${CMAKE_BINARY_DIR}/dist-files.tar
+  COMMAND ${CMAKE_COMMAND} -E remove ${CMAKE_BINARY_DIR}/dist-files.tar)
 configure_file("${CMAKE_HOME_DIRECTORY}/MANIFEST.in.in" "${CMAKE_BINARY_DIR}/MANIFEST.in" @ONLY IMMEDIATE)
 unset(PYTHON_SOURCES)
 
@@ -239,9 +235,10 @@ add_custom_target(distcheck-configure
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build
   COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_inst
 
-  COMMAND ${CMAKE_COMMAND} -E echo "XXX Configure"
+  COMMAND ${CMAKE_COMMAND} -E echo "XXX Configure, with the generator of this build tree"
   COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build
-          ${CMAKE_COMMAND} -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_inst -Denable_lto=OFF ..
+          ${CMAKE_COMMAND} -G "${CMAKE_GENERATOR}"
+          -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_inst -Denable_lto=OFF ..
 
   COMMAND ${CMAKE_COMMAND} -E echo "XXX Check generated files -- please copy new version if they are different"
   COMMAND diff -u ${CMAKE_HOME_DIRECTORY}/MANIFEST.in ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build/MANIFEST.in
@@ -250,13 +247,13 @@ add_dependencies(distcheck-configure distcheck-archive)
 
 add_custom_target(distcheck
   COMMAND ${CMAKE_COMMAND} -E echo "XXX Build"
-  COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build ${CMAKE_MAKE_PROGRAM} -j 4
+  COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build -j 4
 
   COMMAND ${CMAKE_COMMAND} -E echo "XXX Install"
-  COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build ${CMAKE_MAKE_PROGRAM} install
+  COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build --target install
 
   COMMAND ${CMAKE_COMMAND} -E echo "XXX Build tests"
-  COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build ${CMAKE_MAKE_PROGRAM} -j 4 tests
+  COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build -j 4 --target tests
 
   COMMAND ${CMAKE_COMMAND} -E echo "XXX Run tests"
   COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_BINARY_TEST_DIR}/${PROJECT_NAME}-${release_version}/_build ctest --output-on-failure -j 4
