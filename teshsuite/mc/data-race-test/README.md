@@ -23,6 +23,7 @@ The files of `upstream/` are only changed as follows, besides being formatted wi
   environment variable.
 - `posix_tests.cc` includes `<sys/wait.h>`, that newer versions of the libc no longer include indirectly.
 - `EnableRaceDetectionTest` does 1 iteration instead of 1000, which only made it longer.
+- `GetAddrInfoTest` is removed: it only checks `getaddrinfo()`, and its outcome depends on the network.
 
 ## Running the tests
 
@@ -30,8 +31,7 @@ Configure SimGrid with `-Denable_testsuite_DRT=ON`, which needs sthread and smem
 `ctest -R drt-`. Each test is a separate ctest case, named after the test: `drt-test01` for the tests registered with
 `REGISTER_TEST`, and `drt-PositiveTests.LockThenNoLock` for the ones written with googletest's `TEST`. The tests that
 upstream does not run by default (`EXCLUDE_FROM_ALL`, `RACE_DEMO`, `DISABLED_`) are left out, as well as the stress and
-performance tests, that no exhaustive exploration can complete, and the tests that `deviations.txt` skips because
-their outcome depends on the environment: 205 tests remain.
+performance tests, that no exhaustive exploration can complete: 205 tests remain.
 
 - `main.cpp` runs the test given on the command line, and `testing_mock.h` replaces the part of googletest that the
   tests use.
@@ -96,12 +96,11 @@ listed in `deviations.txt`, with the outcome that they currently give.
 - **More than 31 threads (2 tests).** test109 and `MmapTest` exceed the limit of the model checker.
 - **Accesses inside the libc (11 tests).** The libc is not instrumented, so the races in the string functions
   (`RaceInStrlen1` and the 8 following tests) and on the arguments of `fwrite` and `puts` (`PrintfTests`) are missed.
-- **System calls and environment (8 tests, one of them skipped).** Synchronization through `epoll`, files or sockets is
-  not modeled (`epollTest`, `FileIOSynchronization`, `SocketIOSynchronization`), and sthread refuses to `unlink` a file
-  that it did not see created (test141). A mapping at a fixed address keeps the accesses of the previous one
-  (`MmapRegressionTest`). `GetAddrInfoTest` needs the network (skipped), `PthreadCreateFailureTest` expects
-  `pthread_create` to fail, and SimGrid refuses to unlock a mutex owned by another thread
-  (`UnlockingALockHeldByAnotherThread`).
+- **System calls and environment (7 tests).** Synchronization through `epoll`, files or sockets is not modeled
+  (`epollTest`, `FileIOSynchronization`, `SocketIOSynchronization`), and sthread refuses to `unlink` a file that it did
+  not see created (test141). A mapping at a fixed address keeps the accesses of the previous one (`MmapRegressionTest`).
+  `PthreadCreateFailureTest` expects `pthread_create` to fail, and SimGrid refuses to unlock a mutex owned by another
+  thread (`UnlockingALockHeldByAnotherThread`).
 
 ### Work to do, by component
 
@@ -127,8 +126,8 @@ listed in `deviations.txt`, with the outcome that they currently give.
     replaying an execution of test79): the observer should ignore the accesses done while sthread is disabled.
 - **The tests.**
   - Remove the tests of the original tool's configuration (`IgnoreTests`, `SuppressionTests`) and of its error paths
-    (`GetAddrInfoTest`, `PthreadCreateFailureTest`, `UnlockingALockHeldByAnotherThread`).
-  - Make the 8 tests with a true race announce it, and replace `StealthNotification` by an explicit order in the 11
+    (`PthreadCreateFailureTest`, `UnlockingALockHeldByAnotherThread`).
+  - Make the 7 tests with a true race announce it, and replace `StealthNotification` by an explicit order in the 11
     tests that use it.
   - The timed waits that must not expire (test19, test25, test99), and the tests that are too long to explore (10
     tests), may be shortened or removed.

@@ -1,6 +1,5 @@
 # The tests whose outcome under simgrid-mc differs from the one they announce, as "test_name outcome reason".
-# The outcome is race, no-race, deadlock, crash, checker-crash, timeout or other (see data-race-test.py), or skip for
-# the tests whose outcome depends on the environment, which are not run.
+# The outcome is race, no-race, deadlock, crash, checker-crash, timeout or other (see data-race-test.py).
 # README.md explains each category.
 
 # True races, that a happens-before detector misses on a single execution but that the exploration finds
@@ -104,6 +103,5 @@ NegativeTests.epollTest race Synchronization through epoll
 NegativeTests.FileIOSynchronization crash Synchronization through a file: the interception of sthread reads 0 byte
 NegativeTests.SocketIOSynchronization timeout Synchronization through a socket
 NegativeTests.test141 crash sthread refuses to unlink a file that it did not see created
-NegativeTests.GetAddrInfoTest skip getaddrinfo fails without network
 NegativeTests.PthreadCreateFailureTest crash Expects pthread_create to fail, which sthread does not do
 LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mutex owned by another thread

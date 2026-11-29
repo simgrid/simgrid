@@ -1425,27 +1425,6 @@ TEST(TSDTests, TSDDestructorTest)
 
 } // namespace TSDTests
 
-namespace NegativeTests_GetAddrInfoTest { // {{{1
-#ifndef __APPLE__
-// False positive reports on Mac, see
-// http://code.google.com/p/data-race-test/issues/detail?id=63
-void Worker()
-{
-  struct addrinfo* result = NULL;
-  int error               = getaddrinfo("www.google.com", NULL, NULL, &result);
-  CHECK(error == 0);
-  freeaddrinfo(result);
-}
-
-TEST(NegativeTests, GetAddrInfoTest)
-{
-  MyThreadArray t(Worker, Worker);
-  t.Start();
-  t.Join();
-}
-#endif
-} // namespace NegativeTests_GetAddrInfoTest
-
 namespace NegativeTests_MktimeTest { // {{{1
 void Worker2()
 {

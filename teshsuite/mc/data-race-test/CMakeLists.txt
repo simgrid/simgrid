@@ -24,10 +24,7 @@ if(enable_testsuite_DRT)
   set_source_files_properties(${upstream_sources} PROPERTIES COMPILE_OPTIONS -w)
 
   # One test case per test, except the ones that upstream does not run by default (EXCLUDE_FROM_ALL, RACE_DEMO and
-  # DISABLED_), the stress and performance tests, that no exhaustive exploration can complete, and the ones that
-  # deviations.txt skips
-  file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/deviations.txt skipped REGEX "^[^ ]+ skip ")
-  list(TRANSFORM skipped REPLACE " .*" "")
+  # DISABLED_), and the stress and performance tests, that no exhaustive exploration can complete
   set(count 0)
   foreach(source racecheck_unittest.cc posix_tests.cc)
     file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/upstream/${source} lines
@@ -49,7 +46,7 @@ if(enable_testsuite_DRT)
       else()
         continue()
       endif()
-      if(NOT skip AND NOT name IN_LIST skipped)
+      if(NOT skip)
         add_test(NAME drt-${name}
                  COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/data-race-test.py
                          ${CMAKE_BINARY_DIR}/bin/simgrid-mc $<TARGET_FILE:sthread> $<TARGET_FILE:data-race-test>
