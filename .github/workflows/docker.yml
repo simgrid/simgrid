@@ -28,7 +28,8 @@ jobs:
       - name: build docker unstable
         run: |
           cd tools/docker
-          make unstable
+          make unstable DOCKER_EXTRA="--build-arg SIMGRID_REPO=${{ github.server_url }}/${{ github.repository }} \
+                                      --build-arg SIMGRID_REV=${{ github.sha }}"
           docker push simgrid/unstable
       - name: Send the failure message
         if: ${{ failure() }}
@@ -134,7 +135,8 @@ jobs:
       - name: build docker mc-slim
         run: |
           cd tools/docker
-          make mc-slim
+          make mc-slim DOCKER_EXTRA="--build-arg SIMGRID_REPO=${{ github.server_url }}/${{ github.repository }} \
+                                     --build-arg SIMGRID_REV=${{ github.sha }}"
           docker push simgrid/mc-slim
 
       - name: Send the failure Message
