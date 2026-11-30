@@ -1071,6 +1071,8 @@ include teshsuite/mc/smemory/atomics/moving.c
 include teshsuite/mc/smemory/atomics/moving.tesh
 include teshsuite/mc/smemory/atomics/refcount.c
 include teshsuite/mc/smemory/atomics/refcount.tesh
+include teshsuite/mc/smemory/atomics/shared-ptr.cpp
+include teshsuite/mc/smemory/atomics/shared-ptr.tesh
 include teshsuite/mc/smemory/free-race.c
 include teshsuite/mc/smemory/free-race.tesh
 include teshsuite/mc/smemory/large-transition.c

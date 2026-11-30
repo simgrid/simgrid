@@ -32,6 +32,9 @@
 #include "src/sthread/sthread.h"
 
 #include <cmath>
+#if __has_include(<sys/single_threaded.h>)
+#include <sys/single_threaded.h>
+#endif
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -170,6 +173,11 @@ int sthread_create(unsigned long int* thread, const void* /*pthread_attr_t* attr
   }
 #endif
   xbt_assert(lilibeth, "The host Lilibeth was not created. Something's wrong in the sthread initialization.");
+#if __has_include(<sys/single_threaded.h>)
+  // The glibc clears this flag when the program creates its first thread, which sthread replaces. libstdc++ reads it to
+  // update the reference counts of std::shared_ptr without atomics in single-threaded programs.
+  __libc_single_threaded = 0;
+#endif
   sg4::ActorPtr actor = lilibeth->add_actor(
       name,
       [](auto* user_function, auto* param) {
