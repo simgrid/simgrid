@@ -130,6 +130,7 @@ set(UNIT_TESTS  src/xbt/unit-tests_main.cpp
                 src/kernel/lmm/maxmin_test.cpp)
 
 set(MC_UNIT_TESTS src/mc/api/BasicTypes_test.cpp
+                  src/mc/remote/Channel_test.cpp
                   src/mc/explo/odpor/ClockVector_test.cpp
                   src/mc/explo/odpor/Execution_test.cpp
                   src/mc/explo/odpor/RaceDetector_test.cpp

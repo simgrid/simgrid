@@ -153,7 +153,8 @@ void RemoteApp::get_actors_status(std::vector<std::optional<ActorState>>& wheret
   if (actor_count > 0) {
     size_t size           = actor_count * sizeof(s_mc_message_actors_status_one_t);
     auto [more_data, got] = checker_side_->get_channel().receive(size);
-    xbt_assert(more_data);
+    if (not more_data)
+      checker_side_->get_channel().peer_closed("Could not receive the actor statuses");
     // Copy data away, just in case the buffer decides to move data
     auto* status = (s_mc_message_actors_status_one_t*)alloca(actor_count * sizeof(s_mc_message_actors_status_one_t));
     memcpy(status, got, actor_count * sizeof(s_mc_message_actors_status_one_t));

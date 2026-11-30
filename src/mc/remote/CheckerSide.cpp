@@ -175,6 +175,7 @@ CheckerSide::CheckerSide(const std::vector<char*>& args)
   // Parent (model-checker):
   ::close(sockets[0]);
   channel_.reset_socket(sockets[1]);
+  channel_.on_peer_closed([this] { handle_waitpid(); });
 
   try {
     wait_for_requests();
@@ -203,6 +204,7 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
 
   xbt_assert(answer->value != 0, "Error while forking the application.");
   pid_ = answer->value;
+  channel_.on_peer_closed([this] { handle_waitpid(); });
 
   wait_for_requests();
 }
@@ -461,6 +463,9 @@ bool CheckerSide::handle_dead_child(int status)
 
 void CheckerSide::handle_waitpid()
 {
+  if (reaped_)
+    return;
+  reaped_ = true;
   XBT_DEBUG("%d waits for the end of %d. %s", getpid(), pid_,
             child_checker_ == nullptr ? "Wait directly." : "Ask our proxy to wait for its child.");
 

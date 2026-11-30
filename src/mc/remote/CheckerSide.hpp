@@ -31,6 +31,8 @@ class CheckerSide {
   bool is_one_way = false;
   // When max-depth is reached, we kill the child process but we don't want to report this as a failure
   bool killed_by_us_ = false;
+  // Whether handle_waitpid() already reaped the application
+  bool reaped_ = false;
 
   /* The memory accesses of the transitions that this process replayed, by position in the execution. They may differ
    * from the ones of their first execution, done by another process (e.g., with another memory layout). Null for the
@@ -42,7 +44,8 @@ class CheckerSide {
   bool handle_dead_child(int status);
   /* Called when the application closed its socket, so it is dying. SIGCHLD is left to its default disposition and
    * never handled, so this is the only place where our child gets reaped: there is exactly one process to wait for
-   * and no death can be missed. Blocks until the child is dead, reporting its crash if any (noreturn). */
+   * and no death can be missed. Blocks until the child is dead, reporting its crash if any (noreturn). Does nothing
+   * if the child was already reaped. */
   void handle_waitpid();
 
 public:

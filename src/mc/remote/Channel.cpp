@@ -72,17 +72,12 @@ template <> void Channel::pack<std::string>(std::string str)
   pack<unsigned short>((unsigned short)str.length());
   pack(str.data(), str.length() + 1);
 }
-template <> std::string Channel::unpack<std::string>(std::function<void(void)> cb)
+template <> std::string Channel::unpack<std::string>()
 {
-  unsigned short len = unpack<unsigned short>(cb);
+  unsigned short len = unpack<unsigned short>();
   auto [more, got]   = receive(len + 1);
-  if (not more) {
-    if (cb != nullptr)
-      cb();
-    else
-      xbt_die("Remote died and no error handling callback provided");
-    return std::string();
-  }
+  if (not more)
+    peer_closed("Could not unpack a string");
   std::string res((char*)got);
   XBT_DEBUG("Received std::string %s", res.c_str());
   return res;
@@ -175,10 +170,18 @@ std::pair<bool, void*> Channel::receive(size_t size)
 
   return std::make_pair(true, answer);
 }
+void Channel::peer_closed(const char* error_msg) const
+{
+  if (on_peer_closed_)
+    on_peer_closed_();
+  xbt_die("%s: the peer closed the connection", error_msg);
+}
+
 void* Channel::expect_message(size_t size, MessageType type, const char* error_msg)
 {
   auto [more_data, got] = receive(size);
-  xbt_assert(more_data, "%s", error_msg);
+  if (not more_data)
+    peer_closed(error_msg);
 
   auto* answer = static_cast<s_mc_message_t*>(got);
   xbt_assert(answer->type == type, "Received unexpected message %s (%i); expected %s (%i)", to_c_str(answer->type),

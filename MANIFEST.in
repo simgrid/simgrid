@@ -2862,6 +2862,7 @@ include src/mc/remote/AppSide.cpp
 include src/mc/remote/AppSide.hpp
 include src/mc/remote/Channel.cpp
 include src/mc/remote/Channel.hpp
+include src/mc/remote/Channel_test.cpp
 include src/mc/remote/CheckerSide.cpp
 include src/mc/remote/CheckerSide.hpp
 include src/mc/remote/mc_protocol.h

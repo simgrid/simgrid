@@ -11,6 +11,7 @@
 #include "xbt/sysdep.h"
 
 #include <cstddef>
+#include <functional>
 #include <string>
 #include <type_traits>
 #include <unistd.h>
@@ -33,6 +34,7 @@ class Channel {
   // When set, what is sent is received by this channel of the same process, without any socket
   Channel* loopback_ = nullptr;
   std::string loopback_data_; // Received through the loopback, not copied in buffer_in_ yet
+  std::function<void()> on_peer_closed_;
 
 public:
   Channel() = default;
@@ -40,6 +42,10 @@ public:
   /** Sends everything to the given channel of the same process. Unlike a socket, it does not block when the data
    * exceeds some capacity, so a single thread can send a whole message before receiving it. */
   void connect_loopback(Channel& receiver) { loopback_ = &receiver; }
+  /** Sets what to do when the peer closed the connection while data was expected, e.g. to report its crash */
+  void on_peer_closed(std::function<void()> cb) { on_peer_closed_ = std::move(cb); }
+  /** Runs the on_peer_closed callback, then dies with the given message if the callback returned */
+  [[noreturn]] void peer_closed(const char* error_msg) const;
   Channel(int sock, Channel const& other);
   ~Channel();
 
@@ -68,15 +74,11 @@ public:
 
   // Receive
   std::pair<bool, void*> receive(size_t size);
-  template <class T> T unpack(std::function<void(void)> cb = nullptr)
+  template <class T> T unpack()
   {
     auto [more, got] = receive(sizeof(T));
-    if (not more) {
-      if (cb != nullptr)
-        cb();
-      else
-        xbt_die("Remote died and no error handling callback provided");
-    }
+    if (not more)
+      peer_closed("Could not unpack data");
     return *(T*)got;
   }
 
@@ -102,7 +104,7 @@ public:
 };
 
 template <> void Channel::pack<std::string>(std::string str);
-template <> std::string Channel::unpack<std::string>(std::function<void(void)> cb);
+template <> std::string Channel::unpack<std::string>();
 
 } // namespace simgrid::mc
 
