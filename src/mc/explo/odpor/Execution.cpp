@@ -84,17 +84,25 @@ void Execution::push_transition(TransitionPtr t, bool are_we_restoring_execution
 
   xbt_assert(t != nullptr, "Unexpectedly received `nullptr`");
   ClockVector max_clock_vector;
-  // For each aid
-  for (const auto& events : this->skip_list_) {
-    // Find the most recent event with which we are dependent
-    for (auto event_it = events.crbegin(); event_it != events.crend(); ++event_it) {
+  // For each actor, merge the clock vector of its most recent event that is dependent with t. The events that
+  // max_clock_vector already knows happen before an event whose clock vector was merged, so their clock vectors add
+  // nothing: the search stops at them. The actor of t comes first, as its last event is always dependent and knows
+  // most of the past: the search in the other actors is then bounded by the events that t's actor does not know yet.
+  auto merge_last_dependent = [this, &t, &max_clock_vector](int aid) {
+    const auto& events = skip_list_[aid];
+    const Clock known  = max_clock_vector.get(Aid(aid));
+    for (auto event_it = events.crbegin(); event_it != events.crend() && Clock(*event_it) > known; ++event_it)
       if (contents_[*event_it].get_transition()->dispatch_depends(t.get())) {
-        // And update the clock to reflect this
         ClockVector::max_emplace_left(max_clock_vector, contents_[*event_it].get_clock_vector());
-        break;
+        return;
       }
-    }
-  }
+  };
+  const auto actor = static_cast<int>(t->aid_.value());
+  if (static_cast<size_t>(actor) < skip_list_.size())
+    merge_last_dependent(actor);
+  for (int aid = 0; static_cast<size_t>(aid) < skip_list_.size(); aid++)
+    if (aid != actor)
+      merge_last_dependent(aid);
   max_clock_vector[t->aid_] = this->size();
   if (skip_list_.size() <= t->aid_.value())
     skip_list_.resize(t->aid_.value() + 1, {});
