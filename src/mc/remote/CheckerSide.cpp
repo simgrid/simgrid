@@ -26,7 +26,7 @@
 #include <utility>
 
 #ifdef __linux__
-#include <sys/prctl.h>
+#include <spawn.h>
 #include <sys/sysinfo.h>
 #endif
 
@@ -37,6 +37,10 @@
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <sys/wait.h>
+
+#ifdef __linux__
+extern char** environ; // The environment of the checker, passed to the application with a few additions
+#endif
 
 #ifdef __linux__
 #define WAITPID_CHECKED_FLAGS __WALL
@@ -59,22 +63,14 @@ std::atomic_uint32_t CheckerSide::count_ = 0;
 std::unordered_set<pid_t> CheckerSide::app_pids_;
 std::mutex CheckerSide::app_pids_mutex_;
 
-XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<char*>& args)
+/* The variables that the application needs in its environment, in addition to the ones of the checker. On startup,
+ * EngineImpl::initialize() calls simgrid::mc::AppSide::get(), which checks whether the MC_ENV_SOCKET_FD env variable is
+ * set. If so, MC mode is assumed, and the client is setup from its side. */
+static std::vector<std::pair<std::string, std::string>> get_application_env(int app_socket)
 {
-  /* On startup, EngineImpl::initialize() calls simgrid::mc::AppSide::get(), which checks whether the MC_ENV_SOCKET_FD
-   * env variable is set. If so, MC mode is assumed, and the client is setup from its side
-   */
-
-#ifdef __linux__
-  // Make sure we do not outlive our parent
-  sigset_t mask;
-  sigemptyset(&mask);
-  xbt_assert(sigprocmask(SIG_SETMASK, &mask, nullptr) >= 0, "Could not unblock signals");
-  xbt_assert(prctl(PR_SET_PDEATHSIG, SIGHUP) == 0, "Could not PR_SET_PDEATHSIG");
-#endif
-
-  setenv(MC_ENV_SOCKET_FD, std::to_string(socket).c_str(), 1);
-  setenv(MC_ENV_TRANSITION_TIMEOUT, std::to_string(_sg_mc_transition_timeout.get()).c_str(), 1);
+  std::vector<std::pair<std::string, std::string>> vars = {
+      {MC_ENV_SOCKET_FD, std::to_string(app_socket)},
+      {MC_ENV_TRANSITION_TIMEOUT, std::to_string(_sg_mc_transition_timeout.get())}};
 
   /* Setup the tokenizer that parses the cfg:model-check/setenv parameter */
   using Tokenizer = boost::tokenizer<boost::char_separator<char>>;
@@ -85,19 +81,18 @@ XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<
     xbt_assert(equal != std::string::npos && equal > 0,
                "Parse error on 'model-check/setenv' value %s. Does it contain an equal sign?", token.c_str());
     XBT_VERB("setenv '%s'='%s'", token.substr(0, equal).c_str(), token.substr(equal + 1).c_str());
-    setenv(token.substr(0, equal).c_str(), token.substr(equal + 1).c_str(), 1);
+    vars.emplace_back(token.substr(0, equal), token.substr(equal + 1));
   }
 
   // The application watches the same addresses as the checker
   if (auto watch = simgrid::config::get_value<std::string>("model-check/watch"); not watch.empty())
-    setenv(MC_ENV_WATCH, watch.c_str(), 1);
+    vars.emplace_back(MC_ENV_WATCH, watch);
+  return vars;
+}
 
-  /* Resets the signals that may have been intercepted within McSimGrid. MacOSX does not reset it upon fork()? */
-  std::signal(SIGINT, SIG_DFL);
-  std::signal(SIGSEGV, SIG_DFL);
-  std::signal(SIGBUS, SIG_DFL);
-
-  /* And now, exec the child process */
+// Returns the position of the application in the command line, after the options of the checker
+static int get_application_position(const std::vector<char*>& args)
+{
   int i = 1;
   while (args[i] != nullptr && args[i][0] == '-')
     i++;
@@ -111,20 +106,87 @@ XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<
       cmdline += args[j];
       cmdline += " ";
     }
-    char* env = getenv("LD_PRELOAD");
-    XBT_VERB("Start process %s (LD_PRELOAD=%s)", cmdline.c_str(), env);
+    char* preload = getenv("LD_PRELOAD");
+    XBT_VERB("Start process %s (LD_PRELOAD=%s)", cmdline.c_str(), preload);
   }
+  return i;
+}
 
-  execvp(args[i], args.data() + i);
+XBT_ATTRIB_NORETURN static void die_on_exec_failure(const char* binary, int err)
+{
   XBT_CRITICAL("The model-checked process failed to exec(%s): %s.\n"
                "        Make sure that your binary exists on disk and is executable.",
-               args[i], strerror(errno));
-  if (strchr(args[i], '=') != nullptr)
+               binary, strerror(err));
+  if (strchr(binary, '=') != nullptr)
     XBT_CRITICAL("If you want to pass environment variables to the application, please use --cfg=model-check/setenv:%s",
-                 args[i]);
-
+                 binary);
   xbt_die("Aborting now.");
 }
+
+#ifdef __linux__
+/* Starts the application with posix_spawnp(), which uses vfork() on Linux: the child shares the memory of the checker
+ * until it executes the application, so starting it does not copy the page tables of the checker, nor makes its pages
+ * copy-on-write. Everything is thus prepared here, as no code of ours can run in the child before its exec().
+ * Other systems keep fork() (run_child_process below): for instance, a shared library cannot read environ on macOS. */
+static pid_t spawn_application(int app_socket, int checker_socket, const std::vector<char*>& args)
+{
+  std::vector<std::string> env;
+  for (char** var = environ; *var != nullptr; var++)
+    env.emplace_back(*var);
+  for (auto const& [name, value] : get_application_env(app_socket)) {
+    std::erase_if(env, [&name](const std::string& var) { return var.starts_with(name + "="); });
+    env.push_back(name + "=" + value);
+  }
+  std::vector<char*> envp;
+  for (auto& var : env)
+    envp.push_back(var.data());
+  envp.push_back(nullptr);
+
+  int i = get_application_position(args);
+
+  // The child closes the socket of the checker, unblocks all signals, and resets the ones that may have been
+  // intercepted within McSimGrid
+  posix_spawn_file_actions_t actions;
+  posix_spawn_file_actions_init(&actions);
+  posix_spawn_file_actions_addclose(&actions, checker_socket);
+  posix_spawnattr_t attr;
+  posix_spawnattr_init(&attr);
+  sigset_t mask;
+  sigemptyset(&mask);
+  posix_spawnattr_setsigmask(&attr, &mask);
+  sigset_t defaults;
+  sigemptyset(&defaults);
+  sigaddset(&defaults, SIGINT);
+  sigaddset(&defaults, SIGSEGV);
+  sigaddset(&defaults, SIGBUS);
+  posix_spawnattr_setsigdefault(&attr, &defaults);
+  posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
+
+  pid_t pid;
+  int err = posix_spawnp(&pid, args[i], &actions, &attr, args.data() + i, envp.data());
+  posix_spawn_file_actions_destroy(&actions);
+  posix_spawnattr_destroy(&attr);
+  if (err != 0)
+    die_on_exec_failure(args[i], err);
+  return pid;
+}
+#else
+// Runs in the forked child, until the exec() of the application
+XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<char*>& args)
+{
+  for (auto const& [name, value] : get_application_env(socket))
+    setenv(name.c_str(), value.c_str(), 1);
+
+  /* Resets the signals that may have been intercepted within McSimGrid. MacOSX does not reset it upon fork()? */
+  std::signal(SIGINT, SIG_DFL);
+  std::signal(SIGSEGV, SIG_DFL);
+  std::signal(SIGBUS, SIG_DFL);
+
+  int i = get_application_position(args);
+  execvp(args[i], args.data() + i);
+  die_on_exec_failure(args[i], errno);
+}
+#endif
 
 static void wait_application_process(pid_t pid)
 {
@@ -165,16 +227,19 @@ CheckerSide::CheckerSide(const std::vector<char*>& args)
              "Could not create socketpair: %s.\nPlease increase the file limit with `ulimit -n 10000`.",
              strerror(errno));
 
+#ifdef __linux__
+  pid_ = spawn_application(sockets[0], sockets[1], args);
+#else
   pid_ = fork();
   xbt_assert(pid_ >= 0, "Could not fork application process");
 
-  if (pid_ == 0) { // Child
+  if (pid_ == 0) {             // Child
     channel_.reset_socket(-1); // Close any previous parent-side socket
     ::close(sockets[1]);
 
     run_child_process(sockets[0], args);
-    DIE_IMPOSSIBLE;
   }
+#endif
 
   // Parent (model-checker):
   ::close(sockets[0]);

@@ -31,6 +31,7 @@
 #include <cstdlib>
 #include <memory>
 #include <numeric>
+#include <sys/prctl.h>
 #include <sys/ptrace.h>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -61,6 +62,12 @@ AppSide* AppSide::get()
     return nullptr;
 
   XBT_DEBUG("Initialize the MC world.");
+
+#ifdef __linux__
+  // Do not outlive the checker. This is set here, as the checker runs no code of ours between the fork and the exec of
+  // the application. If the checker died before this point, the application stops anyway on the closed socket.
+  xbt_assert(prctl(PR_SET_PDEATHSIG, SIGHUP) == 0, "Could not PR_SET_PDEATHSIG");
+#endif
 
   simgrid::mc::set_model_checking_mode(ModelCheckingMode::APP_SIDE);
 
