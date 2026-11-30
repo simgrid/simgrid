@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <fcntl.h>
 #include <limits.h>
 #include <limits>
 #include <memory>
@@ -42,6 +43,10 @@ RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string additionn
 {
   master_socket_ = socket(AF_UNIX, SOCK_STREAM, 0);
   xbt_assert(master_socket_ != -1, "Cannot create the master socket: %s", strerror(errno));
+  // Not inherited through exec: the started applications do not need it, and a checker that execs itself (as the replay
+  // of a data race does to watch its address) gets the same pid, hence the same name, which must not be bound anymore
+  xbt_assert(fcntl(master_socket_, F_SETFD, FD_CLOEXEC) != -1, "Cannot set close-on-exec on the master socket: %s",
+             strerror(errno));
 
   master_socket_name = "/tmp/simgrid-mc-" + std::to_string(getpid()) + '-' + additionnal_name;
   xbt_assert(master_socket_name.length() < MC_SOCKET_NAME_LEN,
