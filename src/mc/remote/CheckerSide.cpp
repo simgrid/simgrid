@@ -299,6 +299,8 @@ std::string CheckerSide::get_foreign_children() const
 
 void CheckerSide::terminate()
 {
+  if (reaped_) // Its pid may belong to another process by now
+    return;
   killed_by_us_ = true;
   kill(pid_, SIGKILL);
   handle_waitpid();

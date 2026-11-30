@@ -31,13 +31,15 @@
 #include <cstdlib>
 #include <memory>
 #include <numeric>
-#include <sys/prctl.h>
 #include <sys/ptrace.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
 #if HAVE_SMPI
 #include "src/smpi/include/private.hpp"
 #endif

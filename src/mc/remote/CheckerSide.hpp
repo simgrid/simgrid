@@ -72,7 +72,7 @@ public:
    *  commas, or an empty string if there are none. A fork() of the application would not copy these processes, so the
    *  copy would share them with the original. Reads /proc: not on hot paths. */
   std::string get_foreign_children() const;
-  /** Kills the application and waits for its death */
+  /** Kills the application and waits for its death, unless it was already reaped */
   void terminate();
   /* Communicating with the application */
   Channel const& get_channel() const { return channel_; }
