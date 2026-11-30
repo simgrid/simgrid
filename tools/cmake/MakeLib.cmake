@@ -43,6 +43,10 @@ if(${enable_sthread})
     add_library(sthread SHARED ${STHREAD_SRC} ${simgrid_sources})
     set_target_properties(sthread PROPERTIES LINK_DEPENDS ${CMAKE_HOME_DIRECTORY}/tools/sthread_linker_script.txt)
     target_link_options(sthread PRIVATE -Wl,--version-script=${CMAKE_HOME_DIRECTORY}/tools/sthread_linker_script.txt)
+    # libsthread is loaded at startup (preloaded, or linked by mclang), never with dlopen(), so its thread-local
+    # variables can live in the static TLS block. Each access to them (such as the current context, read on every
+    # memory access observed by smemory) is then a plain load instead of a call to __tls_get_addr().
+    target_compile_options(sthread PRIVATE -ftls-model=initial-exec)
 #    target_link_options(sthread PRIVATE -Wl,--version-script=${CMAKE_HOME_DIRECTORY}/export-symbols.txt)
   else()
     add_library(sthread SHARED ${STHREAD_SRC})
