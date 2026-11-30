@@ -19,7 +19,6 @@
 #include <cstdint>
 #include <cstring>
 #include <malloc.h>
-#include <unordered_set>
 
 using namespace simgrid::mc::smemory;
 
@@ -88,7 +87,7 @@ void __mcsimgrid_atomic(uintptr_t where, uint64_t size, AtomicKind kind, AtomicO
   if (issuer == nullptr)
     return;
   sthread_disable(); // SimGrid itself must not be observed
-  simgrid::kernel::actor::AtomicSimcall observer{issuer, where, size, kind, order};
+  simgrid::kernel::actor::AtomicSimcall observer{issuer, LiveBlocks::locate(where), size, kind, order};
   simgrid::kernel::actor::simcall_answered([] { /* The operation is done by the application */ }, &observer);
   sthread_enable();
 }
@@ -109,15 +108,6 @@ void __libc_free(void* ptr);
 void* __libc_memalign(size_t alignment, size_t size);
 }
 
-// The blocks allocated by the application and not freed yet. The set is never destroyed: its destructor would free its
-// nodes through the intercepted free(), which would search them in the set under destruction (and some blocks may still
-// be freed after the destruction of the static variables, when the program exits).
-static std::unordered_set<void*>& application_blocks()
-{
-  static auto* blocks = new std::unordered_set<void*>();
-  return *blocks;
-}
-
 // Records the allocation of a block, whose whole usable size is reset (the free() of the block writes all of it too)
 static void record_allocation(void* ptr)
 {
@@ -127,8 +117,7 @@ static void record_allocation(void* ptr)
   if (issuer == nullptr)
     return;
   in_observer = true;
-  issuer->get_memory_trace()->create_allocation(reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
-  application_blocks().insert(ptr);
+  issuer->record_allocation(reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
   in_observer = false;
 }
 
@@ -138,7 +127,7 @@ static bool record_free(void* ptr)
   if (ptr == nullptr || in_observer)
     return false;
   in_observer      = true;
-  bool application = application_blocks().erase(ptr) > 0;
+  bool application = LiveBlocks::remove(reinterpret_cast<uintptr_t>(ptr));
   in_observer      = false;
   if (application)
     create_memory_access(MemOpType::Free, reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
@@ -161,7 +150,7 @@ void* realloc(void* ptr, size_t size)
 {
   if (ptr == nullptr)
     return malloc(size);
-  if (in_observer || not application_blocks().contains(ptr))
+  if (in_observer || not LiveBlocks::contains(reinterpret_cast<uintptr_t>(ptr)))
     return __libc_realloc(ptr, size);
   // Copy the block of the application into a new one, so that the old one is freed by free() (maybe later)
   void* res = size == 0 ? nullptr : malloc(size);

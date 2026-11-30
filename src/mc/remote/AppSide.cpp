@@ -184,10 +184,10 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 
   // The memory accesses of the transitions of the first part. This process may not do the same accesses as the one that
   // first executed them, for instance if its memory layout differs, so they are sent back once all are replayed. So are
-  // the addresses of their atomic operations (0 for the other transitions), which the checker compares to the first
-  // execution.
+  // the locations of their atomic operations (a default one for the other transitions), which the checker compares to
+  // the first execution.
   std::vector<smemory::MemoryAccessTrace> traces;
-  std::vector<uintptr_t> atomics;
+  std::vector<smemory::Location> atomics;
   XBT_DEBUG("Going to replay %u transitions", replay_size - 1);
   unsigned i = 0;
   for (; i < replay_size; i++) {
@@ -222,7 +222,7 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     }
 
     const auto* atomic = dynamic_cast<const kernel::actor::AtomicSimcall*>(actor->simcall_.observer_);
-    atomics.push_back(atomic == nullptr ? 0 : atomic->get_address());
+    atomics.push_back(atomic == nullptr ? smemory::Location() : atomic->get_location());
     actor->simcall_handle(times_considered);
     traces.push_back(std::move(*actor->get_memory_trace()));
     actor->get_memory_trace()->clear(); // A moved-from map is valid but unspecified
@@ -232,7 +232,7 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
   for (auto& trace : traces)
     trace.serialize(channel_);
   if (not traces.empty()) {
-    channel_.pack(atomics.data(), sizeof(uintptr_t) * atomics.size());
+    channel_.pack(atomics.data(), sizeof(smemory::Location) * atomics.size());
     xbt_assert(channel_.send() == 0, "Could not send the memory traces of the replay to model-checker: %s",
                strerror(errno));
   }

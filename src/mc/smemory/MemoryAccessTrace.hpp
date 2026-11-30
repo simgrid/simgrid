@@ -14,8 +14,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <optional>
+#include <string>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
@@ -221,6 +223,34 @@ public:
     allocations_.clear();
     frees_.clear();
   }
+};
+
+/** Where an atomic operation of the application takes place, independently of the memory layout of the process.
+ *
+ * The layout differs between the processes of the application, as SimGrid does not do the same work in them (e.g., it
+ * does not serialize the transitions that it replays), but the transitions of an execution may come from several
+ * processes. So a location in a block allocated by the application (a heap block, or the stack of an actor) is given by
+ * the actor that allocated the block, the rank of that allocation among those of the actor (starting from 1, stacks
+ * included), and the offset in the block. It is the same in every process that replays the same transitions, as long as
+ * the application is deterministic. Any other location (global variables, memory mapped by the application) is given by
+ * its address, which is the same in every process as the address space is not randomized. */
+struct Location {
+  long actor          = 0;
+  unsigned long block = 0; // 0 for a raw address in offset
+  uintptr_t offset    = 0;
+
+  bool operator==(const Location&) const = default;
+  std::string to_string() const;
+};
+
+/** The blocks of the application that are alive in this process, to compute the Location of its atomic operations */
+class LiveBlocks {
+public:
+  static void add(uintptr_t start, size_t size, long actor, unsigned long block);
+  /** Returns whether start was the start of a live block */
+  static bool remove(uintptr_t start);
+  static bool contains(uintptr_t start);
+  static Location locate(uintptr_t address);
 };
 
 } // namespace simgrid::mc::smemory

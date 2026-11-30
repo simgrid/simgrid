@@ -271,7 +271,7 @@ Transition* RemoteApp::handle_simcall(Aid aid, int times_considered, bool new_tr
   return checker_side_->handle_simcall(aid, times_considered, new_transition);
 }
 
-std::vector<uintptr_t>
+std::vector<smemory::Location>
 RemoteApp::replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
                            std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
                            unsigned long start_depth, bool debug, uintptr_t location)

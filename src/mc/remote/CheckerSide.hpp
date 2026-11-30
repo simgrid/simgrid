@@ -90,11 +90,11 @@ public:
 
   /** Ask the application to run a full sequence of transition, starting from the state of depth start_depth. The
    *  memory accesses of to_replay are stored in replayed_traces_. The checker will receive
-   *  |to_replay_and_actor_status| answers of type actor_status. Returns the address of the atomic operation of each
-   *  transition of to_replay in this process, or 0 for the transitions that are not atomics. */
-  std::vector<uintptr_t> handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                                       std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                                       unsigned long start_depth, bool debug, uintptr_t location);
+   *  |to_replay_and_actor_status| answers of type actor_status. Returns the location of the atomic operation of each
+   *  transition of to_replay in this process, or a default one for the transitions that are not atomics. */
+  std::vector<smemory::Location> handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
+                                               std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+                                               unsigned long start_depth, bool debug, uintptr_t location);
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
   {
     return replayed_traces_;

@@ -97,7 +97,7 @@ public:
 
 /** An atomic operation of the application, done by its actor right after this transition */
 class AtomicTransition final : public Transition {
-  uintptr_t address_;
+  smemory::Location location_;
   uint64_t size_;
   smemory::AtomicKind kind_;
   smemory::AtomicOrder order_;
@@ -108,12 +108,13 @@ public:
   bool reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
                        EventHandle other_handle) const override;
 
-  uintptr_t get_address() const { return address_; }
+  const smemory::Location& get_location() const { return location_; }
   /** Whether both operations touch a common byte and one of them writes it */
   bool conflicts_with(const AtomicTransition& other) const
   {
     return (kind_ != smemory::AtomicKind::LOAD || other.kind_ != smemory::AtomicKind::LOAD) &&
-           address_ < other.address_ + other.size_ && other.address_ < address_ + size_;
+           location_.actor == other.location_.actor && location_.block == other.location_.block &&
+           location_.offset < other.location_.offset + other.size_ && other.location_.offset < location_.offset + size_;
   }
 };
 

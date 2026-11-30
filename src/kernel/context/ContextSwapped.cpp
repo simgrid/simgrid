@@ -103,7 +103,7 @@ SwappedContext::SwappedContext(std::function<void()>&& code, actor::ActorImpl* a
 
 #if SIMGRID_HAVE_SMEMORY
     // The stack may reuse the memory of a former stack: nothing done there before can race with the new actor
-    actor->get_memory_trace()->create_allocation(reinterpret_cast<uintptr_t>(this->stack_), actor->get_stacksize());
+    actor->record_allocation(reinterpret_cast<uintptr_t>(this->stack_), actor->get_stacksize());
 #endif
 #if HAVE_VALGRIND_H
     if (RUNNING_ON_VALGRIND)
@@ -144,6 +144,9 @@ SwappedContext::~SwappedContext()
     }
   }
 
+#if SIMGRID_HAVE_SMEMORY
+  mc::smemory::LiveBlocks::remove(reinterpret_cast<uintptr_t>(stack_));
+#endif
   xbt_free(stack_);
 }
 

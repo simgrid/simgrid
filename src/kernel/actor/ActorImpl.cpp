@@ -527,6 +527,12 @@ void create_maestro(const std::function<void()>& code)
   engine->set_maestro(maestro);
 }
 
+void ActorImpl::record_allocation(uintptr_t where, size_t size)
+{
+  memory_accesses_trace_->create_allocation(where, size);
+  mc::smemory::LiveBlocks::add(where, size, get_pid(), ++allocation_count_);
+}
+
 /** (in kernel mode) unpack the simcall and activate the handler */
 void ActorImpl::release_delayed_frees()
 {

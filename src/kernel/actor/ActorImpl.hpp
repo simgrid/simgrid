@@ -106,6 +106,7 @@ public:
   bool suspended_ = false;
 
   std::unique_ptr<mc::smemory::MemoryAccessTrace> memory_accesses_trace_;
+  unsigned long allocation_count_ = 0; // Number of the blocks recorded by record_allocation()
   /* The blocks that the application freed since the last transition of this actor, only freed by its next one (see
    * delay_free()) */
   std::vector<void*> delayed_frees_;
@@ -136,6 +137,9 @@ public:
   }
 
   simgrid::mc::smemory::MemoryAccessTrace* get_memory_trace() { return memory_accesses_trace_.get(); }
+  /** Records a block allocated by this actor for the application: in the memory trace for the race detection, and as a
+   *  live block to locate the atomic operations (see smemory::Location) */
+  void record_allocation(uintptr_t where, size_t size);
   /** Free this block of the application when the next transition of this actor is executed. The race detector applies
    *  the accesses of a segment at the transition that ends it, while the actor did them right after the transition
    *  that starts it: another actor reusing the block earlier could get its accesses applied before the free. */

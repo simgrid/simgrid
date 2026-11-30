@@ -112,20 +112,20 @@ public:
 
 /** An atomic operation of the application, done right after this simcall (see __mcsimgrid_atomic) */
 class AtomicSimcall final : public SimcallObserver {
-  const uintptr_t address_;
+  const mc::smemory::Location location_;
   const uint64_t size_;
   const mc::smemory::AtomicKind kind_;
   const mc::smemory::AtomicOrder order_;
 
 public:
-  AtomicSimcall(ActorImpl* actor, uintptr_t address, uint64_t size, mc::smemory::AtomicKind kind,
+  AtomicSimcall(ActorImpl* actor, mc::smemory::Location location, uint64_t size, mc::smemory::AtomicKind kind,
                 mc::smemory::AtomicOrder order)
-      : SimcallObserver(actor), address_(address), size_(size), kind_(kind), order_(order)
+      : SimcallObserver(actor), location_(location), size_(size), kind_(kind), order_(order)
   {
   }
   void serialize(mc::Channel& channel) const override;
   std::string to_string() const override;
-  uintptr_t get_address() const { return address_; }
+  const mc::smemory::Location& get_location() const { return location_; }
 };
 
 class ActorJoinSimcall final : public DelayedSimcallObserver<void> {

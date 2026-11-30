@@ -6,6 +6,7 @@
 #include "src/mc/smemory/MemoryAccessTrace.hpp"
 #include "xbt/asserts.h"
 #include "xbt/log.h"
+#include "xbt/string.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -185,4 +186,50 @@ void MemoryAccessTrace::AccessIterator::advance()
 
   is_end_ = true;
 }
+
+std::string Location::to_string() const
+{
+  if (block == 0) // The addresses depend on the build, so they are hidden with --log=no_loc, as in the tests
+    return xbt::string_printf("%p", reinterpret_cast<void*>(xbt_log_no_loc ? 0xDEADBEAF : offset));
+  return xbt::string_printf("offset %" PRIuPTR " of the allocation #%lu of actor %ld", offset, block, actor);
+}
+
+namespace {
+struct LiveBlock {
+  size_t size;
+  long actor;
+  unsigned long block;
+};
+// Never destroyed: blocks may be freed after the destruction of the static variables, when the program exits
+std::map<uintptr_t, LiveBlock>& live_blocks()
+{
+  static auto* blocks = new std::map<uintptr_t, LiveBlock>();
+  return *blocks;
+}
+} // namespace
+
+void LiveBlocks::add(uintptr_t start, size_t size, long actor, unsigned long block)
+{
+  live_blocks().insert_or_assign(start, LiveBlock{size, actor, block});
+}
+bool LiveBlocks::remove(uintptr_t start)
+{
+  return live_blocks().erase(start) > 0;
+}
+bool LiveBlocks::contains(uintptr_t start)
+{
+  return live_blocks().contains(start);
+}
+Location LiveBlocks::locate(uintptr_t address)
+{
+  auto const& blocks = live_blocks();
+  auto next          = blocks.upper_bound(address);
+  if (next != blocks.begin()) {
+    auto const& [start, live] = *std::prev(next);
+    if (address < start + live.size)
+      return {live.actor, live.block, address - start};
+  }
+  return {0, 0, address};
+}
+
 } // namespace simgrid::mc::smemory

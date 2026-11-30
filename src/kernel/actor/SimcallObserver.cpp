@@ -45,15 +45,15 @@ int RandomSimcall::get_max_consider() const
 void AtomicSimcall::serialize(mc::Channel& channel) const
 {
   channel.pack(mc::Transition::Type::ATOMIC);
-  channel.pack<uintptr_t>(address_);
+  channel.pack(location_);
   channel.pack<uint64_t>(size_);
   channel.pack(kind_);
   channel.pack(order_);
 }
 std::string AtomicSimcall::to_string() const
 {
-  return xbt::string_printf("Atomic%s(%s, %" PRIu64 " bytes at %" PRIxPTR ")", to_c_str(kind_), to_c_str(order_), size_,
-                            address_);
+  return xbt::string_printf("Atomic%s(%s, %" PRIu64 " bytes at %s)", to_c_str(kind_), to_c_str(order_), size_,
+                            location_.to_string().c_str());
 }
 
 ActorJoinSimcall::ActorJoinSimcall(ActorImpl* actor, ActorImpl* other, double timeout)

@@ -334,7 +334,7 @@ static void record_allocation(const void* ptr, size_t size)
 #if SIMGRID_HAVE_SMEMORY
   auto* issuer = simgrid::kernel::actor::ActorImpl::self();
   if (MC_is_active() && ptr != nullptr && issuer != nullptr)
-    issuer->get_memory_trace()->create_allocation(reinterpret_cast<uintptr_t>(ptr), size);
+    issuer->record_allocation(reinterpret_cast<uintptr_t>(ptr), size);
 #endif
 }
 
@@ -342,8 +342,10 @@ static void record_free(void* ptr)
 {
 #if SIMGRID_HAVE_SMEMORY
   auto* issuer = simgrid::kernel::actor::ActorImpl::self();
-  if (MC_is_active() && ptr != nullptr && issuer != nullptr && not allocs_metadata.contains(ptr))
+  if (MC_is_active() && ptr != nullptr && issuer != nullptr && not allocs_metadata.contains(ptr)) {
     issuer->get_memory_trace()->create_free(reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
+    simgrid::mc::smemory::LiveBlocks::remove(reinterpret_cast<uintptr_t>(ptr));
+  }
 #endif
 }
 
