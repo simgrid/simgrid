@@ -33,7 +33,7 @@ export FUTILE_PROFILING_DEPTH=-1
 # Larger actor stacks for Fortran automatic arrays, and a gdb backtrace on crash
 run_smpi() {
   smpirun -hostfile $WORKSPACE/simgrid-dev/examples/smpi/hostfile -platform $WORKSPACE/simgrid-dev/examples/platforms/small_platform.xml --cfg=contexts/stack-size:65536 \
-    -wrapper "gdb -batch -return-child-result -ex run -ex bt --args" "$@"
+    -wrapper "gdb -batch -return-child-result -ex run -ex bt --args" "$@" | grep -v '^No stack\.$'
 }
 
 #cubic version
