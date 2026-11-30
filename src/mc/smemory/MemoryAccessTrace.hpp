@@ -64,31 +64,16 @@ private:
     std::array<uint64_t, words_per_page_> read_bits{};
     std::array<uint64_t, words_per_page_> write_bits{};
   };
-  std::unordered_map<uintptr_t, Page> pages_;
-  /* A small cache of the pages touched by create_memory_access(), indexed by the low bits of the page index: the
-   * successive accesses mostly hit a few pages (the stack, the objects at hand), and each hit saves a hash lookup. The
-   * nodes of an unordered_map stay in place when it grows, so the pointers stay valid until clear(). They point into
-   * the map of their owner, so a copied or moved cache starts empty, and a move also empties the cache of the source,
-   * whose nodes now belong to the destination. */
-  struct PageCache {
-    static constexpr unsigned size = 8;
-    std::array<uintptr_t, size> index{};
-    std::array<Page*, size> page{};
-    PageCache() = default;
-    PageCache(const PageCache&) noexcept {}
-    PageCache(PageCache&& other) noexcept { other.page.fill(nullptr); }
-    PageCache& operator=(const PageCache&) noexcept
-    {
-      page.fill(nullptr);
-      return *this;
-    }
-    PageCache& operator=(PageCache&& other) noexcept
-    {
-      page.fill(nullptr);
-      other.page.fill(nullptr);
-      return *this;
-    }
-  } page_cache_;
+  /* The touched pages, by page index, in the order of their first access. A vector keeps its capacity when cleared, so
+   * the pages are not reallocated at each transition, and it is iterated and serialized contiguously. */
+  std::vector<std::pair<uintptr_t, Page>> pages_;
+  std::unordered_map<uintptr_t, unsigned> page_positions_; // Position of each page index in pages_
+  /* A small cache of the positions of the pages touched by create_memory_access(), indexed by the low bits of the page
+   * index: the successive accesses mostly hit a few pages (the stack, the objects at hand), and each hit saves a hash
+   * lookup. An entry is valid if it designates a page of that index, so it survives copies, moves and growth, and an
+   * entry left by a previous transition is simply missed. */
+  static constexpr unsigned page_cache_size_ = 8;
+  std::array<unsigned, page_cache_size_> page_cache_{};
   // The memory blocks allocated during the transition (start address and size). Nothing done to these addresses before
   // the allocation can race with what is done after.
   std::vector<std::pair<uintptr_t, size_t>> allocations_;
@@ -121,7 +106,7 @@ public:
   // ============================================================
   //                    Serialization
   // ============================================================
-  void serialize(Channel& chan);
+  void serialize(Channel& chan) const;
   void deserialize(Channel& chan);
 
   // ============================================================
@@ -188,7 +173,7 @@ public:
   // Outer Iterator: iterates over touched pages
   class PageIterator {
   private:
-    using OuterIt = typename std::unordered_map<uintptr_t, Page>::const_iterator;
+    using OuterIt = typename std::vector<std::pair<uintptr_t, Page>>::const_iterator;
     OuterIt current_page_it_;
     OuterIt end_page_it_;
     mutable std::optional<PageAccessView> current_view_;
@@ -232,7 +217,7 @@ public:
   void clear()
   {
     pages_.clear();
-    page_cache_.page.fill(nullptr);
+    page_positions_.clear();
     allocations_.clear();
     frees_.clear();
   }

@@ -136,6 +136,7 @@ void AppSide::send_executed_transition(kernel::actor::ActorImpl* actor, bool wan
     XBT_DEBUG("Serialize a %s", actor->simcall_.observer_->to_string().c_str());
     actor->simcall_.observer_->serialize(channel_);
     actor->get_memory_trace()->serialize(channel_);
+    actor->get_memory_trace()->clear(); // The next segment of the actor starts
     XBT_VERB("send SIMCALL_EXECUTE_REPLY(%s:%ld) with a transition", actor->get_cname(), actor->get_pid());
   } else
     XBT_VERB("send SIMCALL_EXECUTE_REPLY(%s:%ld) with no transition inside", actor->get_cname(), actor->get_pid());

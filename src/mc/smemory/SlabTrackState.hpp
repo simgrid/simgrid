@@ -177,7 +177,8 @@ public:
 
   // Apply every accesses done by actor t during the segment of vector clock thread_vc, throwing McDataRace on races.
   // The memory blocks allocated during the segment are reset first, so that their previous accesses cannot race.
-  // The races are searched in address order, and the first one found is reported.
+  // The races are searched page by page, in the order in which the segment first touched them, then in address order
+  // within each page. The first one found is reported.
   void apply_transition(const smemory::MemoryAccessTrace& tracker, Aid t, const smemory::VectorClock& thread_vc);
 
   /** Forget the accesses that are in the past of global_min, and free the memory they used.

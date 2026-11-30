@@ -29,12 +29,14 @@ void MemoryAccessTrace::create_memory_access(MemOpType type, uintptr_t where, si
   while (addr < end) {
     const uintptr_t page_index = addr >> page_shift_;
     const uintptr_t page_base  = page_index << page_shift_;
-    unsigned slot              = page_index % PageCache::size;
-    if (page_cache_.page[slot] == nullptr || page_cache_.index[slot] != page_index) {
-      page_cache_.index[slot] = page_index;
-      page_cache_.page[slot]  = &pages_.try_emplace(page_index).first->second;
+    unsigned& position         = page_cache_[page_index % page_cache_size_];
+    if (position >= pages_.size() || pages_[position].first != page_index) {
+      auto [it, inserted] = page_positions_.try_emplace(page_index, pages_.size());
+      if (inserted)
+        pages_.emplace_back(page_index, Page());
+      position = it->second;
     }
-    Page& page                 = *page_cache_.page[slot];
+    Page& page                 = pages_[position].second;
     auto& bits                 = type == MemOpType::Write ? page.write_bits : page.read_bits;
 
     // Mark the buckets of this page, one word of the bitfield at a time
@@ -60,19 +62,20 @@ bool MemoryAccessTrace::was_marked(uintptr_t where, MemOpType type) const
   uintptr_t addr       = reinterpret_cast<uintptr_t>(where);
   uintptr_t page_index = addr >> page_shift_;
 
-  auto it = pages_.find(page_index);
-  if (it == pages_.end())
+  auto it = page_positions_.find(page_index);
+  if (it == page_positions_.end())
     return false;
+  const Page& page = pages_[it->second].second;
 
   uintptr_t offset = addr & page_mask_;
   uintptr_t bucket = offset >> bucket_shift_;
   uintptr_t word   = bucket >> 6;
   uintptr_t bit    = bucket & 63;
 
-  const auto& word_ctn = type == MemOpType::Read ? it->second.read_bits[word] : it->second.write_bits[word];
+  const auto& word_ctn = type == MemOpType::Read ? page.read_bits[word] : page.write_bits[word];
   return word_ctn & (1ULL << bit);
 }
-void MemoryAccessTrace::serialize(Channel& channel)
+void MemoryAccessTrace::serialize(Channel& channel) const
 {
   unsigned int page_count = pages_.size();
   channel.pack<unsigned int>(page_count);
@@ -96,7 +99,6 @@ void MemoryAccessTrace::serialize(Channel& channel)
       channel.pack<size_t>(size);
     }
   }
-  clear();
 }
 void MemoryAccessTrace::deserialize(Channel& channel)
 {
@@ -110,7 +112,8 @@ void MemoryAccessTrace::deserialize(Channel& channel)
     auto [more, got] = channel.receive(sizeof(Page));
     if (not more)
       channel.peer_closed("Could not receive the accesses to a page");
-    memcpy(&pages_[addr], got, sizeof(Page)); // The data may not be aligned in the buffer of the channel
+    page_positions_.emplace(addr, pages_.size());
+    memcpy(&pages_.emplace_back(addr, Page()).second, got, sizeof(Page)); // The buffer of the channel may be unaligned
   }
   for (auto* blocks : {&allocations_, &frees_}) {
     auto count = channel.unpack<unsigned int>();

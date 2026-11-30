@@ -40,6 +40,7 @@ static TransitionPtr create_mc_transition(kernel::actor::ActorImpl* actor, Chann
 
   actor->simcall_.observer_->serialize(app_side);
   actor->get_memory_trace()->serialize(app_side);
+  actor->get_memory_trace()->clear(); // The next segment of the actor starts
   xbt_assert(app_side.send() == 0, "Could not send response: %s", strerror(errno));
 
   auto* t = deserialize_transition((unsigned)actor->get_pid(), actor->get_restart_count(), checker_side);

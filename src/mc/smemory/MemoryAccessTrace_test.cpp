@@ -358,7 +358,7 @@ TEST_CASE("MemoryAccessTrace: serialization round trip", "[MemoryAccessTrace]")
   simgrid::mc::Channel sender;
   simgrid::mc::Channel receiver;
   sender.connect_loopback(receiver);
-  sent.serialize(sender); // Also clears the sent trace
+  sent.serialize(sender);
   sender.send();
 
   MemoryAccessTrace received;
@@ -409,7 +409,7 @@ TEST_CASE("MemoryAccessTrace: the page cache is not shared", "[MemoryAccessTrace
 TEST_CASE("MemoryAccessTrace: alternating between pages that share a slot of the page cache", "[MemoryAccessTrace]")
 {
   // Pages whose indexes differ by the size of the cache use the same slot, and evict each other
-  const uintptr_t other = base + 4096 * MemoryAccessTrace::PageCache::size;
+  const uintptr_t other = base + 4096 * MemoryAccessTrace::page_cache_size_;
   MemoryAccessTrace tracker;
   for (int i = 0; i < 3; i++) {
     tracker.create_memory_access(MemOpType::Read, base + 8 * i, 8);
