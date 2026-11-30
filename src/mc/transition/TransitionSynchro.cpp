@@ -421,8 +421,8 @@ std::string AtomicTransition::to_string(bool verbose) const
 {
   std::string res =
       xbt::string_printf("Atomic%s(%s, %" PRIu64 " bytes", smemory::to_c_str(kind_), smemory::to_c_str(order_), size_);
-  if (verbose)
-    res += xbt::string_printf(" at %" PRIxPTR, address_);
+  if (verbose) // The addresses depend on the build, so they are hidden with --log=no_loc, as in the tests
+    res += xbt::string_printf(" at %p", reinterpret_cast<void*>(xbt_log_no_loc ? 0xDEADBEAF : address_));
   return res + ")";
 }
 
