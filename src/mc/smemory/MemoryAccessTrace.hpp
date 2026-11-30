@@ -64,28 +64,30 @@ private:
     std::array<uint64_t, words_per_page_> write_bits{};
   };
   std::unordered_map<uintptr_t, Page> pages_;
-  /* The last page touched by create_memory_access(), as successive accesses mostly hit the same page: this saves a hash
-   * lookup per access. The nodes of an unordered_map stay in place when it grows, so the pointer stays valid until
-   * clear(). It points into the map of its owner, so a copied or moved cache starts empty, and a move also empties the
-   * cache of the source, whose nodes now belong to the destination. */
-  struct LastPage {
-    uintptr_t index = 0;
-    Page* page      = nullptr;
-    LastPage()      = default;
-    LastPage(const LastPage&) noexcept {}
-    LastPage(LastPage&& other) noexcept { other.page = nullptr; }
-    LastPage& operator=(const LastPage&) noexcept
+  /* A small cache of the pages touched by create_memory_access(), indexed by the low bits of the page index: the
+   * successive accesses mostly hit a few pages (the stack, the objects at hand), and each hit saves a hash lookup. The
+   * nodes of an unordered_map stay in place when it grows, so the pointers stay valid until clear(). They point into
+   * the map of their owner, so a copied or moved cache starts empty, and a move also empties the cache of the source,
+   * whose nodes now belong to the destination. */
+  struct PageCache {
+    static constexpr unsigned size = 8;
+    std::array<uintptr_t, size> index{};
+    std::array<Page*, size> page{};
+    PageCache() = default;
+    PageCache(const PageCache&) noexcept {}
+    PageCache(PageCache&& other) noexcept { other.page.fill(nullptr); }
+    PageCache& operator=(const PageCache&) noexcept
     {
-      page = nullptr;
+      page.fill(nullptr);
       return *this;
     }
-    LastPage& operator=(LastPage&& other) noexcept
+    PageCache& operator=(PageCache&& other) noexcept
     {
-      page       = nullptr;
-      other.page = nullptr;
+      page.fill(nullptr);
+      other.page.fill(nullptr);
       return *this;
     }
-  } last_page_;
+  } page_cache_;
   // The memory blocks allocated during the transition (start address and size). Nothing done to these addresses before
   // the allocation can race with what is done after.
   std::vector<std::pair<uintptr_t, size_t>> allocations_;
@@ -221,7 +223,7 @@ public:
   void clear()
   {
     pages_.clear();
-    last_page_.page = nullptr;
+    page_cache_.page.fill(nullptr);
     allocations_.clear();
   }
 };

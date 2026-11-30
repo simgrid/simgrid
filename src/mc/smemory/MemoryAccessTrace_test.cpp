@@ -367,7 +367,7 @@ TEST_CASE("MemoryAccessTrace: serialization round trip", "[MemoryAccessTrace]")
   REQUIRE(not receiver.has_pending_data());
 }
 
-TEST_CASE("MemoryAccessTrace: the cache of the last page is not shared", "[MemoryAccessTrace]")
+TEST_CASE("MemoryAccessTrace: the page cache is not shared", "[MemoryAccessTrace]")
 {
   MemoryAccessTrace tracker;
   tracker.create_memory_access(MemOpType::Read, base, 8);
@@ -402,4 +402,23 @@ TEST_CASE("MemoryAccessTrace: the cache of the last page is not shared", "[Memor
     tracker.create_memory_access(MemOpType::Write, base, 8);
     REQUIRE(yielded_intervals(moved) == expected_intervals(base, base + 8, MemOpType::Read));
   }
+}
+
+TEST_CASE("MemoryAccessTrace: alternating between pages that share a slot of the page cache", "[MemoryAccessTrace]")
+{
+  // Pages whose indexes differ by the size of the cache use the same slot, and evict each other
+  const uintptr_t other = base + 4096 * MemoryAccessTrace::PageCache::size;
+  MemoryAccessTrace tracker;
+  for (int i = 0; i < 3; i++) {
+    tracker.create_memory_access(MemOpType::Read, base + 8 * i, 8);
+    tracker.create_memory_access(MemOpType::Write, other + 8 * i, 8);
+    tracker.create_memory_access(MemOpType::Read, base + 4096 + 8 * i, 8); // Another slot
+  }
+  auto expected = expected_intervals(base, base + 24, MemOpType::Read);
+  auto next     = expected_intervals(base + 4096, base + 4096 + 24, MemOpType::Read);
+  auto written  = expected_intervals(other, other + 24, MemOpType::Write);
+  expected.insert(expected.end(), next.begin(), next.end());
+  expected.insert(expected.end(), written.begin(), written.end());
+  std::ranges::sort(expected);
+  REQUIRE(yielded_intervals(tracker) == expected);
 }

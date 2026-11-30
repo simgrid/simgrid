@@ -29,11 +29,12 @@ void MemoryAccessTrace::create_memory_access(MemOpType type, uintptr_t where, si
   while (addr < end) {
     const uintptr_t page_index = addr >> page_shift_;
     const uintptr_t page_base  = page_index << page_shift_;
-    if (last_page_.page == nullptr || last_page_.index != page_index) {
-      last_page_.index = page_index;
-      last_page_.page  = &pages_.try_emplace(page_index).first->second;
+    unsigned slot              = page_index % PageCache::size;
+    if (page_cache_.page[slot] == nullptr || page_cache_.index[slot] != page_index) {
+      page_cache_.index[slot] = page_index;
+      page_cache_.page[slot]  = &pages_.try_emplace(page_index).first->second;
     }
-    Page& page                 = *last_page_.page;
+    Page& page                 = *page_cache_.page[slot];
     auto& bits                 = type == MemOpType::Write ? page.write_bits : page.read_bits;
 
     // Mark the buckets of this page, one word of the bitfield at a time
