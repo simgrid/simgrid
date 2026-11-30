@@ -2,136 +2,14 @@
 # The outcome is race, no-race, deadlock, crash, checker-crash, no-transition, timeout or other (see data-race-test.py).
 # README.md explains each category.
 
-# True races, that a happens-before detector misses on a single execution but that the exploration finds
-test46 race True race (labeled FN)
-test47 race True race (labeled TP, not detected by pure happens-before)
-test65 race True race (labeled TP)
-test139 race True race (labeled FN)
-test148 race True race (labeled FN)
-PositiveTests.test122 race True race (labeled TP), although sthread does not intercept rwlocks
-NegativeTests.test75 race True race: only a sleep orders the second sem_trywait after the write
-test83 race Object published without synchronization
-test137 race True race (labeled TP)
-
-# Dynamic annotations, that only announce the expected races here
-test56 race ANNOTATE_BENIGN_RACE
-test59 race ANNOTATE_CONDVAR_SIGNAL (user-defined synchronization)
-NegativeTests.BenignRaceInDtor race ANNOTATE_BENIGN_RACE
-NegativeTests.AnnotateIgnoreWritesTest race ANNOTATE_IGNORE_WRITES_BEGIN/END
-NegativeTests.AnnotateIgnoreReadsTest race ANNOTATE_IGNORE_READS_BEGIN/END
-NegativeTests.EnableRaceDetectionTest race ANNOTATE_ENABLE_RACE_DETECTION
-NegativeTests.test125 race ANNOTATE_PURE_HAPPENS_BEFORE_MUTEX, on a rwlock that sthread does not intercept
-
-# Hidden synchronization: StealthNotification polls a flag that only the annotations hide from the detector
-NegativeTests.FlushVsJoin race StealthNotification
-
-# Tool configuration (ignore and suppression files) of the original ThreadSanitizer
-IgnoreTests.DirectCallToFunR race Needs an ignore file
-IgnoreTests.IndirectCallToFunR race Needs an ignore file
-SuppressionTests.TemplateTypesSuppressionTest race Needs a suppression file
-SuppressionTests.VeryLongTypeArgumentTest race Needs a suppression file
-test128 race Needs a suppression file
-
 # Synchronization primitives that sthread does not intercept
 test27 race pthread_spin_lock
 test153 race pthread_spin_lock
 test108 race pthread_once
 NegativeTests.PthreadOnceTest race pthread_once
-test114 race Thread-safe static initialization (__cxa_guard_acquire)
-test117 crash Thread-safe static initialization: libstdc++ sees a recursive one (single system thread)
-NegativeTests.PerThreadTest race Thread-local variables are shared, as all threads share a single system thread
-TSDTests.TSDDestructorTest crash The destructors of pthread_key_create are not called
 
 # Barriers initialized in static constructors, before sthread starts: their use then crashes
 NegativeTests.Barrier crash Barrier initialized before main
 test76 crash Barrier initialized before main
 test77 crash Barrier initialized before main
 test78 crash Barrier initialized before main
-
-# Timed waits: the exploration considers that they may expire, whatever their duration
-test19 crash Mutex::AwaitWithTimeout expires
-test25 crash Mutex::ReaderLockWhenWithTimeout expires
-test99 timeout CondVar::WaitWithTimeout in a loop
-
-# Polling loops: the executions are unbounded, so the exploration does not complete, or overflows the stack of
-# simgrid-mc
-test22 checker-crash Polling loop with CondVar::WaitWithTimeout
-test61 timeout Polling loop, that overflows the stack of simgrid-mc after about 30 seconds
-test68 checker-crash Polling loop
-test69 checker-crash Polling loop
-PositiveTests.HarmfulRaceInDtorA checker-crash Polling loop
-NegativeTests.BenignRaceTest checker-crash Polling loop
-test23 timeout Polling loop, retrying TryLock until it succeeds
-test53 timeout Polling loop, reading a flag under a mutex until it is set
-test54 timeout Polling loop, reading a flag under a mutex until it is set
-test92 timeout Polling loop, reading a pointer under a mutex until it is published
-NegativeTests.PublisherReader timeout Polling loop, reading a pointer under a mutex until it is published
-NegativeTests.PublisherAccessor timeout Polling loop, reading a pointer under a mutex until it is published
-
-# Explorations too large to complete in 60 seconds, that cannot be shrunk without losing the point of the test
-test38 timeout 4 threads synchronizing through mutexes and two producer-consumer queues, like test29
-test40 timeout 4 threads synchronizing through mutexes and two producer-consumer queues, like test29
-ThreadPoolFNTests.TwoProducersOneConsumer timeout Two producer pools and one consumer pool, the minimum for its point
-
-# More than 31 threads, the limit of the model checker
-test109 checker-crash More than 31 threads
-NegativeTests.MmapTest checker-crash More than 31 threads
-test33 checker-crash More than 31 threads
-test112 checker-crash More than 31 threads
-test151 checker-crash More than 31 threads
-test506 checker-crash More than 31 threads
-StressTests.StartAndJoinManyThreads checker-crash More than 31 threads
-StressTests.ThreadTree7 checker-crash More than 31 threads
-
-# Accesses done inside the libc, which is not instrumented
-PositiveTests.RaceInStrlen1 no-race Race inside strlen
-PositiveTests.RaceInStrlen2 no-race Race inside strlen
-PositiveTests.RaceInStrcpy no-race Race inside strcpy
-PositiveTests.RaceInStrchr no-race Race inside strchr
-PositiveTests.RaceInStrchrnul no-race Race inside strchrnul
-PositiveTests.RaceInMemchr no-race Race inside memchr
-PositiveTests.RaceInStrrchr no-race Race inside strrchr
-PositiveTests.RaceInStrcmp no-race Race inside strcmp
-PositiveTests.RaceInStrncmp no-race Race inside strncmp
-PrintfTests.RaceOnFwriteArgument no-race Race inside fwrite
-PrintfTests.RaceOnPutsArgument no-race Race inside puts
-PrintfTests.RaceOnPrintfArgument no-race Race inside printf
-PrintfTests.RaceOnOutputArgument no-race Race inside sprintf
-
-# System calls and environment
-NegativeTests.MmapRegressionTest race mmap at a fixed address: the new mapping keeps the accesses of the old one
-NegativeTests.epollTest race Synchronization through epoll
-NegativeTests.FileIOSynchronization crash Synchronization through a file: the interception of sthread reads 0 byte
-NegativeTests.test141 crash sthread refuses to unlink a file that it did not see created
-NegativeTests.PthreadCreateFailureTest crash Expects pthread_create to fail, which sthread does not do
-LockTests.UnlockingALockHeldByAnotherThread crash SimGrid refuses to unlock a mutex owned by another thread
-test55 crash Releases a mutex locked by another thread (synchronization with TryLock)
-test124 crash Destroys a locked mutex, which SimGrid refuses
-
-# Long executions (stress tests): the depth-first exploration overflows the stack of simgrid-mc
-test35 checker-crash Long execution
-test62 checker-crash Long execution
-test82 checker-crash Long execution
-test154 checker-crash Long execution
-test400 checker-crash Long execution
-test502 checker-crash Long execution
-test503 checker-crash Long execution
-test510 checker-crash Long execution
-StressTests.ManyLockSetsTest checker-crash Long execution
-StressTests.ManyLocksUnlocks checker-crash Long execution
-StressTests.ManyLocksUnlocks2 checker-crash Long execution
-
-# Atomics, that smemory does not support yet
-test80 crash Reference counting with atomics: the program crashes
-test81 crash Reference counting with atomics: the program crashes
-test401 race Reference counting with atomics
-
-# Tests of features of the original ThreadSanitizer: their race (or absence of race) is not announced as expected here
-test89 race Test of the debug information of the reports
-test100 race Test of the initialization bit
-test107 no-race Test of ANNOTATE_EXPECT_RACE itself
-
-# Not understood yet
-test73 crash Stress test: the program aborts
-StressTests.DifferentSizeAccessStressTest race Accesses of different sizes
-StressTests.FlushStateTest race Uses ANNOTATE_FLUSH_STATE

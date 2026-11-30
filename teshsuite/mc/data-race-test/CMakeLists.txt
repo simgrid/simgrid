@@ -14,6 +14,9 @@ if(enable_testsuite_DRT)
   add_executable(data-race-test EXCLUDE_FROM_ALL main.cpp annotations.c ${upstream_sources})
   target_include_directories(data-race-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/upstream)
   target_compile_definitions(data-race-test PRIVATE OS_linux DYNAMIC_ANNOTATIONS_ENABLED=1)
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+    target_compile_definitions(data-race-test PRIVATE ARCH_amd64) # Enables the tests written in x86 assembly
+  endif()
   # Instrument the memory accesses, without optimization, which removes the accesses whose result is not used
   target_compile_options(data-race-test PRIVATE -O0 -fpass-plugin=$<TARGET_FILE:smemory_pass>)
   target_link_libraries(data-race-test sthread)

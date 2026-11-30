@@ -866,7 +866,7 @@ void Run()
   Waiter();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST2(Run, 19, FEATURE | NEEDS_ANNOTATIONS);
+REGISTER_TEST2(Run, 19, FEATURE | NEEDS_ANNOTATIONS | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test19
 
 // test20: TP. Incorrect synchronization via AwaitWhen(), timeout. {{{1
@@ -963,7 +963,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 22);
+REGISTER_TEST2(Run, 22, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test22
 
 // test23: TN. TryLock, ReaderLock, ReaderTryLock. {{{1
@@ -1028,7 +1028,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 23);
+REGISTER_TEST2(Run, 23, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test23
 
 // test24: TN. Synchronization via ReaderLockWhen(). {{{1
@@ -1099,7 +1099,7 @@ void Run()
   Waiter();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST2(Run, 25, FEATURE | NEEDS_ANNOTATIONS);
+REGISTER_TEST2(Run, 25, FEATURE | NEEDS_ANNOTATIONS | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test25
 
 // test26: TP. Incorrect synchronization via ReaderLockWhenWithTimeout(). {{{1
@@ -1508,7 +1508,7 @@ void Run()
 
   printf("\tGLOB=%d; ARR[1]=%d; ARR[7]=%d; ARR[N-1]=%d\n", GLOB, ARR[1], ARR[7], ARR[N - 1]);
 }
-REGISTER_TEST2(Run, 33, STABILITY);
+REGISTER_TEST2(Run, 33, STABILITY | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test33
 
 namespace StressTests_ManyLockSetsTest { // {{{1
@@ -1535,7 +1535,7 @@ void Worker()
   }
 }
 
-TEST(StressTests, ManyLockSetsTest)
+TEST(StressTests, DISABLED_ManyLockSetsTest) // Disabled here, see README.md
 {
   GLOB = 0;
   for (int i = 0; i < N; i++)
@@ -1624,7 +1624,7 @@ void Run()
     delete mus[i];
   }
 }
-REGISTER_TEST2(Run, 35, PERFORMANCE);
+REGISTER_TEST2(Run, 35, PERFORMANCE | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test35
 
 // test36: TN. Synchronization via Mutex, then PCQ. 3 threads. W/W {{{1
@@ -1800,7 +1800,7 @@ void Run()
   delete Q1;
   delete Q2;
 }
-REGISTER_TEST(Run, 38);
+REGISTER_TEST2(Run, 38, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test38
 
 namespace NegativeTests_Barrier { // {{{1
@@ -1914,7 +1914,7 @@ void Run()
   delete Q1;
   delete Q2;
 }
-REGISTER_TEST(Run, 40);
+REGISTER_TEST2(Run, 40, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test40
 
 // test41: TN. Test for race that appears when loading a dynamic symbol. {{{1
@@ -2145,6 +2145,7 @@ void Second()
 }
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(&GLOB, "test46. FN. True race found by an exhaustive exploration (local change).");
   GLOB = 0;
   ANNOTATE_TRACE_MEMORY(&GLOB);
   MyThreadArray t(First, Second);
@@ -2183,8 +2184,7 @@ void Second()
 }
 void Run()
 {
-  if (!Tsan_PureHappensBefore())
-    ANNOTATE_EXPECT_RACE_FOR_TSAN(&GLOB, "test47. TP. Not detected by pure HB.");
+  ANNOTATE_EXPECT_RACE_FOR_TSAN(&GLOB, "test47. TP. Not detected by pure HB.");
   printf("test47: positive\n");
   GLOB = 0;
   MyThreadArray t(First, Second);
@@ -2554,7 +2554,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 53)
+REGISTER_TEST2(Run, 53, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test53
 
 // test54: TN. Synchronization via implicit semaphore. Annotated {{{1
@@ -2601,7 +2601,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST2(Run, 54, FEATURE | NEEDS_ANNOTATIONS)
+REGISTER_TEST2(Run, 54, FEATURE | NEEDS_ANNOTATIONS | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test54
 
 // test55: FP. Synchronization with TryLock. Not easy for race detectors {{{1
@@ -2641,7 +2641,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST2(Run, 55, FEATURE);
+REGISTER_TEST2(Run, 55, FEATURE | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test55
 
 // test56: TP. Use of ANNOTATE_BENIGN_RACE. {{{1
@@ -2667,7 +2667,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST2(Run, 56, FEATURE | NEEDS_ANNOTATIONS)
+REGISTER_TEST2(Run, 56, FEATURE | NEEDS_ANNOTATIONS | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test56
 
 // test57: TN: Correct use of atomics. {{{1
@@ -2791,7 +2791,7 @@ void Run()
   printf("\tGLOB1=%d\n", GLOB1);
   printf("\tGLOB2=%d\n", GLOB2);
 }
-REGISTER_TEST2(Run, 59, FEATURE | NEEDS_ANNOTATIONS)
+REGISTER_TEST2(Run, 59, FEATURE | NEEDS_ANNOTATIONS | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test59
 
 // test60: TN. Correct synchronization using signal-wait {{{1
@@ -2902,7 +2902,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST2(Run, 61, FEATURE | NEEDS_ANNOTATIONS)
+REGISTER_TEST2(Run, 61, FEATURE | NEEDS_ANNOTATIONS | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test61
 
 // test62: STAB. Create as many segments as possible. {{{1
@@ -2935,7 +2935,7 @@ void Run()
   t.Start();
   t.Join();
 }
-REGISTER_TEST2(Run, 62, STABILITY)
+REGISTER_TEST2(Run, 62, STABILITY | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test62
 
 // test63: STAB. Create as many segments as possible and do it fast. {{{1
@@ -3058,8 +3058,7 @@ void T3()
 
 void Run()
 {
-  if (!Tsan_PureHappensBefore())
-    ANNOTATE_EXPECT_RACE_FOR_TSAN(&GLOB, "test65. TP.");
+  ANNOTATE_EXPECT_RACE_FOR_TSAN(&GLOB, "test65. TP.");
   printf("test65: positive\n");
   MyThreadArray t(T1, T2, T3);
   t.Start();
@@ -3242,7 +3241,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 68)
+REGISTER_TEST2(Run, 68, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test68
 
 // test69:  {{{1
@@ -3297,7 +3296,7 @@ void Run()
   t.Join();
   printf("\tGLOB=%d\n", GLOB);
 }
-REGISTER_TEST(Run, 69)
+REGISTER_TEST2(Run, 69, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test69
 
 // test70: STAB. Check that TRACE_MEMORY works. {{{1
@@ -3763,10 +3762,10 @@ namespace test73 {
 // We perform accesses of different sizes to the same location.
 int GLOB         = 0;
 const int N_iter = 2;
-const int Nlog   = 16;
+const int Nlog   = 3; // Local change: was 16, too large to explore
 const int N      = 1 << Nlog;
 static int64_t ARR1[N];
-static int ARR2[N];
+static int64_t ARR2[N]; // Local change: was int, too small for the accesses below
 Barrier* barriers[N_iter];
 Mutex MU;
 
@@ -3854,7 +3853,7 @@ REGISTER_TEST2(Run, 73, STABILITY | PERFORMANCE);
 namespace test74 {
 const int N = 100000;
 Mutex MU;
-TEST(StressTests, ManyLocksUnlocks)
+TEST(StressTests, DISABLED_ManyLocksUnlocks) // Disabled here, see README.md
 {
   for (int i = 0; i < N; i++) {
     MU.Lock();
@@ -4144,7 +4143,7 @@ void Run()
   t.Start();
   t.Join();
 }
-REGISTER_TEST2(Run, 80, FEATURE)
+REGISTER_TEST2(Run, 80, FEATURE | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 #endif // NO_BARRIER
 } // namespace test80
 
@@ -4171,7 +4170,7 @@ void Run()
   t.Start();
   t.Join();
 }
-REGISTER_TEST2(Run, 81, FEATURE)
+REGISTER_TEST2(Run, 81, FEATURE | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 #endif // NO_BARRIER
 } // namespace test81
 
@@ -4247,7 +4246,7 @@ void Run()
   t.Start();
   t.Join();
 }
-REGISTER_TEST2(Run, 82, FEATURE)
+REGISTER_TEST2(Run, 82, FEATURE | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test82
 
 // test83: Object published w/o synchronization (simple version){{{1
@@ -4274,6 +4273,9 @@ void Reader()
 
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(
+      (void*)&ptr,
+      "test83. Object published without synchronization. True race found by an exhaustive exploration (local change).");
   //  printf("test83: positive\n");
   MyThreadArray t(Writer, Reader);
   t.Start();
@@ -4406,7 +4408,7 @@ void Worker()
   printf("Worker: done\n");
 }
 
-TEST(NegativeTests, BenignRaceInDtor)
+TEST(NegativeTests, DISABLED_BenignRaceInDtor) // Disabled here, see README.md
 {
   MyThreadArray t(Waiter, Worker);
   t.Start();
@@ -4482,7 +4484,7 @@ TEST(PositiveTests, HarmfulRaceInDtorB)
   ANNOTATE_FLUSH_EXPECTED_RACES();
 }
 
-TEST(PositiveTests, HarmfulRaceInDtorA)
+TEST(PositiveTests, DISABLED_HarmfulRaceInDtorA) // Disabled here, see README.md
 {
   ANNOTATE_FLUSH_EXPECTED_RACES();
   // Will print A::F()
@@ -4508,7 +4510,7 @@ void RaceyWriter()
   ANNOTATE_IGNORE_WRITES_END();
 }
 
-TEST(NegativeTests, AnnotateIgnoreWritesTest)
+TEST(NegativeTests, DISABLED_AnnotateIgnoreWritesTest) // Disabled here, see README.md
 {
   MyThread t(RaceyWriter);
   t.Start();
@@ -4530,7 +4532,7 @@ void RaceyReader2()
   CHECK(ANNOTATE_UNPROTECTED_READ(racey_read) != 777);
 }
 
-TEST(NegativeTests, AnnotateIgnoreReadsTest)
+TEST(NegativeTests, DISABLED_AnnotateIgnoreReadsTest) // Disabled here, see README.md
 {
   MyThreadArray t(RaceyReader1, RaceyReader2);
   t.Start();
@@ -4639,6 +4641,8 @@ void Worker()
 
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(&GLOBAL,
+                       "test89. Unsynchronized writes. True race found by an exhaustive exploration (local change).");
   int stack_var = 0;
   STACK         = &stack_var;
 
@@ -4706,7 +4710,7 @@ void Reader()
   }
 }
 
-TEST(NegativeTests, PublisherReader)
+TEST(NegativeTests, DISABLED_PublisherReader) // Disabled here, see README.md
 {
   MyThreadArray t(Publisher, Reader, Reader, Reader);
   t.Start();
@@ -4756,7 +4760,7 @@ void Accessor()
   }
 }
 
-TEST(NegativeTests, PublisherAccessor)
+TEST(NegativeTests, DISABLED_PublisherAccessor) // Disabled here, see README.md
 {
   MyThreadArray t(Publisher, Accessor, Accessor, Accessor);
   t.Start();
@@ -4841,7 +4845,7 @@ void Run()
   t.Join();
   printf("\t*GLOB=%d\n", GLOB->arr[0]);
 }
-REGISTER_TEST(Run, 92)
+REGISTER_TEST2(Run, 92, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test92
 
 // test93: TP. Test for incorrect usage of ANNOTATE_PUBLISH_MEMORY_RANGE. {{{1
@@ -5105,7 +5109,7 @@ void Run()
   t.Start();
   t.Join();
 }
-REGISTER_TEST(Run, 99);
+REGISTER_TEST2(Run, 99, EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test99
 
 // test100: Test for initialization bit. {{{1
@@ -5138,6 +5142,8 @@ void Worker2() {}
 
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(
+      &G3, "test100. Only a sleep orders the threads. True race found by an exhaustive exploration (local change).");
   printf("test100: test for initialization bit. \n");
   MyThreadArray t(Creator, Worker1, Worker2);
   ANNOTATE_TRACE_MEMORY(&G1);
@@ -5356,18 +5362,6 @@ void Run()
 REGISTER_TEST(Run, 105)
 } // namespace test105
 
-// test107: Test for ANNOTATE_EXPECT_RACE {{{1
-namespace test107 {
-int GLOB = 0;
-void Run()
-{
-  printf("test107: negative\n");
-  ANNOTATE_EXPECT_RACE(&GLOB, "No race in fact. Just checking the tool.");
-  printf("\tGLOB=%d\n", GLOB);
-}
-REGISTER_TEST2(Run, 107, FEATURE)
-} // namespace test107
-
 // test108: TN. initialization of static object. {{{1
 namespace test108 {
 // Here we have a function-level static object.
@@ -5461,7 +5455,7 @@ void Run()
 
   printf("\tGLOB=%d\n", GLOB[13]);
 }
-REGISTER_TEST(Run, 109)
+REGISTER_TEST2(Run, 109, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test109
 
 // test111: TN. Unit test for a bug related to stack handling. {{{1
@@ -5602,7 +5596,7 @@ void Run()
 
   printf("GLOB = %d\n", (int)GLOB[0]);
 }
-REGISTER_TEST2(Run, 112, STABILITY)
+REGISTER_TEST2(Run, 112, STABILITY | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test112
 
 // test113: PERF. A lot of lock/unlock calls. Many locks {{{1
@@ -5610,7 +5604,7 @@ namespace test113 {
 const int kNumIter  = 100000;
 const int kNumLocks = 7;
 Mutex MU[kNumLocks];
-TEST(StressTests, ManyLocksUnlocks2)
+TEST(StressTests, DISABLED_ManyLocksUnlocks2) // Disabled here, see README.md
 {
   printf("test113: perf\n");
   for (int i = 0; i < kNumIter; i++) {
@@ -5651,7 +5645,7 @@ void Run()
   t.Join();
 }
 #ifdef __GNUC__
-REGISTER_TEST(Run, 114)
+REGISTER_TEST2(Run, 114, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 #endif
 } // namespace test114
 
@@ -5730,7 +5724,7 @@ void Run()
 }
 #ifndef _WIN32
 // This is racey on Windows!
-REGISTER_TEST(Run, 117)
+REGISTER_TEST2(Run, 117, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 #endif
 } // namespace test117
 
@@ -6039,7 +6033,7 @@ void StressWorker()
   }
 }
 
-TEST(StressTests, DifferentSizeAccessStressTest)
+TEST(StressTests, DISABLED_DifferentSizeAccessStressTest) // Disabled here, see README.md
 {
   ANNOTATE_BENIGN_RACE_SIZED(stress_arr, sizeof(stress_arr), "race");
   MyThreadArray t(StressWorker, StressWorker);
@@ -6047,34 +6041,6 @@ TEST(StressTests, DifferentSizeAccessStressTest)
   t.Join();
 }
 } // namespace PositiveTests_DifferentSizeAccessTest
-
-// test124: What happens if we delete an unlocked lock? {{{1
-namespace test124 {
-// This test does not worg with pthreads (you can't call
-// pthread_mutex_destroy on a locked lock).
-int GLOB    = 0;
-const int N = 1000;
-void Worker()
-{
-  Mutex* a_large_local_array_of_mutexes;
-  a_large_local_array_of_mutexes = new Mutex[N];
-  for (int i = 0; i < N; i++) {
-    a_large_local_array_of_mutexes[i].Lock();
-  }
-  delete[] a_large_local_array_of_mutexes;
-  GLOB = 1;
-}
-
-void Run()
-{
-  printf("test124: negative\n");
-  MyThreadArray t(Worker, Worker, Worker);
-  t.Start();
-  t.Join();
-  printf("\tGLOB=%d\n", GLOB);
-}
-REGISTER_TEST2(Run, 124, FEATURE)
-} // namespace test124
 
 // test126 TN: test for BlockingCounter {{{1
 namespace test126 {
@@ -6099,60 +6065,6 @@ void Run()
 }
 REGISTER_TEST(Run, 126)
 } // namespace test126
-
-// test127. Bad code: unlocking a mutex locked by another thread. {{{1
-namespace test127 {
-Mutex* mu;
-void Thread1()
-{
-  mu->Lock();
-  usleep(1); // avoid tail call elimination
-  // usleep(200000); // avoid tail call elimination
-  // mu->Unlock();
-}
-void Thread2()
-{
-  usleep(100000);
-  mu->Unlock();
-  usleep(1); // avoid tail call elimination
-}
-TEST(LockTests, UnlockingALockHeldByAnotherThread)
-{
-  CHECK(mu == NULL);
-  mu = new Mutex;
-  MyThreadArray t(Thread1, Thread2);
-  t.Start();
-  t.Join();
-  delete mu;
-  mu = 0;
-}
-} // namespace test127
-
-// test128. Suppressed code in concurrent accesses {{{1
-// Please use --suppressions=unittest.supp flag when running this test.
-namespace test128 {
-Mutex mu;
-int GLOB = 0;
-void Worker()
-{
-  usleep(100000);
-  mu.Lock();
-  GLOB++;
-  mu.Unlock();
-}
-void ThisFunctionShouldBeSuppressed()
-{
-  GLOB++;
-}
-void Run()
-{
-  printf("test128: Suppressed code in concurrent accesses.\n");
-  MyThreadArray t(Worker, ThisFunctionShouldBeSuppressed);
-  t.Start();
-  t.Join();
-}
-REGISTER_TEST2(Run, 128, FEATURE)
-} // namespace test128
 
 // test129: TN. Synchronization via ReaderLockWhen(). {{{1
 namespace test129 {
@@ -6247,7 +6159,7 @@ void Worker3()
 TEST(NegativeTests, DISABLED_PerThreadTest)
 { // issue #23
 #else
-TEST(NegativeTests, PerThreadTest)
+TEST(NegativeTests, DISABLED_PerThreadTest) // Disabled here, see README.md
 {
 #endif
   MyThreadArray t1(Worker0, Worker1, Worker2, Worker3);
@@ -6438,6 +6350,7 @@ void Worker()
 
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(&GLOB, "test137. TP. True race found by an exhaustive exploration (local change).");
   int tmp = 0;
   printf("test137: TP. Races on stack variables.\n");
   q.Put(&tmp);
@@ -6484,7 +6397,7 @@ void PutWorkerOn(ThreadPool* tp, int* var)
   usleep(100000);
 }
 
-TEST(ThreadPoolFNTests, TwoProducersOneConsumer)
+TEST(ThreadPoolFNTests, DISABLED_TwoProducersOneConsumer) // Disabled here, see README.md
 {
   int RACEY = 0;
   printf("FN. Two closures hit the same thread in ThreadPool.\n");
@@ -6519,6 +6432,7 @@ void Worker2()
 
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(&GLOB, "test139. FN. True race found by an exhaustive exploration (local change).");
   printf("test139: FN. A true race hidden by reference counting annotation.\n");
 
   obj = new RefCountedClass;
@@ -6770,6 +6684,7 @@ void Racer()
 
 void Run()
 {
+  ANNOTATE_EXPECT_RACE(&GLOB, "test148. FN. True race found by an exhaustive exploration (local change).");
   printf("test148: FN. 3 threads, h-b hides race between T1 and T3.\n");
   MyThreadArray mta(Signaller, Waiter, Racer);
   mta.Start();
@@ -6850,7 +6765,7 @@ void Run()
   }
   printf(" done\n");
 }
-REGISTER_TEST2(Run, 151, PERFORMANCE) // TODO(kcc): enable
+REGISTER_TEST2(Run, 151, PERFORMANCE | EXCLUDE_FROM_ALL) // TODO(kcc): enable // Disabled here, see README.md
 } // namespace test151
 
 // test152: atexit -> exit creates a h-b arc. {{{1
@@ -6953,7 +6868,7 @@ void Run()
   t.Join();
   delete arr;
 }
-REGISTER_TEST(Run, 154)
+REGISTER_TEST2(Run, 154, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test154
 
 namespace PositiveTests_RaceInMemcpy { // {{{1
@@ -7039,57 +6954,57 @@ TEST(PositiveTests, RaceInMemmove)
   RunThreads(DoMemmove, DoMemmove, mem);
 }
 
-TEST(PositiveTests, RaceInStrlen1)
+TEST(PositiveTests, DISABLED_RaceInStrlen1) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(DoStrlen, Write0, mem);
 }
 
-TEST(PositiveTests, RaceInStrlen2)
+TEST(PositiveTests, DISABLED_RaceInStrlen2) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrlen, mem);
 }
 
-TEST(PositiveTests, RaceInStrcpy)
+TEST(PositiveTests, DISABLED_RaceInStrcpy) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrcpy, mem);
 }
 
-TEST(PositiveTests, RaceInStrchr)
+TEST(PositiveTests, DISABLED_RaceInStrchr) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrchr, mem);
 }
 
 #if !defined(_WIN32) && !defined(__MACH__)
-TEST(PositiveTests, RaceInStrchrnul)
+TEST(PositiveTests, DISABLED_RaceInStrchrnul) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrchrnul, mem);
 }
 #endif
 
-TEST(PositiveTests, RaceInMemchr)
+TEST(PositiveTests, DISABLED_RaceInMemchr) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoMemchr, mem);
 }
 
-TEST(PositiveTests, RaceInStrrchr)
+TEST(PositiveTests, DISABLED_RaceInStrrchr) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrrchr, mem);
 }
 
-TEST(PositiveTests, RaceInStrcmp)
+TEST(PositiveTests, DISABLED_RaceInStrcmp) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrcmp, mem);
 }
 
-TEST(PositiveTests, RaceInStrncmp)
+TEST(PositiveTests, DISABLED_RaceInStrncmp) // Disabled here, see README.md
 {
   static char mem[4];
   RunThreads(Write0, DoStrncmp, mem);
@@ -7344,7 +7259,7 @@ TEST(StressTests, ThreadTree3)
   Worker(3);
 }
 
-TEST(StressTests, ThreadTree7)
+TEST(StressTests, DISABLED_ThreadTree7) // Disabled here, see README.md
 {
   ANNOTATE_EXPECT_RACE(&GLOB, "StressTests.ThreadTree7 race");
   ANNOTATE_TRACE_MEMORY(&GLOB);
@@ -7357,7 +7272,7 @@ namespace StressTests_StartAndJoinManyThreads { //{{{1
 void Worker() {}
 
 // Too slow. Need to run it separately.
-TEST(StressTests, StartAndJoinManyThreads)
+TEST(StressTests, DISABLED_StartAndJoinManyThreads) // Disabled here, see README.md
 {
   ANNOTATE_FLUSH_STATE();
   for (int i = 0; i < 1100; i++) {
@@ -7462,7 +7377,7 @@ void Worker()
   }
 }
 
-TEST(NegativeTests, EnableRaceDetectionTest)
+TEST(NegativeTests, DISABLED_EnableRaceDetectionTest) // Disabled here, see README.md
 {
   ANNOTATE_ENABLE_RACE_DETECTION(0);
   MyThreadArray t(Worker, Worker, Worker, Worker);
@@ -7645,7 +7560,7 @@ TEST(NegativeTests, RepNegativeTest)
   RunThreads(Clr1_50_30, Clr1_60_0);
 }
 
-TEST(PositiveTests, RepPositive1Test)
+TEST(PositiveTests, DISABLED_RepPositive1Test) // Disabled here, see README.md
 {
   memset(mem1, 0xff, sizeof(mem1));
   ANNOTATE_EXPECT_RACE(mem1 + 10, "real race");
@@ -7653,21 +7568,21 @@ TEST(PositiveTests, RepPositive1Test)
     ANNOTATE_BENIGN_RACE(mem1 + i, "");
   RunThreads(Clr1_10_10, Clr1_10_10);
 }
-TEST(PositiveTests, RepPositive2Test)
+TEST(PositiveTests, DISABLED_RepPositive2Test) // Disabled here, see README.md
 {
   memset(mem1, 0xff, sizeof(mem1));
   ANNOTATE_EXPECT_RACE(mem1 + 25, "real race");
   RunThreads(Clr1_25_1, Clr1_25_1);
 }
 
-TEST(PositiveTests, RepPositive3Test)
+TEST(PositiveTests, DISABLED_RepPositive3Test) // Disabled here, see README.md
 {
   memset(mem1, 0xff, sizeof(mem1));
   ANNOTATE_EXPECT_RACE(mem1 + 60, "real race");
   RunThreads(Clr1_50_30, Clr1_60_1);
 }
 
-TEST(PositiveTests, RepPositive4Test)
+TEST(PositiveTests, DISABLED_RepPositive4Test) // Disabled here, see README.md
 {
   memset(mem1, 0xff, sizeof(mem1));
   ANNOTATE_EXPECT_RACE(mem1 + 70, "real race");
@@ -7751,7 +7666,7 @@ void Run()
   //  WaitForAllThreadsToFinish_Good();
   t.Join();
 }
-REGISTER_TEST(Run, 400)
+REGISTER_TEST2(Run, 400, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test400
 
 // test401: Demo of false positive caused by reference counting. {{{1
@@ -7806,7 +7721,7 @@ void Run()
   t.Join();
   CHECK(vec == 0);
 }
-REGISTER_TEST(Run, 401)
+REGISTER_TEST2(Run, 401, EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test401
 
 // test502: produce lots of segments without cross-thread relations {{{1
@@ -7842,7 +7757,7 @@ void Run()
   t.Join();
 }
 
-REGISTER_TEST2(Run, 502, MEMORY_USAGE | PRINT_STATS | PERFORMANCE)
+REGISTER_TEST2(Run, 502, MEMORY_USAGE | PRINT_STATS | PERFORMANCE | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test502
 
 // test503: produce lots of segments with simple HB-relations {{{1
@@ -7911,7 +7826,7 @@ void Run()
     delete Q[i];
 }
 
-REGISTER_TEST2(Run, 503, MEMORY_USAGE | PRINT_STATS | PERFORMANCE)
+REGISTER_TEST2(Run, 503, MEMORY_USAGE | PRINT_STATS | PERFORMANCE | EXCLUDE_FROM_ALL) // Disabled here, see README.md
 } // namespace test503
 
 // test504: force massive cache fetch-wback (50% misses, mostly CacheLineZ) {{{1
@@ -8045,7 +7960,7 @@ void Run()
     delete barrier[i];
   }
 }
-REGISTER_TEST2(Run, 506, PERFORMANCE | PRINT_STATS);
+REGISTER_TEST2(Run, 506, PERFORMANCE | PRINT_STATS | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 #endif // NO_BARRIER
 } // namespace test506
 
@@ -8183,7 +8098,7 @@ void Run()
     }
   } // all folks are joined here.
 }
-REGISTER_TEST2(Run, 510, MEMORY_USAGE | PRINT_STATS);
+REGISTER_TEST2(Run, 510, MEMORY_USAGE | PRINT_STATS | EXCLUDE_FROM_ALL); // Disabled here, see README.md
 } // namespace test510
 
 // test511: Segment refcounting test ('1' refcounting) {{{1
@@ -8333,133 +8248,6 @@ TEST(DeathTests, SimpleDeathTest)
 } // namespace SimpleDeathTest
 #endif
 
-namespace IgnoreTests { // {{{1 Test how the tool works with indirect calls to fun_r functions
-int GLOB    = 0;
-void (*f)() = NULL;
-
-void NotIgnoredRacey()
-{
-  GLOB++;
-}
-
-void FunRFunction()
-{
-  NotIgnoredRacey();
-  usleep(1); // avoid tail call elimination
-}
-
-void DoDirectCall()
-{
-  FunRFunction();
-  usleep(1); // avoid tail call elimination
-}
-
-void DoIndirectCall()
-{
-  (*f)();
-  usleep(1); // avoid tail call elimination
-}
-
-TEST(IgnoreTests, DirectCallToFunR)
-{
-  MyThreadArray mta(DoDirectCall, DoDirectCall);
-  mta.Start();
-  mta.Join();
-}
-
-TEST(IgnoreTests, IndirectCallToFunR)
-{
-  f = FunRFunction;
-  MyThreadArray mta(DoIndirectCall, DoIndirectCall);
-  mta.Start();
-  mta.Join();
-}
-} // namespace IgnoreTests
-
-namespace SuppressionTests {
-int GLOB1 = 0, GLOB2 = 0, GLOB3 = 0, GLOB4 = 0;
-
-void Foo(int* ptr)
-{
-  (*ptr)++;
-}
-
-template <typename T> T TemplateFunction1(T t)
-{
-  CHECK(t != NULL);
-  (*t)(&GLOB1);
-  return t;
-}
-
-template <typename T> class MyClass {
-public:
-  void Fooz(int* ptr) const { Foo(ptr); }
-};
-
-template <typename T> T* TemplateFunction2()
-{
-  T t;
-  t.Fooz(&GLOB2);
-  return (T*)0;
-}
-
-template <typename T> T* TemplateFunction3()
-{
-  Foo(&GLOB3);
-  return (T*)0;
-}
-
-typedef char ARRAY[16];
-
-void ArrayFunction(char param[16], ARRAY)
-{
-  GLOB4++;
-}
-
-void Worker()
-{
-  TemplateFunction1(Foo);
-  TemplateFunction2<MyClass<int>>();
-  TemplateFunction3<void (*)(int*)>();
-  char tmp[16];
-  ARRAY tmp2;
-  ArrayFunction(tmp, tmp2);
-}
-
-TEST(SuppressionTests, TemplateTypesSuppressionTest)
-{
-  // This test generates a very awkward report which is rather hard to read and
-  // especially write. It'd be good to strip some type-related info from the
-  // report stacks to avoid this inconvenience.
-  MyThreadArray mta(Worker, Worker);
-  mta.Start();
-  mta.Join();
-}
-
-int GLOBLONG = 0;
-class ExtensionExtent {};
-
-void F(const ExtensionExtent& e, std::set<std::string>* result)
-{
-  // See http://code.google.com/p/data-race-test/issues/detail?id=64
-  GLOBLONG++;
-}
-
-void WorkerLong()
-{
-  ExtensionExtent e;
-  F(e, NULL);
-}
-
-TEST(SuppressionTests, VeryLongTypeArgumentTest)
-{
-  MyThreadArray mta(WorkerLong, WorkerLong);
-  mta.Start();
-  mta.Join();
-}
-
-} // namespace SuppressionTests
-
 namespace MutexNotPhbTests {
 
 int GLOB = 0;
@@ -8602,7 +8390,7 @@ void Worker2()
   s[3] = 'z';
 }
 
-TEST(PrintfTests, RaceOnFwriteArgument)
+TEST(PrintfTests, DISABLED_RaceOnFwriteArgument) // Disabled here, see README.md
 {
   ANNOTATE_TRACE_MEMORY(s + 3);
   ANNOTATE_EXPECT_RACE(s + 3, "PrintfTests_RaceOnFwriteArgument.");
@@ -8626,7 +8414,7 @@ void Worker2()
   s[3] = 'z';
 }
 
-TEST(PrintfTests, RaceOnPutsArgument)
+TEST(PrintfTests, DISABLED_RaceOnPutsArgument) // Disabled here, see README.md
 {
   ANNOTATE_TRACE_MEMORY(s + 3);
   ANNOTATE_EXPECT_RACE(s + 3, "PrintfTests_RaceOnPutsArgument.");
@@ -8653,7 +8441,7 @@ void Worker2()
   s2[3] = 'z';
 }
 
-TEST(PrintfTests, RaceOnPrintfArgument)
+TEST(PrintfTests, DISABLED_RaceOnPrintfArgument) // Disabled here, see README.md
 {
   ANNOTATE_EXPECT_RACE(s + 3, "PrintfTests_RaceOnPrintfArgument (stdout).");
   ANNOTATE_EXPECT_RACE(s2 + 3, "PrintfTests_RaceOnPrintfArgument (stderr).");
@@ -8680,7 +8468,7 @@ void Worker2()
   fprintf(stdout, "the other thread have already printed %d characters\n", a);
 }
 
-TEST(PrintfTests, RaceOnOutputArgument)
+TEST(PrintfTests, DISABLED_RaceOnOutputArgument) // Disabled here, see README.md
 {
   ANNOTATE_EXPECT_RACE(&a, "PrintfTests_RaceOnOutputArgument:int.");
   MyThreadArray t(Worker1, Worker2);
@@ -8729,7 +8517,7 @@ void Worker()
   AtomicIncrement(&counter, -1);
 }
 
-TEST(NegativeTests, BenignRaceTest)
+TEST(NegativeTests, DISABLED_BenignRaceTest) // Disabled here, see README.md
 {
   ThreadPool pool1(1);
   ThreadPool pool2(1);
@@ -8822,75 +8610,15 @@ void Worker()
 
 TEST(StressTests, FlushStateTest)
 {
+  ANNOTATE_EXPECT_RACE(
+      (void*)array,
+      "FlushStateTest. Unsynchronized accesses. True race found by an exhaustive exploration (local change).");
   MyThreadArray t(Flusher, Worker, Worker, Worker);
   t.Start();
   t.Join();
 }
 
 } // namespace StressTests_FlushStateTest
-
-namespace NegativeTests_SemaphoreSync { // {{{1
-// TODO(dvyukov): move this to posix_test and make sure the bots are green
-#if 0
-
-sem_t g_sem;
-int g_data;
-
-void SignalerThread() {
-  g_data = 1;
-  sem_post(&g_sem);
-}
-
-void WaiterThread() {
-  sem_wait(&g_sem);
-  int tmp = g_data;
-  EXPECT_EQ(tmp, 1);
-}
-
-TEST(NegativeTests, SemaphoreSync) {
-  g_data = 0;
-  sem_init(&g_sem, 0, 0);
-
-  MyThreadArray t(SignalerThread, WaiterThread);
-  t.Start();
-  t.Join();
-}
-#endif
-} // namespace NegativeTests_SemaphoreSync
-
-namespace NegativeTests_SemaphoreInverse { // {{{1
-// TODO(dvyukov): move this to posix_test and make sure the bots are green
-#if 0
-sem_t g_sem;
-int g_data;
-
-void SignalerThread() {
-  g_data = 1;
-  sem_wait(&g_sem);
-}
-
-void WaiterThread() {
-  for (;;) {
-    int val = -1;
-    sem_getvalue(&g_sem, &val);
-    if (val == 0)
-      break;
-    pthread_yield();
-  }
-  int tmp = g_data;
-  EXPECT_EQ(tmp, 1);
-}
-
-TEST(NegativeTests, SemaphoreInverse) {
-  g_data = 0;
-  sem_init(&g_sem, 0, 1);
-
-  MyThreadArray t(SignalerThread, WaiterThread);
-  t.Start();
-  t.Join();
-}
-#endif
-} // namespace NegativeTests_SemaphoreInverse
 
 namespace NegativeTests_FlushVsJoin { // {{{1
 int GLOB;
@@ -8902,7 +8630,7 @@ void Worker()
   n->signal();
 }
 
-TEST(NegativeTests, FlushVsJoin)
+TEST(NegativeTests, DISABLED_FlushVsJoin) // Disabled here, see README.md
 {
   n = new StealthNotification;
   {

@@ -137,6 +137,8 @@ void TryWaiter()
 
 TEST(NegativeTests, test75)
 {
+  ANNOTATE_EXPECT_RACE(&GLOB, "test75. Only a sleep orders sem_trywait after the write. True race found by an "
+                              "exhaustive exploration (local change).");
 #ifndef NO_UNNAMED_SEM
   sem_init(&sem[0], 0, 0);
   sem_init(&sem[1], 0, 0);
@@ -301,7 +303,7 @@ void RunSocketTest(void (*send_func)(), void (*recv_func)())
 #ifndef __APPLE__
 // Tsan for Mac OS is missing the unlink() syscall handler.
 // TODO(glider): add the syscall handler to Valgrind.
-TEST(NegativeTests, FileIOSynchronization)
+TEST(NegativeTests, DISABLED_FileIOSynchronization) // Disabled here, see README.md
 {
   RunFileTest(DoWrite, DoRead);
   RunFileTest(DoWritev, DoReadv);
@@ -440,71 +442,6 @@ TEST(PositiveTests, test110)
 } // namespace test110
 
 // dvyukov: the test is incorrect and the intent is lost...
-#if 0
-// test115: TN. sem_open. {{{1
-namespace    test115 {
-int tid = 0;
-Mutex mu;
-const char *kSemName = "drt-test-sem";
-
-int GLOB = 0;
-
-sem_t *DoSemOpen() {
-  // TODO: there is some race report inside sem_open
-  // for which suppressions do not work... (???)
-  ANNOTATE_IGNORE_WRITES_BEGIN();
-  sem_t *sem = sem_open(kSemName, O_CREAT, 0600, 3);
-  ANNOTATE_IGNORE_WRITES_END();
-  return sem;
-}
-
-void Worker() {
-  mu.Lock();
-  int my_tid = tid++;
-  mu.Unlock();
-
-  if (my_tid == 0) {
-    GLOB = 1;
-  }
-
-  // if the detector observes a happens-before arc between
-  // sem_open and sem_wait, it will be silent.
-  sem_t *sem = DoSemOpen();
-  usleep(100000);
-  CHECK(sem != SEM_FAILED);
-  CHECK(sem_wait(sem) == 0);
-
-  if (my_tid > 0) {
-    CHECK(GLOB == 1);
-  }
-}
-
-#ifndef __APPLE__
-/* This test is disabled for Darwin because of the tricky implementation of
- * sem_open on that platform: subsequent attempts to open an existing semafore
- * create new ones. */
-TEST(NegativeTests, test115) {
-  printf("test115: stab (sem_open())\n");
-  tid = 0;
-  GLOB = 0;
-
-  // just check that sem_open is not completely broken
-  sem_unlink(kSemName);
-  sem_t* sem = DoSemOpen();
-  CHECK(sem != SEM_FAILED);
-  CHECK(sem_wait(sem) == 0);
-  sem_unlink(kSemName);
-
-  // check that sem_open and sem_wait create a happens-before arc.
-  MyThreadArray t(Worker, Worker, Worker);
-  t.Start();
-  t.Join();
-  // clean up
-  sem_unlink(kSemName);
-}
-#endif // __APPLE__
-}  // namespace test115
-#endif
 
 // test122 TP: Simple test with RWLock {{{1
 namespace test122 {
@@ -549,10 +486,8 @@ TEST(PositiveTests, test122)
   VAR2 = 0;
   ANNOTATE_TRACE_MEMORY(&VAR1);
   ANNOTATE_TRACE_MEMORY(&VAR2);
-  if (!Tsan_PureHappensBefore()) {
-    ANNOTATE_EXPECT_RACE_FOR_TSAN(&VAR1, "test122. TP. ReaderLock-ed while writing");
-    ANNOTATE_EXPECT_RACE_FOR_TSAN(&VAR2, "test122. TP. ReaderLock-ed while writing");
-  }
+  ANNOTATE_EXPECT_RACE_FOR_TSAN(&VAR1, "test122. TP. ReaderLock-ed while writing");
+  ANNOTATE_EXPECT_RACE_FOR_TSAN(&VAR2, "test122. TP. ReaderLock-ed while writing");
   MyThreadArray t(Thread1, Thread2, Thread3, Thread4);
   t.Start();
   t.Join();
@@ -599,7 +534,7 @@ void Aggregator()
   printf("sum=%d\n", sum);
 }
 
-TEST(NegativeTests, test125)
+TEST(NegativeTests, DISABLED_test125) // Disabled here, see README.md
 {
   printf("test125: negative\n");
 
@@ -649,7 +584,7 @@ void Worker()
   t.Join();
 }
 
-TEST(NegativeTests, MmapTest)
+TEST(NegativeTests, DISABLED_MmapTest) // Disabled here, see README.md
 {
   MyThreadArray t(Worker, Worker, Worker, Worker);
   t.Start();
@@ -673,7 +608,7 @@ void Worker()
   munmap(ptr, kMmapSize);
 }
 
-TEST(NegativeTests, MmapRegressionTest)
+TEST(NegativeTests, DISABLED_MmapRegressionTest) // Disabled here, see README.md
 {
   MyThreadArray t(Worker, Worker);
   t.Start();
@@ -748,7 +683,7 @@ void Waiter2()
   GLOB2 = 2;
 }
 
-TEST(NegativeTests, test141)
+TEST(NegativeTests, DISABLED_test141) // Disabled here, see README.md
 {
   printf("test141: FP. unlink/fopen, rmdir/opendir.\n");
 #ifdef THREAD_SANITIZER
@@ -986,25 +921,6 @@ TEST(NegativeTests, Mmap84GTest)
 #endif
 }
 
-namespace NegativeTests_PthreadCreateFailureTest { // {{{1
-#ifdef OS_linux
-void* ThreadRoutine(void*)
-{
-  return NULL;
-}
-
-TEST(NegativeTests, PthreadCreateFailureTest)
-{
-  pthread_attr_t attributes;
-  pthread_attr_init(&attributes);
-  pthread_attr_setstacksize(&attributes, -1);
-  pthread_t handle;
-  CHECK(pthread_create(&handle, &attributes, ThreadRoutine, NULL) != 0);
-  pthread_attr_destroy(&attributes);
-}
-#endif // OS_linux
-} // namespace NegativeTests_PthreadCreateFailureTest
-
 namespace Signals { // {{{1
 
 typedef void (*Sigaction)(int, siginfo_t*, void*);
@@ -1061,61 +977,6 @@ void MallocTestWorker()
     free((void*)x);
   }
 }
-
-// Regression test for
-// http://code.google.com/p/data-race-test/issues/detail?id=13 .
-// Make sure that locking events are handled in signal handlers.
-//
-// For some reason, invoking the signal handlers causes deadlocks on Mac OS.
-#ifndef __APPLE__
-// Old tsan produces race report on this test.
-#ifdef THREAD_SANITIZER
-Mutex mu;
-
-void SignalHandlerWithMutex(int, siginfo_t*, void*)
-{
-  mu.Lock();
-  GLOB++;
-  mu.Unlock();
-}
-
-TEST(Signals, SignalsAndMallocTestWithMutex)
-{
-  GLOB = 0;
-  EnableSigprof(SignalHandlerWithMutex);
-  MyThreadArray t(MallocTestWorker, MallocTestWorker, MallocTestWorker);
-  t.Start();
-  t.Join();
-  DisableSigprof();
-  CHECK(GLOB > 1);
-}
-#endif // #ifdef THREAD_SANITIZER
-#endif // #ifndef __APPLE__
-
-// Another regression test for
-// http://code.google.com/p/data-race-test/issues/detail?id=13 .
-// Make sure that locking events are handled in signal handlers.
-
-// The test was disabled under old tsan, seems to pass under new.
-#ifdef THREAD_SANITIZER
-SpinLock sl;
-
-void SignalHandlerWithSpinlock(int, siginfo_t*, void*)
-{
-  sl.Lock();
-  GLOB++;
-  sl.Unlock();
-}
-
-TEST(Signals, SignalsAndMallocTestWithSpinlock)
-{
-  EnableSigprof(SignalHandlerWithSpinlock);
-  MyThreadArray t(MallocTestWorker, MallocTestWorker, MallocTestWorker);
-  t.Start();
-  t.Join();
-  DisableSigprof();
-}
-#endif // #ifdef THREAD_SANITIZER
 
 // Regression test for
 // http://code.google.com/p/data-race-test/issues/detail?id=14.
@@ -1206,7 +1067,7 @@ void Worker2()
   close(event.data.fd);
 }
 
-TEST(NegativeTests, epollTest)
+TEST(NegativeTests, DISABLED_epollTest) // Disabled here, see README.md
 {
   epfd = epoll_create(10);
   CHECK(epfd != -1);
@@ -1259,42 +1120,6 @@ TEST(PositiveTests, DISABLED_LockThenNoLock) // Disabled here, see README.md
   pthread_mutex_destroy(&mu);
 }
 } // namespace PositiveTests_LockThenNoLock
-
-#ifdef __APPLE__
-namespace NegativeTests_PthreadCondWaitRelativeNp { // {{{1
-int GLOB = 0;
-pthread_mutex_t mu;
-pthread_cond_t cv;
-
-void Waiter()
-{
-  struct timespec tv = {1000, 1000};
-  pthread_mutex_lock(&mu);
-  pthread_cond_timedwait_relative_np(&cv, &mu, &tv);
-  GLOB = 2;
-  pthread_mutex_unlock(&mu);
-}
-
-void Waker()
-{
-  pthread_mutex_lock(&mu);
-  GLOB = 1;
-  pthread_cond_signal(&cv);
-  pthread_mutex_unlock(&mu);
-}
-
-TEST(NegativeTests, PthreadCondWaitRelativeNpTest)
-{
-  pthread_mutex_init(&mu, NULL);
-  pthread_cond_init(&cv, NULL);
-  MyThreadArray t(Waiter, Waker);
-  t.Start();
-  t.Join();
-  pthread_mutex_destroy(&mu);
-  pthread_cond_destroy(&cv);
-}
-} // namespace NegativeTests_PthreadCondWaitRelativeNp
-#endif // __APPLE__
 
 namespace PositiveTests_RWLockVsRWLockTest { // {{{1
 // Test that reader lock/unlock do not create a hb-arc.
@@ -1361,7 +1186,7 @@ void Worker1()
   DoWork(1);
 }
 
-TEST(TSDTests, TSDDestructorTest)
+TEST(TSDTests, DISABLED_TSDDestructorTest) // Disabled here, see README.md
 {
   pthread_key_create(&key, Destructor);
   MyThreadArray t(Worker0, Worker1);
