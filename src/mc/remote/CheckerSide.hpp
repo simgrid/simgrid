@@ -68,9 +68,12 @@ public:
 
   // To avoid file descriptor exhaustion
   static unsigned get_count() { return count_; }
-  /** Whether the application has live child processes that are not applications of the checker. A fork() of the
-   *  application would not copy them, so the copy would share them with the original. Reads /proc: not on hot paths. */
-  bool has_foreign_children() const;
+  /** The names of the live child processes of the application that are not applications of the checker, separated by
+   *  commas, or an empty string if there are none. A fork() of the application would not copy these processes, so the
+   *  copy would share them with the original. Reads /proc: not on hot paths. */
+  std::string get_foreign_children() const;
+  /** Kills the application and waits for its death */
+  void terminate();
   /* Communicating with the application */
   Channel const& get_channel() const { return channel_; }
   Channel& get_channel() { return channel_; }

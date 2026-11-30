@@ -203,7 +203,7 @@ CheckerSide::~CheckerSide()
   app_pids_.erase(pid_);
 }
 
-bool CheckerSide::has_foreign_children() const
+std::string CheckerSide::get_foreign_children() const
 {
   std::vector<pid_t> children;
   std::error_code ec; // Without /proc (not on Linux), no child is seen
@@ -213,21 +213,30 @@ bool CheckerSide::has_foreign_children() const
       children.push_back(child);
   }
 
+  std::string res;
   const std::scoped_lock lock(app_pids_mutex_);
   for (pid_t child : children) {
     if (app_pids_.contains(child))
       continue;
     // Skip the processes that are gone or zombies (such as dead applications that are not reaped yet). The state
-    // follows the command name, which may contain spaces and parentheses.
+    // follows the command name, which is in parentheses and may contain spaces and parentheses.
     std::ifstream stat_file("/proc/" + std::to_string(child) + "/stat");
     std::string stat;
     std::getline(stat_file, stat);
-    if (auto pos = stat.rfind(") "); pos != std::string::npos && stat[pos + 2] != 'Z') {
-      XBT_DEBUG("Process %d has the child process %d, which is not an application of the checker", pid_, child);
-      return true;
-    }
+    auto name_start = stat.find('(');
+    auto name_end   = stat.rfind(") ");
+    if (name_start == std::string::npos || name_end == std::string::npos || stat[name_end + 2] == 'Z')
+      continue;
+    res += (res.empty() ? "" : ", ") + stat.substr(name_start, name_end - name_start + 1);
   }
-  return false;
+  return res;
+}
+
+void CheckerSide::terminate()
+{
+  killed_by_us_ = true;
+  kill(pid_, SIGKILL);
+  handle_waitpid();
 }
 
 /* This constructor is called when cloning a checkerside to get its application to fork away */

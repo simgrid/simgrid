@@ -5,7 +5,10 @@
 
 /* An actor forks a child process in the middle of the execution, and waits for it at the end. A checkpoint taken after
  * the fork would not copy the child, so waitpid() would fail with ECHILD in the executions restored from it: the model
- * checker must stop taking checkpoints once the application has child processes. */
+ * checker must stop taking checkpoints once the application has child processes.
+ *
+ * With FORK_EARLY, main() forks the child before the first transition. Each fork of the application would then share
+ * it, so the model checker must restart the application for each explored trace instead. */
 
 #include <simgrid/s4u.hpp>
 
@@ -25,13 +28,11 @@ static void lock_twice(sg4::MutexPtr mutex)
   }
 }
 
-static void forker()
-{
-  auto mutex = sg4::Mutex::create();
-  // Fork after a first transition, so that the root of the exploration has no child process
-  lock_twice(sg4::Mutex::create());
+static pid_t child;
 
-  pid_t child = fork();
+static void fork_child()
+{
+  child = fork();
   xbt_assert(child >= 0, "fork() failed: %s", strerror(errno));
   if (child == 0) {
     prctl(PR_SET_PDEATHSIG, SIGKILL); // Do not survive a failure of the test
@@ -39,6 +40,16 @@ static void forker()
     pause();
     _exit(0);
   }
+}
+
+static void forker()
+{
+  auto mutex = sg4::Mutex::create();
+#ifndef FORK_EARLY
+  // Fork after a first transition, so that the root of the exploration has no child process
+  lock_twice(sg4::Mutex::create());
+  fork_child();
+#endif
 
   // Create the other actor after the fork, so that all the explored interleavings start after it
   sg4::this_actor::get_host()->add_actor("worker", lock_twice, mutex);
@@ -52,6 +63,9 @@ int main(int argc, char* argv[])
 {
   sg4::Engine e(&argc, argv);
   e.load_platform(argv[1]);
+#ifdef FORK_EARLY
+  fork_child();
+#endif
   e.host_by_name("Tremblay")->add_actor("forker", forker);
   e.run();
   return 0;

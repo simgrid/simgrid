@@ -81,10 +81,18 @@ RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string additionn
     checker_side_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
   } else {
     application_factory_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
-    xbt_assert(not application_factory_->has_foreign_children(),
-               "The application has child processes before its first transition. Each fork of the application would "
-               "share them with the others instead of copying them, so please add --cfg=model-check/no-fork:on.");
-    checker_side_ = application_factory_->clone(master_socket_, master_socket_name);
+    if (auto children = application_factory_->get_foreign_children(); not children.empty()) {
+      XBT_WARN("The application has child processes before its first transition: %s. Each fork of the application "
+               "would share them with the others instead of copying them, so the application gets restarted for each "
+               "explored trace instead, as with --cfg=model-check/no-fork:on.",
+               children.c_str());
+      application_factory_->terminate();
+      application_factory_.reset();
+      _sg_mc_nofork                 = true;
+      _sg_mc_cached_states_interval = 0;
+      checker_side_                 = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
+    } else
+      checker_side_ = application_factory_->clone(master_socket_, master_socket_name);
   }
 }
 
@@ -106,9 +114,10 @@ std::unique_ptr<CheckerSide> RemoteApp::clone_checker_side()
 {
   xbt_assert(not _sg_mc_nofork, "Cannot clone the checker_side in nofork mode");
   // A one-way application cannot be cloned anyway
-  if (not checker_side_->get_one_way() && checker_side_->has_foreign_children()) {
-    XBT_WARN("The application has child processes, that a checkpoint would share with the application instead of "
-             "copying them. Disabling the checkpoints, as with --cfg=model-check/cached-states-interval:0.");
+  if (auto children = checker_side_->get_one_way() ? "" : checker_side_->get_foreign_children(); not children.empty()) {
+    XBT_WARN("The application has child processes: %s. A checkpoint would share them with the application instead of "
+             "copying them. Disabling the checkpoints, as with --cfg=model-check/cached-states-interval:0.",
+             children.c_str());
     _sg_mc_cached_states_interval = 0;
     return nullptr;
   }

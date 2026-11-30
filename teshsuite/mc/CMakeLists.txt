@@ -46,6 +46,12 @@ foreach(x barrier-last forked-child random-bug mutex-handling transition-timeout
 
 endforeach()
 
+add_executable       (forked-child-early EXCLUDE_FROM_ALL forked-child/forked-child.cpp)
+target_link_libraries(forked-child-early simgrid)
+set_target_properties(forked-child-early PROPERTIES COMPILE_FLAGS -DFORK_EARLY=1)
+set_target_properties(forked-child-early PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/forked-child)
+add_dependencies(tests-mc forked-child-early)
+
 add_executable       (without-mutex-handling EXCLUDE_FROM_ALL mutex-handling/mutex-handling.cpp)
 target_link_libraries(without-mutex-handling simgrid)
 set_target_properties(without-mutex-handling PROPERTIES COMPILE_FLAGS -DDISABLE_THE_MUTEX=1)
