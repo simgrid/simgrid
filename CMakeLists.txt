@@ -554,7 +554,9 @@ if(NOT (enable_smemory STREQUAL "OFF"))
         DEPENDS     intrinsics_gen
         PLUGIN_TOOL opt
         PARTIAL_SOURCES_INTENDED
+        BUILDTREE_ONLY # Installed below: AddLLVM uses lib/, but mclang and smpicc expect CMAKE_INSTALL_LIBDIR
       )
+      install(TARGETS smemory_pass LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
       target_include_directories(smemory_pass PRIVATE ${LLVM_INCLUDE_DIRS})
       target_compile_definitions(smemory_pass PRIVATE ${LLVM_DEFINITIONS})
