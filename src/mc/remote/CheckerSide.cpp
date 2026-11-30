@@ -20,6 +20,8 @@
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <unistd.h>
 #include <utility>
 
@@ -54,6 +56,8 @@ static simgrid::config::Flag<std::string> _sg_mc_setenv{
 namespace simgrid::mc {
 
 std::atomic_uint32_t CheckerSide::count_ = 0;
+std::unordered_set<pid_t> CheckerSide::app_pids_;
+std::mutex CheckerSide::app_pids_mutex_;
 
 XBT_ATTRIB_NORETURN static void run_child_process(int socket, const std::vector<char*>& args)
 {
@@ -176,6 +180,10 @@ CheckerSide::CheckerSide(const std::vector<char*>& args)
   ::close(sockets[0]);
   channel_.reset_socket(sockets[1]);
   channel_.on_peer_closed([this] { handle_waitpid(); });
+  {
+    const std::scoped_lock lock(app_pids_mutex_);
+    app_pids_.insert(pid_);
+  }
 
   try {
     wait_for_requests();
@@ -191,6 +199,35 @@ CheckerSide::CheckerSide(const std::vector<char*>& args)
 CheckerSide::~CheckerSide()
 {
   count_--;
+  const std::scoped_lock lock(app_pids_mutex_);
+  app_pids_.erase(pid_);
+}
+
+bool CheckerSide::has_foreign_children() const
+{
+  std::vector<pid_t> children;
+  std::error_code ec; // Without /proc (not on Linux), no child is seen
+  for (auto const& task : std::filesystem::directory_iterator("/proc/" + std::to_string(pid_) + "/task", ec)) {
+    std::ifstream file(task.path() / "children");
+    for (pid_t child; file >> child;)
+      children.push_back(child);
+  }
+
+  const std::scoped_lock lock(app_pids_mutex_);
+  for (pid_t child : children) {
+    if (app_pids_.contains(child))
+      continue;
+    // Skip the processes that are gone or zombies (such as dead applications that are not reaped yet). The state
+    // follows the command name, which may contain spaces and parentheses.
+    std::ifstream stat_file("/proc/" + std::to_string(child) + "/stat");
+    std::string stat;
+    std::getline(stat_file, stat);
+    if (auto pos = stat.rfind(") "); pos != std::string::npos && stat[pos + 2] != 'Z') {
+      XBT_DEBUG("Process %d has the child process %d, which is not an application of the checker", pid_, child);
+      return true;
+    }
+  }
+  return false;
 }
 
 /* This constructor is called when cloning a checkerside to get its application to fork away */
@@ -205,6 +242,10 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
   xbt_assert(answer->value != 0, "Error while forking the application.");
   pid_ = answer->value;
   channel_.on_peer_closed([this] { handle_waitpid(); });
+  {
+    const std::scoped_lock lock(app_pids_mutex_);
+    app_pids_.insert(pid_);
+  }
 
   wait_for_requests();
 }

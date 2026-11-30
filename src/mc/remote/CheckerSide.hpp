@@ -13,6 +13,8 @@
 #include "src/mc/transition/Transition.hpp"
 
 #include <memory>
+#include <mutex>
+#include <unordered_set>
 
 namespace simgrid::mc {
 
@@ -22,6 +24,9 @@ class CheckerSide {
   Channel channel_;
   pid_t pid_;
   static std::atomic_uint32_t count_;
+  // The pids of the applications that have a CheckerSide, to tell them apart from the other children of an application
+  static std::unordered_set<pid_t> app_pids_;
+  static std::mutex app_pids_mutex_;
   // Because of the way we fork, the real app is our grandchild.
   // child_checker_ is a CheckerSide to our child that can waitpid our grandchild on our behalf
   CheckerSide* child_checker_ = nullptr;
@@ -63,6 +68,9 @@ public:
 
   // To avoid file descriptor exhaustion
   static unsigned get_count() { return count_; }
+  /** Whether the application has live child processes that are not applications of the checker. A fork() of the
+   *  application would not copy them, so the copy would share them with the original. Reads /proc: not on hot paths. */
+  bool has_foreign_children() const;
   /* Communicating with the application */
   Channel const& get_channel() const { return channel_; }
   Channel& get_channel() { return channel_; }

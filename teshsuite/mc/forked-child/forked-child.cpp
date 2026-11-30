@@ -1,0 +1,58 @@
+/* Copyright (c) 2026. The SimGrid Team. All rights reserved.          */
+
+/* This program is free software; you can redistribute it and/or modify it
+ * under the terms of the license (GNU LGPL) which comes with this package. */
+
+/* An actor forks a child process in the middle of the execution, and waits for it at the end. A checkpoint taken after
+ * the fork would not copy the child, so waitpid() would fail with ECHILD in the executions restored from it: the model
+ * checker must stop taking checkpoints once the application has child processes. */
+
+#include <simgrid/s4u.hpp>
+
+#include <cerrno>
+#include <csignal>
+#include <cstring>
+#include <sys/prctl.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+namespace sg4 = simgrid::s4u;
+
+static void lock_twice(sg4::MutexPtr mutex)
+{
+  for (int i = 0; i < 2; i++) {
+    const std::scoped_lock lock(*mutex);
+  }
+}
+
+static void forker()
+{
+  auto mutex = sg4::Mutex::create();
+  // Fork after a first transition, so that the root of the exploration has no child process
+  lock_twice(sg4::Mutex::create());
+
+  pid_t child = fork();
+  xbt_assert(child >= 0, "fork() failed: %s", strerror(errno));
+  if (child == 0) {
+    prctl(PR_SET_PDEATHSIG, SIGKILL); // Do not survive a failure of the test
+    closefrom(3);                     // Do not keep the socket to the model checker open
+    pause();
+    _exit(0);
+  }
+
+  // Create the other actor after the fork, so that all the explored interleavings start after it
+  sg4::this_actor::get_host()->add_actor("worker", lock_twice, mutex);
+  lock_twice(mutex);
+  kill(child, SIGTERM);
+  int status;
+  xbt_assert(waitpid(child, &status, 0) == child, "waitpid() failed: %s", strerror(errno));
+}
+
+int main(int argc, char* argv[])
+{
+  sg4::Engine e(&argc, argv);
+  e.load_platform(argv[1]);
+  e.host_by_name("Tremblay")->add_actor("forker", forker);
+  e.run();
+  return 0;
+}

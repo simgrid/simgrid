@@ -10,8 +10,8 @@ foreach(x free-race large-transition late-heap main-last-access read-then-write 
 endforeach()
 set(simgrid-templates_ext cpp)
 
-foreach(x barrier-last random-bug mutex-handling transition-timeout plusplus free-race large-transition late-heap
-         main-last-access read-then-write replayed-race reused-block same-offset shared-stack simgrid-templates
+foreach(x barrier-last forked-child random-bug mutex-handling transition-timeout plusplus free-race large-transition
+         late-heap main-last-access read-then-write replayed-race reused-block same-offset shared-stack simgrid-templates
          struct-copy write-before-create)
 
   if(NOT DEFINED ${x}_directory)
@@ -58,6 +58,7 @@ IF(SIMGRID_HAVE_MC)
   ADD_TESH(tesh-mc-without-mutex-handling-dpor --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/mutex-handling --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/mutex-handling without-mutex-handling.tesh --cfg=model-check/reduction:dpor)
   ADD_TESH(mc-transition-timeout               --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/transition-timeout --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/transition-timeout transition-timeout.tesh)
   ADD_TESH(mc-barrier-last                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/barrier-last --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/barrier-last barrier-last.tesh)
+  ADD_TESH(mc-forked-child                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/forked-child --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/forked-child forked-child.tesh)
   ADD_TESH(mc-random-bug                       --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/random-bug --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/random-bug random-bug.tesh)
 ENDIF()
 if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY)
