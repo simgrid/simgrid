@@ -4,8 +4,12 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include "smemory_observer.h"
+#include "simgrid/modelchecker.h"
+#include "simgrid/simcall.hpp"
 #include "src/kernel/actor/ActorImpl.hpp"
+#include "src/kernel/actor/SimcallObserver.hpp"
 #include "src/mc/mc_config.hpp"
+#include "src/mc/mc_replay.hpp"
 #include "src/mc/smemory/MemoryAccessTrace.hpp"
 #include "src/sthread/sthread.h"
 #include "xbt/log.h"
@@ -70,6 +74,23 @@ void __mcsimgrid_write(uintptr_t where, uint64_t size)
 void __mcsimgrid_read(uintptr_t where, uint64_t size)
 {
   create_memory_access(MemOpType::Read, where, size);
+}
+
+/* Each atomic operation of the application becomes a transition: the actor issues a simcall right before the operation,
+ * which then executes when the actor resumes, before any other actor runs. The model checker thus explores the orders
+ * of the atomics, and the happens-before that they create goes through their transitions. Outside of the model checker,
+ * the actors run one at a time anyway, so the operations need nothing. */
+void __mcsimgrid_atomic(uintptr_t where, uint64_t size, AtomicKind kind, AtomicOrder order)
+{
+  if (in_observer || not sthread_is_enabled() || (not MC_is_active() && not MC_record_replay_is_active()))
+    return;
+  auto* issuer = simgrid::kernel::actor::ActorImpl::self();
+  if (issuer == nullptr)
+    return;
+  sthread_disable(); // SimGrid itself must not be observed
+  simgrid::kernel::actor::AtomicSimcall observer{issuer, where, size, kind, order};
+  simgrid::kernel::actor::simcall_answered([] { /* The operation is done by the application */ }, &observer);
+  sthread_enable();
 }
 
 #ifdef __GLIBC__

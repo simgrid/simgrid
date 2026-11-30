@@ -12,6 +12,9 @@
 #include "src/kernel/actor/ActorImpl.hpp"
 #include "src/mc/mc_config.hpp"
 #include "src/mc/remote/Channel.hpp"
+#include "xbt/string.hpp"
+
+#include <cinttypes>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_observer, mc, "Logging specific to MC simcall observation");
 
@@ -37,6 +40,20 @@ void RandomSimcall::prepare(int times_considered)
 int RandomSimcall::get_max_consider() const
 {
   return max_ - min_ + 1;
+}
+
+void AtomicSimcall::serialize(mc::Channel& channel) const
+{
+  channel.pack(mc::Transition::Type::ATOMIC);
+  channel.pack<uintptr_t>(address_);
+  channel.pack<uint64_t>(size_);
+  channel.pack(kind_);
+  channel.pack(order_);
+}
+std::string AtomicSimcall::to_string() const
+{
+  return xbt::string_printf("Atomic%s(%s, %" PRIu64 " bytes at %" PRIxPTR ")", to_c_str(kind_), to_c_str(order_), size_,
+                            address_);
 }
 
 ActorJoinSimcall::ActorJoinSimcall(ActorImpl* actor, ActorImpl* other, double timeout)

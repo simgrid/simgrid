@@ -19,6 +19,7 @@
 #include "src/mc/mc_exit.hpp"
 #include "src/mc/smemory/MemoryAccessTrace.hpp"
 #include "src/mc/transition/Transition.hpp"
+#include "src/mc/transition/TransitionSynchro.hpp"
 #include "xbt/log.h"
 #include "xbt/random.hpp"
 #include "xbt/string.hpp"
@@ -444,7 +445,24 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
                             })
                 .c_str());
 
-  remote_app.replay_sequence(recipe, recipe_needing_actor_status, state == nullptr ? 0 : state->get_depth());
+  auto atomics =
+      remote_app.replay_sequence(recipe, recipe_needing_actor_status, state == nullptr ? 0 : state->get_depth());
+  // The dependencies between atomics compare their addresses, which may come from different processes: the transitions
+  // of the prefix keep the ones of the process that first executed them
+  for (unsigned i = 0; i < atomics.size(); i++) {
+    const auto* transition = replayed_transitions[i];
+    if (transition->type_ != Transition::Type::ATOMIC ||
+        static_cast<const AtomicTransition*>(transition)->get_address() == atomics[i])
+      continue;
+    XBT_ERROR("The replay of '%s' by actor %d accessed %p instead of %p when it was first explored. The memory "
+              "layout of the application differs between its processes, so the dependencies between its atomic "
+              "operations cannot be computed.",
+              transition->to_string().c_str(), transition->aid_.c_val(),
+              reinterpret_cast<void*>(xbt_log_no_loc ? 0xDEADBEAF : atomics[i]),
+              reinterpret_cast<void*>(
+                  xbt_log_no_loc ? 0xDEADBEAF : static_cast<const AtomicTransition*>(transition)->get_address()));
+    throw McError(ExitStatus::NON_DETERMINISM);
+  }
 
   XBT_DEBUG("Need to initialize %zu states (%zu in the replay actor_status side)", state_needing_actor_status.size(),
             recipe_needing_actor_status.size());

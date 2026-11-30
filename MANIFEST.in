@@ -1061,6 +1061,10 @@ include teshsuite/mc/mutex-handling/without-mutex-handling.tesh
 include teshsuite/mc/random-bug/random-bug-replay.tesh
 include teshsuite/mc/random-bug/random-bug.cpp
 include teshsuite/mc/random-bug/random-bug.tesh
+include teshsuite/mc/smemory/atomic-moving.c
+include teshsuite/mc/smemory/atomic-moving.tesh
+include teshsuite/mc/smemory/atomic-refcount.c
+include teshsuite/mc/smemory/atomic-refcount.tesh
 include teshsuite/mc/smemory/free-race.c
 include teshsuite/mc/smemory/free-race.tesh
 include teshsuite/mc/smemory/large-transition.c

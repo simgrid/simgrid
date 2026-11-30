@@ -419,9 +419,10 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
   return nullptr;
 }
 
-void CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                                std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                                unsigned long start_depth, bool debug, uintptr_t location)
+std::vector<uintptr_t>
+CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
+                           std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+                           unsigned long start_depth, bool debug, uintptr_t location)
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;
 
@@ -473,10 +474,18 @@ void CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to
     trace->deserialize(get_channel());
     replayed_traces_.push_back(std::move(trace));
   }
+  std::vector<uintptr_t> atomics(to_replay.size());
+  if (not to_replay.empty()) {
+    auto [more, data] = get_channel().receive(sizeof(uintptr_t) * atomics.size());
+    if (not more)
+      get_channel().peer_closed("Could not receive the addresses of the atomics of the replay");
+    memcpy(atomics.data(), data, sizeof(uintptr_t) * atomics.size());
+  }
 
   // Wait for the application to signal that it is waiting
   if (to_replay_and_actor_status.size() == 0)
     sync_with_app();
+  return atomics;
 }
 
 void CheckerSide::finalize(bool terminate_asap)

@@ -83,9 +83,9 @@ public:
    *  If location is provided, this is watched during the replay.
    *
    *  @note: this call should be followed by |to_replay_and_actor_status| calls to get_actors_status. */
-  void replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                       std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                       unsigned long start_depth, bool debug = false, uintptr_t location = 0);
+  std::vector<uintptr_t> replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
+                                         std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+                                         unsigned long start_depth, bool debug = false, uintptr_t location = 0);
 
   /** The memory accesses of the transitions replayed by the current application process (see CheckerSide) */
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const

@@ -408,4 +408,33 @@ bool CondvarTransition::can_be_co_enabled(const Transition* o) const
   return true;
 }
 
+AtomicTransition::AtomicTransition(Aid issuer, int times_considered, mc::Channel& channel)
+    : Transition(Type::ATOMIC, issuer, times_considered)
+{
+  address_ = channel.unpack<uintptr_t>();
+  size_    = channel.unpack<uint64_t>();
+  kind_    = channel.unpack<smemory::AtomicKind>();
+  order_   = channel.unpack<smemory::AtomicOrder>();
+}
+
+std::string AtomicTransition::to_string(bool verbose) const
+{
+  std::string res =
+      xbt::string_printf("Atomic%s(%s, %" PRIu64 " bytes", smemory::to_c_str(kind_), smemory::to_c_str(order_), size_);
+  if (verbose)
+    res += xbt::string_printf(" at %" PRIxPTR, address_);
+  return res + ")";
+}
+
+bool AtomicTransition::reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
+                                       EventHandle other_handle) const
+{
+  if (other->type_ == Type::ACTOR_JOIN) { // A join of this actor cannot happen before its operations
+    xbt_assert(aid_ == static_cast<const ActorJoinTransition*>(other)->get_target());
+    return false;
+  }
+  xbt_assert(other->type_ == Type::ATOMIC, "Unexpected transition type %s", to_c_str(other->type_));
+  return true; // The atomics are always enabled
+}
+
 } // namespace simgrid::mc

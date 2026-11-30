@@ -14,8 +14,11 @@
  *  - The loads from constant globals cannot race, since nobody can write there.
  *  - The memcpy, memmove and memset intrinsics are reported as ranges, which covers the copies and initializations of
  *    structures.
- *  - The atomic operations are not instrumented. The application is warned that the races they may hide or create are
- *    not detected.
+ *
+ * Before each atomic load, store, read-modify-write or compare-and-swap that may race, the pass inserts a call to
+ * __mcsimgrid_atomic(address, size, kind, order), which makes it a transition of the model checker. The operation
+ * itself is not instrumented as a memory access: the atomics are never data races, and they are ordered by their
+ * transitions. The fences are ignored.
  */
 
 #pragma clang diagnostic push
@@ -23,6 +26,7 @@
 #include "llvm/IR/IRBuilder.h"
 #pragma clang diagnostic pop
 
+#include "../runtime/smemory_observer.h"
 #include "llvm/Analysis/CaptureTracking.h"
 #include "llvm/Analysis/ValueTracking.h"
 #include "llvm/Config/llvm-config.h"
@@ -40,6 +44,8 @@
 #endif
 
 using namespace llvm;
+using simgrid::mc::smemory::AtomicKind;
+using simgrid::mc::smemory::AtomicOrder;
 
 namespace {
 
@@ -65,6 +71,22 @@ struct SharedMemPass : public PassInfoMixin<SharedMemPass> {
     return true;
   }
 
+  static AtomicOrder order_of(AtomicOrdering ordering)
+  {
+    switch (ordering) {
+      case AtomicOrdering::Acquire:
+        return AtomicOrder::ACQUIRE;
+      case AtomicOrdering::Release:
+        return AtomicOrder::RELEASE;
+      case AtomicOrdering::AcquireRelease:
+        return AtomicOrder::ACQ_REL;
+      case AtomicOrdering::SequentiallyConsistent:
+        return AtomicOrder::SEQ_CST;
+      default: // Unordered and Monotonic
+        return AtomicOrder::RELAXED;
+    }
+  }
+
   PreservedAnalyses run(Module& M, ModuleAnalysisManager&)
   {
     LLVMContext& context     = M.getContext();
@@ -74,21 +96,63 @@ struct SharedMemPass : public PassInfoMixin<SharedMemPass> {
         FunctionType::get(Type::getVoidTy(context), {PointerType::get(context, 0), size_type}, false);
     FunctionCallee report_read  = M.getOrInsertFunction("__mcsimgrid_read", report_type);
     FunctionCallee report_write = M.getOrInsertFunction("__mcsimgrid_write", report_type);
+    Type* enum_type              = Type::getInt32Ty(context);
+    FunctionCallee report_atomic = M.getOrInsertFunction("__mcsimgrid_atomic", Type::getVoidTy(context),
+                                                         PointerType::get(context, 0), size_type, enum_type, enum_type);
 
-    unsigned read_count  = 0;
-    unsigned write_count = 0;
-    bool has_atomics     = false;
+    unsigned read_count   = 0;
+    unsigned write_count  = 0;
+    unsigned atomic_count = 0;
 
     for (Function& F : M) {
       if (F.isDeclaration())
         continue;
       // Collect the accesses first, as the instrumentation adds instructions
       std::vector<Instruction*> accesses;
+      std::vector<Instruction*> atomics;
       for (Instruction& I : instructions(F)) {
-        if (I.isAtomic() || isa<FenceInst>(I)) // Atomic loads and stores, atomicrmw, cmpxchg and fences
-          has_atomics = true;
+        if (isa<FenceInst>(I))
+          continue;
+        if (I.isAtomic()) // Atomic loads and stores, atomicrmw and cmpxchg
+          atomics.push_back(&I);
         else if (isa<LoadInst, StoreInst, MemIntrinsic>(I))
           accesses.push_back(&I);
+      }
+
+      for (Instruction* I : atomics) {
+        Value* address;
+        Type* type;
+        AtomicKind kind;
+        AtomicOrdering ordering;
+        if (auto* load = dyn_cast<LoadInst>(I)) {
+          address  = load->getPointerOperand();
+          type     = load->getType();
+          kind     = AtomicKind::LOAD;
+          ordering = load->getOrdering();
+        } else if (auto* store = dyn_cast<StoreInst>(I)) {
+          address  = store->getPointerOperand();
+          type     = store->getValueOperand()->getType();
+          kind     = AtomicKind::STORE;
+          ordering = store->getOrdering();
+        } else if (auto* rmw = dyn_cast<AtomicRMWInst>(I)) {
+          address  = rmw->getPointerOperand();
+          type     = rmw->getValOperand()->getType();
+          kind     = AtomicKind::RMW;
+          ordering = rmw->getOrdering();
+        } else {
+          auto* cas = cast<AtomicCmpXchgInst>(I);
+          address   = cas->getPointerOperand();
+          type      = cas->getNewValOperand()->getType();
+          kind      = AtomicKind::RMW;
+          ordering  = cas->getSuccessOrdering(); // At least as strong as the failure ordering
+        }
+        if (not may_race(address, kind == AtomicKind::LOAD))
+          continue;
+        IRBuilder<> builder(I);
+        builder.CreateCall(report_atomic, {address, builder.getInt64(layout.getTypeStoreSize(type).getFixedValue()),
+                                           builder.getInt32(static_cast<int>(kind)),
+                                           builder.getInt32(static_cast<int>(order_of(ordering)))});
+        atomic_count++;
       }
 
       for (Instruction* I : accesses) {
@@ -115,14 +179,13 @@ struct SharedMemPass : public PassInfoMixin<SharedMemPass> {
       }
     }
 
-    if (has_atomics)
-      errs() << "WARNING: your code contains atomic operations, which are not supported by Mc SimGrid yet. The races "
-                "on the data that they protect may be reported wrongly, and the races on the atomic operations "
-                "themselves are not detected.\n";
     outs() << "Successfully instrumented " << read_count << " read operations and " << write_count
-           << " writes operations\n";
+           << " writes operations";
+    if (atomic_count > 0)
+      outs() << ", and " << atomic_count << " atomic operations";
+    outs() << "\n";
 
-    return read_count + write_count > 0 ? PreservedAnalyses::none() : PreservedAnalyses::all();
+    return read_count + write_count + atomic_count > 0 ? PreservedAnalyses::none() : PreservedAnalyses::all();
   }
 };
 

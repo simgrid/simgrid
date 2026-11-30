@@ -8,6 +8,7 @@
 
 #include "src/mc/explo/odpor/Execution.hpp"
 #include "src/mc/remote/Channel.hpp"
+#include "src/mc/smemory/runtime/smemory_observer.h"
 #include "src/mc/transition/Transition.hpp"
 
 #include <cstdint>
@@ -92,6 +93,28 @@ public:
 
   int get_capacity() const { return capacity_; }
   unsigned int get_sem() const { return sem_; }
+};
+
+/** An atomic operation of the application, done by its actor right after this transition */
+class AtomicTransition final : public Transition {
+  uintptr_t address_;
+  uint64_t size_;
+  smemory::AtomicKind kind_;
+  smemory::AtomicOrder order_;
+
+public:
+  AtomicTransition(Aid issuer, int times_considered, mc::Channel& channel);
+  std::string to_string(bool verbose) const override;
+  bool reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
+                       EventHandle other_handle) const override;
+
+  uintptr_t get_address() const { return address_; }
+  /** Whether both operations touch a common byte and one of them writes it */
+  bool conflicts_with(const AtomicTransition& other) const
+  {
+    return (kind_ != smemory::AtomicKind::LOAD || other.kind_ != smemory::AtomicKind::LOAD) &&
+           address_ < other.address_ + other.size_ && other.address_ < address_ + size_;
+  }
 };
 
 } // namespace simgrid::mc

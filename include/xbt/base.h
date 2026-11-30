@@ -142,7 +142,15 @@
 #define _XBT_STRINGIFY_A_29_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_30_, __VA_ARGS__)(__VA_ARGS__)
 #define _XBT_STRINGIFY_A_30_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_31_, __VA_ARGS__)(__VA_ARGS__)
 #define _XBT_STRINGIFY_A_31_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_32_, __VA_ARGS__)(__VA_ARGS__)
-#define _XBT_STRINGIFY_A_32_(...) error_maximum_size_of_XBT_STRINGIFY_ARGS_reached
+#define _XBT_STRINGIFY_A_32_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_33_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_33_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_34_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_34_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_35_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_35_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_36_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_36_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_37_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_37_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_38_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_38_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_39_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_39_(a, ...) #a, _XBT_IF_ONE_ARG(_XBT_STRINGIFY, _XBT_STRINGIFY_A_40_, __VA_ARGS__)(__VA_ARGS__)
+#define _XBT_STRINGIFY_A_40_(...) error_maximum_size_of_XBT_STRINGIFY_ARGS_reached
 
 /* Rationale of XBT_PUBLIC:
  *   * This is for library symbols visible from the application-land.

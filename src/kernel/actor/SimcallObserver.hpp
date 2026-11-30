@@ -8,6 +8,7 @@
 
 #include "simgrid/forward.h"
 #include "src/mc/remote/Channel.hpp"
+#include "src/mc/smemory/runtime/smemory_observer.h"
 #include "src/mc/transition/Transition.hpp"
 #include "xbt/asserts.h"
 #include "xbt/ex.h"
@@ -107,6 +108,24 @@ public:
   int get_max_consider() const override;
   void prepare(int times_considered) override;
   int get_value() const { return next_value_; }
+};
+
+/** An atomic operation of the application, done right after this simcall (see __mcsimgrid_atomic) */
+class AtomicSimcall final : public SimcallObserver {
+  const uintptr_t address_;
+  const uint64_t size_;
+  const mc::smemory::AtomicKind kind_;
+  const mc::smemory::AtomicOrder order_;
+
+public:
+  AtomicSimcall(ActorImpl* actor, uintptr_t address, uint64_t size, mc::smemory::AtomicKind kind,
+                mc::smemory::AtomicOrder order)
+      : SimcallObserver(actor), address_(address), size_(size), kind_(kind), order_(order)
+  {
+  }
+  void serialize(mc::Channel& channel) const override;
+  std::string to_string() const override;
+  uintptr_t get_address() const { return address_; }
 };
 
 class ActorJoinSimcall final : public DelayedSimcallObserver<void> {

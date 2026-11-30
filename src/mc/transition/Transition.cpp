@@ -112,6 +112,9 @@ Transition* deserialize_transition(Aid issuer, int times_considered, mc::Channel
     case Transition::Type::CONDVAR_WAIT:
       return new CondvarTransition(issuer, times_considered, simcall, channel);
 
+    case Transition::Type::ATOMIC:
+      return new AtomicTransition(issuer, times_considered, channel);
+
     case Transition::Type::ACTOR_CREATE:
       return new ActorCreateTransition(issuer, times_considered, channel);
     case Transition::Type::ACTOR_EXIT:
@@ -210,6 +213,7 @@ enum class DependencyAction : uint8_t {
   EVAL_CONDVAR_WAIT_MUTEX,
   EVAL_CONDVAR_MUTEX_WAIT,
   EVAL_CONDVAR_MUTEX_UNLOCK,
+  EVAL_ATOMIC,
 
   // Communication rules. Many combinations need a specific treatment
   EVAL_COMM_RECV_RECV,
@@ -375,6 +379,7 @@ static constexpr auto dependency_table = []() consteval {
   constexpr TypeGroup group_mutex   = {Type::MUTEX_ASYNC_LOCK, Type::MUTEX_WAIT};
   constexpr TypeGroup group_sem     = {Type::SEM_ASYNC_LOCK, Type::SEM_WAIT};
   constexpr TypeGroup group_condvar = {Type::CONDVAR_ASYNC_LOCK, Type::CONDVAR_WAIT};
+  constexpr TypeGroup group_atomic  = {Type::ATOMIC, Type::ATOMIC};
 
   return DependencyTableBuilder<NUM_TYPES>()
 
@@ -391,6 +396,12 @@ static constexpr auto dependency_table = []() consteval {
 
       .cross_indep(group_mutex, group_sem)
       .cross_indep(group_sem, group_condvar)
+
+      .cross_indep(group_barrier, group_atomic)
+      .cross_indep(group_comm, group_atomic)
+      .cross_indep(group_mutex, group_atomic)
+      .cross_indep(group_sem, group_atomic)
+      .cross_indep(group_condvar, group_atomic)
 
       // -----------------------------------------------------------------------
       // Intra-Group: Barrier
@@ -497,6 +508,11 @@ static constexpr auto dependency_table = []() consteval {
       .rule(Type::MUTEX_TEST, Type::CONDVAR_BROADCAST, DependencyAction::ALWAYS_INDEP)
       .rule(Type::MUTEX_TEST, Type::CONDVAR_SIGNAL, DependencyAction::ALWAYS_INDEP)
       .rule(Type::MUTEX_TEST, Type::CONDVAR_WAIT, DependencyAction::ALWAYS_INDEP)
+
+      // -----------------------------------------------------------------------
+      // Atomics: dependent when they touch the same bytes and one of them writes
+      // -----------------------------------------------------------------------
+      .rule(Type::ATOMIC, Type::ATOMIC, DependencyAction::EVAL_ATOMIC)
 
       // Actor Transitions
       // -----------------------------------------------------------------------
@@ -620,6 +636,9 @@ bool Transition::dispatch_depends(const Transition* other) const
     case DependencyAction::EVAL_MUTEX_ID:
       return static_cast<const MutexTransition*>(t1)->get_mutex() ==
              static_cast<const MutexTransition*>(t2)->get_mutex();
+
+    case DependencyAction::EVAL_ATOMIC:
+      return static_cast<const AtomicTransition*>(t1)->conflicts_with(*static_cast<const AtomicTransition*>(t2));
 
     case DependencyAction::EVAL_SEM_ID:
       return static_cast<const SemaphoreTransition*>(t1)->get_sem() ==

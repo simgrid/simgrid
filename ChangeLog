@@ -49,6 +49,7 @@ Model-Checker:
  - Support MPI_Probe, as a transition that is only enabled when a matching message is in the mailbox (AI-assisted).
  - New option: model-check/transition-timeout. That's the maximal time (in seconds) that an actor may run without reaching
    its next transition, before the exploration timeouts (AI-assisted).
+ - Observe the atomic operations, and model them as transitions of the LTS (AI-assisted).
 
 Core:
  - Allow to switch dynamically the stacktrace backend. --cfg=debug/stacktrace:addr2line is super slow but very robust [Mt].

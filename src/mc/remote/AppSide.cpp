@@ -183,8 +183,11 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     ::_Exit(0); // Nobody's listening to that process anymore => exit as quickly as possible.
 
   // The memory accesses of the transitions of the first part. This process may not do the same accesses as the one that
-  // first executed them, for instance if its memory layout differs, so they are sent back once all are replayed.
+  // first executed them, for instance if its memory layout differs, so they are sent back once all are replayed. So are
+  // the addresses of their atomic operations (0 for the other transitions), which the checker compares to the first
+  // execution.
   std::vector<smemory::MemoryAccessTrace> traces;
+  std::vector<uintptr_t> atomics;
   XBT_DEBUG("Going to replay %u transitions", replay_size - 1);
   unsigned i = 0;
   for (; i < replay_size; i++) {
@@ -218,6 +221,8 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
       XBT_INFO("***********************************************************************************");
     }
 
+    const auto* atomic = dynamic_cast<const kernel::actor::AtomicSimcall*>(actor->simcall_.observer_);
+    atomics.push_back(atomic == nullptr ? 0 : atomic->get_address());
     actor->simcall_handle(times_considered);
     traces.push_back(std::move(*actor->get_memory_trace()));
     actor->get_memory_trace()->clear(); // A moved-from map is valid but unspecified
@@ -226,9 +231,11 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
   i++;
   for (auto& trace : traces)
     trace.serialize(channel_);
-  if (not traces.empty())
+  if (not traces.empty()) {
+    channel_.pack(atomics.data(), sizeof(uintptr_t) * atomics.size());
     xbt_assert(channel_.send() == 0, "Could not send the memory traces of the replay to model-checker: %s",
                strerror(errno));
+  }
   XBT_DEBUG("Now going to ask for actor status for the next %u transitions", replay_size - i - 1);
   if (i >= replay_size)
     // Say the server that the replay is over and that it should proceed

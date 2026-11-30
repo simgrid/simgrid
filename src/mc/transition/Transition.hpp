@@ -62,6 +62,8 @@ public:
       SEM_ASYNC_LOCK, SEM_UNLOCK, SEM_WAIT, SEM_LOCK_NOMC,
       /* alphabetical ordering of condition variable transitions */
       CONDVAR_ASYNC_LOCK, CONDVAR_BROADCAST, CONDVAR_SIGNAL, CONDVAR_WAIT, CONDVAR_NOMC,
+      /* atomic operations of the application, instrumented by smemory */
+      ATOMIC,
       /* UNKNOWN must be last */
       UNKNOWN);
   Type type_ = Type::UNKNOWN;
