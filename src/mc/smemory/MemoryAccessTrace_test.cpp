@@ -11,6 +11,8 @@
 #include <tuple>
 #include <vector>
 
+#include "src/mc/remote/Channel.hpp"
+
 #define private public
 #include "MemoryAccessTrace.hpp"
 
@@ -341,4 +343,26 @@ TEST_CASE("Iterator: an empty trace yields nothing", "[MemoryAccessTrace]")
   tracker.create_memory_access(MemOpType::Write, base, 0); // An empty memset, for instance
   REQUIRE(tracker.empty());
   REQUIRE(yielded_intervals(tracker).empty());
+}
+
+TEST_CASE("MemoryAccessTrace: serialization round trip", "[MemoryAccessTrace]")
+{
+  MemoryAccessTrace sent;
+  sent.create_memory_access(MemOpType::Read, base, 8);
+  sent.create_memory_access(MemOpType::Write, base + 100, 3);
+  sent.create_memory_access(MemOpType::Write, base + 0x2000 - 4, 8); // Across a page boundary
+  sent.create_allocation(base + 0x8000, 48);
+  auto expected = yielded_intervals(sent);
+
+  simgrid::mc::Channel sender;
+  simgrid::mc::Channel receiver;
+  sender.connect_loopback(receiver);
+  sent.serialize(sender); // Also clears the sent trace
+  sender.send();
+
+  MemoryAccessTrace received;
+  received.deserialize(receiver);
+  REQUIRE(yielded_intervals(received) == expected);
+  REQUIRE(received.get_allocations() == std::vector<std::pair<uintptr_t, size_t>>{{base + 0x8000, 48}});
+  REQUIRE(not receiver.has_pending_data());
 }

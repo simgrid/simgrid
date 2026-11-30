@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <bit>
 #include <cstdint>
+#include <cstring>
 #include <inttypes.h>
 
 XBT_LOG_NEW_SUBCATEGORY(smemory, mc, "Tracking memory accesses");
@@ -78,12 +79,10 @@ void MemoryAccessTrace::serialize(Channel& channel)
     XBT_VERB("Serialize a transition with %u pages, each of size %" PRIxPTR " (%lu accesses in this tracker)",
              page_count, words_per_page_ * sizeof(uint64_t) * 2, hit_count);
   }
-  for (auto& [addr, page] : pages_) {
+  // Each page is sent as a whole block: one call per word was a hot spot of the exploration
+  for (auto const& [addr, page] : pages_) {
     channel.pack<uintptr_t>(addr);
-    for (unsigned wit = 0; wit < words_per_page_; wit++)
-      channel.pack<uint64_t>(page.write_bits[wit]);
-    for (unsigned rit = 0; rit < words_per_page_; rit++)
-      channel.pack<uint64_t>(page.read_bits[rit]);
+    channel.pack(&page, sizeof(Page));
   }
   channel.pack<unsigned int>(allocations_.size());
   for (auto const& [addr, size] : allocations_) {
@@ -100,13 +99,11 @@ void MemoryAccessTrace::deserialize(Channel& channel)
   XBT_DEBUG("Deserialize a transition with %u pages", page_count);
 
   for (unsigned pit = 0; pit < page_count; pit++) {
-    uintptr_t addr = channel.unpack<uintptr_t>();
-    Page& page     = pages_.try_emplace(addr).first->second;
-
-    for (unsigned wit = 0; wit < words_per_page_; wit++)
-      page.write_bits[wit] = channel.unpack<uint64_t>();
-    for (unsigned rit = 0; rit < words_per_page_; rit++)
-      page.read_bits[rit] = channel.unpack<uint64_t>();
+    auto addr        = channel.unpack<uintptr_t>();
+    auto [more, got] = channel.receive(sizeof(Page));
+    if (not more)
+      channel.peer_closed("Could not receive the accesses to a page");
+    memcpy(&pages_[addr], got, sizeof(Page)); // The data may not be aligned in the buffer of the channel
   }
   auto allocation_count = channel.unpack<unsigned int>();
   for (unsigned ait = 0; ait < allocation_count; ait++) {
