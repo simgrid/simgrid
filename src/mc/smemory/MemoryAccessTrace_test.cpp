@@ -366,3 +366,40 @@ TEST_CASE("MemoryAccessTrace: serialization round trip", "[MemoryAccessTrace]")
   REQUIRE(received.get_allocations() == std::vector<std::pair<uintptr_t, size_t>>{{base + 0x8000, 48}});
   REQUIRE(not receiver.has_pending_data());
 }
+
+TEST_CASE("MemoryAccessTrace: the cache of the last page is not shared", "[MemoryAccessTrace]")
+{
+  MemoryAccessTrace tracker;
+  tracker.create_memory_access(MemOpType::Read, base, 8);
+
+  SECTION("After a clear")
+  {
+    tracker.clear();
+    tracker.create_memory_access(MemOpType::Write, base, 8);
+    REQUIRE(yielded_intervals(tracker) == expected_intervals(base, base + 8, MemOpType::Write));
+  }
+
+  SECTION("After a copy")
+  {
+    MemoryAccessTrace copy = tracker;
+    copy.create_memory_access(MemOpType::Write, base, 8);
+    REQUIRE(yielded_intervals(tracker) == expected_intervals(base, base + 8, MemOpType::Read));
+    REQUIRE(yielded_intervals(copy) == expected_intervals(base, base + 8, MemOpType::Write));
+  }
+
+  // The moved-from trace is reused without clear(): its accesses must not land in the pages of the destination
+  SECTION("After a move construction")
+  {
+    MemoryAccessTrace moved = std::move(tracker);
+    tracker.create_memory_access(MemOpType::Write, base, 8);
+    REQUIRE(yielded_intervals(moved) == expected_intervals(base, base + 8, MemOpType::Read));
+  }
+
+  SECTION("After a move assignment")
+  {
+    MemoryAccessTrace moved;
+    moved = std::move(tracker);
+    tracker.create_memory_access(MemOpType::Write, base, 8);
+    REQUIRE(yielded_intervals(moved) == expected_intervals(base, base + 8, MemOpType::Read));
+  }
+}

@@ -64,6 +64,28 @@ private:
     std::array<uint64_t, words_per_page_> write_bits{};
   };
   std::unordered_map<uintptr_t, Page> pages_;
+  /* The last page touched by create_memory_access(), as successive accesses mostly hit the same page: this saves a hash
+   * lookup per access. The nodes of an unordered_map stay in place when it grows, so the pointer stays valid until
+   * clear(). It points into the map of its owner, so a copied or moved cache starts empty, and a move also empties the
+   * cache of the source, whose nodes now belong to the destination. */
+  struct LastPage {
+    uintptr_t index = 0;
+    Page* page      = nullptr;
+    LastPage()      = default;
+    LastPage(const LastPage&) noexcept {}
+    LastPage(LastPage&& other) noexcept { other.page = nullptr; }
+    LastPage& operator=(const LastPage&) noexcept
+    {
+      page = nullptr;
+      return *this;
+    }
+    LastPage& operator=(LastPage&& other) noexcept
+    {
+      page       = nullptr;
+      other.page = nullptr;
+      return *this;
+    }
+  } last_page_;
   // The memory blocks allocated during the transition (start address and size). Nothing done to these addresses before
   // the allocation can race with what is done after.
   std::vector<std::pair<uintptr_t, size_t>> allocations_;
@@ -199,6 +221,7 @@ public:
   void clear()
   {
     pages_.clear();
+    last_page_.page = nullptr;
     allocations_.clear();
   }
 };
