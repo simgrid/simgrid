@@ -45,14 +45,20 @@ static void create_memory_access(MemOpType type, uintptr_t where, uint64_t size)
     if (simgrid::mc::get_model_checking_mode() == simgrid::mc::ModelCheckingMode::REPLAY) {
       // The replay shows where the accesses were done when it reports a data race on them
       get_mc_watched_accesses().push_back(
-          {issuer ? issuer->get_pid() : -1, type == MemOpType::Write, 0, simgrid::xbt::Backtrace()});
+          {issuer ? issuer->get_pid() : -1, type != MemOpType::Read, 0, simgrid::xbt::Backtrace()});
     } else {
-      XBT_INFO("%s access on the watched variable %p", type == MemOpType::Read ? "READ" : "WRITE", (void*)where);
+      XBT_INFO("%s access on the watched variable %p",
+               type == MemOpType::Read    ? "READ"
+               : type == MemOpType::Write ? "WRITE"
+                                          : "FREE",
+               (void*)where);
       xbt_backtrace_display_current();
     }
   }
 
-  if (issuer)
+  if (issuer != nullptr && type == MemOpType::Free)
+    issuer->get_memory_trace()->create_free(where, size);
+  else if (issuer != nullptr)
     issuer->get_memory_trace()->create_memory_access(type, where, size);
   in_observer = false;
 }
@@ -114,7 +120,7 @@ static bool record_free(void* ptr)
   bool application = application_blocks().erase(ptr) > 0;
   in_observer      = false;
   if (application)
-    create_memory_access(MemOpType::Write, reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
+    create_memory_access(MemOpType::Free, reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
   return application;
 }
 

@@ -18,7 +18,10 @@ std::vector<std::string> describe_data_race(const McDataRace& race, const char* 
 {
   auto describe_access = [step_name](int access, smemory::MemOpType type, Epoch epoch, std::optional<unsigned> start) {
     std::string res = xbt::string_printf("  Access %d: %s by actor %d, done ", access,
-                                         type == smemory::MemOpType::Read ? "READ" : "WRITE", epoch.get_aid().c_val());
+                                         type == smemory::MemOpType::Read    ? "READ"
+                                         : type == smemory::MemOpType::Write ? "WRITE"
+                                                                             : "FREE",
+                                         epoch.get_aid().c_val());
     if (start.has_value())
       res += xbt::string_printf("after %s #%u and ", step_name, *start);
     return res + xbt::string_printf("before %s #%u", step_name, epoch.get_clock().value());
@@ -57,11 +60,15 @@ void RaceDetector::check(const Execution& exec,
     first = 0;
   }
 
+  // The accesses of a known event: the replayed ones if any, or else the ones of its transition (maybe none)
+  auto trace_of = [this](size_t e) -> const smemory::MemoryAccessTrace* {
+    const auto& [transition, replayed_trace] = known_[e];
+    return replayed_trace != nullptr ? replayed_trace.get() : transition->get_memory_trace_or_null();
+  };
   for (Execution::EventHandle e = first; e < exec.size(); e++) {
     if (e >= known_.size())
       known_.emplace_back(exec.get_event_with_handle(e).get_transition(), replayed(e));
-    const auto& [transition, replayed_trace] = known_[e];
-    const auto* trace = replayed_trace != nullptr ? replayed_trace.get() : transition->get_memory_trace_or_null();
+    const auto* trace = trace_of(e);
     if (trace != nullptr && not trace->empty()) {
       last_applied_ = e; // Set before applying, so that the shadow gets rebuilt after a race
       try {
@@ -74,6 +81,18 @@ void RaceDetector::check(const Execution& exec,
         };
         race.first_segment_start_  = segment_start(race.first_mem_op_);
         race.second_segment_start_ = segment_start(race.second_mem_op_);
+        // A racing write is a free if its segment freed a block containing the location: the free writes the whole
+        // block, so it races anyway, even if the segment also wrote that location before freeing it
+        auto name_free = [&race, &trace_of](Epoch epoch, smemory::MemOpType& type) {
+          const auto* segment = trace_of(epoch.get_clock().value() - 1);
+          if (type == smemory::MemOpType::Write &&
+              std::ranges::any_of(segment->get_frees(), [&race](auto const& block) {
+                return block.first <= race.location_ && race.location_ < block.first + block.second;
+              }))
+            type = smemory::MemOpType::Free;
+        };
+        name_free(race.first_mem_op_, race.first_mem_type_);
+        name_free(race.second_mem_op_, race.second_mem_type_);
         throw;
       }
     }

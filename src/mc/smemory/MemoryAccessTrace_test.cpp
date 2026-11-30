@@ -352,6 +352,7 @@ TEST_CASE("MemoryAccessTrace: serialization round trip", "[MemoryAccessTrace]")
   sent.create_memory_access(MemOpType::Write, base + 100, 3);
   sent.create_memory_access(MemOpType::Write, base + 0x2000 - 4, 8); // Across a page boundary
   sent.create_allocation(base + 0x8000, 48);
+  sent.create_free(base + 0x9000, 24);
   auto expected = yielded_intervals(sent);
 
   simgrid::mc::Channel sender;
@@ -364,6 +365,7 @@ TEST_CASE("MemoryAccessTrace: serialization round trip", "[MemoryAccessTrace]")
   received.deserialize(receiver);
   REQUIRE(yielded_intervals(received) == expected);
   REQUIRE(received.get_allocations() == std::vector<std::pair<uintptr_t, size_t>>{{base + 0x8000, 48}});
+  REQUIRE(received.get_frees() == std::vector<std::pair<uintptr_t, size_t>>{{base + 0x9000, 24}});
   REQUIRE(not receiver.has_pending_data());
 }
 

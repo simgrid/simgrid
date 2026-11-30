@@ -146,7 +146,10 @@ std::vector<std::string> Exploration::get_textual_trace(const RecordTrace& recor
                                         std::pair{race->second_mem_op_, race->second_mem_type_}}) {
         if (epoch.get_clock() == Clock(trace.size()))
           trace.back().append(xbt::string_printf("     <== access %d (%s by actor %d) happened before this transition",
-                                                 access, type == smemory::MemOpType::Read ? "READ" : "WRITE",
+                                                 access,
+                                                 type == smemory::MemOpType::Read    ? "READ"
+                                                 : type == smemory::MemOpType::Write ? "WRITE"
+                                                                                     : "FREE",
                                                  epoch.get_aid().c_val()));
         access++;
       }

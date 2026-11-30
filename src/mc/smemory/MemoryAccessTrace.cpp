@@ -89,10 +89,12 @@ void MemoryAccessTrace::serialize(Channel& channel)
     channel.pack<uintptr_t>(addr);
     channel.pack(&page, sizeof(Page));
   }
-  channel.pack<unsigned int>(allocations_.size());
-  for (auto const& [addr, size] : allocations_) {
-    channel.pack<uintptr_t>(addr);
-    channel.pack<size_t>(size);
+  for (const auto* blocks : {&allocations_, &frees_}) {
+    channel.pack<unsigned int>(blocks->size());
+    for (auto const& [addr, size] : *blocks) {
+      channel.pack<uintptr_t>(addr);
+      channel.pack<size_t>(size);
+    }
   }
   clear();
 }
@@ -110,10 +112,12 @@ void MemoryAccessTrace::deserialize(Channel& channel)
       channel.peer_closed("Could not receive the accesses to a page");
     memcpy(&pages_[addr], got, sizeof(Page)); // The data may not be aligned in the buffer of the channel
   }
-  auto allocation_count = channel.unpack<unsigned int>();
-  for (unsigned ait = 0; ait < allocation_count; ait++) {
-    auto addr = channel.unpack<uintptr_t>();
-    allocations_.emplace_back(addr, channel.unpack<size_t>());
+  for (auto* blocks : {&allocations_, &frees_}) {
+    auto count = channel.unpack<unsigned int>();
+    for (unsigned i = 0; i < count; i++) {
+      auto addr = channel.unpack<uintptr_t>();
+      blocks->emplace_back(addr, channel.unpack<size_t>());
+    }
   }
 }
 

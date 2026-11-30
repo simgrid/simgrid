@@ -43,7 +43,8 @@
 
 namespace simgrid::mc::smemory {
 
-XBT_DECLARE_ENUM_CLASS(MemOpType, Read, Write);
+// Free only names the writes done by a free() in the race reports: the observation and the shadow see a write
+XBT_DECLARE_ENUM_CLASS(MemOpType, Read, Write, Free);
 
 class MemoryAccessTrace {
 private:
@@ -91,6 +92,8 @@ private:
   // The memory blocks allocated during the transition (start address and size). Nothing done to these addresses before
   // the allocation can race with what is done after.
   std::vector<std::pair<uintptr_t, size_t>> allocations_;
+  // The memory blocks freed during the transition (start address and size). Freeing a block writes all of it.
+  std::vector<std::pair<uintptr_t, size_t>> frees_;
 
   bool was_marked(uintptr_t where, MemOpType type) const;
 
@@ -98,8 +101,14 @@ public:
   /* Main input methods, used by the observation */
   void create_memory_access(MemOpType type, uintptr_t where, size_t size); // size in bytes
   void create_allocation(uintptr_t where, size_t size) { allocations_.emplace_back(where, size); }
+  void create_free(uintptr_t where, size_t size)
+  {
+    create_memory_access(MemOpType::Write, where, size);
+    frees_.emplace_back(where, size);
+  }
 
   const std::vector<std::pair<uintptr_t, size_t>>& get_allocations() const { return allocations_; }
+  const std::vector<std::pair<uintptr_t, size_t>>& get_frees() const { return frees_; }
 
   bool was_written(uintptr_t where) const { return was_marked(where, MemOpType::Write); }
   bool was_read(uintptr_t where) const
@@ -225,6 +234,7 @@ public:
     pages_.clear();
     page_cache_.page.fill(nullptr);
     allocations_.clear();
+    frees_.clear();
   }
 };
 

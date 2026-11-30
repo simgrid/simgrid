@@ -343,8 +343,7 @@ static void record_free(void* ptr)
 #if SIMGRID_HAVE_SMEMORY
   auto* issuer = simgrid::kernel::actor::ActorImpl::self();
   if (MC_is_active() && ptr != nullptr && issuer != nullptr && not allocs_metadata.contains(ptr))
-    issuer->get_memory_trace()->create_memory_access(simgrid::mc::smemory::MemOpType::Write,
-                                                     reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
+    issuer->get_memory_trace()->create_free(reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
 #endif
 }
 

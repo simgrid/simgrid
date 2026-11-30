@@ -121,7 +121,7 @@ void RecordTrace::replay() const
         const WatchedAccess* res = nullptr;
         for (auto const& access : get_mc_watched_accesses())
           if (access.actor == epoch.get_aid().c_val() && access.segment_end == epoch.get_clock().value() &&
-              (res == nullptr || access.is_write == (type == smemory::MemOpType::Write)))
+              (res == nullptr || access.is_write == (type != smemory::MemOpType::Read)))
             res = &access;
         return res;
       };
