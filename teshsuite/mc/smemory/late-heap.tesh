@@ -11,6 +11,7 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=mod
 > [0.000000] [mc_explo/INFO]   Access 1: WRITE by actor 2, done after transition #1 and before transition #3
 > [0.000000] [mc_explo/INFO]   Access 2: WRITE by actor 3, done after transition #2 and before transition #5
 > [0.000000] [mc_explo/INFO]   No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may happen in any order.
+> [0.000000] [mc_explo/INFO]   The location is at offset 0 of a 1048584-byte block allocated by actor 1 (its allocation #2) before transition #1.
 > [0.000000] [mc_explo/INFO] Execution leading to the race:
 > [0.000000] [mc_explo/INFO]   #1 Actor 1 in simcall ActorCreate(child 2)
 > [0.000000] [mc_explo/INFO]   #2 Actor 1 in simcall ActorCreate(child 3)

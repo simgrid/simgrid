@@ -137,7 +137,8 @@ void RecordTrace::replay() const
       XBT_INFO("%s", lines[0].c_str());
       log_access(lines[1], e.first_mem_op_, e.first_mem_type_);
       log_access(lines[2], e.second_mem_op_, e.second_mem_type_);
-      XBT_INFO("%s", lines[3].c_str());
+      for (size_t i = 3; i < lines.size(); i++)
+        XBT_INFO("%s", lines[i].c_str());
       if (not xbt_log_no_loc && get_mc_watch_addresses().empty()) {
         // Rerun this replay once, watching the racing address to show where each access was done. The address is
         // only known now: the replay does not have the same memory layout as the exploration that found the race. It

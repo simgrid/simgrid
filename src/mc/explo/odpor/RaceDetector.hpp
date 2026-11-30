@@ -70,7 +70,11 @@
  * does not trigger any rebuild, so an exploration without memory instrumentation never rebuilds anything.
  *
  * check() stops at the first race and throws McDataRace, completed with the transitions that start the two racing
- * segments. The shadow memory is then left in an inconsistent state, so the next call to check() rebuilds it.
+ * segments, the type of the writes that are frees, and the history of the blocks that held the racing location. This
+ * history comes from the allocations and frees of the segments, so it holds no address and stays valid when another
+ * process gets another memory layout: "offset 16 of the allocation #12 of actor 3" designates the same object in each
+ * replay that allocates in the same order. The shadow memory is then left in an inconsistent state, so the next call
+ * to check() rebuilds it.
  */
 
 #ifndef SIMGRID_MC_ODPOR_RACE_DETECTOR_HPP
@@ -85,9 +89,9 @@
 
 namespace simgrid::mc::odpor {
 
-/** Describes a data race to the user, in four lines: the header, the two accesses and why they race. The racing
- *  segments are given with ranks in the execution, starting from 1, that are named after step_name (e.g. "transition").
- */
+/** Describes a data race to the user: the header, the two accesses, why they race, then the blocks that held the
+ *  location. The racing segments are given with ranks in the execution, starting from 1, that are named after step_name
+ *  (e.g. "transition"). */
 std::vector<std::string> describe_data_race(const McDataRace& race, const char* step_name);
 
 /** Detects the data races of the executions explored by the model checker (see the top of this file). */
@@ -102,6 +106,13 @@ class RaceDetector {
   unsigned long applied_count_ = 0; // For statistics
 
   void apply(const Execution& exec, Execution::EventHandle e, const smemory::MemoryAccessTrace& trace);
+  // The accesses of the known event e: its replayed ones if any, or else the ones of its transition (maybe none)
+  const smemory::MemoryAccessTrace* trace_of(size_t e) const
+  {
+    return known_[e].second != nullptr ? known_[e].second.get() : known_[e].first->get_memory_trace_or_null();
+  }
+  // The blocks allocated or freed at location by the known events up to last, in execution order
+  std::vector<McDataRace::Block> find_blocks(uintptr_t location, size_t last) const;
 
 public:
   /** Applies the accesses of the events that are new since the previous call, rebuilding the shadow if needed.

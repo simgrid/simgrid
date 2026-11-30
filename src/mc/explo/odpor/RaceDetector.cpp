@@ -9,6 +9,7 @@
 #include "xbt/string.hpp"
 
 #include <algorithm>
+#include <unordered_map>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_race_detector, mc, "Data race detection of the model-checker");
 
@@ -27,14 +28,31 @@ std::vector<std::string> describe_data_race(const McDataRace& race, const char* 
     return res + xbt::string_printf("before %s #%u", step_name, epoch.get_clock().value());
   };
 
-  return {xbt::string_printf("Found a data race on %u byte%s at location %p: two actors access this memory without "
-                             "synchronization, and at least one of them writes it.",
-                             race.sizes_[0], race.sizes_[0] > 1 ? "s" : "",
-                             reinterpret_cast<void*>(xbt_log_no_loc ? 0xDEADBEAF : race.location_)),
-          describe_access(1, race.first_mem_type_, race.first_mem_op_, race.first_segment_start_),
-          describe_access(2, race.second_mem_type_, race.second_mem_op_, race.second_segment_start_),
-          "  No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may "
-          "happen in any order."};
+  std::vector<std::string> res = {
+      xbt::string_printf("Found a data race on %u byte%s at location %p: two actors access this memory without "
+                         "synchronization, and at least one of them writes it.",
+                         race.sizes_[0], race.sizes_[0] > 1 ? "s" : "",
+                         reinterpret_cast<void*>(xbt_log_no_loc ? 0xDEADBEAF : race.location_)),
+      describe_access(1, race.first_mem_type_, race.first_mem_op_, race.first_segment_start_),
+      describe_access(2, race.second_mem_type_, race.second_mem_op_, race.second_segment_start_),
+      "  No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may happen "
+      "in any order."};
+
+  // The blocks that held the location, which designate it independently of the memory layout of the process. There
+  // is none for a global variable, or for memory allocated before the execution and not freed during it.
+  for (auto const& block : race.blocks_) {
+    std::string line =
+        xbt::string_printf("  The location is at offset %zu of a %zu-byte block ", block.offset, block.size);
+    if (block.allocation_rank != 0)
+      line += xbt::string_printf("allocated by actor %d (its allocation #%u) before %s #%u", block.allocator,
+                                 block.allocation, step_name, block.allocation_rank);
+    else
+      line += "allocated before this execution or outside of the observed functions";
+    if (block.free_rank != 0)
+      line += xbt::string_printf(", freed by actor %d before %s #%u", block.freer, step_name, block.free_rank);
+    res.push_back(line + '.');
+  }
+  return res;
 }
 
 void RaceDetector::check(const Execution& exec,
@@ -60,11 +78,6 @@ void RaceDetector::check(const Execution& exec,
     first = 0;
   }
 
-  // The accesses of a known event: the replayed ones if any, or else the ones of its transition (maybe none)
-  auto trace_of = [this](size_t e) -> const smemory::MemoryAccessTrace* {
-    const auto& [transition, replayed_trace] = known_[e];
-    return replayed_trace != nullptr ? replayed_trace.get() : transition->get_memory_trace_or_null();
-  };
   for (Execution::EventHandle e = first; e < exec.size(); e++) {
     if (e >= known_.size())
       known_.emplace_back(exec.get_event_with_handle(e).get_transition(), replayed(e));
@@ -83,7 +96,7 @@ void RaceDetector::check(const Execution& exec,
         race.second_segment_start_ = segment_start(race.second_mem_op_);
         // A racing write is a free if its segment freed a block containing the location: the free writes the whole
         // block, so it races anyway, even if the segment also wrote that location before freeing it
-        auto name_free = [&race, &trace_of](Epoch epoch, smemory::MemOpType& type) {
+        auto name_free = [this, &race](Epoch epoch, smemory::MemOpType& type) {
           const auto* segment = trace_of(epoch.get_clock().value() - 1);
           if (type == smemory::MemOpType::Write &&
               std::ranges::any_of(segment->get_frees(), [&race](auto const& block) {
@@ -93,10 +106,46 @@ void RaceDetector::check(const Execution& exec,
         };
         name_free(race.first_mem_op_, race.first_mem_type_);
         name_free(race.second_mem_op_, race.second_mem_type_);
+        race.blocks_ = find_blocks(race.location_, e);
         throw;
       }
     }
   }
+}
+
+std::vector<McDataRace::Block> RaceDetector::find_blocks(uintptr_t location, size_t last) const
+{
+  std::vector<McDataRace::Block> blocks;
+  std::unordered_map<int, unsigned> allocation_count; // Allocations done so far by each actor
+  auto contains = [location](uintptr_t start, size_t size) { return start <= location && location < start + size; };
+
+  // A segment does not keep the order of its allocations and frees. It cannot free a block that it allocated, as the
+  // frees are delayed to the next transition of the actor (see ActorImpl::delay_free()), so its allocations come first.
+  for (size_t e = 0; e <= last; e++) {
+    const auto* trace = trace_of(e);
+    if (trace == nullptr)
+      continue;
+    int actor = known_[e].first->aid_.c_val();
+    auto rank = static_cast<unsigned>(e + 1);
+    for (auto const& [start, size] : trace->get_allocations()) {
+      unsigned number = ++allocation_count[actor];
+      if (contains(start, size))
+        blocks.push_back({.offset          = location - start,
+                          .size            = size,
+                          .allocator       = actor,
+                          .allocation      = number,
+                          .allocation_rank = rank});
+    }
+    for (auto const& [start, size] : trace->get_frees()) {
+      if (not contains(start, size))
+        continue;
+      if (blocks.empty() || blocks.back().offset != location - start || blocks.back().free_rank != 0)
+        blocks.push_back({.offset = location - start, .size = size}); // Allocated before the execution
+      blocks.back().freer     = actor;
+      blocks.back().free_rank = rank;
+    }
+  }
+  return blocks;
 }
 
 void RaceDetector::apply(const Execution& exec, Execution::EventHandle e, const smemory::MemoryAccessTrace& trace)
