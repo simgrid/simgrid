@@ -11,6 +11,7 @@ $ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quie
 > [0.000000] [mc_explo/INFO]   Access 1: WRITE by actor 1, done after transition #16 and before transition #17
 > [0.000000] [mc_explo/INFO]   Access 2: WRITE by actor 2, done after transition #28 and before transition #29
 > [0.000000] [mc_explo/INFO]   No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may happen in any order.
+> [0.000000] [mc_explo/INFO]   The location is at offset 8387576 of a 8388608-byte block allocated by actor 2 (its allocation #1) before transition #3.
 > [0.000000] [mc_explo/INFO] Execution leading to the race:
 > [0.000000] [mc_explo/INFO]   #1 Actor 1 in :0:() ==> simcall: iSend(mbox=2)
 > [0.000000] [mc_explo/INFO]   #2 Actor 1 in :0:() ==> simcall: iRecv(mbox=3)
@@ -53,6 +54,7 @@ $ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quie
 > [0.000000] [mc_explo/INFO]   Access 1: WRITE by actor 1, done after transition #16 and before transition #17
 > [0.000000] [mc_explo/INFO]   Access 2: READ by actor 2, done after transition #28 and before transition #29
 > [0.000000] [mc_explo/INFO]   No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may happen in any order.
+> [0.000000] [mc_explo/INFO]   The location is at offset 8387576 of a 8388608-byte block allocated by actor 2 (its allocation #1) before transition #3.
 > [0.000000] [mc_explo/INFO] Execution leading to the race:
 > [0.000000] [mc_explo/INFO]   #1 Actor 1 in :0:() ==> simcall: iSend(mbox=2)
 > [0.000000] [mc_explo/INFO]   #2 Actor 1 in :0:() ==> simcall: iRecv(mbox=3)
@@ -100,6 +102,7 @@ $ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quie
 > [0.000000] [mc_explo/INFO]   Access 1: WRITE by actor 1, done after transition #18 and before transition #19
 > [0.000000] [mc_explo/INFO]   Access 2: READ by actor 2, done after transition #32 and before transition #33
 > [0.000000] [mc_explo/INFO]   No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may happen in any order.
+> [0.000000] [mc_explo/INFO]   The location is at offset 8387576 of a 8388608-byte block allocated by actor 2 (its allocation #1) before transition #3.
 > [0.000000] [mc_explo/INFO] Execution leading to the race:
 > [0.000000] [mc_explo/INFO]   #1 Actor 1 in :0:() ==> simcall: iSend(mbox=2)
 > [0.000000] [mc_explo/INFO]   #2 Actor 1 in :0:() ==> simcall: iRecv(mbox=3)
