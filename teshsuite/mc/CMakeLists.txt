@@ -10,6 +10,11 @@ foreach(x free-race large-transition late-heap main-last-access read-then-write 
 endforeach()
 set(simgrid-templates_ext cpp)
 
+# forked-child relies on Linux (prctl, /proc): the detection of the child processes of the application reads /proc
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  set(forked-child_disable 1)
+endif()
+
 foreach(x barrier-last forked-child random-bug mutex-handling transition-timeout plusplus free-race large-transition
          late-heap main-last-access read-then-write replayed-race reused-block same-offset shared-stack simgrid-templates
          struct-copy write-before-create)
@@ -46,11 +51,13 @@ foreach(x barrier-last forked-child random-bug mutex-handling transition-timeout
 
 endforeach()
 
-add_executable       (forked-child-early EXCLUDE_FROM_ALL forked-child/forked-child.cpp)
-target_link_libraries(forked-child-early simgrid)
-set_target_properties(forked-child-early PROPERTIES COMPILE_FLAGS -DFORK_EARLY=1)
-set_target_properties(forked-child-early PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/forked-child)
-add_dependencies(tests-mc forked-child-early)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_executable       (forked-child-early EXCLUDE_FROM_ALL forked-child/forked-child.cpp)
+  target_link_libraries(forked-child-early simgrid)
+  set_target_properties(forked-child-early PROPERTIES COMPILE_FLAGS -DFORK_EARLY=1)
+  set_target_properties(forked-child-early PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/forked-child)
+  add_dependencies(tests-mc forked-child-early)
+endif()
 
 add_executable       (without-mutex-handling EXCLUDE_FROM_ALL mutex-handling/mutex-handling.cpp)
 target_link_libraries(without-mutex-handling simgrid)
@@ -64,7 +71,9 @@ IF(SIMGRID_HAVE_MC)
   ADD_TESH(tesh-mc-without-mutex-handling-dpor --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/mutex-handling --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/mutex-handling without-mutex-handling.tesh --cfg=model-check/reduction:dpor)
   ADD_TESH(mc-transition-timeout               --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/transition-timeout --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/transition-timeout transition-timeout.tesh)
   ADD_TESH(mc-barrier-last                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/barrier-last --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/barrier-last barrier-last.tesh)
-  ADD_TESH(mc-forked-child                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/forked-child --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/forked-child forked-child.tesh)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    ADD_TESH(mc-forked-child                   --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/forked-child --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/forked-child forked-child.tesh)
+  endif()
   ADD_TESH(mc-random-bug                       --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/random-bug --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/random-bug random-bug.tesh)
 ENDIF()
 if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY)
