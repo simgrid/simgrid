@@ -780,6 +780,66 @@ one of the variable in the replayed execution.
 This output shows that the bug comes from two WRITE accesses, both occurring at line ``plusplus.c:8`` (the ``i++``) in
 the function ``thread_code`` of the provided example, done by two threads that never synchronize with each other.
 
+Races on heap blocks
+^^^^^^^^^^^^^^^^^^^^
+
+When the race is on memory obtained from ``malloc()``, the report also tells the story of the block that holds the racing
+location. Let's take the following program (:download:`use-after-free.c <tuto_mc/use-after-free.c>`), where the main thread
+hands a task to a worker thread, but frees it without waiting for the worker.
+
+.. literalinclude:: tuto_mc/use-after-free.c
+   :language: c
+   :lines: 8-
+
+Once compiled with ``mclang``, the model checker reports the race at once:
+
+.. tabs::
+
+   .. group-tab:: simgrid/mc-slim
+
+      .. code-block:: console
+
+         $ ./simgrid.sh mclang use-after-free.c -o use-after-free -g
+         $ ./simgrid.sh simgrid-mc --sthread ./use-after-free
+
+   .. group-tab:: simgrid/tuto-mc
+
+      .. code-block:: console
+
+         $ mclang use-after-free.c -o use-after-free -g
+         $ simgrid-mc --sthread ./use-after-free
+
+.. code-block:: console
+
+   [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
+   Task 1: 3.140000
+   [0.000000] [mc_explo/INFO] Found a data race on 4 bytes at location 0x555555d8cac0: two actors access this memory without synchronization, and at least one of them writes it.
+   [0.000000] [mc_explo/INFO]   Access 1: READ by actor 2, done after transition #1 and before transition #2
+   [0.000000] [mc_explo/INFO]   Access 2: FREE by actor 1, done after transition #1 and before transition #3
+   [0.000000] [mc_explo/INFO]   No synchronization (such as a join or a mutex) forces access 1 to happen before access 2, so they may happen in any order.
+   [0.000000] [mc_explo/INFO]   The location is at offset 0 of a 24-byte block allocated by actor 1 (its allocation #2) before transition #1, freed by actor 1 before transition #3.
+   [0.000000] [mc_explo/INFO] Execution leading to the race:
+   [0.000000] [mc_explo/INFO]   #1 Actor 1 in simcall ActorCreate(child 2)
+   [0.000000] [mc_explo/INFO]   #2 Actor 2 in simcall ActorExit()     <== access 1 (READ by actor 2) happened before this transition
+   [0.000000] [mc_explo/INFO]   #3 Actor 1 in simcall ActorJoin(target 2, no timeout)     <== access 2 (FREE by actor 1) happened before this transition
+   [0.000000] [mc_explo/INFO] To see the source line of each access, replay this execution with:
+   [0.000000] [mc_explo/INFO]   simgrid-mc '--cfg=model-check/replay:1;2;1' --sthread ./use-after-free
+   [0.000000] [mc_dfs/INFO] DFS exploration ended. 4 unique states visited; 0 explored traces (0 transition replays, 3 states visited overall)
+
+Freeing a block writes all of it, and the report names this write ``FREE``: the worker reads ``task->id`` (4 bytes at
+offset 0 of the block) while the main thread may already have freed the task. The last line of the race description
+gives the history of the block holding the racing location: its usable size (``malloc()`` rounds the 16 bytes of the
+structure up to 24), which actor allocated it and when, and which actor freed it and when. The allocations of each actor
+are numbered from the start of the execution, and the stack of an actor is usually its first one: here, the task is
+the second allocation of the main thread. If the memory of a block was reused, the history shows one line per block,
+which tells whether the two accesses touched the same object or two objects at the same address. There is no such line
+for a global variable.
+
+This history does not depend on the addresses, which change from one execution to another, so it is the most reliable
+way to identify the object when the replay places it elsewhere. As before, the suggested replay shows where each access
+was done: the read in ``worker()`` and the ``free()`` in ``main()``. The fix is to free the task after
+``pthread_join()``, or to let the worker free it.
+
 Lab3: non-deterministic receive (S4U or MPI)
 --------------------------------------------
 
