@@ -47,13 +47,13 @@ class CheckerSide {
   /* Handles one waitpid() status of our ptraced child: resumes it if stopped, reports its crash if any (noreturn).
    * Returns whether the child is still alive, i.e. whether more statuses are to come. */
   bool handle_dead_child(int status);
-  /* Called when the application closed its socket, so it is dying. SIGCHLD is left to its default disposition and
-   * never handled, so this is the only place where our child gets reaped: there is exactly one process to wait for
-   * and no death can be missed. Blocks until the child is dead, reporting its crash if any (noreturn). Does nothing
-   * if the child was already reaped. */
-  void handle_waitpid();
 
 public:
+  /* Called when the application closed its socket or was asked to terminate, so it is dying. SIGCHLD is left to its
+   * default disposition and never handled, so this is the only place where our child gets reaped: there is exactly one
+   * process to wait for and no death can be missed. Blocks until the child is dead, reporting its crash if any
+   * (noreturn). Does nothing if the child was already reaped. */
+  void handle_waitpid();
   explicit CheckerSide(int socket, CheckerSide* child_checker);
   explicit CheckerSide(const std::vector<char*>& args);
   ~CheckerSide();

@@ -103,6 +103,10 @@ void RemoteApp::restore_checker_side(CheckerSide* from, bool finalize_app)
   if (checker_side_ and finalize_app)
     checker_side_->finalize(true);
   if (_sg_mc_nofork) {
+    // Each application is a child of the checker, which must reap it: otherwise, every explored trace would leave a
+    // zombie process until the end of the exploration
+    if (checker_side_)
+      checker_side_->handle_waitpid();
     checker_side_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
   } else if (from == nullptr) {
     checker_side_ = application_factory_->clone(master_socket_, master_socket_name);

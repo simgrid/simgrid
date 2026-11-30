@@ -8,13 +8,16 @@
  * checker must stop taking checkpoints once the application has child processes.
  *
  * With FORK_EARLY, main() forks the child before the first transition. Each fork of the application would then share
- * it, so the model checker must restart the application for each explored trace instead. */
+ * it, so the model checker must restart the application for each explored trace instead, and reap each finished
+ * execution: the checker must have no other child than the current execution. */
 
 #include <simgrid/s4u.hpp>
 
 #include <cerrno>
 #include <csignal>
 #include <cstring>
+#include <fstream>
+#include <string>
 #include <sys/prctl.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -42,10 +45,24 @@ static void fork_child()
   }
 }
 
+#ifdef FORK_EARLY
+static void check_no_sibling()
+{
+  std::string siblings;
+  std::ifstream file("/proc/" + std::to_string(getppid()) + "/task/" + std::to_string(getppid()) + "/children");
+  for (pid_t pid; file >> pid;)
+    if (pid != getpid())
+      siblings += " " + std::to_string(pid);
+  xbt_assert(siblings.empty(), "The model checker did not reap its previous executions:%s", siblings.c_str());
+}
+#endif
+
 static void forker()
 {
   auto mutex = sg4::Mutex::create();
-#ifndef FORK_EARLY
+#ifdef FORK_EARLY
+  check_no_sibling();
+#else
   // Fork after a first transition, so that the root of the exploration has no child process
   lock_twice(sg4::Mutex::create());
   fork_child();
