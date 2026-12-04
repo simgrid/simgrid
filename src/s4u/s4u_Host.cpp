@@ -431,12 +431,14 @@ VirtualMachine* Host::vm_by_name_or_null(const std::string& name)
 
 ExecPtr Host::exec_init(double flops) const
 {
-  return this_actor::exec_init(flops);
+  return Exec::init()->set_flops_amount(flops)->set_host(const_cast<Host*>(this));
 }
 
 ExecPtr Host::exec_async(double flops) const
 {
-  return this_actor::exec_async(flops);
+  ExecPtr res = exec_init(flops);
+  res->start();
+  return res;
 }
 
 void Host::execute(double flops) const
