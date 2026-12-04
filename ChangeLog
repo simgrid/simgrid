@@ -13,6 +13,8 @@ S4U:
  - Host energy plugin: fix idle energy accounting for parallel executions (AI-assisted).
  - New Mailbox::probe(), blocking until a matching communication is in the mailbox, without consuming it
    (AI-assisted).
+ - Fix Host::exec_init() and Host::exec_async(): the execution was placed on the host of the calling actor instead
+   of the host on which the function was called, and they crashed when called from maestro (AI-assisted).
 
 Python:
  - Fix Host.set_speed_profile(), Host.set_state_profile(), Link.set_bandwidth_profile(),
@@ -34,11 +36,19 @@ Python:
  - Bind the MessageQueue class and the Mess activity, as well as Engine.message_queue_by_name_or_create().
  - Bind the energy plugins: sg_host_energy_plugin_init(), sg_link_energy_plugin_init(), sg_wifi_energy_plugin_init(),
    Host.consumed_energy and friends, and Link.consumed_energy.
- - Add Mailbox.get_init(), Exec.set_bound() and Engine.link_by_name().
+ - Add Mailbox.get_init(), Exec.set_bound(), Engine.link_by_name() and this_actor.verbose().
+ - Fix Engine.run_until(): the actors could not be resumed once it returned, as the Python state of maestro had
+   been freed (pybind11 internal error, then hang).
+ - Fix the exception handled by an actor (sys.exc_info(), bare raise in an except block): it was shared by all the
+   actors, so it got lost or replaced by the one of another actor when actors switched within except blocks.
+ - Document the tracing user variables functions (simgrid.declare_host_variable() and friends, and their C++
+   counterparts in simgrid::instr) in the API reference.
  - New examples: cloud-capping, cloud-migration, cloud-simple, comm-dependent, energy-boot, energy-exec,
    energy-exec-ptask, energy-link, energy-vm, energy-wifi, exec-co2, exec-cpu-factors, exec-dependent, exec-failure,
    exec-ptask-multicore, exec-ptask-multicore-latency, exec-suspend, exec-threads, exec-unassigned, exec-waitfor,
    io-async, io-dependent, io-disk-raw, io-file-remote, io-file-system, io-priority and mess-wait.
+ - New examples: app-bittorrent, app-chainsend, app-token-ring, dht-chord, dht-kademlia, engine-run-partial,
+   trace-host-user-variables, trace-link-user-variables and trace-route-user-variables.
 
 Model-Checker:
  - [sthread] Implement an intercepter of the disk basic disk operations. They are not connected to the simulator yet,
