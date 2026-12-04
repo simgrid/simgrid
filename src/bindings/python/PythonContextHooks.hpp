@@ -35,6 +35,11 @@ struct PythonActorState {
   int c_recursion_remaining  = 0;       // PyThreadState::c_recursion_remaining
   bool tls_attached          = true;    // whether tstate is attached (GIL held) at suspension point
 
+  // Handled-exception state (sys.exc_info()) of this actor. tstate->exc_state is shared by all the code running in the
+  // thread, so an actor that entered an `except` block would see its exception replaced by the one of any actor that
+  // left an `except` block in between. Each actor starts with its own empty stack item instead (as greenlet does).
+  _PyErr_StackItem exc_state = {};
+
   // Python 3.11/3.12 only: stable "root" cframe anchored to this heap object.
   // Installed into tstate->cframe when a new actor starts its first run so that
   // Python's cframe chain is never allowed to link back into a *previous* actor's

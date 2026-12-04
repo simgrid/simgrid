@@ -1114,6 +1114,10 @@ This example shows how to do it.
 
    .. example-tab:: examples/cpp/engine-run-partial/s4u-engine-run-partial.cpp
 
+   .. example-tab:: examples/python/engine-run-partial/engine-run-partial.py
+
+      See also :py:func:`simgrid.Engine.run_until()`.
+
 DAG and failures
 ----------------
 
@@ -1505,6 +1509,8 @@ extend: ``--cfg=tracing:yes --cfg=tracing/actor:yes``
 
    .. example-tab:: examples/java/trace_process_migration/trace_process_migration.java
 
+.. _s4u_ex_tracing_user_variables:
+
 Tracing user variables
 ======================
 
@@ -1519,6 +1525,8 @@ Attaching variables to Hosts
 
    .. example-tab:: examples/cpp/trace-host-user-variables/s4u-trace-host-user-variables.cpp
 
+   .. example-tab:: examples/python/trace-host-user-variables/trace-host-user-variables.py
+
 Attaching variables to Links
 ----------------------------
 
@@ -1527,6 +1535,8 @@ The tricky part is that you have to know the name of the link you want to enhanc
 .. tabs::
 
    .. example-tab:: examples/cpp/trace-link-user-variables/s4u-trace-link-user-variables.cpp
+
+   .. example-tab:: examples/python/trace-link-user-variables/trace-link-user-variables.py
 
 Attaching variables to network routes
 -------------------------------------
@@ -1537,6 +1547,8 @@ knowing the name of each specific link.
 .. tabs::
 
    .. example-tab:: examples/cpp/trace-route-user-variables/s4u-trace-route-user-variables.cpp
+
+   .. example-tab:: examples/python/trace-route-user-variables/trace-route-user-variables.py
 
 ************************
 Larger SimGrid Exemplars
@@ -1557,6 +1569,8 @@ Shows how to implement a classical communication pattern, where a token is excha
    .. example-tab:: examples/cpp/app-token-ring/s4u-app-token-ring.cpp
 
    .. example-tab:: examples/java/app_token_ring/app_token_ring.java
+
+   .. example-tab:: examples/python/app-token-ring/app-token-ring.py
 
    .. example-tab:: examples/c/app-token-ring/app-token-ring.c
 
@@ -1614,6 +1628,8 @@ Classical protocol for Peer-to-Peer data diffusion.
 
    .. example-tab:: examples/java/app_bittorrent/app_bittorrent.java
 
+   .. example-tab:: examples/python/app-bittorrent/app-bittorrent.py
+
    .. group-tab:: C
 
       .. showfile:: examples/c/app-bittorrent/app-bittorrent.c
@@ -1635,6 +1651,8 @@ Data broadcast over a ring of processes.
    .. example-tab:: examples/cpp/app-chainsend/s4u-app-chainsend.cpp
 
    .. example-tab:: examples/java/app_chainsend/app_chainsend.java
+
+   .. example-tab:: examples/python/app-chainsend/app-chainsend.py
 
    .. group-tab:: C
 
@@ -1667,6 +1685,8 @@ One of the most famous DHT protocol.
 
    .. example-tab:: examples/java/dht_chord/dht_chord.java
 
+   .. example-tab:: examples/python/dht-chord/dht-chord.py
+
 Kademlia
 --------
 
@@ -1689,6 +1709,8 @@ Another well-known DHT protocol.
          :language: cpp
 
    .. example-tab:: examples/java/dht_kademlia/dht_kademlia.java
+
+   .. example-tab:: examples/python/dht-kademlia/dht-kademlia.py
 
    .. group-tab:: C
 

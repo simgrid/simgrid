@@ -178,8 +178,9 @@ void py_switch_state(PythonActorState* from, PythonActorState* to)
     tstate->recursion_remaining = to->py_recursion_remaining;
 #endif
   } else {
-    // New actor (first run): fresh interpreter context with full recursion budget.
-    // exc_info is left as-is so the first frame chains onto the existing stack.
+    // New actor (first run): fresh interpreter context with full recursion budget, and no handled exception.
+    // The actor gets its own exception stack item (see PythonActorState::exc_state): chaining onto the current one
+    // would make the actors overwrite the exception that each other is handling.
     //
     // Python 3.11/3.12: tstate->cframe is a linked list of _PyCFrame structs, each
     // allocated on a C stack frame.  After a direct A→B context switch, tstate->cframe
@@ -208,6 +209,8 @@ void py_switch_state(PythonActorState* from, PythonActorState* to)
 #if PY_VERSION_HEX >= 0x030C0000
     tstate->current_exception = nullptr;
 #endif
+    to->exc_state                  = {};
+    tstate->exc_info               = &to->exc_state;
     tstate->datastack_chunk        = nullptr;
     tstate->datastack_top          = nullptr;
     tstate->datastack_limit        = nullptr;

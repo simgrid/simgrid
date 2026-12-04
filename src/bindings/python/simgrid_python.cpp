@@ -518,6 +518,8 @@ PYBIND11_MODULE(simgrid, m)
       .def(
           "debug", [](const char* s) { XBT_DEBUG("%s", s); }, "Display a logging message of 'debug' priority.")
       .def(
+          "verbose", [](const char* s) { XBT_VERB("%s", s); }, "Display a logging message of 'verbose' priority.")
+      .def(
           "info", [](const char* s) { XBT_INFO("%s", s); }, "Display a logging message of 'info' priority.")
       .def(
           "warning", [](const char* s) { XBT_WARN("%s", s); }, "Display a logging message of 'warning' priority.")
@@ -616,15 +618,13 @@ PYBIND11_MODULE(simgrid, m)
                  delete py_state;
                  const_cast<simgrid::s4u::Actor&>(actor).get_impl()->py_state = nullptr;
                });
-               // Allocate state for maestro now (it was created before on_creation_cb was registered).
-               // Maestro is not destroyed via on_destruction_cb (ActorImpl::~ActorImpl skips the
-               // signal for maestro), so we free its py_state explicitly when the simulation ends.
-               auto* maestro        = e->get_impl()->get_maestro();
-               maestro->py_state    = new simgrid::python::PythonActorState();
-               simgrid::s4u::Engine::on_simulation_end_cb([maestro]() {
-                 delete static_cast<simgrid::python::PythonActorState*>(maestro->py_state);
-                 maestro->py_state = nullptr;
-               });
+               // Set the state of maestro now (it was created before on_creation_cb was registered).
+               // Maestro is not destroyed via on_destruction_cb (ActorImpl::~ActorImpl skips the signal for
+               // maestro), so its state is static instead. It must not be freed when on_simulation_end fires:
+               // that signal also fires each time run_until() returns, and the actors that are still alive
+               // switch with maestro again when the simulation resumes.
+               static simgrid::python::PythonActorState maestro_state;
+               e->get_impl()->get_maestro()->py_state = &maestro_state;
                swapped->register_before_context_switch_hook(
                    [](simgrid::kernel::context::SwappedContext* from, simgrid::kernel::context::SwappedContext* to) {
                      auto* from_state = from->get_actor()->py_state;

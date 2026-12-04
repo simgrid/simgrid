@@ -799,6 +799,7 @@ Logging messages
    .. group-tab:: Python
 
        .. autofunction:: simgrid.this_actor.debug
+       .. autofunction:: simgrid.this_actor.verbose
        .. autofunction:: simgrid.this_actor.info
        .. autofunction:: simgrid.this_actor.warning
        .. autofunction:: simgrid.this_actor.error
@@ -5064,6 +5065,53 @@ Locking
          .. javamethod:: org.simgrid.s4u.Semaphore.get_capacity
          .. javamethod:: org.simgrid.s4u.Semaphore.release
          .. javamethod:: org.simgrid.s4u.Semaphore.would_block
+
+.. _API_s4u_tracing_user_variables:
+
+========================
+Tracing user variables
+========================
+
+You can attach your own variables to the hosts and links of the platform, and trace their evolution along with the
+other resource usage information. The simulation must be run with ``--cfg=tracing:yes`` (and probably
+``--cfg=tracing/platform:yes``) for these variables to be traced. See the :ref:`examples <s4u_ex_tracing_user_variables>`.
+
+.. tabs::
+
+   .. group-tab:: C++
+
+      .. code-block:: C++
+
+         #include <simgrid/instr.h>
+
+      .. doxygenfunction:: simgrid::instr::declare_host_variable
+      .. doxygenfunction:: simgrid::instr::set_host_variable
+      .. doxygenfunction:: simgrid::instr::add_host_variable
+      .. doxygenfunction:: simgrid::instr::sub_host_variable
+      .. doxygenfunction:: simgrid::instr::get_host_variables
+
+      .. doxygenfunction:: simgrid::instr::declare_link_variable
+      .. doxygenfunction:: simgrid::instr::set_link_variable(const std::string& link, const std::string& variable, double value, double time = simgrid_get_clock())
+      .. doxygenfunction:: simgrid::instr::set_link_variable(const std::string& src, const std::string& dst, const std::string& variable, double value, double time = simgrid_get_clock())
+      .. doxygenfunction:: simgrid::instr::add_link_variable(const std::string& link, const std::string& variable, double value, double time = simgrid_get_clock())
+      .. doxygenfunction:: simgrid::instr::add_link_variable(const std::string& src, const std::string& dst, const std::string& variable, double value, double time = simgrid_get_clock())
+      .. doxygenfunction:: simgrid::instr::sub_link_variable(const std::string& link, const std::string& variable, double value, double time = simgrid_get_clock())
+      .. doxygenfunction:: simgrid::instr::sub_link_variable(const std::string& src, const std::string& dst, const std::string& variable, double value, double time = simgrid_get_clock())
+      .. doxygenfunction:: simgrid::instr::get_link_variables
+
+   .. group-tab:: Python
+
+      .. autofunction:: simgrid.declare_host_variable
+      .. autofunction:: simgrid.set_host_variable
+      .. autofunction:: simgrid.add_host_variable
+      .. autofunction:: simgrid.sub_host_variable
+      .. autofunction:: simgrid.get_host_variables
+
+      .. autofunction:: simgrid.declare_link_variable
+      .. autofunction:: simgrid.set_link_variable
+      .. autofunction:: simgrid.add_link_variable
+      .. autofunction:: simgrid.sub_link_variable
+      .. autofunction:: simgrid.get_link_variables
 
 ===============
 Error reporting

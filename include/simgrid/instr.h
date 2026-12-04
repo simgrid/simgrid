@@ -15,30 +15,48 @@
 namespace simgrid::instr {
 /* User-variables related functions*/
 /* for host variables */
+/** @brief Declare a new user variable associated to hosts, and optionally give a color to use in the trace. */
 XBT_PUBLIC void declare_host_variable(const std::string& variable, const std::string& color = "");
+/** @brief Set the value of a given host variable, possibly at a given timestamp (defaults to the current time). */
 XBT_PUBLIC void set_host_variable(const std::string& host, const std::string& variable, double value,
                                   double time = simgrid_get_clock());
+/** @brief Add a value to a given host variable, possibly at a given timestamp (defaults to the current time). */
 XBT_PUBLIC void add_host_variable(const std::string& host, const std::string& variable, double value,
                                   double time = simgrid_get_clock());
+/** @brief Subtract a value from a given host variable, possibly at a given timestamp (defaults to the current time).
+ */
 XBT_PUBLIC void sub_host_variable(const std::string& host, const std::string& variable, double value,
                                   double time = simgrid_get_clock());
+/** @brief Retrieve the set of user variables declared for hosts. */
 XBT_PUBLIC const std::set<std::string, std::less<>>& get_host_variables();
 
 /* for link variables */
+/** @brief Declare a new user variable associated to links, and optionally give a color to use in the trace. */
 XBT_PUBLIC void declare_link_variable(const std::string& variable, const std::string& color = "");
+/** @brief Set the value of a given link variable, possibly at a given timestamp (defaults to the current time). */
 XBT_PUBLIC void set_link_variable(const std::string& link, const std::string& variable, double value,
                                   double time = simgrid_get_clock());
+/** @brief Add a value to a given link variable, possibly at a given timestamp (defaults to the current time). */
 XBT_PUBLIC void add_link_variable(const std::string& link, const std::string& variable, double value,
                                   double time = simgrid_get_clock());
+/** @brief Subtract a value from a given link variable, possibly at a given timestamp (defaults to the current time).
+ */
 XBT_PUBLIC void sub_link_variable(const std::string& link, const std::string& variable, double value,
                                   double time = simgrid_get_clock());
 /* for link variables, but with src and dst used for get_route */
+/** @brief Set the value of a given variable on all the links of the route between two hosts, possibly at a given
+ * timestamp (defaults to the current time). */
 XBT_PUBLIC void set_link_variable(const std::string& src, const std::string& dst, const std::string& variable,
                                   double value, double time = simgrid_get_clock());
+/** @brief Add a value to a given variable on all the links of the route between two hosts, possibly at a given
+ * timestamp (defaults to the current time). */
 XBT_PUBLIC void add_link_variable(const std::string& src, const std::string& dst, const std::string& variable,
                                   double value, double time = simgrid_get_clock());
+/** @brief Subtract a value from a given variable on all the links of the route between two hosts, possibly at a
+ * given timestamp (defaults to the current time). */
 XBT_PUBLIC void sub_link_variable(const std::string& src, const std::string& dst, const std::string& variable,
                                   double value, double time = simgrid_get_clock());
+/** @brief Retrieve the set of user variables declared for links. */
 XBT_PUBLIC const std::set<std::string, std::less<>>& get_link_variables();
 
 /* for VM variables */

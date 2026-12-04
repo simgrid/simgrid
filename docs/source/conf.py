@@ -124,6 +124,7 @@ nitpick_ignore = [
   ('cpp:identifier', 's4u_VM'),
   ('cpp:identifier', 's4u_VirtualMachine'),
   ('cpp:identifier', 'simgrid'),
+  ('cpp:identifier', 'simgrid::instr'),
   ('cpp:identifier', 'simgrid::s4u'),
   ('cpp:identifier', 'simgrid::s4u::Activity_T<Comm>'),
   ('cpp:identifier', 'simgrid::s4u::Activity_T<Exec>'),

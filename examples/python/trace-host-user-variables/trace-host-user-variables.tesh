@@ -1,0 +1,14 @@
+#!/usr/bin/env tesh
+
+p Tracing user variables for hosts
+$ ${pythoncmd:=python3} ${PYTHON_TOOL_OPTIONS:=} ${srcdir:=.}/trace-host-user-variables.py --cfg=tracing:yes --cfg=tracing/platform:yes ${platfdir}/small_platform.xml
+> [0.000000] [xbt_cfg/INFO] Configuration change: Set 'tracing' to 'yes'
+> [0.000000] [xbt_cfg/INFO] Configuration change: Set 'tracing/platform' to 'yes'
+> [0.002039] [python/INFO] Declared host variables:
+> [0.002039] [python/INFO] HDD_capacity
+> [0.002039] [python/INFO] HDD_utilization
+
+$ rm -f simgrid.trace
+
+p Not tracing user variables
+$ ${pythoncmd:=python3} ${PYTHON_TOOL_OPTIONS:=} ${srcdir:=.}/trace-host-user-variables.py ${platfdir}/small_platform.xml
