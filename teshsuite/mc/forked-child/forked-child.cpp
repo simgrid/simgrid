@@ -39,7 +39,9 @@ static void fork_child()
   xbt_assert(child >= 0, "fork() failed: %s", strerror(errno));
   if (child == 0) {
     prctl(PR_SET_PDEATHSIG, SIGKILL); // Do not survive a failure of the test
+#ifndef SIMGRID_HAVE_MUSL
     closefrom(3);                     // Do not keep the socket to the model checker open
+#endif
     pause();
     _exit(0);
   }
