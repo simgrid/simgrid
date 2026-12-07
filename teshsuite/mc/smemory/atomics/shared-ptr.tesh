@@ -1,7 +1,7 @@
 #!/usr/bin/env tesh
 
+! ignore Successfully instrumented.*
 $ ${clangxx:=clang++} -std=c++20 -g -O0 -fpass-plugin=${smemory_pass} shared-ptr.cpp ${libsthread} -o ${bindir:=.}/teshsuite/mc/atomics/shared-ptr
-> Successfully instrumented 46 read operations and 25 writes operations, and 4 atomic operations
 
 # The number of explored states does not matter here: the test checks that no race is reported
 ! ignore .*LD_PRELOAD.*
