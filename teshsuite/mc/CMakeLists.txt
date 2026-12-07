@@ -57,6 +57,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set_target_properties(forked-child-early PROPERTIES COMPILE_FLAGS -DFORK_EARLY=1)
   set_target_properties(forked-child-early PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/forked-child)
   add_dependencies(tests-mc forked-child-early)
+  # forked-child and forked-child-early need the internal includes to detect whether they are running on GLIBC or MUSL
+  set_property(TARGET forked-child-early
+             APPEND PROPERTY INCLUDE_DIRECTORIES "${INTERNAL_INCLUDES}")
 endif()
 
 add_executable       (without-mutex-handling EXCLUDE_FROM_ALL mutex-handling/mutex-handling.cpp)

@@ -13,6 +13,7 @@
 
 #include <simgrid/s4u.hpp>
 
+#include "src/internal_config.h"
 #include <cerrno>
 #include <csignal>
 #include <cstring>
