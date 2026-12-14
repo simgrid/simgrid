@@ -35,7 +35,7 @@ for i in starpu-1.4 master ; do
   fi
   if ! ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" \
                    --enable-simgrid --disable-shared --enable-mpi --enable-mpi-check --disable-cuda \
-                   --disable-build-doc --enable-quick-check
+                   --disable-build-doc --enable-quick-check --disable-parallel-worker
   then
     cat ./config.log
     false
