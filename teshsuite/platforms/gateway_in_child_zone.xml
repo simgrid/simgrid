@@ -1,0 +1,58 @@
+<?xml version='1.0'?>
+<!DOCTYPE platform SYSTEM "https://simgrid.org/simgrid.dtd">
+<platform version="4.1">
+  <!-- The gateway router of site_A and site_B lives in a child zone of the site (as in g5k.xml), not in the site
+       zone itself. Leaving such a site crosses the links of the zoneRoute between the child zone holding the
+       source and the gateway zone. site_C keeps its gateway router directly in the site zone. -->
+  <zone id="world" routing="Full">
+    <zone id="site_A" routing="Full">
+      <zone id="A_hosts" routing="Full">
+        <host id="A_h1" speed="1Gf"/>
+        <host id="A_h2" speed="1Gf"/>
+        <router id="A_hosts_router"/>
+        <link id="A_h1_link" bandwidth="1GBps" latency="1ms"/>
+        <link id="A_h2_link" bandwidth="1GBps" latency="1ms"/>
+        <route src="A_h1" dst="A_hosts_router"><link_ctn id="A_h1_link"/></route>
+        <route src="A_h2" dst="A_hosts_router"><link_ctn id="A_h2_link"/></route>
+        <route src="A_h1" dst="A_h2"><link_ctn id="A_h1_link"/><link_ctn id="A_h2_link"/></route>
+      </zone>
+      <zone id="A_gw" routing="Full">
+        <router id="A_router"/>
+      </zone>
+      <link id="A_access" bandwidth="1GBps" latency="2ms"/>
+      <zoneRoute src="A_hosts" dst="A_gw" gw_src="A_hosts_router" gw_dst="A_router">
+        <link_ctn id="A_access"/>
+      </zoneRoute>
+    </zone>
+
+    <zone id="site_B" routing="Full">
+      <zone id="B_hosts" routing="Full">
+        <host id="B_h1" speed="1Gf"/>
+        <router id="B_hosts_router"/>
+        <link id="B_h1_link" bandwidth="1GBps" latency="1ms"/>
+        <route src="B_h1" dst="B_hosts_router"><link_ctn id="B_h1_link"/></route>
+      </zone>
+      <zone id="B_gw" routing="Full">
+        <router id="B_router"/>
+      </zone>
+      <link id="B_access" bandwidth="1GBps" latency="2ms"/>
+      <zoneRoute src="B_hosts" dst="B_gw" gw_src="B_hosts_router" gw_dst="B_router">
+        <link_ctn id="B_access"/>
+      </zoneRoute>
+    </zone>
+
+    <zone id="site_C" routing="Full">
+      <host id="C_h1" speed="1Gf"/>
+      <router id="C_router"/>
+      <link id="C_h1_link" bandwidth="1GBps" latency="1ms"/>
+      <route src="C_h1" dst="C_router"><link_ctn id="C_h1_link"/></route>
+    </zone>
+
+    <link id="AB" bandwidth="1GBps" latency="4ms"/>
+    <link id="AC" bandwidth="1GBps" latency="4ms"/>
+    <link id="BC" bandwidth="1GBps" latency="4ms"/>
+    <zoneRoute src="site_A" dst="site_B" gw_src="A_router" gw_dst="B_router"><link_ctn id="AB"/></zoneRoute>
+    <zoneRoute src="site_A" dst="site_C" gw_src="A_router" gw_dst="C_router"><link_ctn id="AC"/></zoneRoute>
+    <zoneRoute src="site_B" dst="site_C" gw_src="B_router" gw_dst="C_router"><link_ctn id="BC"/></zoneRoute>
+  </zone>
+</platform>

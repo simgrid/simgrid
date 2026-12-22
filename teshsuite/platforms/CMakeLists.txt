@@ -16,6 +16,7 @@ set(tesh_files    ${tesh_files}     ${CMAKE_CURRENT_SOURCE_DIR}/bogus_two_hosts_
                                     ${CMAKE_CURRENT_SOURCE_DIR}/flatifier.tesh
                                     PARENT_SCOPE)
 set(xml_files     ${xml_files}      ${CMAKE_CURRENT_SOURCE_DIR}/four_hosts_floyd.xml
+                                    ${CMAKE_CURRENT_SOURCE_DIR}/gateway_in_child_zone.xml
                                     ${CMAKE_CURRENT_SOURCE_DIR}/two_hosts_multi_hop.xml
                                     ${CMAKE_CURRENT_SOURCE_DIR}/host_attributes.xml
                                     ${CMAKE_CURRENT_SOURCE_DIR}/link_attributes.xml
