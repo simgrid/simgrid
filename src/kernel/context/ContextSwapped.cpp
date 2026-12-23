@@ -98,7 +98,7 @@ SwappedContext::SwappedContext(std::function<void()>&& code, actor::ActorImpl* a
 
       this->stack_ = this->stack_ + guard_size;
     } else {
-      this->stack_ = static_cast<unsigned char*>(xbt_malloc0(actor->get_stacksize()));
+      this->stack_ = static_cast<unsigned char*>(xbt_malloc(actor->get_stacksize()));
     }
 
 #if SIMGRID_HAVE_SMEMORY
