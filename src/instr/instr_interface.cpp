@@ -311,7 +311,7 @@ void declare_tracing_category(const std::string& name, const std::string& color)
     double red   = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
     double green = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
     double blue  = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
-    final_color  = std::format("{} {} {}", red, green, blue);
+    final_color  = std::format("{:f} {:f} {:f}", red, green, blue);
   } else {
     final_color = color;
   }

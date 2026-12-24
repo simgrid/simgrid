@@ -433,7 +433,7 @@ static void format_element_list(const ElemList& elem_list, Constraint::SharingPo
                                 std::string& buf)
 {
   for (Element const& elem : elem_list) {
-    buf += std::format("{}.'{}'({}){}", elem.consumption_weight, elem.variable->rank_, elem.variable->value_,
+    buf += std::format("{:f}.'{}'({:f}){}", elem.consumption_weight, elem.variable->rank_, elem.variable->value_,
                        sharing_policy != Constraint::SharingPolicy::FATPIPE ? " + " : " , ");
     if (sharing_policy != Constraint::SharingPolicy::FATPIPE)
       sum += elem.consumption_weight * elem.variable->value_;
@@ -448,7 +448,7 @@ void System::print() const
 
   /* Printing Objective */
   for (Variable const& var : variable_set)
-    buf += std::format("'{}'({}) ", var.rank_, var.sharing_penalty_);
+    buf += std::format("'{}'({:f}) ", var.rank_, var.sharing_penalty_);
   buf += ")";
   XBT_DEBUG("%20s", buf.c_str());
   buf.clear();
@@ -464,7 +464,7 @@ void System::print() const
     // TODO: Adding disabled elements only for test compatibility, but do we really want them to be printed?
     format_element_list(cnst.disabled_element_set_, cnst.sharing_policy_, sum, buf);
 
-    buf += std::format("0) <= {} ('{}')", cnst.bound_, cnst.rank_);
+    buf += std::format("0) <= {:f} ('{}')", cnst.bound_, cnst.rank_);
 
     if (cnst.sharing_policy_ == Constraint::SharingPolicy::FATPIPE) {
       buf += " [MAX-Constraint]";

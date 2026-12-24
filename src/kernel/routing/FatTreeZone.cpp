@@ -479,10 +479,10 @@ NetZone* NetZone::add_netzone_fatTree(const std::string& name, unsigned int n_le
   /* initial checks */
   if (bandwidth <= 0)
     throw std::invalid_argument(
-        std::format("FatTreeZone: incorrect bandwidth for internode communication, bw={}", bandwidth));
+        std::format("FatTreeZone: incorrect bandwidth for internode communication, bw={:f}", bandwidth));
   if (latency < 0)
     throw std::invalid_argument(
-        std::format("FatTreeZone: incorrect latency for internode communication, lat={}", latency));
+        std::format("FatTreeZone: incorrect latency for internode communication, lat={:f}", latency));
 
   kernel::routing::FatTreeZone::check_topology(n_levels, down_links, up_links, link_counts);
 
