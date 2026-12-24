@@ -118,7 +118,7 @@ public:
     return parallelism_degree_.at(instance);
   }
   /** @return Number of instances present in this task. */
-  int get_instance_count() const { return this->running_instances_.size(); }
+  int get_instance_count() const { return static_cast<int>(this->running_instances_.size()); }
   /** @param bytes The amount of bytes this instance has to send to the next instance of this Task
    *  @note This amount is used when the host is different between the dispatcher and the instance doing the work of the
    * Task, or between the instance and the collector. */

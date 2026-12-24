@@ -191,8 +191,8 @@ void MigrationTx::operator()()
   }
 
   /* estimate bandwidth */
-  bandwidth = ramsize / (clock_post_send - clock_prev_send);
-  threshold = bandwidth * max_downtime;
+  bandwidth = static_cast<double>(ramsize) / (clock_post_send - clock_prev_send);
+  threshold = static_cast<unsigned long>(bandwidth * max_downtime);
   XBT_DEBUG("actual bandwidth %f (MB/s), threshold %zu", bandwidth / 1024 / 1024, threshold);
 
   /* Stage2: send update pages iteratively until the size of remaining states becomes smaller than threshold value. */
@@ -228,8 +228,8 @@ void MigrationTx::operator()()
       clock_post_send = s4u::Engine::get_clock();
 
       if (sent == updated_size) {
-        bandwidth = updated_size / (clock_post_send - clock_prev_send);
-        threshold = bandwidth * max_downtime;
+        bandwidth = static_cast<double>(updated_size) / (clock_post_send - clock_prev_send);
+        threshold = static_cast<unsigned long>(bandwidth * max_downtime);
         XBT_DEBUG("actual bandwidth %f, threshold %zu", bandwidth / 1024 / 1024, threshold);
         stage2_round += 1;
         mig_timeout -= (clock_post_send - clock_prev_send);
@@ -299,7 +299,8 @@ simgrid::s4u::VirtualMachine* sg_vm_create_migratable(simgrid::s4u::Host* pm, co
 
   auto* vm = pm->create_vm(name, coreAmount, static_cast<sg_size_t>(ramsize) * 1024 * 1024);
   sg_vm_set_dirty_page_intensity(vm, dp_intensity / 100.0);
-  sg_vm_set_working_set_memory(vm, vm->get_ramsize() * 0.9); // assume working set memory is 90% of ramsize
+  sg_vm_set_working_set_memory(vm, static_cast<unsigned long long>(static_cast<double>(vm->get_ramsize()) *
+                                                                   0.9)); // assume working set memory is 90% of ramsize
   sg_vm_set_migration_speed(vm, mig_netspeed * 1024 * 1024.0);
 
   XBT_DEBUG("migspeed : %f intensity mem : %d", mig_netspeed * 1024 * 1024.0, dp_intensity);

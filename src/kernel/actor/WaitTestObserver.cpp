@@ -35,7 +35,7 @@ ActivityTestanySimcall::ActivityTestanySimcall(ActorImpl* actor, const std::vect
 
 int ActivityTestanySimcall::get_max_consider() const
 {
-  return indexes_.size() + 1;
+  return static_cast<int>(indexes_.size() + 1);
 }
 
 void ActivityTestanySimcall::prepare(int times_considered)
@@ -74,7 +74,7 @@ void ActivityTestanySimcall::serialize(mc::Channel& channel) const
 {
   XBT_DEBUG("Serialize %s", to_string().c_str());
   channel.pack(mc::Transition::Type::TESTANY);
-  channel.pack<unsigned>(activities_.size());
+  channel.pack<unsigned>(static_cast<unsigned int>(activities_.size()));
   for (auto const* act : activities_) {
     // fun_call of each activity embedded in the TestAny is not known, so let's use the location of the TestAny itself
     serialize_activity_test(act, fun_call_, channel);
@@ -152,7 +152,7 @@ void ActivityWaitanySimcall::serialize(mc::Channel& channel) const
 {
   XBT_DEBUG("Serialize %s", to_string().c_str());
   channel.pack(mc::Transition::Type::WAITANY);
-  channel.pack<unsigned>(activities_.size());
+  channel.pack<unsigned>(static_cast<unsigned int>(activities_.size()));
   for (auto const* act : activities_) {
     // fun_call of each activity embedded in the WaitAny is not known, so let's use the location of the WaitAny itself
     serialize_activity_wait(act, timeout_ > 0, fun_call_, channel);
@@ -213,7 +213,7 @@ bool ActivityWaitanySimcall::is_enabled()
 
 int ActivityWaitanySimcall::get_max_consider() const
 {
-  int res = indexes_.size();
+  int res = static_cast<int>(indexes_.size());
   //  if (_sg_mc_timeout && timeout_)
   //    res++;
 

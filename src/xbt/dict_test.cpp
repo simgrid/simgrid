@@ -71,7 +71,7 @@ static void search(const_xbt_dict_t head, const char* key)
 static void debugged_remove(xbt_dict_t head, const char* key)
 {
   INFO("Remove '" << STR(key) << "'");
-  xbt_dict_remove_ext(head, key, strlen(key));
+  xbt_dict_remove_ext(head, key, static_cast<int>(strlen(key)));
 }
 
 static void traverse(const_xbt_dict_t head)
@@ -267,7 +267,7 @@ TEST_CASE("xbt::dict: dict data container", "dict")
 
         do {
           for (int k = 0; k < SIZEOFKEY - 1; k++) {
-            key[k] = simgrid::xbt::random::uniform_int('a', 'z');
+            key[k] = static_cast<char>(simgrid::xbt::random::uniform_int('a', 'z'));
           }
           key[SIZEOFKEY - 1] = '\0';
           data               = (char*)xbt_dict_get_or_null(head, key);
@@ -303,7 +303,7 @@ TEST_CASE("xbt::dict: dict data container", "dict")
         snprintf(key, 12, "%d", j);
         void* data = xbt_dict_get_or_null(head, key);
         REQUIRE((data && not strcmp(key, (char*)data))); // with get, key != data
-        data = xbt_dict_get_or_null_ext(head, key, strlen(key));
+        data = xbt_dict_get_or_null_ext(head, key, static_cast<int>(strlen(key)));
         REQUIRE((data && not strcmp(key, (char*)data))); // with get_ext, key != data
       }
     }
@@ -313,7 +313,7 @@ TEST_CASE("xbt::dict: dict data container", "dict")
     key = (char*)xbt_malloc(12);
     for (int j = 0; j < NB_ELM; j++) {
       snprintf(key, 12, "%d", j);
-      xbt_dict_remove_ext(head, key, strlen(key));
+      xbt_dict_remove_ext(head, key, static_cast<int>(strlen(key)));
     }
     xbt_free(key);
 

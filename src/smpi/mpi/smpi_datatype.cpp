@@ -402,9 +402,9 @@ int Datatype::get_envelope(int* num_integers, int* num_addresses, int* num_datat
     *num_datatypes = 0;
     *combiner = MPI_COMBINER_NAMED;
   }else{
-    *num_integers  = contents_->integers_.size();
-    *num_addresses = contents_->addresses_.size();
-    *num_datatypes = contents_->datatypes_.size();
+    *num_integers  = static_cast<int>(contents_->integers_.size());
+    *num_addresses = static_cast<int>(contents_->addresses_.size());
+    *num_datatypes = static_cast<int>(contents_->datatypes_.size());
     *combiner = contents_->combiner_;
   }
   return MPI_SUCCESS;
@@ -478,10 +478,10 @@ int Datatype::create_contiguous(int count, MPI_Datatype old_type, MPI_Aint lb, M
     return create_hvector(count, 1, old_type->get_extent(), old_type, new_type);
   }
   if(count>0)
-    *new_type = new Type_Contiguous(count * old_type->size(), lb, lb + count * old_type->size(),
-                                   DT_FLAG_DERIVED, count, old_type);
+    *new_type = new Type_Contiguous(static_cast<int>(count * old_type->size()), lb, lb + count * old_type->size(),
+                                    DT_FLAG_DERIVED, count, old_type);
   else
-    *new_type = new Datatype(count * old_type->size(), lb, lb + count * old_type->size(),0);
+    *new_type = new Datatype(static_cast<int>(count * old_type->size()), lb, lb + count * old_type->size(), 0);
   return MPI_SUCCESS;
 }
 
@@ -502,14 +502,14 @@ int Datatype::create_vector(int count, int block_length, int stride, MPI_Datatyp
     ub = (max_off + block_length - 1) * extent + old_type->ub();
   }
   if(old_type->flags() & DT_FLAG_DERIVED || stride != block_length){
-    *new_type = new Type_Vector(old_type->size() * block_length * count, lb, ub, DT_FLAG_DERIVED, count, block_length,
-                                stride, old_type);
+    *new_type = new Type_Vector(static_cast<int>(old_type->size() * block_length * count), lb, ub, DT_FLAG_DERIVED,
+                                count, block_length, stride, old_type);
     retval=MPI_SUCCESS;
   }else{
     /* in this situation the data are contiguous thus it's not required to serialize and unserialize it*/
-    *new_type =
-        new Datatype(old_type->size() * block_length * count, lb,
-                     lb + old_type->size() * ((count - 1) * stride + block_length), DT_FLAG_CONTIGUOUS | DT_FLAG_DERIVED);
+    *new_type                     = new Datatype(static_cast<int>(old_type->size() * block_length * count), lb,
+                                                 lb + old_type->size() * ((count - 1) * stride + block_length),
+                                                 DT_FLAG_CONTIGUOUS | DT_FLAG_DERIVED);
     const std::array<int, 3> ints = {{count, block_length, stride}};
     (*new_type)->set_contents(MPI_COMBINER_VECTOR, 3, ints.data(), 0, nullptr, 1, &old_type);
     retval=MPI_SUCCESS;
@@ -535,13 +535,13 @@ int Datatype::create_hvector(int count, int block_length, MPI_Aint stride, MPI_D
     ub = max_off + (block_length - 1) * extent + old_type->ub();
   }
   if(old_type->flags() & DT_FLAG_DERIVED || stride != block_length*old_type->get_extent()){
-    *new_type = new Type_Hvector(old_type->size() * block_length * count, lb, ub, DT_FLAG_DERIVED, count, block_length,
-                                 stride, old_type);
+    *new_type = new Type_Hvector(static_cast<int>(old_type->size() * block_length * count), lb, ub, DT_FLAG_DERIVED,
+                                 count, block_length, stride, old_type);
     retval=MPI_SUCCESS;
   }else{
     /* in this situation the data are contiguous thus it's not required to serialize and unserialize it*/
-    *new_type = new Datatype(old_type->size() * block_length * count, lb, lb + old_type->size() * block_length * count,
-                             DT_FLAG_CONTIGUOUS | DT_FLAG_DERIVED);
+    *new_type                     = new Datatype(static_cast<int>(old_type->size() * block_length * count), lb,
+                                                 lb + old_type->size() * block_length * count, DT_FLAG_CONTIGUOUS | DT_FLAG_DERIVED);
     const std::array<int, 2> ints = {{count, block_length}};
     (*new_type)->set_contents(MPI_COMBINER_HVECTOR, 2, ints.data(), 1, &stride, 1, &old_type);
     retval=MPI_SUCCESS;
@@ -577,8 +577,8 @@ int Datatype::create_indexed(int count, const int* block_lengths, const int* ind
     contiguous=false;
 
   if (not contiguous) {
-    *new_type = new Type_Indexed(size * old_type->size(),lb,ub,
-                                 DT_FLAG_DERIVED|DT_FLAG_DATA, count, block_lengths, indices, old_type);
+    *new_type = new Type_Indexed(static_cast<int>(size * old_type->size()), lb, ub, DT_FLAG_DERIVED | DT_FLAG_DATA,
+                                 count, block_lengths, indices, old_type);
   }else{
     Datatype::create_contiguous(size, old_type, lb, new_type);
   }
@@ -613,8 +613,8 @@ int Datatype::create_hindexed(int count, const int* block_lengths, const MPI_Ain
     contiguous=false;
 
   if (not contiguous) {
-    *new_type = new Type_Hindexed(size * old_type->size(),lb,ub,
-                                   DT_FLAG_DERIVED|DT_FLAG_DATA, count, block_lengths, indices, old_type);
+    *new_type = new Type_Hindexed(static_cast<int>(size * old_type->size()), lb, ub, DT_FLAG_DERIVED | DT_FLAG_DATA,
+                                  count, block_lengths, indices, old_type);
   }else{
     Datatype::create_contiguous(size, old_type, lb, new_type);
   }
@@ -661,10 +661,10 @@ int Datatype::create_struct(int count, const int* block_lengths, const MPI_Aint*
       contiguous=false;
   }
   if (not contiguous) {
-    *new_type = new Type_Struct(size, lb,ub, DT_FLAG_DERIVED|DT_FLAG_DATA,
-                                count, block_lengths, indices, old_types);
+    *new_type = new Type_Struct(static_cast<int>(size), lb, ub, DT_FLAG_DERIVED | DT_FLAG_DATA, count, block_lengths,
+                                indices, old_types);
   }else{
-    Datatype::create_contiguous(size, MPI_CHAR, lb, new_type);
+    Datatype::create_contiguous(static_cast<int>(size), MPI_CHAR, lb, new_type);
   }
   return MPI_SUCCESS;
 }
@@ -738,8 +738,8 @@ int Datatype::create_resized(MPI_Datatype oldtype,MPI_Aint lb, MPI_Aint extent, 
   const std::array<MPI_Aint, 3> disps     = {{lb, 0, lb + extent}};
   const std::array<MPI_Datatype, 3> types = {{MPI_LB, oldtype, MPI_UB}};
 
-  *newtype = new simgrid::smpi::Type_Struct(oldtype->size(), lb, lb + extent, DT_FLAG_DERIVED, 3, blocks.data(),
-                                            disps.data(), types.data());
+  *newtype = new simgrid::smpi::Type_Struct(static_cast<int>(oldtype->size()), lb, lb + extent, DT_FLAG_DERIVED, 3,
+                                            blocks.data(), disps.data(), types.data());
 
   (*newtype)->addflag(~DT_FLAG_COMMITED);
   return MPI_SUCCESS;

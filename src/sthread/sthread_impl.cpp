@@ -127,7 +127,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
     for (unsigned i = 0; i < result.size(); i++)
       engine_argv[i + 1] = xbt_strdup(result[i].c_str());
     engine_argv[result.size() + 1] = nullptr;
-    args_argc                      = result.size() + 1;
+    args_argc                      = static_cast<int>(result.size() + 1);
     engine_argc                    = &args_argc;
   } else {
     engine_argv = argv;
@@ -460,7 +460,7 @@ int sthread_cond_timedwait(sthread_cond_t* cond, sthread_mutex_t* mutex, const s
 
   std::cv_status res = static_cast<sg4::ConditionVariable*>(cond->cond)
                            ->wait_for(static_cast<sg4::Mutex*>(mutex->mutex),
-                                      abs_timeout->tv_sec + ((double)abs_timeout->tv_nsec) / 1e9);
+                                      static_cast<double>(abs_timeout->tv_sec) + ((double)abs_timeout->tv_nsec) / 1e9);
   if (res == std::cv_status::timeout)
     return ETIMEDOUT;
   return 0;
@@ -532,7 +532,7 @@ int sthread_gettimeofday(struct timeval* tv)
 
 time_t sthread_time(time_t*)
 {
-  return trunc(simgrid::s4u::Engine::get_clock());
+  return static_cast<long>(trunc(simgrid::s4u::Engine::get_clock()));
 }
 
 unsigned int sthread_sleep(double seconds)

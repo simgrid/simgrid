@@ -294,7 +294,7 @@ MPI_Comm Comm::split(int color, int key)
         recvbuf[2 * i] = MPI_UNDEFINED;
         rankmap.emplace_back(recvbuf[2 * i + 1], i);
         std::ranges::sort(rankmap);
-        group_out = new Group(rankmap.size());
+        group_out = new Group(static_cast<int>(rankmap.size()));
         if (i == 0) {
           group_root = group_out; /* Save root's group */
         }
@@ -392,7 +392,7 @@ MPI_Comm Comm::find_intra_comm(int * leader){
       i++;
     }
   });
-  *leader=min_index;
+  *leader = static_cast<int>(min_index);
   return new Comm(group_intra, nullptr, true);
 }
 

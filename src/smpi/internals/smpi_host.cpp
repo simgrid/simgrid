@@ -39,7 +39,7 @@ double Host::orecv(size_t size, s4u::Host* src, s4u::Host* dst) const
   if (auto it = cost_cbs.find(SmpiOperation::RECV); it != cost_cbs.end())
     return it->second(size, src, dst);
 
-  return orecv_(size);
+  return orecv_(static_cast<double>(size));
 }
 
 double Host::osend(size_t size, s4u::Host* src, s4u::Host* dst) const
@@ -48,7 +48,7 @@ double Host::osend(size_t size, s4u::Host* src, s4u::Host* dst) const
   if (auto it = cost_cbs.find(SmpiOperation::SEND); it != cost_cbs.end())
     return it->second(size, src, dst);
 
-  return osend_(size);
+  return osend_(static_cast<double>(size));
 }
 
 double Host::oisend(size_t size, s4u::Host* src, s4u::Host* dst) const
@@ -57,7 +57,7 @@ double Host::oisend(size_t size, s4u::Host* src, s4u::Host* dst) const
   if (auto it = cost_cbs.find(SmpiOperation::ISEND); it != cost_cbs.end())
     return it->second(size, src, dst);
 
-  return oisend_(size);
+  return oisend_(static_cast<double>(size));
 }
 
 void Host::check_factor_configs(const std::string& op) const

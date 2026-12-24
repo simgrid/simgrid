@@ -917,7 +917,7 @@ int PMPI_Ialltoallv(const void* sendbuf, const int* sendcounts, const int* sendd
   auto trace_recvcounts              = std::make_shared<std::vector<int>>();
   trace_recvcounts->insert(trace_recvcounts->end(), &recvcounts[0], &recvcounts[size]);
 
-  int dt_size_recv                   = recvtype->size();
+  int dt_size_recv = static_cast<int>(recvtype->size());
 
   const int* real_sendcounts = sendcounts;
   const int* real_senddispls  = senddispls;
@@ -1049,7 +1049,7 @@ int PMPI_Ialltoallw(const void* sendbuf, const int* sendcounts, const int* sendd
   std::vector<int> tmp_sendcounts;
   std::vector<int> tmp_senddispls;
   std::vector<MPI_Datatype> tmp_sendtypes;
-  const void* real_sendbuf = smpi_get_in_place_buf(sendbuf, recvbuf, tmp_sendbuf, maxsize, MPI_CHAR);
+  const void* real_sendbuf = smpi_get_in_place_buf(sendbuf, recvbuf, tmp_sendbuf, static_cast<int>(maxsize), MPI_CHAR);
   if (sendbuf == MPI_IN_PLACE) {
     tmp_sendcounts.assign(recvcounts, recvcounts + size);
     real_sendcounts = tmp_sendcounts.data();

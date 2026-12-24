@@ -344,7 +344,8 @@ FileSystemDiskExt::FileSystemDiskExt(const Disk* ptr)
 {
   if (const char* size_str = ptr->get_property("size")) {
     std::string dummyfile;
-    size_ = xbt_parse_get_size(dummyfile, -1, size_str, "disk size " + ptr->get_name());
+    size_ =
+        static_cast<unsigned long long>(xbt_parse_get_size(dummyfile, -1, size_str, "disk size " + ptr->get_name()));
   }
 
   if (const char* current_mount_str = ptr->get_property("mount"))

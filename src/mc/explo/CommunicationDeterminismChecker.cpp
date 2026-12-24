@@ -250,7 +250,7 @@ void CommDetExtension::get_comm_pattern(const Transition* transition)
       incomplete_communications_pattern[transition->aid_.value()];
 
   auto pattern   = std::make_unique<PatternCommunication>();
-  pattern->index = initial_pattern.index_comm + incomplete_pattern.size();
+  pattern->index = static_cast<int>(initial_pattern.index_comm + incomplete_pattern.size());
 
   if (transition->type_ == Transition::Type::COMM_ASYNC_SEND) {
     const auto* send = static_cast<const CommSendTransition*>(transition);

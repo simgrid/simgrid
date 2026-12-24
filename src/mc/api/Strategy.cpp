@@ -31,7 +31,7 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
     if (_sg_mc_strategy == "none") {
       return std::make_pair(opened_transitions[0]->aid_, state->get_depth());
     } else {
-      int chosen = xbt::random::uniform_int(0, opened_transitions.size() - 1);
+      int chosen = xbt::random::uniform_int(0, static_cast<int>(opened_transitions.size() - 1));
       return std::make_pair(opened_transitions[chosen]->aid_, 0);
     }
   }
@@ -104,7 +104,7 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
 /** Return the associated value of the actor. For now it's not important, so we just return the depth. */
 int ExplorationStrategy::get_actor_valuation_in(const State* state, Aid aid) const
 {
-  return state->get_depth();
+  return static_cast<int>(state->get_depth());
 }
 
 /** Ensure at least one transition is marked as todo among the enabled ones not done in E.
@@ -132,7 +132,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
       }
     }
   } else {
-    int chosen = xbt::random::uniform_int(0, E.size() - 1);
+    int chosen = xbt::random::uniform_int(0, static_cast<int>(E.size() - 1));
     for (Aid aid : E) {
       if (chosen > 0) {
         chosen--;

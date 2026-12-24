@@ -360,7 +360,7 @@ public:
 
 #if HAVE_EXECINFO_H
     if (cfg_stacktrace_kind == "gcc") {
-      char** strings = backtrace_symbols(buffer, nptrs);
+      char** strings = backtrace_symbols(buffer, static_cast<int>(nptrs));
       xbt_assert(strings != NULL, "backtrace_symbols failed");
 
       bool problem = false;
@@ -385,7 +385,7 @@ public:
     }
 
     if (cfg_stacktrace_kind == "addr2line") {
-      char** strings = backtrace_symbols(buffer, nptrs);
+      char** strings = backtrace_symbols(buffer, static_cast<int>(nptrs));
       xbt_assert(strings != NULL, "backtrace_symbols failed");
 
 #define ERRMSG                                                                                                         \
@@ -445,7 +445,7 @@ public:
           char buffer[2048];
           int res;
           bool first = true;
-          while ((res = read(pipes[0], &buffer, 2047)) > 0) {
+          while ((res = static_cast<int>(read(pipes[0], &buffer, 2047))) > 0) {
             buffer[res] = '\0';
             if (strcmp(buffer, "?? ??:0\n") == 0) {
               problem = true;

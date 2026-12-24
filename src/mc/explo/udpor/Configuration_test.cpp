@@ -435,7 +435,7 @@ TEST_CASE("simgrid::mc::udpor::maximal_subsets_iterator: Basic Testing of Maxima
     maximal_subsets_iterator last;
 
     for (; first != last; ++first) {
-      maximal_subset_counts[(*first).size()]++;
+      maximal_subset_counts[static_cast<int>((*first).size())]++;
     }
 
     // First, ensure that there are only sets of size 0, 1, 2, and 3
@@ -474,7 +474,7 @@ TEST_CASE("simgrid::mc::udpor::maximal_subsets_iterator: Basic Testing of Maxima
         // should include anything else other than `interesting_bunch`
         REQUIRE(event_set.is_subset_of(interesting_bunch));
         REQUIRE(event_set.is_maximal());
-        maximal_subset_counts[event_set.size()]++;
+        maximal_subset_counts[static_cast<int>(event_set.size())]++;
       }
 
       // The empty set should (still) appear only once
@@ -508,7 +508,7 @@ TEST_CASE("simgrid::mc::udpor::maximal_subsets_iterator: Basic Testing of Maxima
         // should include anything else other than `interesting_bunch`
         REQUIRE(event_set.is_subset_of(interesting_bunch));
         REQUIRE(event_set.is_maximal());
-        maximal_subset_counts[event_set.size()]++;
+        maximal_subset_counts[static_cast<int>(event_set.size())]++;
       }
 
       // The empty set should (still) appear only once

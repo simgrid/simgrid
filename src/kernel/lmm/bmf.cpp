@@ -116,7 +116,7 @@ double BmfSolver::get_maxmin_share(int resource, const std::vector<int>& bounded
   auto n_players  = (A_.row(resource).array() > 0).count() - bounded_players.size();
   double capacity = get_resource_capacity(resource, bounded_players);
   if (n_players > 0)
-    capacity /= n_players;
+    capacity /= static_cast<double>(n_players);
   return capacity;
 }
 
@@ -222,7 +222,7 @@ bool BmfSolver::disturb_allocation(allocation_map_t& alloc, std::vector<int>& al
       allocations_.insert(alloc_by_player);
       alloc.clear();
       for (size_t p = 0; p < alloc_by_player.size(); p++) {
-        alloc[alloc_by_player[p]].insert(p);
+        alloc[alloc_by_player[p]].insert(static_cast<int>(p));
       }
       return false;
     }

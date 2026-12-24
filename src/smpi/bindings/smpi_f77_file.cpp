@@ -194,7 +194,7 @@ void mpi_file_get_view_(int* fh, MPI_Offset* disp, int* etype, int* filetype, ch
   if(*ierr == MPI_SUCCESS) {
     *etype = tmp->c2f();
     *filetype = tmp2->c2f();
-    smpi_fortran_from_string(datarep, datarep_len, rep.data(), strlen(rep.data()));
+    smpi_fortran_from_string(datarep, datarep_len, rep.data(), static_cast<int>(strlen(rep.data())));
   }
 }
 

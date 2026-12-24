@@ -127,7 +127,11 @@ public:
   std::string get_transfer_mode() const { return tmode_ == TransferMode::MAILBOX ? "mailbox" : "queue"; }
 
   /** Container-agnostic size() method */
-  unsigned int size() { return tmode_ == TransferMode::MAILBOX ? mbox_->size() : queue_.size(); }
+  unsigned int size()
+  {
+    return tmode_ == TransferMode::MAILBOX ? static_cast<unsigned int>(mbox_->size())
+                                           : static_cast<unsigned int>(queue_.size());
+  }
 
   /** Container-agnostic empty() method */
   bool empty() { return tmode_ == TransferMode::MAILBOX ? mbox_->empty() : queue_.empty(); }
