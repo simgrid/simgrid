@@ -62,10 +62,10 @@ public class LinkInRoute {
     return (cPtr == 0) ? null : new Link(cPtr, false);
   }
 
-  public final static class Direction {
-    public final static LinkInRoute.Direction UP = new LinkInRoute.Direction("UP", simgridJNI.LinkInRoute_Direction_UP_get());
-    public final static LinkInRoute.Direction DOWN = new LinkInRoute.Direction("DOWN", simgridJNI.LinkInRoute_Direction_DOWN_get());
-    public final static LinkInRoute.Direction NONE = new LinkInRoute.Direction("NONE", simgridJNI.LinkInRoute_Direction_NONE_get());
+  public static final class Direction {
+    public static final LinkInRoute.Direction UP = new LinkInRoute.Direction("UP", simgridJNI.LinkInRoute_Direction_UP_get());
+    public static final LinkInRoute.Direction DOWN = new LinkInRoute.Direction("DOWN", simgridJNI.LinkInRoute_Direction_DOWN_get());
+    public static final LinkInRoute.Direction NONE = new LinkInRoute.Direction("NONE", simgridJNI.LinkInRoute_Direction_NONE_get());
 
     public final int swigValue() {
       return swigValue;

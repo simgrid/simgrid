@@ -207,9 +207,9 @@ public class Io extends Activity {
   }
 
   /** The kind of I/O operation: reading from, or writing to, a disk. */
-  public final static class OpType {
-    public final static Io.OpType READ = new Io.OpType("READ");
-    public final static Io.OpType WRITE = new Io.OpType("WRITE");
+  public static final class OpType {
+    public static final Io.OpType READ = new Io.OpType("READ");
+    public static final Io.OpType WRITE = new Io.OpType("WRITE");
 
     public final int swigValue() {
       return swigValue;

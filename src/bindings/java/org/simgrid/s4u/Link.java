@@ -179,12 +179,12 @@ public class Link {
   /** Add a callback fired when this specific Link is destroyed */
   public void on_this_destruction_cb(CallbackLink cb) { simgridJNI.Link_on_this_destruction_cb(swigCPtr, this, cb); }
 
-  public final static class SharingPolicy {
-    public final static Link.SharingPolicy NONLINEAR = new Link.SharingPolicy("NONLINEAR", simgridJNI.Link_SharingPolicy_NONLINEAR_get());
-    public final static Link.SharingPolicy WIFI = new Link.SharingPolicy("WIFI", simgridJNI.Link_SharingPolicy_WIFI_get());
-    public final static Link.SharingPolicy SPLITDUPLEX = new Link.SharingPolicy("SPLITDUPLEX", simgridJNI.Link_SharingPolicy_SPLITDUPLEX_get());
-    public final static Link.SharingPolicy SHARED = new Link.SharingPolicy("SHARED", simgridJNI.Link_SharingPolicy_SHARED_get());
-    public final static Link.SharingPolicy FATPIPE = new Link.SharingPolicy("FATPIPE", simgridJNI.Link_SharingPolicy_FATPIPE_get());
+  public static final class SharingPolicy {
+    public static final Link.SharingPolicy NONLINEAR = new Link.SharingPolicy("NONLINEAR", simgridJNI.Link_SharingPolicy_NONLINEAR_get());
+    public static final Link.SharingPolicy WIFI = new Link.SharingPolicy("WIFI", simgridJNI.Link_SharingPolicy_WIFI_get());
+    public static final Link.SharingPolicy SPLITDUPLEX = new Link.SharingPolicy("SPLITDUPLEX", simgridJNI.Link_SharingPolicy_SPLITDUPLEX_get());
+    public static final Link.SharingPolicy SHARED = new Link.SharingPolicy("SHARED", simgridJNI.Link_SharingPolicy_SHARED_get());
+    public static final Link.SharingPolicy FATPIPE = new Link.SharingPolicy("FATPIPE", simgridJNI.Link_SharingPolicy_FATPIPE_get());
 
     public final int swigValue() {
       return swigValue;

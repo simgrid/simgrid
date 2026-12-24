@@ -215,13 +215,13 @@ public class Activity {
     return simgridJNI.Activity_is_marked(swigCPtr, this);
   }
 
-  public final static class State {
-    public final static Activity.State INITED = new Activity.State("INITED");
-    public final static Activity.State STARTING = new Activity.State("STARTING");
-    public final static Activity.State STARTED = new Activity.State("STARTED");
-    public final static Activity.State FAILED = new Activity.State("FAILED");
-    public final static Activity.State CANCELED = new Activity.State("CANCELED");
-    public final static Activity.State FINISHED = new Activity.State("FINISHED");
+  public static final class State {
+    public static final Activity.State INITED = new Activity.State("INITED");
+    public static final Activity.State STARTING = new Activity.State("STARTING");
+    public static final Activity.State STARTED = new Activity.State("STARTED");
+    public static final Activity.State FAILED = new Activity.State("FAILED");
+    public static final Activity.State CANCELED = new Activity.State("CANCELED");
+    public static final Activity.State FINISHED = new Activity.State("FINISHED");
 
     public final int swigValue() {
       return swigValue;
