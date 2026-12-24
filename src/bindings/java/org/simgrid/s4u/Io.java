@@ -21,6 +21,7 @@ public class Io extends Activity {
   }
 
   /** Get the remaining amount of bytes to transfer for this I/O. When it's 0, it's done. */
+  @Override
   public double get_remaining() { return simgridJNI.Io_get_remaining(getCPtr(), this); }
 
   /** Retrieve the amount of I/O operations (e.g. individual disk blocks) already performed by this activity. */
@@ -113,6 +114,7 @@ public class Io extends Activity {
    * Returns whether this I/O is assigned to the disk(s) that it needs to start (or to a source and destination
    *  host, for direct I/O streams). An unassigned I/O cannot start.
    */
+  @Override
   public boolean is_assigned() { return simgridJNI.Io_is_assigned(getCPtr(), this); }
 
   /** Add a callback fired when any Io starts (no veto) */
@@ -161,6 +163,7 @@ public class Io extends Activity {
   }
 
   /** Retrieve the name of this I/O. */
+  @Override
   public String get_name() { return simgridJNI.Io_get_name(getCPtr(), this); }
 
   /** Set a user-defined tracing category. Must be called before start(). */
@@ -189,6 +192,7 @@ public class Io extends Activity {
   }
 
   /** Cancel that I/O operation. */
+  @Override
   public Io cancel() {
     simgridJNI.Io_cancel(getCPtr(), this);
     return this;
@@ -200,6 +204,7 @@ public class Io extends Activity {
    * Blocks the current actor until the I/O is terminated, or until the timeout is elapsed. Raises a
    *  TimeoutException on failure.
    */
+  @Override
   public Io await_for(double timeout) throws TimeoutException
   {
     simgridJNI.Io_await_for(getCPtr(), this, timeout);
