@@ -12,14 +12,15 @@ using namespace simgrid::mc::udpor;
 
 TEST_CASE("simgrid::mc::udpor::UnfoldingEvent: Semantic Equivalence Tests")
 {
-  UnfoldingEvent e1(EventSet(), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-  UnfoldingEvent e2(EventSet({&e1}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-  UnfoldingEvent e3(EventSet({&e1}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-  UnfoldingEvent e4(EventSet({&e1}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
+  using enum Transition::Type;
+  UnfoldingEvent e1(EventSet(), new IndependentAction(UNKNOWN, 0u, 0));
+  UnfoldingEvent e2(EventSet({&e1}), new IndependentAction(UNKNOWN, 0u, 0));
+  UnfoldingEvent e3(EventSet({&e1}), new IndependentAction(UNKNOWN, 0u, 0));
+  UnfoldingEvent e4(EventSet({&e1}), new IndependentAction(UNKNOWN, 0u, 0));
 
-  UnfoldingEvent e5(EventSet({&e1, &e3, &e2}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-  UnfoldingEvent e6(EventSet({&e1, &e3, &e2}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-  UnfoldingEvent e7(EventSet({&e1, &e3, &e2}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
+  UnfoldingEvent e5(EventSet({&e1, &e3, &e2}), new IndependentAction(UNKNOWN, 0u, 0));
+  UnfoldingEvent e6(EventSet({&e1, &e3, &e2}), new IndependentAction(UNKNOWN, 0u, 0));
+  UnfoldingEvent e7(EventSet({&e1, &e3, &e2}), new IndependentAction(UNKNOWN, 0u, 0));
 
   SECTION("Equivalence is an equivalence relation")
   {
@@ -54,9 +55,9 @@ TEST_CASE("simgrid::mc::udpor::UnfoldingEvent: Semantic Equivalence Tests")
 
   SECTION("Equivalence fails with different actors")
   {
-    UnfoldingEvent e1_diff_actor(EventSet(), new IndependentAction(Transition::Type::UNKNOWN, 1u, 0));
-    UnfoldingEvent e2_diff_actor(EventSet({&e1}), new IndependentAction(Transition::Type::UNKNOWN, 1u, 0));
-    UnfoldingEvent e5_diff_actor(EventSet({&e1, &e3, &e2}), new DependentAction(Transition::Type::UNKNOWN, 1u, 0));
+    UnfoldingEvent e1_diff_actor(EventSet(), new IndependentAction(UNKNOWN, 1u, 0));
+    UnfoldingEvent e2_diff_actor(EventSet({&e1}), new IndependentAction(UNKNOWN, 1u, 0));
+    UnfoldingEvent e5_diff_actor(EventSet({&e1, &e3, &e2}), new DependentAction(UNKNOWN, 1u, 0));
     REQUIRE(e1 != e1_diff_actor);
     REQUIRE(e1 != e2_diff_actor);
     REQUIRE(e1 != e5_diff_actor);
@@ -68,10 +69,9 @@ TEST_CASE("simgrid::mc::udpor::UnfoldingEvent: Semantic Equivalence Tests")
     // modifying the `Type` enum that exists in `Transition` just for the tests,
     // we instead provide different values of `Transition::Type` to simulate
     // the different types
-    UnfoldingEvent e1_diff_transition(EventSet(), new IndependentAction(Transition::Type::ACTOR_JOIN, 0u, 0));
-    UnfoldingEvent e2_diff_transition(EventSet({&e1}), new IndependentAction(Transition::Type::ACTOR_JOIN, 0u, 0));
-    UnfoldingEvent e5_diff_transition(EventSet({&e1, &e3, &e2}),
-                                      new IndependentAction(Transition::Type::ACTOR_JOIN, 0u, 0));
+    UnfoldingEvent e1_diff_transition(EventSet(), new IndependentAction(ACTOR_JOIN, 0u, 0));
+    UnfoldingEvent e2_diff_transition(EventSet({&e1}), new IndependentAction(ACTOR_JOIN, 0u, 0));
+    UnfoldingEvent e5_diff_transition(EventSet({&e1, &e3, &e2}), new IndependentAction(ACTOR_JOIN, 0u, 0));
     REQUIRE(e1 != e1_diff_transition);
     REQUIRE(e1 != e2_diff_transition);
     REQUIRE(e1 != e5_diff_transition);
@@ -80,10 +80,9 @@ TEST_CASE("simgrid::mc::udpor::UnfoldingEvent: Semantic Equivalence Tests")
   SECTION("Equivalence fails with different `times_considered`")
   {
     // With a different number for `times_considered`, we know
-    UnfoldingEvent e1_diff_considered(EventSet(), new IndependentAction(Transition::Type::UNKNOWN, 0u, 1));
-    UnfoldingEvent e2_diff_considered(EventSet({&e1}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 1));
-    UnfoldingEvent e5_diff_considered(EventSet({&e1, &e3, &e2}),
-                                      new IndependentAction(Transition::Type::UNKNOWN, 0u, 1));
+    UnfoldingEvent e1_diff_considered(EventSet(), new IndependentAction(UNKNOWN, 0u, 1));
+    UnfoldingEvent e2_diff_considered(EventSet({&e1}), new IndependentAction(UNKNOWN, 0u, 1));
+    UnfoldingEvent e5_diff_considered(EventSet({&e1, &e3, &e2}), new IndependentAction(UNKNOWN, 0u, 1));
     REQUIRE(e1 != e1_diff_considered);
     REQUIRE(e1 != e2_diff_considered);
     REQUIRE(e1 != e5_diff_considered);
@@ -91,9 +90,9 @@ TEST_CASE("simgrid::mc::udpor::UnfoldingEvent: Semantic Equivalence Tests")
 
   SECTION("Equivalence fails with different immediate histories of events")
   {
-    UnfoldingEvent e1_diff_hist(EventSet({&e2}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-    UnfoldingEvent e2_diff_hist(EventSet({&e3}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
-    UnfoldingEvent e5_diff_hist(EventSet({&e1, &e2}), new IndependentAction(Transition::Type::UNKNOWN, 0u, 0));
+    UnfoldingEvent e1_diff_hist(EventSet({&e2}), new IndependentAction(UNKNOWN, 0u, 0));
+    UnfoldingEvent e2_diff_hist(EventSet({&e3}), new IndependentAction(UNKNOWN, 0u, 0));
+    UnfoldingEvent e5_diff_hist(EventSet({&e1, &e2}), new IndependentAction(UNKNOWN, 0u, 0));
     REQUIRE(e1 != e1_diff_hist);
     REQUIRE(e1 != e2_diff_hist);
     REQUIRE(e1 != e5_diff_hist);

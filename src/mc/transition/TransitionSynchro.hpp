@@ -25,7 +25,8 @@ public:
   BarrierTransition(Aid issuer, int times_considered, Type type, mc::Channel& channel);
   bool depends(const Transition* o) const override
   {
-    if (o->type_ != Type::BARRIER_ASYNC_LOCK && o->type_ != Type::BARRIER_WAIT)
+    using enum Type;
+    if (o->type_ != BARRIER_ASYNC_LOCK && o->type_ != BARRIER_WAIT)
       return false; // barriers are INDEP with non-barrier transitions
 
     const auto* other = static_cast<const BarrierTransition*>(o);
@@ -33,11 +34,11 @@ public:
       return false;
 
     // LOCK indep LOCK: requests are not ordered in a barrier
-    if (type_ == Type::BARRIER_ASYNC_LOCK && other->type_ == Type::BARRIER_ASYNC_LOCK)
+    if (type_ == BARRIER_ASYNC_LOCK && other->type_ == BARRIER_ASYNC_LOCK)
       return false;
 
     // WAIT indep WAIT: requests are not ordered
-    if (type_ == Type::BARRIER_WAIT && other->type_ == Type::BARRIER_WAIT)
+    if (type_ == BARRIER_WAIT && other->type_ == BARRIER_WAIT)
       return false;
 
     // LOCK/WAIT is dependent because lock may enable wait, which only holds within the same round

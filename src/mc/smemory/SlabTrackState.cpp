@@ -29,22 +29,22 @@ void SlabTrackState::Page::check_write_race(const Slab& node, uintptr_t page_bas
                                             const smemory::VectorClock& thread_vc,
                                             const smemory::VectorClockPool& pool) const
 {
+  using enum MemOpType;
   const unsigned size = node.end_ - node.start_;
   if (node.write_.get_aid() != current.get_aid() &&
       node.write_.get_clock() > thread_vc.clocks[node.write_.get_aid().value()].get_clock()) [[unlikely]]
-    throw McDataRace(node.write_, MemOpType::Write, current, MemOpType::Write, page_base + node.start_, size, size);
+    throw McDataRace(node.write_, Write, current, Write, page_base + node.start_, size, size);
 
   if (node.reads_.is_pure_epoch()) {
     if (node.reads_.get_aid() != current.get_aid() &&
         node.reads_.get_clock() > thread_vc.clocks[node.reads_.get_aid().value()].get_clock()) [[unlikely]]
-      throw McDataRace(node.reads_, MemOpType::Read, current, MemOpType::Write, page_base + node.start_, size, size);
+      throw McDataRace(node.reads_, Read, current, Write, page_base + node.start_, size, size);
   } else if (not pool.is_past(node.reads_.get_pool_index(), thread_vc)) [[unlikely]] {
     // Report one of the readers that are not in the past of the current access
     const smemory::VectorClock& readers = pool.get(node.reads_.get_pool_index());
     for (std::size_t i = 0; i < static_config::max_threads; ++i)
       if (thread_vc.clocks[i] < readers.clocks[i])
-        throw McDataRace(readers.clocks[i], MemOpType::Read, current, MemOpType::Write, page_base + node.start_, size,
-                         size);
+        throw McDataRace(readers.clocks[i], Read, current, Write, page_base + node.start_, size, size);
     xbt_die("is_past() found a racy reader that cannot be found anymore");
   }
 }

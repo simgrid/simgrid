@@ -158,18 +158,19 @@ void ConditionVariableObserver::serialize(mc::Channel& channel) const
 {
   channel.pack(type_);
   switch (type_) {
-    case mc::Transition::Type::CONDVAR_WAIT:
+    using enum mc::Transition::Type;
+    case CONDVAR_WAIT:
       channel.pack<unsigned>(acquisition_->get_cond()->get_id());
       channel.pack<unsigned>(acquisition_->get_mutex()->get_id());
       channel.pack<bool>(acquisition_->is_granted());
       channel.pack<bool>((timeout_ > 0));
       break;
-    case mc::Transition::Type::CONDVAR_ASYNC_LOCK:
+    case CONDVAR_ASYNC_LOCK:
       channel.pack<unsigned>(cond_->get_id());
       channel.pack<unsigned>(mutex_->get_id());
       break;
-    case mc::Transition::Type::CONDVAR_SIGNAL:
-    case mc::Transition::Type::CONDVAR_BROADCAST:
+    case CONDVAR_SIGNAL:
+    case CONDVAR_BROADCAST:
       channel.pack<unsigned>(cond_->get_id());
       break;
     default:
@@ -178,17 +179,18 @@ void ConditionVariableObserver::serialize(mc::Channel& channel) const
 }
 std::string ConditionVariableObserver::to_string() const
 {
-  if (type_ == mc::Transition::Type::CONDVAR_WAIT) {
+  using enum mc::Transition::Type;
+  if (type_ == CONDVAR_WAIT) {
     return std::format("{}(cond_id: {}, mutex_id:{}, timeout: {})", std::string(mc::Transition::to_c_str(type_)),
                        acquisition_->get_cond()->get_id(), acquisition_->get_mutex()->get_id(),
                        timeout_ >= 0 ? "yes" : "no");
   }
-  if (type_ == mc::Transition::Type::CONDVAR_ASYNC_LOCK) {
+  if (type_ == CONDVAR_ASYNC_LOCK) {
     return std::format("{}(cond_id: {}, mutex_id:{}timeout: {})", std::string(mc::Transition::to_c_str(type_)),
                        get_cond()->get_id(), get_mutex()->get_id(), timeout_ >= 0 ? "yes" : "no");
   }
 
-  if (type_ == mc::Transition::Type::CONDVAR_BROADCAST || type_ == mc::Transition::Type::CONDVAR_SIGNAL)
+  if (type_ == CONDVAR_BROADCAST || type_ == CONDVAR_SIGNAL)
     return std::format("{}(cond_id: {})", std::string(mc::Transition::to_c_str(type_)), get_cond()->get_id());
 
   THROW_UNIMPLEMENTED;

@@ -39,6 +39,7 @@ static double smpi_cost_cb(SmpiOperation op, size_t /*size*/, const sg4::Host* s
 extern "C" void load_platform(sg4::Engine& e);
 void load_platform(sg4::Engine& e)
 {
+  using enum SmpiOperation;
   /* create a simple 2 host platform inspired from small_platform.xml */
   auto* root = e.get_netzone_root();
 
@@ -51,11 +52,9 @@ void load_platform(sg4::Engine& e)
   root->seal();
 
   /* set cost callback for MPI_Send and MPI_Recv */
-  smpi_register_op_cost_callback(SmpiOperation::SEND,
-                                 std::bind(&smpi_cost_cb, SmpiOperation::SEND, std::placeholders::_1,
-                                           std::placeholders::_2, std::placeholders::_3));
+  smpi_register_op_cost_callback(
+      SEND, std::bind(&smpi_cost_cb, SEND, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 
-  smpi_register_op_cost_callback(SmpiOperation::RECV,
-                                 std::bind(&smpi_cost_cb, SmpiOperation::RECV, std::placeholders::_1,
-                                           std::placeholders::_2, std::placeholders::_3));
+  smpi_register_op_cost_callback(
+      RECV, std::bind(&smpi_cost_cb, RECV, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
 }

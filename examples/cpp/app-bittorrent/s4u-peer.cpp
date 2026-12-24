@@ -594,12 +594,13 @@ void Peer::updateChokedPeers()
               chosen_peer->interested, chosen_peer->choked_upload);
 
   if (choked_peer != chosen_peer) {
+    using enum MessageType;
     if (choked_peer != nullptr) {
       xbt_assert(not choked_peer->choked_upload, "Tries to choked a choked peer");
       choked_peer->choked_upload = true;
       updateActivePeersSet(choked_peer);
       XBT_DEBUG("(%d) Sending a CHOKE to %d", id, choked_peer->id);
-      sendMessage(choked_peer->mailbox_, MessageType::CHOKE, message_size(MessageType::CHOKE));
+      sendMessage(choked_peer->mailbox_, CHOKE, message_size(CHOKE));
     }
     if (chosen_peer != nullptr) {
       xbt_assert((chosen_peer->choked_upload), "Tries to unchoked an unchoked peer");
@@ -608,7 +609,7 @@ void Peer::updateChokedPeers()
       chosen_peer->last_unchoke = sg4::Engine::get_clock();
       XBT_DEBUG("(%d) Sending a UNCHOKE to %d", id, chosen_peer->id);
       updateActivePeersSet(chosen_peer);
-      sendMessage(chosen_peer->mailbox_, MessageType::UNCHOKE, message_size(MessageType::UNCHOKE));
+      sendMessage(chosen_peer->mailbox_, UNCHOKE, message_size(UNCHOKE));
     }
   }
 }

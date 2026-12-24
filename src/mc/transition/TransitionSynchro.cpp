@@ -34,19 +34,20 @@ BarrierTransition::BarrierTransition(Aid issuer, int times_considered, Type type
 bool BarrierTransition::reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
                                         EventHandle other_handle) const
 {
-  if (other->type_ == Type::ACTOR_JOIN) {
+  using enum Type;
+  if (other->type_ == ACTOR_JOIN) {
     const ActorJoinTransition* ctransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == ctransition->get_target());
     return false;
   }
 
   switch (other->type_) {
-    case Type::BARRIER_ASYNC_LOCK:
+    case BARRIER_ASYNC_LOCK:
       return true; // BarrierAsyncLock is always enabled
-    case Type::BARRIER_WAIT:
+    case BARRIER_WAIT:
       // If the other event is a barrier lock event, then we are not reversible;
       // otherwise we are reversible.
-      return type_ != Transition::Type::BARRIER_ASYNC_LOCK;
+      return type_ != BARRIER_ASYNC_LOCK;
     default:
       xbt_die("Unexpected transition type %s", to_c_str(type_));
   }
@@ -67,6 +68,7 @@ MutexTransition::MutexTransition(Aid issuer, int times_considered, Type type, mc
 
 bool MutexTransition::can_be_co_enabled(const Transition* o) const
 {
+  using enum Type;
   if (o->type_ < type_)
     return o->can_be_co_enabled(this);
 
@@ -76,8 +78,8 @@ bool MutexTransition::can_be_co_enabled(const Transition* o) const
 
   // type_ <= other->type_ in  MUTEX_LOCK, MUTEX_TEST, MUTEX_TRYLOCK, MUTEX_UNLOCK, MUTEX_WAIT,
 
-  if (o->type_ == Type::MUTEX_ASYNC_LOCK || o->type_ == Type::MUTEX_TEST || o->type_ == Type::MUTEX_TRYLOCK ||
-      o->type_ == Type::MUTEX_UNLOCK || o->type_ == Type::MUTEX_WAIT) {
+  if (o->type_ == MUTEX_ASYNC_LOCK || o->type_ == MUTEX_TEST || o->type_ == MUTEX_TRYLOCK || o->type_ == MUTEX_UNLOCK ||
+      o->type_ == MUTEX_WAIT) {
 
     // No interaction between two different mutexes
     if (mutex_ != static_cast<const MutexTransition*>(o)->mutex_)
@@ -86,15 +88,15 @@ bool MutexTransition::can_be_co_enabled(const Transition* o) const
   } // mutex transition
 
   // If someone can unlock, that someon has the mutex. Hence, nobody can wait on it
-  if (type_ == Type::MUTEX_UNLOCK && o->type_ == Type::MUTEX_WAIT)
+  if (type_ == MUTEX_UNLOCK && o->type_ == MUTEX_WAIT)
     return false;
 
   // If someone can wait, that someone has the mutex. Hence, nobody else can wait on it
-  if (type_ == Type::MUTEX_WAIT && o->type_ == Type::MUTEX_WAIT)
+  if (type_ == MUTEX_WAIT && o->type_ == MUTEX_WAIT)
     return false;
 
   // If you can wait on the mutex, then the CONDVAR async lock cannot be enabled
-  if (type_ == Type::MUTEX_WAIT && o->type_ == Type::CONDVAR_ASYNC_LOCK)
+  if (type_ == MUTEX_WAIT && o->type_ == CONDVAR_ASYNC_LOCK)
     return mutex_ != static_cast<const CondvarTransition*>(o)->get_mutex();
 
   return true; // mutexes are INDEP with non-mutex transitions
@@ -117,12 +119,13 @@ static bool is_sem_wait_fireable_without_unlock(const odpor::Execution* exec, Ev
 
   for (EventHandle e = wait_handle; e <= wait_handle; e--) {
 
-    if (exec->get_transition_for_handle(e)->type_ != Transition::Type::SEM_ASYNC_LOCK and
-        exec->get_transition_for_handle(e)->type_ != Transition::Type::SEM_UNLOCK)
+    using enum Transition::Type;
+    if (exec->get_transition_for_handle(e)->type_ != SEM_ASYNC_LOCK and
+        exec->get_transition_for_handle(e)->type_ != SEM_UNLOCK)
       continue;
 
     // We ignore lock that have occured after the lock corresponding to the considered wait
-    if (not has_lock_been_found and exec->get_transition_for_handle(e)->type_ == Transition::Type::SEM_ASYNC_LOCK) {
+    if (not has_lock_been_found and exec->get_transition_for_handle(e)->type_ == SEM_ASYNC_LOCK) {
       if (exec->get_actor_with_handle(e) != exec->get_actor_with_handle(wait_handle))
         continue;
       else
@@ -135,14 +138,14 @@ static bool is_sem_wait_fireable_without_unlock(const odpor::Execution* exec, Ev
       continue;
 
     max_capacity = sem_transition->get_capacity();
-    max_capacity += sem_transition->type_ == Transition::Type::SEM_ASYNC_LOCK ? 1 : -1;
+    max_capacity += sem_transition->type_ == SEM_ASYNC_LOCK ? 1 : -1;
 
     if (e == unlock_handle)
       continue;
 
-    if (sem_transition->type_ == Transition::Type::SEM_ASYNC_LOCK)
+    if (sem_transition->type_ == SEM_ASYNC_LOCK)
       nb_lock++;
-    if (sem_transition->type_ == Transition::Type::SEM_UNLOCK)
+    if (sem_transition->type_ == SEM_UNLOCK)
       nb_unlock++;
   }
 
@@ -156,19 +159,20 @@ static bool is_sem_wait_fireable_without_unlock(const odpor::Execution* exec, Ev
 bool SemaphoreTransition::reversible_race(const Transition* other, const odpor::Execution* exec,
                                           EventHandle this_handle, EventHandle other_handle) const
 {
-  if (other->type_ == Type::ACTOR_JOIN) {
+  using enum Type;
+  if (other->type_ == ACTOR_JOIN) {
     const ActorJoinTransition* jtransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == jtransition->get_target());
     return false;
   }
 
   switch (other->type_) {
-    case Type::SEM_ASYNC_LOCK:
+    case SEM_ASYNC_LOCK:
       return true; // SemAsyncLock is always enabled
-    case Type::SEM_UNLOCK:
+    case SEM_UNLOCK:
       return true; // SemUnlock is always enabled
-    case Type::SEM_WAIT:
-      xbt_assert(this->type_ == Type::SEM_UNLOCK);
+    case SEM_WAIT:
+      xbt_assert(this->type_ == SEM_UNLOCK);
       // Some times the race is not reversible
       return is_sem_wait_fireable_without_unlock(exec, this_handle, other_handle);
     default:
@@ -178,9 +182,10 @@ bool SemaphoreTransition::reversible_race(const Transition* other, const odpor::
 
 std::string SemaphoreTransition::to_string(bool verbose) const
 {
-  if (type_ == Type::SEM_ASYNC_LOCK || type_ == Type::SEM_UNLOCK)
+  using enum Type;
+  if (type_ == SEM_ASYNC_LOCK || type_ == SEM_UNLOCK)
     return xbt::string_printf("%s(semaphore: %u, capacity: %d)", Transition::to_c_str(type_), sem_, capacity_);
-  if (type_ == Type::SEM_WAIT)
+  if (type_ == SEM_WAIT)
     return xbt::string_printf("%s(semaphore: %u, capacity: %d, granted: %s)", Transition::to_c_str(type_), sem_,
                               capacity_, granted_ ? "yes" : "no");
   THROW_IMPOSSIBLE;
@@ -195,30 +200,31 @@ SemaphoreTransition::SemaphoreTransition(Aid issuer, int times_considered, Type 
 bool MutexTransition::reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
                                       EventHandle other_handle) const
 {
-  if (other->type_ == Type::ACTOR_JOIN) {
+  using enum Type;
+  if (other->type_ == ACTOR_JOIN) {
     const ActorJoinTransition* jtransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == jtransition->get_target());
     return false;
   }
 
   switch (other->type_) {
-    case Type::CONDVAR_WAIT:
+    case CONDVAR_WAIT:
       xbt_assert(static_cast<const CondvarTransition*>(other)->get_mutex() == mutex_);
       return true;
-    case Type::CONDVAR_ASYNC_LOCK:
-      xbt_assert(type_ == Type::MUTEX_WAIT or type_ == Type::MUTEX_UNLOCK or type_ == Type::MUTEX_TRYLOCK);
+    case CONDVAR_ASYNC_LOCK:
+      xbt_assert(type_ == MUTEX_WAIT or type_ == MUTEX_UNLOCK or type_ == MUTEX_TRYLOCK);
       return false;
 
-    case Type::MUTEX_ASYNC_LOCK:
+    case MUTEX_ASYNC_LOCK:
       return true; // MutexAsyncLock is always enabled
-    case Type::MUTEX_TEST:
+    case MUTEX_TEST:
       return true; // MutexTest is always enabled
-    case Type::MUTEX_TRYLOCK:
+    case MUTEX_TRYLOCK:
       return true; // MutexTrylock is always enabled
-    case Type::MUTEX_UNLOCK:
+    case MUTEX_UNLOCK:
       return true; // MutexUnlock is always enabled
 
-    case Type::MUTEX_WAIT:
+    case MUTEX_WAIT:
       // Only an Unlock or a CondVarAsynclock can be dependent with a Wait
       // and in this case, that transition enabled the wait
       // Not reversible
@@ -231,15 +237,16 @@ bool MutexTransition::reversible_race(const Transition* other, const odpor::Exec
 CondvarTransition::CondvarTransition(Aid issuer, int times_considered, Type type, mc::Channel& channel)
     : Transition(type, issuer, times_considered)
 {
-  if (type == Type::CONDVAR_ASYNC_LOCK) {
+  using enum Type;
+  if (type == CONDVAR_ASYNC_LOCK) {
     condvar_ = channel.unpack<unsigned>();
     mutex_   = channel.unpack<unsigned>();
-  } else if (type == Type::CONDVAR_WAIT) {
+  } else if (type == CONDVAR_WAIT) {
     condvar_ = channel.unpack<unsigned>();
     mutex_   = channel.unpack<unsigned>();
     granted_ = channel.unpack<bool>();
     timeout_ = channel.unpack<bool>();
-  } else if (type == Type::CONDVAR_SIGNAL || type == Type::CONDVAR_BROADCAST) {
+  } else if (type == CONDVAR_SIGNAL || type == CONDVAR_BROADCAST) {
     condvar_ = channel.unpack<unsigned>();
   } else
     xbt_die("type: %d %s", (int)type, to_c_str(type));
@@ -247,11 +254,12 @@ CondvarTransition::CondvarTransition(Aid issuer, int times_considered, Type type
 
 std::string CondvarTransition::to_string(bool verbose) const
 {
-  if (type_ == Type::CONDVAR_ASYNC_LOCK)
+  using enum Type;
+  if (type_ == CONDVAR_ASYNC_LOCK)
     return xbt::string_printf("%s(cond: %u, mutex: %u)", Transition::to_c_str(type_), condvar_, mutex_);
-  if (type_ == Type::CONDVAR_SIGNAL || type_ == Type::CONDVAR_BROADCAST)
+  if (type_ == CONDVAR_SIGNAL || type_ == CONDVAR_BROADCAST)
     return xbt::string_printf("%s(cond: %u)", Transition::to_c_str(type_), condvar_);
-  if (type_ == Type::CONDVAR_WAIT)
+  if (type_ == CONDVAR_WAIT)
     return xbt::string_printf("%s(cond: %u, mutex: %u, granted: %s, timeout: %s)", Transition::to_c_str(type_),
                               condvar_, mutex_, granted_ ? "yes" : "no", timeout_ ? "yes" : "none");
   THROW_IMPOSSIBLE;
@@ -268,12 +276,12 @@ static bool is_cv_wait_fireable_without_transition(const odpor::Execution* exec,
 
   for (EventHandle e = cv_wait_handle - 1; e <= cv_wait_handle; e--) {
 
+    using enum Transition::Type;
     if (e == other_handle)
       continue;
 
-    if (const auto type = exec->get_transition_for_handle(e)->type_; type != Transition::Type::CONDVAR_ASYNC_LOCK and
-                                                                     type != Transition::Type::CONDVAR_BROADCAST and
-                                                                     type != Transition::Type::CONDVAR_SIGNAL)
+    if (const auto type = exec->get_transition_for_handle(e)->type_;
+        type != CONDVAR_ASYNC_LOCK and type != CONDVAR_BROADCAST and type != CONDVAR_SIGNAL)
       continue;
 
     auto cv_transition = static_cast<const CondvarTransition*>(exec->get_transition_for_handle(e));
@@ -282,18 +290,18 @@ static bool is_cv_wait_fireable_without_transition(const odpor::Execution* exec,
       continue;
 
     if (cv_transition->aid_ == exec->get_actor_with_handle(cv_wait_handle)) {
-      xbt_assert(cv_transition->type_ == Transition::Type::CONDVAR_ASYNC_LOCK,
+      xbt_assert(cv_transition->type_ == CONDVAR_ASYNC_LOCK,
                  "A condvar wait is always preceeded by an async_lock right? (aid: %d)", cv_transition->aid_.c_val());
       lock_handle = e;
       break;
     }
 
     switch (cv_transition->type_) {
-      case Transition::Type::CONDVAR_ASYNC_LOCK:
+      case CONDVAR_ASYNC_LOCK:
         break; // The other lock happening after the concerned one don't matter
-      case Transition::Type::CONDVAR_BROADCAST:
+      case CONDVAR_BROADCAST:
         return true; // If there's still a broadcast after the asynclock and before the wait, the wait is fireable
-      case Transition::Type::CONDVAR_SIGNAL:
+      case CONDVAR_SIGNAL:
         signal_after_lock++;
         break;
       default:
@@ -310,12 +318,13 @@ static bool is_cv_wait_fireable_without_transition(const odpor::Execution* exec,
   int currently_waiting_on_cv = 0;
   for (EventHandle e = 0; e < lock_handle; e++) {
 
+    using enum Transition::Type;
     if (e == other_handle)
       continue;
 
-    if (exec->get_transition_for_handle(e)->type_ != Transition::Type::CONDVAR_ASYNC_LOCK and
-        exec->get_transition_for_handle(e)->type_ != Transition::Type::CONDVAR_BROADCAST and
-        exec->get_transition_for_handle(e)->type_ != Transition::Type::CONDVAR_SIGNAL)
+    if (exec->get_transition_for_handle(e)->type_ != CONDVAR_ASYNC_LOCK and
+        exec->get_transition_for_handle(e)->type_ != CONDVAR_BROADCAST and
+        exec->get_transition_for_handle(e)->type_ != CONDVAR_SIGNAL)
       continue;
 
     auto cv_transition = static_cast<const CondvarTransition*>(exec->get_transition_for_handle(e));
@@ -324,13 +333,13 @@ static bool is_cv_wait_fireable_without_transition(const odpor::Execution* exec,
       continue;
 
     switch (cv_transition->type_) {
-      case Transition::Type::CONDVAR_ASYNC_LOCK:
+      case CONDVAR_ASYNC_LOCK:
         currently_waiting_on_cv++;
         break;
-      case Transition::Type::CONDVAR_BROADCAST:
+      case CONDVAR_BROADCAST:
         currently_waiting_on_cv = 0;
         break;
-      case Transition::Type::CONDVAR_SIGNAL:
+      case CONDVAR_SIGNAL:
         // If no one is currently waiting, the signal is lost
         currently_waiting_on_cv = std::max(0, currently_waiting_on_cv - 1);
         break;
@@ -346,27 +355,28 @@ static bool is_cv_wait_fireable_without_transition(const odpor::Execution* exec,
 bool CondvarTransition::reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
                                         EventHandle other_handle) const
 {
-  if (other->type_ == Type::ACTOR_JOIN) {
+  using enum Type;
+  if (other->type_ == ACTOR_JOIN) {
     const ActorJoinTransition* jtransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == jtransition->get_target());
     return false;
   }
 
   switch (type_) {
-    case Type::CONDVAR_ASYNC_LOCK:
+    case CONDVAR_ASYNC_LOCK:
       switch (other->type_) {
-        case Transition::Type::MUTEX_WAIT:
-        case Transition::Type::MUTEX_UNLOCK:
+        case MUTEX_WAIT:
+        case MUTEX_UNLOCK:
           return false;
-        case Transition::Type::MUTEX_TRYLOCK:
+        case MUTEX_TRYLOCK:
           return true;
 
-        case Transition::Type::CONDVAR_ASYNC_LOCK: {
+        case CONDVAR_ASYNC_LOCK: {
           auto ocv = static_cast<const CondvarTransition*>(other);
           return (condvar_ == ocv->condvar_) && (mutex_ != ocv->mutex_);
         }
-        case Transition::Type::CONDVAR_BROADCAST:
-        case Transition::Type::CONDVAR_SIGNAL:
+        case CONDVAR_BROADCAST:
+        case CONDVAR_SIGNAL:
           return true;
         default:
           xbt_die("Unexpected transition type %s was declared dependent with %s", to_c_str(type_),
@@ -374,17 +384,15 @@ bool CondvarTransition::reversible_race(const Transition* other, const odpor::Ex
       }
 
       // broadcast and signal can enable the wait, hence this race is not always reversible
-    case Type::CONDVAR_BROADCAST:
-    case Type::CONDVAR_SIGNAL:
-      xbt_assert(other->type_ == Transition::Type::CONDVAR_ASYNC_LOCK or
-                 other->type_ == Transition::Type::CONDVAR_WAIT);
+    case CONDVAR_BROADCAST:
+    case CONDVAR_SIGNAL:
+      xbt_assert(other->type_ == CONDVAR_ASYNC_LOCK or other->type_ == CONDVAR_WAIT);
       return is_cv_wait_fireable_without_transition(exec, other_handle, this_handle);
 
       // if wait can be executed in the first place, then broadcast and signal don't impact it
-    case Type::CONDVAR_WAIT:
-      xbt_assert(other->type_ == Transition::Type::CONDVAR_BROADCAST or
-                 other->type_ == Transition::Type::CONDVAR_SIGNAL or other->type_ == Transition::Type::CONDVAR_WAIT or
-                 other->type_ == Transition::Type::MUTEX_ASYNC_LOCK or other->type_ == Transition::Type::MUTEX_TRYLOCK);
+    case CONDVAR_WAIT:
+      xbt_assert(other->type_ == CONDVAR_BROADCAST or other->type_ == CONDVAR_SIGNAL or other->type_ == CONDVAR_WAIT or
+                 other->type_ == MUTEX_ASYNC_LOCK or other->type_ == MUTEX_TRYLOCK);
       return true;
 
     default:

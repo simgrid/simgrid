@@ -171,15 +171,13 @@ s4u::Disk::SharingPolicy DiskImpl::get_sharing_policy(s4u::Disk::Operation op) c
 
 void DiskImpl::apply_sharing_policy_cfg()
 {
+  using enum s4u::Disk::Operation;
   if (get_constraint())
-    get_constraint()->set_sharing_policy(to_maxmin_policy(sharing_policy_[s4u::Disk::Operation::READWRITE]),
-                                         sharing_policy_cb_[s4u::Disk::Operation::READWRITE]);
+    get_constraint()->set_sharing_policy(to_maxmin_policy(sharing_policy_[READWRITE]), sharing_policy_cb_[READWRITE]);
   if (constraint_read_)
-    constraint_read_->set_sharing_policy(to_maxmin_policy(sharing_policy_[s4u::Disk::Operation::READ]),
-                                         sharing_policy_cb_[s4u::Disk::Operation::READ]);
+    constraint_read_->set_sharing_policy(to_maxmin_policy(sharing_policy_[READ]), sharing_policy_cb_[READ]);
   if (constraint_write_)
-    constraint_write_->set_sharing_policy(to_maxmin_policy(sharing_policy_[s4u::Disk::Operation::WRITE]),
-                                          sharing_policy_cb_[s4u::Disk::Operation::WRITE]);
+    constraint_write_->set_sharing_policy(to_maxmin_policy(sharing_policy_[WRITE]), sharing_policy_cb_[WRITE]);
 }
 
 void DiskImpl::set_factor_cb(const std::function<s4u::Disk::IoFactorCb>& cb)

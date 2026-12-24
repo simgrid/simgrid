@@ -391,10 +391,10 @@ void CpuTi::apply_event(kernel::profile::Event* event, double value)
       /* put all action running on cpu to failed */
       double now = EngineImpl::get_clock();
       for (CpuTiAction& action : action_set_) {
-        if (action.get_state() == Action::State::INITED || action.get_state() == Action::State::STARTED ||
-            action.get_state() == Action::State::IGNORED) {
+        using enum Action::State;
+        if (action.get_state() == INITED || action.get_state() == STARTED || action.get_state() == IGNORED) {
           action.set_finish_time(now);
-          action.set_state(Action::State::FAILED);
+          action.set_state(FAILED);
           get_model()->get_action_heap().remove(&action);
         }
       }

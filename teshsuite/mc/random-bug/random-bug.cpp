@@ -18,19 +18,20 @@ Behavior behavior;
 /** A fake application with a bug occurring for some random values */
 static void app()
 {
+  using enum Behavior;
   int x = MC_random(0, 5);
   int y = MC_random(0, 5);
   XBT_DEBUG("got %d %d", x, y);
 
-  if (behavior == Behavior::ASSERT) {
+  if (behavior == ASSERT) {
     MC_assert(x != 3 || y != 4);
-  } else if (behavior == Behavior::PRINTF) {
+  } else if (behavior == PRINTF) {
     if (x == 3 && y == 4)
       XBT_ERROR("Error reached");
-  } else if (behavior == Behavior::ABORT) {
+  } else if (behavior == ABORT) {
     if (x == 3 && y == 4)
       abort();
-  } else if (behavior == Behavior::SEGV) {
+  } else if (behavior == SEGV) {
     if (x == 3 && y == 4)
       raise(SIGSEGV); // Simulate a segfault without displeasing the static analyzers
   } else {

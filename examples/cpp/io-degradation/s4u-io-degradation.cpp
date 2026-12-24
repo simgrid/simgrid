@@ -109,24 +109,27 @@ static double sata_dynamic_sharing(const sg4::Disk* /*disk*/, double /*capacity*
 /** @brief Creates an SSD disk, setting the appropriate callback for non-linear resource sharing */
 static void create_ssd_disk(sg4::Host* host, const std::string& disk_name)
 {
+  using enum sg4::Disk::Operation;
+  using enum sg4::Disk::SharingPolicy;
   auto* disk = host->add_disk(disk_name, "240MBps", "170MBps");
-  disk->set_sharing_policy(sg4::Disk::Operation::READ, sg4::Disk::SharingPolicy::NONLINEAR,
+  disk->set_sharing_policy(READ, NONLINEAR,
                            std::bind(&ssd_dynamic_sharing, disk, "read", std::placeholders::_1, std::placeholders::_2));
   disk->set_sharing_policy(
-      sg4::Disk::Operation::WRITE, sg4::Disk::SharingPolicy::NONLINEAR,
-      std::bind(&ssd_dynamic_sharing, disk, "write", std::placeholders::_1, std::placeholders::_2));
-  disk->set_sharing_policy(sg4::Disk::Operation::READWRITE, sg4::Disk::SharingPolicy::LINEAR);
+      WRITE, NONLINEAR, std::bind(&ssd_dynamic_sharing, disk, "write", std::placeholders::_1, std::placeholders::_2));
+  disk->set_sharing_policy(READWRITE, LINEAR);
 }
 
 /** @brief Same for a SATA disk, only read operation follows a non-linear resource sharing */
 static void create_sata_disk(sg4::Host* host, const std::string& disk_name)
 {
+  using enum sg4::Disk::Operation;
+  using enum sg4::Disk::SharingPolicy;
   auto* disk = host->add_disk(disk_name, "68MBps", "50MBps");
-  disk->set_sharing_policy(sg4::Disk::Operation::READ, sg4::Disk::SharingPolicy::NONLINEAR,
+  disk->set_sharing_policy(READ, NONLINEAR,
                            std::bind(&sata_dynamic_sharing, disk, std::placeholders::_1, std::placeholders::_2));
   /* this is the default behavior, expliciting only to make it clearer */
-  disk->set_sharing_policy(sg4::Disk::Operation::WRITE, sg4::Disk::SharingPolicy::LINEAR);
-  disk->set_sharing_policy(sg4::Disk::Operation::READWRITE, sg4::Disk::SharingPolicy::LINEAR);
+  disk->set_sharing_policy(WRITE, LINEAR);
+  disk->set_sharing_policy(READWRITE, LINEAR);
 }
 
 int main(int argc, char** argv)

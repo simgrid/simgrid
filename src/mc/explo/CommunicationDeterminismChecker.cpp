@@ -135,19 +135,20 @@ static simgrid::mc::CommPatternDifference compare_comm_pattern(const simgrid::mc
                                                                const simgrid::mc::PatternCommunication* comm2)
 {
   using simgrid::mc::CommPatternDifference;
+  using enum CommPatternDifference;
   if (comm1->type != comm2->type)
-    return CommPatternDifference::TYPE;
+    return TYPE;
   if (comm1->mbox != comm2->mbox)
-    return CommPatternDifference::MBOX;
+    return MBOX;
   if (comm1->src_proc != comm2->src_proc)
-    return CommPatternDifference::SRC_PROC;
+    return SRC_PROC;
   if (comm1->dst_proc != comm2->dst_proc)
-    return CommPatternDifference::DST_PROC;
+    return DST_PROC;
   if (comm1->tag != comm2->tag)
-    return CommPatternDifference::TAG;
+    return TAG;
   if (comm1->size != comm2->size)
-    return CommPatternDifference::DATA_SIZE;
-  return CommPatternDifference::NONE;
+    return DATA_SIZE;
+  return NONE;
 }
 
 void CommDetExtension::restore_communications_pattern(const simgrid::mc::State* state, RemoteApp const& remote_app)
@@ -178,22 +179,23 @@ static std::string print_determinism_result(simgrid::mc::CommPatternDifference d
 
   using simgrid::mc::CommPatternDifference;
   switch (diff) {
-    case CommPatternDifference::TYPE:
+    using enum CommPatternDifference;
+    case TYPE:
       res = xbt::string_printf("%s Different type for communication #%u", type.c_str(), cursor);
       break;
-    case CommPatternDifference::MBOX:
+    case MBOX:
       res = xbt::string_printf("%s Different mailbox for communication #%u", type.c_str(), cursor);
       break;
-    case CommPatternDifference::TAG:
+    case TAG:
       res = xbt::string_printf("%s Different tag for communication #%u", type.c_str(), cursor);
       break;
-    case CommPatternDifference::SRC_PROC:
+    case SRC_PROC:
       res = xbt::string_printf("%s Different source for communication #%u", type.c_str(), cursor);
       break;
-    case CommPatternDifference::DST_PROC:
+    case DST_PROC:
       res = xbt::string_printf("%s Different destination for communication #%u", type.c_str(), cursor);
       break;
-    case CommPatternDifference::DATA_SIZE:
+    case DATA_SIZE:
       res = xbt::string_printf("%s Different data size for communication #%u", type.c_str(), cursor);
       break;
     default:
@@ -307,14 +309,15 @@ void CommDetExtension::handle_comm_pattern(const Transition* transition)
     return;
 
   switch (transition->type_) {
-    case Transition::Type::COMM_ASYNC_SEND:
-    case Transition::Type::COMM_ASYNC_RECV:
+    using enum Transition::Type;
+    case COMM_ASYNC_SEND:
+    case COMM_ASYNC_RECV:
       get_comm_pattern(transition);
       break;
-    case Transition::Type::COMM_WAIT:
+    case COMM_WAIT:
       complete_comm_pattern(static_cast<const CommWaitTransition*>(transition));
       break;
-    case Transition::Type::WAITANY:
+    case WAITANY:
       // Ignore wait on non-comm
       if (auto const* wait = dynamic_cast<const CommWaitTransition*>(
               static_cast<const WaitAnyTransition*>(transition)->get_current_transition()))
