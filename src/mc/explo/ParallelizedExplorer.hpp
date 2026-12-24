@@ -127,7 +127,7 @@ class ThreadLocalExplorer {
   static int explorer_count;
 
 public:
-  ThreadLocalExplorer(const std::vector<char*>& args)
+  explicit ThreadLocalExplorer(const std::vector<char*>& args)
       : explorer_id(explorer_count++)
       , remote_app_(std::make_unique<RemoteApp>(args, std::format("thread{}", explorer_id)))
   {

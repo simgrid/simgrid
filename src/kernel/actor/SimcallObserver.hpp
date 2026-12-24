@@ -143,7 +143,7 @@ public:
 };
 class ActorExitSimcall final : public SimcallObserver {
 public:
-  ActorExitSimcall(ActorImpl* actor);
+  explicit ActorExitSimcall(ActorImpl* actor);
   void serialize(mc::Channel& channel) const override;
   std::string to_string() const override;
 };

@@ -67,12 +67,12 @@ public:
 
 class RouterContainer : public Container {
 public:
-  RouterContainer(kernel::routing::NetPoint const& netpoint);
+  explicit RouterContainer(kernel::routing::NetPoint const& netpoint);
 };
 
 class HostContainer : public Container {
 public:
-  HostContainer(s4u::Host const& host);
+  explicit HostContainer(s4u::Host const& host);
 };
 } // namespace simgrid::instr
 #endif
