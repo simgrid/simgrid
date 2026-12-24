@@ -16,7 +16,7 @@ for i in starpu-1.4 master ; do
   echo "XXXXXXXXXXXXXXXX Build and test StarPU $i"
   rm -rf starpu*
   wget https://files.inria.fr/starpu/testing/$i/starpu-nightly-latest.tar.gz
-  md5sum starpu-nightly-latest.tar.gz
+  sha256sum starpu-nightly-latest.tar.gz
   tar xf starpu-nightly-latest.tar.gz
   cd starpu-1*
 

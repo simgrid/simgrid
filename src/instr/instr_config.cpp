@@ -277,7 +277,7 @@ static void on_container_creation_ti(const Container& c)
   if (not simgrid::config::get_value<bool>("tracing/smpi/format/ti-one-file") || ti_unique_file == nullptr) {
     std::string folder_name = std::format("{}_files", simgrid::config::get_value<std::string>("tracing/filename"));
     std::string filename    = std::format("{}/{}_{}.txt", folder_name, prefix, c.get_name());
-    mkdir(folder_name.c_str(), S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH);
+    mkdir(folder_name.c_str(), S_IRWXU | S_IRWXG);
     ti_unique_file = new std::ofstream(filename.c_str(), std::ofstream::out);
     xbt_assert(not ti_unique_file->fail(), "Tracefile %s could not be opened for writing", filename.c_str());
     tracing_file << filename << '\n';
