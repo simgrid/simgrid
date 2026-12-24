@@ -132,6 +132,7 @@ public class Host {
   public void set_cpu_factor_cb(CallbackDHostDouble cb) { simgridJNI.Host_set_cpu_factor_cb(swigCPtr, cb); }
 
   static boolean LoadPluginInited = false;
+  private static final String PLUGIN_NOT_LOADED = "Please use Engine.plugin_host_load_init() before using this plugin";
   /**
    * Access to the plugin gathering the load-related statistics of this host. Requires
    * {@link Engine#plugin_host_load_init} to have been called before the platform was loaded.
@@ -141,42 +142,42 @@ public class Host {
     public double get_current()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_link_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Host_get_current_load(swigCPtr);
     }
     /** Average load of this host since the last reset */
     public double get_average()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_link_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Host_get_avg_load(swigCPtr);
     }
     /** Idle time of this host since the last reset */
     public double get_idle_time()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_link_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Host_get_idle_time(swigCPtr);
     }
     /** Total idle time of this host since the simulation start */
     public double get_total_idle_time()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_link_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Host_get_total_idle_time(swigCPtr);
     }
     /** Amount of flops computed by this host since the last reset */
     public double get_computed_flops()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_link_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Host_get_computed_flops(swigCPtr);
     }
     /** Reset the counters of the load plugin for this host */
     public void reset()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_link_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Host_load_reset(swigCPtr);
     }
   }

@@ -227,6 +227,7 @@ public class Link {
   }
 
   static boolean LoadPluginInited = false;
+  private static final String PLUGIN_NOT_LOADED = "Please use Engine.plugin_link_load_init() before using this plugin";
   /**
    * Access to the plugin gathering the load-related statistics of this link. Requires
    * {@link Engine#plugin_link_load_init} to have been called before the platform was loaded.
@@ -237,49 +238,49 @@ public class Link {
     public void track()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Link_load_track(swigCPtr);
     }
     /** Stop tracking the load of this link */
     public void untrack()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Link_load_untrack(swigCPtr);
     }
     /** Reset the counters of the load plugin for this link */
     public void reset()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Link_load_reset(swigCPtr);
     }
     /** Cumulative load of this link since it was tracked */
     public double get_cumulative()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_cum_load(swigCPtr);
     }
     /** Average load of this link since it was tracked */
     public double get_average()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_avg_load(swigCPtr);
     }
     /** Minimum instantaneous load of this link since it was tracked */
     public double get_min_instantaneous()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_min_instantaneous_load(swigCPtr);
     }
     /** Maximum instantaneous load of this link since it was tracked */
     public double get_max_instantaneous()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_max_instantaneous_load(swigCPtr);
     }
   }
