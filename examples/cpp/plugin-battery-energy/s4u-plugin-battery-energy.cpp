@@ -17,9 +17,9 @@ static void manager()
   auto battery = simgrid::plugins::Battery::init("Battery", 0.8, -300, 300, 0.9, 0.9, 10, 1000);
 
   auto e      = sg4::this_actor::get_engine();
-  auto* host1 = e->host_by_name("MyHost1");
-  auto* host2 = e->host_by_name("MyHost2");
-  auto* host3 = e->host_by_name("MyHost3");
+  const auto* host1 = e->host_by_name("MyHost1");
+  const auto* host2 = e->host_by_name("MyHost2");
+  const auto* host3 = e->host_by_name("MyHost3");
 
   battery->schedule_handler(
       0.2, simgrid::plugins::Battery::DISCHARGE, simgrid::plugins::Battery::Handler::PERSISTANT,

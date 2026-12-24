@@ -145,7 +145,7 @@ unsigned long RemoteApp::get_maxpid() const
 
   checker_side_->get_channel().send(MessageType::ACTORS_MAXPID);
 
-  auto* answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
+  const auto* answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
       sizeof(s_mc_message_int_t), MessageType::ACTORS_MAXPID_REPLY, "Could not receive message");
 
   return answer->value;
@@ -173,7 +173,7 @@ void RemoteApp::get_actors_status(std::vector<std::optional<ActorState>>& wheret
 
   checker_side_->peek_assertion_failure();
 
-  auto* answer = (s_mc_message_actors_status_answer_t*)checker_side_->get_channel().expect_message(
+  const auto* answer = (s_mc_message_actors_status_answer_t*)checker_side_->get_channel().expect_message(
       sizeof(s_mc_message_actors_status_answer_t), MessageType::ACTORS_STATUS_REPLY_COUNT, "Could not receive message");
   const int actor_count = answer->count; // The value is not stable in the buffer because if the buffer gets empty,
                                          // buffer_in_next_ is set to 0 to avoid memcpy() when reaching the buffer end

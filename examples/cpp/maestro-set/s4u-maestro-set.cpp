@@ -54,7 +54,7 @@ static void receiver()
 
 static void maestro(void* /* data */)
 {
-  sg4::Engine& e = *sg4::this_actor::get_engine();
+  const sg4::Engine& e = *sg4::this_actor::get_engine();
 
   ensure_other_tid();
   e.host_by_name("Jupiter")->add_actor("receiver", receiver);

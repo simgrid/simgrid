@@ -54,7 +54,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
     return nullptr;
   }
 
-  for (auto& t : this->opened_) {
+  for (const auto& t : this->opened_) {
     auto aid              = t->aid_;
     auto times_considered = t->times_considered_;
     StatePtr state        = this->children_states_[aid.value()][times_considered];

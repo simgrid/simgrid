@@ -313,8 +313,8 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
 {
   count_++;
 
-  auto* answer = (s_mc_message_int_t*)(get_channel().expect_message(sizeof(s_mc_message_int_t), MessageType::FORK_REPLY,
-                                                                    "Could not receive answer to FORK_REPLY"));
+  const auto* answer = (s_mc_message_int_t*)(get_channel().expect_message(
+      sizeof(s_mc_message_int_t), MessageType::FORK_REPLY, "Could not receive answer to FORK_REPLY"));
 
   xbt_assert(answer->value != 0, "Error while forking the application.");
   pid_ = answer->value;
@@ -404,7 +404,7 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
 
   peek_assertion_failure();
 
-  auto* answer = (s_mc_message_simcall_execute_answer_t*)(get_channel().expect_message(
+  const auto* answer = (s_mc_message_simcall_execute_answer_t*)(get_channel().expect_message(
       sizeof(s_mc_message_simcall_execute_answer_t), MessageType::SIMCALL_EXECUTE_REPLY,
       "Could not receive answer to SIMCALL_EXECUTE"));
   xbt_assert(answer->aid == aid.value(), "The application did not execute the expected actor (expected %d, ran %d)",
@@ -522,7 +522,7 @@ Aid CheckerSide::get_aid_of_next_transition()
   } else {
     auto [more_data2, got] = get_channel().peek(sizeof(struct s_mc_message_simcall_execute_answer_t));
     xbt_assert(more_data2);
-    auto* msg = static_cast<struct s_mc_message_simcall_execute_answer_t*>(got);
+    const auto* msg = static_cast<struct s_mc_message_simcall_execute_answer_t*>(got);
     xbt_assert(msg->type == MessageType::SIMCALL_EXECUTE_REPLY,
                "The next message on the wire is not a SIMCALL_EXECUTE as expected but a %s",
                is_valid_MessageType((int)msg->type) ? to_c_str(msg->type) : "invalid message");

@@ -81,8 +81,8 @@ int main(int argc, char* argv[])
 
   /* create platform: intentionally do not do the seal of objects */
   auto* root       = e.get_netzone_root();
-  auto* zoneA = create_zone(root, "A");
-  auto* zoneB = create_zone(root, "B");
+  const auto* zoneA = create_zone(root, "A");
+  const auto* zoneB = create_zone(root, "B");
   const auto* link = root->add_link("root-link", 1e10);
   root->add_route(zoneA, zoneB, {sg4::LinkInRoute(link)}, true);
 

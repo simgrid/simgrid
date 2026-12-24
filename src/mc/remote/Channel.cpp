@@ -183,7 +183,7 @@ void* Channel::expect_message(size_t size, MessageType type, const char* error_m
   if (not more_data)
     peer_closed(error_msg);
 
-  auto* answer = static_cast<s_mc_message_t*>(got);
+  const auto* answer = static_cast<s_mc_message_t*>(got);
   xbt_assert(answer->type == type, "Received unexpected message %s (%i); expected %s (%i)", to_c_str(answer->type),
              (int)answer->type, to_c_str(type), (int)type);
 

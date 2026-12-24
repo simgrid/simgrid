@@ -164,7 +164,7 @@ static void on_pm_speed_change(s4u::Host const& host)
 {
   if (dynamic_cast<const s4u::VirtualMachine*>(&host) != nullptr)
     return; // The speed of a vCPU changes because of its PM, from below
-  for (auto* vm : VirtualMachineImpl::allVms_) {
+  for (const auto* vm : VirtualMachineImpl::allVms_) {
     if (vm->get_pm() != &host)
       continue;
     vm->get_vm_impl()->on_physical_host_speed_change();
