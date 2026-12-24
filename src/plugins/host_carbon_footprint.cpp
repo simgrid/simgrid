@@ -246,8 +246,7 @@ HostCarbonFootprint::HostCarbonFootprint(simgrid::s4u::Host* ptr) : host_(ptr)
 {
   this->last_energy = sg_host_get_consumed_energy(host_);
 
-  const char* carbon_intensity_str = host_->get_property("carbon_intensity");
-  if (carbon_intensity_str != nullptr) {
+  if (const char* carbon_intensity_str = host_->get_property("carbon_intensity"); carbon_intensity_str != nullptr) {
     try {
       this->carbon_intensity = std::stod(carbon_intensity_str);
     } catch (const std::invalid_argument&) {

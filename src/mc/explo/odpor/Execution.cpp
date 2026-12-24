@@ -68,8 +68,7 @@ std::optional<EventHandle> Execution::find_pre_event_of_aid(Aid actor)
     if (contents_[handle].get_transition()->type_ != Transition::Type::ACTOR_CREATE)
       continue;
 
-    auto t = static_cast<ActorCreateTransition*>(contents_[handle].get_transition());
-    if (t->get_child() != actor)
+    if (auto t = static_cast<ActorCreateTransition*>(contents_[handle].get_transition()); t->get_child() != actor)
       continue;
 
     return handle;

@@ -184,8 +184,7 @@ int sthread_open(const char* pathname, int flags, mode_t mode)
   char flags_buff[512];
   char mod_buff[512];
 
-  const int access = flags & O_ACCMODE;
-  if ((flags & O_TRUNC) && (access == O_WRONLY || access == O_RDWR)) {
+  if (const int access = flags & O_ACCMODE; (flags & O_TRUNC) && (access == O_WRONLY || access == O_RDWR)) {
     // Trunc the file content as requested
     vfile->content->clear();
   } else if (access == O_RDONLY || access == O_RDWR) {
@@ -277,8 +276,7 @@ ssize_t sthread_pwrite(int fd, const void* buf, size_t count, off_t offset)
   }
   VirtualFile* vfile = &it->second;
 
-  const int access = vfile->flags & O_ACCMODE;
-  if (access != O_WRONLY && access != O_RDWR) {
+  if (const int access = vfile->flags & O_ACCMODE; access != O_WRONLY && access != O_RDWR) {
     char buffer[512];
     XBT_ERROR("The flags of the file descriptor %d are '%s'. write() not allowed.", fd,
               open_flags_to_text(vfile->flags, buffer, 511));
@@ -330,8 +328,7 @@ ssize_t sthread_pread(int fd, void* buf, size_t count, off_t offset)
   }
   VirtualFile* vfile = &it->second;
 
-  const int access = vfile->flags & O_ACCMODE;
-  if (access != O_RDONLY && access != O_RDWR) {
+  if (const int access = vfile->flags & O_ACCMODE; access != O_RDONLY && access != O_RDWR) {
     char buffer[512];
     XBT_ERROR("The flags of the file descriptor %d are '%s'. read() not allowed.", fd,
               open_flags_to_text(vfile->flags, buffer, 511));

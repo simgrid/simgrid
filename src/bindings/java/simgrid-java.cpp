@@ -986,8 +986,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1get_1property(
                                                                                 jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((Actor*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((Actor*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1034,8 +1033,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_delete_1Actor(JNIEnv*, j
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1to_1c_1str(JNIEnv* jenv, jclass, jint cthis)
 {
   auto arg1          = (simgrid::s4u::Activity::State)cthis;
-  const char* result = Activity::to_c_str(arg1);
-  if (result)
+  if (const char* result = Activity::to_c_str(arg1); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1189,8 +1187,7 @@ XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1state(JNI
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1state_1str(JNIEnv* jenv, jclass, jlong cthis,
                                                                                      jobject jthis)
 {
-  const char* result = ((Activity const*)cthis)->get_state_str();
-  if (result)
+  if (const char* result = ((Activity const*)cthis)->get_state_str(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1246,8 +1243,7 @@ XBT_PUBLIC jboolean JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1is_1suspen
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                                jobject jthis)
 {
-  const char* cname = ((Activity*)cthis)->get_cname();
-  if (cname)
+  if (const char* cname = ((Activity*)cthis)->get_cname(); cname)
     return jenv->NewStringUTF(cname);
   return 0;
 }
@@ -1291,8 +1287,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1set_1data(JNIE
                                                                             jobject obj)
 {
   // Clean any object already stored
-  jobject cdata = ((Activity*)cthis)->get_data<_jobject>();
-  if (cdata != nullptr)
+  if (jobject cdata = ((Activity*)cthis)->get_data<_jobject>(); cdata != nullptr)
     jenv->DeleteGlobalRef(cdata);
 
   // Store the new object
@@ -1816,8 +1811,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1set_1name(JNIEnv* je
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                          jobject jthis)
 {
-  const char* result = ((Io*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Io*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -2219,8 +2213,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Comm_1set_1name(JNIEnv* 
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Comm_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Comm*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Comm*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -2383,16 +2376,14 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1property(J
                                                                                jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((Host*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((Host*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Disk_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Disk*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Disk*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return nullptr;
 }
@@ -2410,8 +2401,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Disk_1set_1data(JNIEnv* 
                                                                         jobject jthis, jobject jdata)
 {
   // Clean any object already stored
-  jobject cdata = ((Disk*)cthis)->get_data<_jobject>();
-  if (cdata != nullptr)
+  if (jobject cdata = ((Disk*)cthis)->get_data<_jobject>(); cdata != nullptr)
     jenv->DeleteGlobalRef(cdata);
 
   // Store the new object
@@ -2456,8 +2446,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Disk_1get_1property(J
                                                                                jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((Disk*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((Disk*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -3595,8 +3584,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1current(JNIEnv*, 
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Host*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Host*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return nullptr;
 }
@@ -3671,8 +3659,7 @@ XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1data(JNIEn
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1set_1data(JNIEnv* jenv, jclass, jlong cthis, jobject obj)
 {
   // Clean any object already stored
-  jobject cdata = ((Host*)cthis)->get_data<_jobject>();
-  if (cdata != nullptr)
+  if (jobject cdata = ((Host*)cthis)->get_data<_jobject>(); cdata != nullptr)
     jenv->DeleteGlobalRef(cdata);
 
   // Store the new object
@@ -4323,8 +4310,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1get_1propert
                                                                                   jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((NetZone*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((NetZone*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4640,8 +4626,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Mailbox_1put_1async(JNI
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Mailbox_1to_1c_1str(JNIEnv* jenv, jclass, jint cthis)
 {
   auto arg1          = (simgrid::s4u::Mailbox::IprobeKind)cthis;
-  const char* result = simgrid::s4u::Mailbox::to_c_str(arg1);
-  if (result)
+  if (const char* result = simgrid::s4u::Mailbox::to_c_str(arg1); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4793,8 +4778,7 @@ JNIEXPORT void JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1set_1name(JNIEnv* j
 JNIEXPORT jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1get_1name(JNIEnv* jenv, jclass klass, jlong cthis,
                                                                           jobject jthis)
 {
-  const char* result = ((Mess*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Mess*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -5035,8 +5019,7 @@ XBT_PUBLIC jboolean JNICALL Java_org_simgrid_s4u_simgridJNI_Semaphore_1would_1bl
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_VirtualMachine_1to_1c_1str(JNIEnv* jenv, jclass, jint cthis)
 {
   auto arg1          = (simgrid::s4u::VirtualMachine::State)cthis;
-  const char* result = VirtualMachine::to_c_str(arg1);
-  if (result)
+  if (const char* result = VirtualMachine::to_c_str(arg1); result)
     return jenv->NewStringUTF(result);
   return 0;
 }

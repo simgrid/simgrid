@@ -223,8 +223,7 @@ bool LiveBlocks::contains(uintptr_t start)
 Location LiveBlocks::locate(uintptr_t address)
 {
   auto const& blocks = live_blocks();
-  auto next          = blocks.upper_bound(address);
-  if (next != blocks.begin()) {
+  if (auto next = blocks.upper_bound(address); next != blocks.begin()) {
     auto const& [start, live] = *std::prev(next);
     if (address < start + live.size)
       return {live.actor, live.block, address - start};

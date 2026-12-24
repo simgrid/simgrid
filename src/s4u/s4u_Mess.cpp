@@ -119,8 +119,7 @@ Mess* Mess::do_start()
   xbt_assert(get_state() == State::INITED || get_state() == State::STARTING,
              "You cannot use %s() once your message exchange has started (not implemented)", __func__);
 
-  auto myself = kernel::actor::ActorImpl::self();
-  if (myself == sender_) {
+  if (auto myself = kernel::actor::ActorImpl::self(); myself == sender_) {
     on_send(*this);
     on_this_send(*this);
     kernel::actor::MessIputSimcall observer{sender_, queue_->get_impl(), get_clean_function(), payload_, detached_};

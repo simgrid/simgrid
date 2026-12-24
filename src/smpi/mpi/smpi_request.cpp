@@ -926,8 +926,7 @@ void Request::probe(int source, int tag, MPI_Comm comm, MPI_Status* status)
   request->print_request("New probe");
   auto comm_impl = boost::static_pointer_cast<kernel::activity::CommImpl>(
       smpi_process()->mailbox()->probe(s4u::Mailbox::IprobeKind::RECV, &match_recv, static_cast<void*>(request)));
-  const Request* req = static_cast<MPI_Request>(comm_impl->src_match_data_);
-  if (status != MPI_STATUS_IGNORE && (req->flags_ & MPI_REQ_PREPARED) == 0) {
+  if (const Request* req = static_cast<MPI_Request>(comm_impl->src_match_data_); status != MPI_STATUS_IGNORE && (req->flags_ & MPI_REQ_PREPARED) == 0) {
     status->MPI_SOURCE = comm->group()->rank(req->src_);
     status->MPI_TAG    = req->tag_;
     status->MPI_ERROR  = MPI_SUCCESS;

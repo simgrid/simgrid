@@ -98,8 +98,7 @@ public:
     cv_.wait(lock, [&] { return !queue_.empty(); });
 
     T element;
-    auto best_option = std::find_if(queue_.begin(), queue_.end(), is_best);
-    if (best_option == queue_.end()) {
+    if (auto best_option = std::find_if(queue_.begin(), queue_.end(), is_best); best_option == queue_.end()) {
       element = queue_.front();
       queue_.pop_front();
     } else {
