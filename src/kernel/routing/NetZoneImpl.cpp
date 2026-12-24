@@ -22,6 +22,8 @@
 #include "xbt/asserts.hpp"
 #include "xbt/log.h"
 
+#include <algorithm>
+
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(ker_platform, kernel, "Kernel platform-related information");
 
 namespace simgrid {
@@ -587,6 +589,12 @@ void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint* gatewa
 }
 
 /* Compute the list of links that connect two NetPoints */
+/* Whether the zone containing a gateway is one of the zones on a path computed by get_all_englobing_zones() */
+static bool is_on_path(const NetPoint* gateway, const std::vector<NetZoneImpl*>& path)
+{
+  return std::find(path.begin(), path.end(), gateway->get_englobing_zone()) != path.end();
+}
+
 void NetZoneImpl::get_global_route_with_netzones(const NetPoint* src, const NetPoint* dst,
                                                  /* OUT */ std::vector<resource::StandardLinkImpl*>& links,
                                                  double* latency, std::unordered_set<NetZoneImpl*>& netzones)
@@ -636,11 +644,17 @@ void NetZoneImpl::get_global_route_with_netzones(const NetPoint* src, const NetP
                  "please report it.",
                  src_ancestor->get_cname());
 
-      /* Since we got the source ancestor gateway, we have to remove the source ancestor from the path */
-      src_path.erase(src_path.begin());
+      if (is_on_path(route.gw_src_, src_path)) {
+        /* Since we got the source ancestor gateway, we have to remove the source ancestor from the path */
+        src_path.erase(src_path.begin());
 
-      /* Insert the route from the source to the source ancestor into the global route */
-      get_interzone_route(src, route.gw_src_, false, src_to_src_ancestor, latency, &src_path);
+        /* Insert the route from the source to the source ancestor into the global route */
+        get_interzone_route(src, route.gw_src_, false, src_to_src_ancestor, latency, &src_path);
+      } else {
+        /* The gateway lives in a zone that does not contain the source (e.g., in a sibling zone dedicated to the
+         * gateway, as in g5k.xml): resolve the route from the source to the gateway as any other route */
+        get_global_route_with_netzones(src, route.gw_src_, src_to_src_ancestor, latency, netzones);
+      }
       std::move(src_to_src_ancestor.begin(), src_to_src_ancestor.end(), std::back_inserter(links));
     }
     /* Insert the route from the source ancestor to the destination ancestor into the global route */
@@ -656,11 +670,17 @@ void NetZoneImpl::get_global_route_with_netzones(const NetPoint* src, const NetP
                  "please report it.",
                  dst_ancestor->get_cname());
 
-      /* Since we got the destination ancestor gateway, we have to remove the destination ancestor from the path */
-      dst_path.erase(dst_path.begin());
+      if (is_on_path(route.gw_dst_, dst_path)) {
+        /* Since we got the destination ancestor gateway, we have to remove the destination ancestor from the path */
+        dst_path.erase(dst_path.begin());
 
-      /* Insert the route from the destination ancestor to the destination into the global route */
-      get_interzone_route(dst, route.gw_dst_, true, dst_ancestor_to_dst, latency, &dst_path);
+        /* Insert the route from the destination ancestor to the destination into the global route */
+        get_interzone_route(dst, route.gw_dst_, true, dst_ancestor_to_dst, latency, &dst_path);
+      } else {
+        /* The gateway lives in a zone that does not contain the destination: resolve the route from the gateway to
+         * the destination as any other route */
+        get_global_route_with_netzones(route.gw_dst_, dst, dst_ancestor_to_dst, latency, netzones);
+      }
       std::move(begin(dst_ancestor_to_dst), end(dst_ancestor_to_dst), std::back_inserter(links));
     }
   }

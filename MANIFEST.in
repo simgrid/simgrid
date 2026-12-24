@@ -1166,6 +1166,7 @@ include teshsuite/platforms/erin.avail
 include teshsuite/platforms/flatifier.cpp
 include teshsuite/platforms/flatifier.tesh
 include teshsuite/platforms/four_hosts_floyd.xml
+include teshsuite/platforms/gateway_in_child_zone.xml
 include teshsuite/platforms/host_attributes.xml
 include teshsuite/platforms/link.bw
 include teshsuite/platforms/link.fail

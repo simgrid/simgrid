@@ -1942,3 +1942,273 @@ $ ${bindir:=.}/flatifier ${libdir:=.}/libasymetric_nested_zones${CMAKE_SHARED_LI
 >   </route>
 > </zone>
 > </platform>
+
+$ ${bindir:=.}/flatifier ./gateway_in_child_zone.xml "--log=root.fmt:[%10.6r]%e[%i:%a@%h]%e%m%n"
+> <?xml version='1.0'?>
+> <!DOCTYPE platform SYSTEM "https://simgrid.org/simgrid.dtd">
+> <platform version="4.1">
+> <zone id="_world_" routing="Full">
+>   <host id="A_h1" speed="1e+09"/>
+>   <host id="A_h2" speed="1e+09"/>
+>   <host id="B_h1" speed="1e+09"/>
+>   <host id="C_h1" speed="1e+09"/>
+>   <router id="A_hosts_router"/>
+>   <router id="A_router"/>
+>   <router id="B_hosts_router"/>
+>   <router id="B_router"/>
+>   <router id="C_router"/>
+>   <link id="AB" bandwidth="1e+09" latency="0.004"/>
+>   <link id="AC" bandwidth="1e+09" latency="0.004"/>
+>   <link id="A_access" bandwidth="1e+09" latency="0.002"/>
+>   <link id="A_h1_link" bandwidth="1e+09" latency="0.001"/>
+>   <link id="A_h2_link" bandwidth="1e+09" latency="0.001"/>
+>   <link id="BC" bandwidth="1e+09" latency="0.004"/>
+>   <link id="B_access" bandwidth="1e+09" latency="0.002"/>
+>   <link id="B_h1_link" bandwidth="1e+09" latency="0.001"/>
+>   <link id="C_h1_link" bandwidth="1e+09" latency="0.001"/>
+>   <link id="__loopback__" bandwidth="1e+10" latency="0" sharing_policy="FATPIPE"/>
+>   <route src="A_h1" dst="A_h1">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="A_h1" dst="A_h2">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="A_h1" dst="B_h1">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_access"/><link_ctn id="AB"/><link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="A_h1" dst="C_h1">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_access"/><link_ctn id="AC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="A_h1" dst="A_hosts_router">
+>   <link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="A_h1" dst="A_router">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="A_h1" dst="B_hosts_router">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_access"/><link_ctn id="AB"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="A_h1" dst="B_router">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_access"/><link_ctn id="AB"/>
+>   </route>
+>   <route src="A_h1" dst="C_router">
+>   <link_ctn id="A_h1_link"/><link_ctn id="A_access"/><link_ctn id="AC"/>
+>   </route>
+>   <route src="A_h2" dst="A_h1">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="A_h2" dst="A_h2">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="A_h2" dst="B_h1">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_access"/><link_ctn id="AB"/><link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="A_h2" dst="C_h1">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_access"/><link_ctn id="AC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="A_h2" dst="A_hosts_router">
+>   <link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="A_h2" dst="A_router">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="A_h2" dst="B_hosts_router">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_access"/><link_ctn id="AB"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="A_h2" dst="B_router">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_access"/><link_ctn id="AB"/>
+>   </route>
+>   <route src="A_h2" dst="C_router">
+>   <link_ctn id="A_h2_link"/><link_ctn id="A_access"/><link_ctn id="AC"/>
+>   </route>
+>   <route src="B_h1" dst="A_h1">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/><link_ctn id="AB"/><link_ctn id="A_access"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="B_h1" dst="A_h2">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/><link_ctn id="AB"/><link_ctn id="A_access"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="B_h1" dst="B_h1">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="B_h1" dst="C_h1">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/><link_ctn id="BC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="B_h1" dst="A_hosts_router">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/><link_ctn id="AB"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="B_h1" dst="A_router">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/><link_ctn id="AB"/>
+>   </route>
+>   <route src="B_h1" dst="B_hosts_router">
+>   <link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="B_h1" dst="B_router">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="B_h1" dst="C_router">
+>   <link_ctn id="B_h1_link"/><link_ctn id="B_access"/><link_ctn id="BC"/>
+>   </route>
+>   <route src="C_h1" dst="A_h1">
+>   <link_ctn id="C_h1_link"/><link_ctn id="AC"/><link_ctn id="A_access"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="C_h1" dst="A_h2">
+>   <link_ctn id="C_h1_link"/><link_ctn id="AC"/><link_ctn id="A_access"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="C_h1" dst="B_h1">
+>   <link_ctn id="C_h1_link"/><link_ctn id="BC"/><link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="C_h1" dst="C_h1">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="C_h1" dst="A_hosts_router">
+>   <link_ctn id="C_h1_link"/><link_ctn id="AC"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="C_h1" dst="A_router">
+>   <link_ctn id="C_h1_link"/><link_ctn id="AC"/>
+>   </route>
+>   <route src="C_h1" dst="B_hosts_router">
+>   <link_ctn id="C_h1_link"/><link_ctn id="BC"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="C_h1" dst="B_router">
+>   <link_ctn id="C_h1_link"/><link_ctn id="BC"/>
+>   </route>
+>   <route src="C_h1" dst="C_router">
+>   <link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="A_hosts_router" dst="A_hosts_router">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="A_hosts_router" dst="A_router">
+>   <link_ctn id="A_access"/>
+>   </route>
+>   <route src="A_hosts_router" dst="B_hosts_router">
+>   <link_ctn id="A_access"/><link_ctn id="AB"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="A_hosts_router" dst="B_router">
+>   <link_ctn id="A_access"/><link_ctn id="AB"/>
+>   </route>
+>   <route src="A_hosts_router" dst="C_router">
+>   <link_ctn id="A_access"/><link_ctn id="AC"/>
+>   </route>
+>   <route src="A_hosts_router" dst="A_h1">
+>   <link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="A_hosts_router" dst="A_h2">
+>   <link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="A_hosts_router" dst="B_h1">
+>   <link_ctn id="A_access"/><link_ctn id="AB"/><link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="A_hosts_router" dst="C_h1">
+>   <link_ctn id="A_access"/><link_ctn id="AC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="A_router" dst="A_hosts_router">
+>   <link_ctn id="A_access"/>
+>   </route>
+>   <route src="A_router" dst="A_router">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="A_router" dst="B_hosts_router">
+>   <link_ctn id="AB"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="A_router" dst="B_router">
+>   <link_ctn id="AB"/>
+>   </route>
+>   <route src="A_router" dst="C_router">
+>   <link_ctn id="AC"/>
+>   </route>
+>   <route src="A_router" dst="A_h1">
+>   <link_ctn id="A_access"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="A_router" dst="A_h2">
+>   <link_ctn id="A_access"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="A_router" dst="B_h1">
+>   <link_ctn id="AB"/><link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="A_router" dst="C_h1">
+>   <link_ctn id="AC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="B_hosts_router" dst="A_hosts_router">
+>   <link_ctn id="B_access"/><link_ctn id="AB"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="B_hosts_router" dst="A_router">
+>   <link_ctn id="B_access"/><link_ctn id="AB"/>
+>   </route>
+>   <route src="B_hosts_router" dst="B_hosts_router">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="B_hosts_router" dst="B_router">
+>   <link_ctn id="B_access"/>
+>   </route>
+>   <route src="B_hosts_router" dst="C_router">
+>   <link_ctn id="B_access"/><link_ctn id="BC"/>
+>   </route>
+>   <route src="B_hosts_router" dst="A_h1">
+>   <link_ctn id="B_access"/><link_ctn id="AB"/><link_ctn id="A_access"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="B_hosts_router" dst="A_h2">
+>   <link_ctn id="B_access"/><link_ctn id="AB"/><link_ctn id="A_access"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="B_hosts_router" dst="B_h1">
+>   <link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="B_hosts_router" dst="C_h1">
+>   <link_ctn id="B_access"/><link_ctn id="BC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="B_router" dst="A_hosts_router">
+>   <link_ctn id="AB"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="B_router" dst="A_router">
+>   <link_ctn id="AB"/>
+>   </route>
+>   <route src="B_router" dst="B_hosts_router">
+>   <link_ctn id="B_access"/>
+>   </route>
+>   <route src="B_router" dst="B_router">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="B_router" dst="C_router">
+>   <link_ctn id="BC"/>
+>   </route>
+>   <route src="B_router" dst="A_h1">
+>   <link_ctn id="AB"/><link_ctn id="A_access"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="B_router" dst="A_h2">
+>   <link_ctn id="AB"/><link_ctn id="A_access"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="B_router" dst="B_h1">
+>   <link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="B_router" dst="C_h1">
+>   <link_ctn id="BC"/><link_ctn id="C_h1_link"/>
+>   </route>
+>   <route src="C_router" dst="A_hosts_router">
+>   <link_ctn id="AC"/><link_ctn id="A_access"/>
+>   </route>
+>   <route src="C_router" dst="A_router">
+>   <link_ctn id="AC"/>
+>   </route>
+>   <route src="C_router" dst="B_hosts_router">
+>   <link_ctn id="BC"/><link_ctn id="B_access"/>
+>   </route>
+>   <route src="C_router" dst="B_router">
+>   <link_ctn id="BC"/>
+>   </route>
+>   <route src="C_router" dst="C_router">
+>   <link_ctn id="__loopback__"/>
+>   </route>
+>   <route src="C_router" dst="A_h1">
+>   <link_ctn id="AC"/><link_ctn id="A_access"/><link_ctn id="A_h1_link"/>
+>   </route>
+>   <route src="C_router" dst="A_h2">
+>   <link_ctn id="AC"/><link_ctn id="A_access"/><link_ctn id="A_h2_link"/>
+>   </route>
+>   <route src="C_router" dst="B_h1">
+>   <link_ctn id="BC"/><link_ctn id="B_access"/><link_ctn id="B_h1_link"/>
+>   </route>
+>   <route src="C_router" dst="C_h1">
+>   <link_ctn id="C_h1_link"/>
+>   </route>
+> </zone>
+> </platform>
