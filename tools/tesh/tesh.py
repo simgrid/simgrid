@@ -24,6 +24,11 @@ under the terms of the license (GNU LGPL) which comes with this package.
 
 """
 
+CMD_TIMEOUT_STR     = "! timeout "
+CMD_OUTPUT_SORT_STR = "! output sort "
+CMD_SETENV_STR      = "! setenv "
+CMD_IGNORE_STR      = "! ignore "
+
 import sys
 import errno
 import os
@@ -710,29 +715,29 @@ def main():
                 sig = int(signal.__dict__[sig])
                 # popen return -signal when a process ends with a signal
                 cmd.expect_return.append(-sig)
-        elif line[0:len("! timeout ")] == "! timeout ":
-            if "no" in line[len("! timeout "):]:
+        elif line[0:len(CMD_TIMEOUT_STR)] == CMD_TIMEOUT_STR:
+            if "no" in line[len(CMD_TIMEOUT_STR):]:
                 cmd.timeout = None
             else:
                 try:
-                    cmd.timeout = int(line[len("! timeout "):])
+                    cmd.timeout = int(line[len(CMD_TIMEOUT_STR):])
                 except ValueError as err:
-                    fatal_error("Invalid timeout value: \""+(line[len("! timeout "):])+"\"")
+                    fatal_error("Invalid timeout value: \""+(line[len(CMD_TIMEOUT_STR):])+"\"")
 
         elif line[0:len("! output sort")] == "! output sort":
-            if len(line) >= len("! output sort "):
+            if len(line) >= len(CMD_OUTPUT_SORT_STR):
                 try:
-                    sort = int(line[len("! output sort "):])
+                    sort = int(line[len(CMD_OUTPUT_SORT_STR):])
                 except ValueError as err:
-                    fatal_error("Invalid sort value: \""+(line[len("! output sort "):])+"\"")
+                    fatal_error("Invalid sort value: \""+(line[len(CMD_OUTPUT_SORT_STR):])+"\"")
             else:
                 sort = 0
             cmd.sort = sort
-        elif line[0:len("! setenv ")] == "! setenv ":
-            setenv(line[len("! setenv "):])
+        elif line[0:len(CMD_SETENV_STR)] == CMD_SETENV_STR:
+            setenv(line[len(CMD_SETENV_STR):])
 
-        elif line[0:len("! ignore ")] == "! ignore ":
-            cmd.add_ignore(line[len("! ignore "):])
+        elif line[0:len(CMD_IGNORE_STR)] == CMD_IGNORE_STR:
+            cmd.add_ignore(line[len(CMD_IGNORE_STR):])
 
         else:
             fatal_error(f"UNRECOGNIZED OPTION LINE: {line}\n"

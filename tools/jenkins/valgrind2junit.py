@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+PATH_PREFIX = "../../"
 import sys
 import os
 import glob
@@ -57,8 +58,8 @@ def generate_junit(valgrind_files, junit_output):
             report += f"Error {kind}: {what}\n"
             for frame in error.findall("stack/frame"):
                 dirname = frame.findtext("dir", default="unknown")
-                if dirname.startswith("../../"):
-                    dirname = dirname[len("../../"):]
+                if dirname.startswith(PATH_PREFIX):
+                    dirname = dirname[len(PATH_PREFIX):]
                 dirname = os.path.normpath(dirname)
                 filename = frame.findtext("file", default="unknown")
                 line = frame.findtext("line", default="?")
@@ -159,8 +160,8 @@ def generate_html(valgrind_files, output_html):
             report += f"<h4>{what}</h4>\n"
             for frame in error.findall("stack/frame"):
                 dirname = frame.findtext("dir", default="unknown")
-                if dirname.startswith("../../"):
-                    dirname = dirname[len("../../"):]
+                if dirname.startswith(PATH_PREFIX):
+                    dirname = dirname[len(PATH_PREFIX):]
                 dirname = os.path.normpath(dirname)
                 filename = frame.findtext("file", default="unknown")
                 line = frame.findtext("line", default="?")
