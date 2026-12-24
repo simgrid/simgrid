@@ -109,6 +109,9 @@ void UdporChecker::explore(const Configuration& C, EventSet D, EventSet A, Event
   state_stack.push_back(record_current_state());
   current_configuration_ = Ce;
 
+  // Keep a description of A for the debug log below: A is consumed by the recursive explore()
+  const std::string a_str = A.to_string();
+
   explore(Ce, D, std::move(A), std::move(exC));
 
   // Prepare to move the application back one state.
@@ -147,7 +150,7 @@ void UdporChecker::explore(const Configuration& C, EventSet D, EventSet A, Event
               "C\t := %s \n"
               "D\t := %s \n"
               "A\t := %s \n",
-              C.to_string().c_str(), D.to_string().c_str(), A.to_string().c_str());
+              C.to_string().c_str(), D.to_string().c_str(), a_str.c_str());
   }
 
   // D <-- D - {e}
