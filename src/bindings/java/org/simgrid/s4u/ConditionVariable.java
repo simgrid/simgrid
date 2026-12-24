@@ -47,7 +47,7 @@ public class ConditionVariable {
     try {
       simgridJNI.ConditionVariable_await_for(swigCPtr, this, Mutex.getCPtr(lock), lock, -1);
     } catch (TimeoutException ex) {
-      throw new RuntimeException(
+      throw new IllegalStateException(
           "ConditionVariable.await() is not supposed to timeout, but it just did. Please report that bug.");
     }
   }

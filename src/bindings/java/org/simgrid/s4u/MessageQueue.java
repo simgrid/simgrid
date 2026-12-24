@@ -22,7 +22,7 @@ public class MessageQueue {
     long ptr = 0;
     if (obj != null) {
       if (!obj.swigCMemOwn)
-        throw new RuntimeException("Cannot release ownership as memory is not owned");
+        throw new IllegalStateException("Cannot release ownership as memory is not owned");
       ptr = obj.swigCPtr;
       obj.swigCMemOwn = false;
       obj.delete();
