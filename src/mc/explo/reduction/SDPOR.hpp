@@ -72,13 +72,11 @@ public:
     unsigned long nb_updates = 0;
 
     for (auto& [state, choices] : sdpor_updates->get_value()) {
-      Aid considered   = Exploration::get_strategy()->ensure_one_considered_among_set_in(state.get(), choices);
-      auto s           = StatePtr(
-          new SleepSetState(remote_app, state,
-                                      TransitionPtr(new Transition(Transition::Type::UNKNOWN, considered,
-                                                                   state->get_actor_at(considered).get_times_considered()),
-                                                    false)),
-          true);
+      Aid considered = Exploration::get_strategy()->ensure_one_considered_among_set_in(state.get(), choices);
+      TransitionPtr transition(
+          new Transition(Transition::Type::UNKNOWN, considered, state->get_actor_at(considered).get_times_considered()),
+          false);
+      auto s = StatePtr(new SleepSetState(remote_app, state, transition), true);
       if (opened_states != nullptr) {
         opened_states->emplace_back(state);
         nb_updates++;

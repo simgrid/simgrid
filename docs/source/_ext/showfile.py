@@ -108,7 +108,7 @@ class ExampleTabDirective(Directive):
             language = 'Java'
             langcode = 'java'
         else:
-            raise Exception("Unknown language '{}'. Please choose '.cpp', '.py', '.c', '.java' or '.xml'".format(language))
+            raise Exception("Unknown language for file '{}'. Please choose '.cpp', '.py', '.c', '.java' or '.xml'".format(filename))
 
         for idx, line in enumerate(self.content.data):
             self.content.data[idx] = '   ' + line

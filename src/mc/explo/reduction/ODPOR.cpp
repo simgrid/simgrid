@@ -126,10 +126,10 @@ StatePtr ODPOR::state_create(RemoteApp& remote_app, StatePtr parent_state, Trans
       // This is the first time a transition with multiple variants is being considered here:
       // => let's add all the variations now, if it's not already the case
       for (int i = 2; i < incoming_actor.get_max_considered(); i++) {
-        if (parent_state->get_children_state_of_aid(incoming_transition->aid_, i) == nullptr)
-          StatePtr(new WutState(remote_app, parent_state,
-                                TransitionPtr(new Transition(incoming_transition->type_, incoming_transition->aid_, i)),
-                                false));
+        if (parent_state->get_children_state_of_aid(incoming_transition->aid_, i) == nullptr) {
+          TransitionPtr transition(new Transition(incoming_transition->type_, incoming_transition->aid_, i));
+          StatePtr(new WutState(remote_app, parent_state, transition, false));
+        }
       }
   }
   static_cast<SleepSetState*>(new_state.get())->add_arbitrary_transition(remote_app);
