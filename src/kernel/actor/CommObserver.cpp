@@ -14,6 +14,7 @@
 #include "src/mc/mc_config.hpp"
 #include "src/mc/remote/Channel.hpp"
 #include "src/mc/transition/Transition.hpp"
+#include <format>
 #include <string>
 
 #if HAVE_SMPI
@@ -36,8 +37,7 @@ void CommIsendSimcall::serialize(mc::Channel& channel) const
 }
 std::string CommIsendSimcall::to_string() const
 {
-  return "CommAsyncSend(comm_id: " + std::to_string(comm_ ? comm_->get_id() : 0) +
-         " mbox:" + std::to_string(mbox_->get_id()) + " tag: " + std::to_string(tag_) + ")";
+  return std::format("CommAsyncSend(comm_id: {} mbox:{} tag: {})", comm_ ? comm_->get_id() : 0, mbox_->get_id(), tag_);
 }
 
 void CommIrecvSimcall::serialize(mc::Channel& channel) const
@@ -53,8 +53,7 @@ void CommIrecvSimcall::serialize(mc::Channel& channel) const
 
 std::string CommIrecvSimcall::to_string() const
 {
-  return "CommAsyncRecv(comm_id: " + std::to_string(comm_ ? comm_->get_id() : 0) +
-         " mbox:" + std::to_string(mbox_->get_id()) + " tag: " + std::to_string(tag_) + ")";
+  return std::format("CommAsyncRecv(comm_id: {} mbox:{} tag: {})", comm_ ? comm_->get_id() : 0, mbox_->get_id(), tag_);
 }
 ProbeSimcall::ProbeSimcall(ActorImpl* actor, activity::MailboxImpl* mbox, s4u::Mailbox::IprobeKind kind,
                            const std::function<bool(void*, void*, activity::CommImpl*)>& match_fun, void* match_data,
@@ -92,8 +91,8 @@ void ProbeSimcall::serialize(mc::Channel& channel) const
 }
 std::string ProbeSimcall::to_string() const
 {
-  return std::string(blocking_ ? "Probe" : "Iprobe") + "(mbox:" + std::to_string(mbox_->get_id()) +
-         " tag: " + std::to_string(tag_) + " kind:" + (kind_ == s4u::Mailbox::IprobeKind::SEND ? "send" : "recv") + ")";
+  return std::format("{}(mbox:{} tag: {} kind:{})", blocking_ ? "Probe" : "Iprobe", mbox_->get_id(), tag_,
+                     kind_ == s4u::Mailbox::IprobeKind::SEND ? "send" : "recv");
 }
 
 void MessIputSimcall::serialize(mc::Channel& channel) const

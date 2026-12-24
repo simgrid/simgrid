@@ -14,6 +14,7 @@
 
 #if HAVE_PAPI
 #include <papi.h>
+#include <format>
 #endif
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_process, smpi, "Logging specific to SMPI (kernel)");
@@ -94,7 +95,7 @@ int ActorExt::initialized() const
 s4u::Mailbox* ActorExt::mailbox()
 {
   if(mailbox_==nullptr)
-    mailbox_=s4u::Mailbox::by_name("SMPI-" + std::to_string(actor_->get_pid()));
+    mailbox_=s4u::Mailbox::by_name(std::format("SMPI-{}", actor_->get_pid()));
   return mailbox_;
 }
 
@@ -102,7 +103,7 @@ s4u::Mailbox* ActorExt::mailbox()
 s4u::Mailbox* ActorExt::mailbox_small()
 {
   if(mailbox_small_==nullptr)
-    mailbox_small_=s4u::Mailbox::by_name("small-" + std::to_string(actor_->get_pid()));
+    mailbox_small_=s4u::Mailbox::by_name(std::format("small-{}", actor_->get_pid()));
   return mailbox_small_;
 }
 

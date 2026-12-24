@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2007-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -26,7 +27,7 @@ int F2C::add_f()
 {
   allocate_lookup();
   if (auto const* loc = smpi_process()->call_location(); loc && loc->linenumber != 0)
-    call_location_= std::string (loc->filename + ":" + std::to_string(loc->linenumber));
+    call_location_ = std::format("{}:{}", loc->filename, loc->linenumber);
   my_f2c_id_                 = global_f2c_id();
   (*f2c_lookup_)[my_f2c_id_] = this;
   f2c_id_increment();

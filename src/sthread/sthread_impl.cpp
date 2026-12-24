@@ -17,6 +17,7 @@
 #include <cerrno>
 #include <cstring>
 #include <err.h>
+#include <format>
 #include <simgrid/actor.h>
 #include <simgrid/s4u/Actor.hpp>
 #include <simgrid/s4u/Engine.hpp>
@@ -152,7 +153,7 @@ int sthread_create(unsigned long int* thread, const void* /*pthread_attr_t* attr
   static int TID = 0;
   TID++;
   XBT_VERB("Create thread %d", TID);
-  std::string name = std::string("thread ") + std::to_string(TID);
+  std::string name = std::format("thread {}", TID);
 #if HAVE_SMPI
   if (SMPI_is_inited()) {
     int rank = 0;

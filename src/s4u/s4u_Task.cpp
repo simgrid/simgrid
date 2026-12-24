@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <cstddef>
+#include <format>
 #include <memory>
 #include <simgrid/Exception.hpp>
 #include <simgrid/s4u/Activity.hpp>
@@ -239,13 +240,13 @@ void Task::add_instances(int n)
   xbt_assert(n >= 0, "Cannot add a negative number of instances (provided: %d)", n);
   int instance_count = (int)amount_.size() - 2;
   for (int i = instance_count; i < n + instance_count; i++) {
-    amount_["instance_" + std::to_string(i)]                 = amount_.at("instance_0");
-    queued_firings_["instance_" + std::to_string(i)]         = 0;
-    running_instances_["instance_" + std::to_string(i)]      = 0;
-    count_["instance_" + std::to_string(i)]                  = 0;
-    parallelism_degree_["instance_" + std::to_string(i)]     = parallelism_degree_.at("instance_0");
-    current_activities_["instance_" + std::to_string(i)]     = {};
-    internal_bytes_to_send_["instance_" + std::to_string(i)] = internal_bytes_to_send_.at("instance_0");
+    amount_[std::format("instance_{}", i)]                 = amount_.at("instance_0");
+    queued_firings_[std::format("instance_{}", i)]         = 0;
+    running_instances_[std::format("instance_{}", i)]      = 0;
+    count_[std::format("instance_{}", i)]                  = 0;
+    parallelism_degree_[std::format("instance_{}", i)]     = parallelism_degree_.at("instance_0");
+    current_activities_[std::format("instance_{}", i)]     = {};
+    internal_bytes_to_send_[std::format("instance_{}", i)] = internal_bytes_to_send_.at("instance_0");
     ;
   }
 }
@@ -262,14 +263,14 @@ void Task::remove_instances(int n)
   xbt_assert(instance_count - n > 0, "The number of instances must be above 0 (instances: %d, provided: %d)",
              instance_count, n);
   for (int i = instance_count - 1; i >= instance_count - n; i--) {
-    xbt_assert(running_instances_.at("instance_" + std::to_string(i)) == 0,
+    xbt_assert(running_instances_.at(std::format("instance_{}", i)) == 0,
                "Cannot remove a running instance (instances: %d)", i);
-    amount_.erase("instance_" + std::to_string(i));
-    queued_firings_.erase("instance_" + std::to_string(i));
-    running_instances_.erase("instance_" + std::to_string(i));
-    count_.erase("instance_" + std::to_string(i));
-    parallelism_degree_.erase("instance_" + std::to_string(i));
-    current_activities_.erase("instance_" + std::to_string(i));
+    amount_.erase(std::format("instance_{}", i));
+    queued_firings_.erase(std::format("instance_{}", i));
+    running_instances_.erase(std::format("instance_{}", i));
+    count_.erase(std::format("instance_{}", i));
+    parallelism_degree_.erase(std::format("instance_{}", i));
+    current_activities_.erase(std::format("instance_{}", i));
   }
 }
 
@@ -375,7 +376,7 @@ void ExecTask::add_instances(int n)
   Task::add_instances(n);
   int instance_count = (int)host_.size() - 2;
   for (int i = instance_count; i < n + instance_count; i++)
-    host_["instance_" + std::to_string(i)] = host_.at("instance_0");
+    host_[std::format("instance_{}", i)] = host_.at("instance_0");
 }
 
 /** @param n The number of instances to remove from this Task (>=0).
@@ -388,7 +389,7 @@ void ExecTask::remove_instances(int n)
   Task::remove_instances(n);
   int instance_count = (int)host_.size() - 2;
   for (int i = instance_count - 1; i >= instance_count - n; i--)
-    host_.erase("instance_" + std::to_string(i));
+    host_.erase(std::format("instance_{}", i));
 }
 
 /**

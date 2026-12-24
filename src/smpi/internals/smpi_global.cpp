@@ -35,6 +35,7 @@
 #include <cstring> /* strerror */
 #include <dlfcn.h>
 #include <fcntl.h>
+#include <format>
 #include <fstream>
 #include <sys/stat.h>
 
@@ -442,9 +443,9 @@ static void smpi_init_privatization_dlopen(const std::string& executable, bool u
           static std::size_t rank = 0;
           // Copy the dynamic library:
           simgrid::xbt::Path path(executable);
-          std::string target_executable = simgrid::config::get_value<std::string>("smpi/tmpdir") + "/" +
-                                          path.get_base_name() + "_" + std::to_string(getpid()) + "_" +
-                                          std::to_string(rank) + ".so";
+          std::string target_executable =
+              std::format("{}/{}_{}_{}.so", simgrid::config::get_value<std::string>("smpi/tmpdir"),
+                          path.get_base_name(), getpid(), rank);
 
           smpi_copy_file(executable, target_executable, fdin_size);
           // if smpi/privatize-libs is set, duplicate pointed lib and link each executable copy to a different one.
@@ -465,9 +466,10 @@ static void smpi_init_privatization_dlopen(const std::string& executable, bool u
               // Copy the dynamic library, the new name must be the same length as the old one
               // just replace the name with 7 digits for the rank and the rest of the name.
               auto pad = std::min<size_t>(7, libname.length());
-              std::string target_libname =
-                  std::string(pad - std::to_string(rank).length(), '0') + std::to_string(rank) + libname.substr(pad);
-              std::string target_lib = simgrid::config::get_value<std::string>("smpi/tmpdir") + "/" + target_libname;
+              std::string target_libname = std::format("{}{}{}", std::string(pad - std::to_string(rank).length(), '0'),
+                                                       rank, libname.substr(pad));
+              std::string target_lib =
+                  std::format("{}/{}", simgrid::config::get_value<std::string>("smpi/tmpdir"), target_libname);
               target_libs.push_back(target_lib);
               XBT_DEBUG("copy lib %s to %s, with size %lld", libpath.c_str(), target_lib.c_str(),
                         (long long)fdin_size2);
@@ -650,14 +652,13 @@ static void smpi_report_deadlock()
       }
       MPI_Group group      = mpi_comm->group();
       aid_t peer           = sending ? req->dst() : req->src();
-      std::string peer_str = peer == MPI_ANY_SOURCE ? "any rank" : "rank " + std::to_string(group->rank(peer));
+      std::string peer_str = peer == MPI_ANY_SOURCE ? "any rank" : std::format("rank {}", group->rank(peer));
       std::string tag_str  = req->tag() == MPI_ANY_TAG ? "any tag"
                              : req->tag() < 0          ? "the internal tag of a collective"
-                                                       : "tag " + std::to_string(req->tag());
+                                                       : std::format("tag {}", req->tag());
       const auto* loc      = ext->call_location();
-      std::string where    = loc->filename.empty() ? ""
-                                                   : " in " + loc->func_call + " at " + loc->filename + ":" +
-                                                         std::to_string(loc->linenumber);
+      std::string where =
+          loc->filename.empty() ? "" : std::format(" in {} at {}:{}", loc->func_call, loc->filename, loc->linenumber);
       XBT_INFO(" - rank %d is blocked%s, %s %s with %s (%zu bytes)", group->rank(actor->get_pid()), where.c_str(),
                sending ? "sending to" : "receiving from", peer_str.c_str(), tag_str.c_str(), req->size());
     }

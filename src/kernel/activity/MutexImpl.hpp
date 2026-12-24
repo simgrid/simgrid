@@ -11,6 +11,7 @@
 #include "src/kernel/actor/ActorImpl.hpp"
 #include "xbt/asserts.h"
 #include <boost/intrusive/list.hpp>
+#include <format>
 #include <string>
 
 namespace simgrid::kernel::activity {
@@ -117,13 +118,13 @@ public:
 
   std::string to_string() const
   {
-    std::string out = std::string("mutex(id: ") + std::to_string(id_);
+    std::string out = std::format("mutex(id: {}", id_);
     if (is_recursive_) {
-      out += ", recusive with recdepth=" + std::to_string(recursive_depth);
+      out += std::format(", recusive with recdepth={}", recursive_depth);
     } else {
       out += ", non-recursive";
     }
-    out += std::string(", owner: ") + (owner_ ? std::to_string(owner_->get_pid()) : "none");
+    out += std::format(", owner: {}", owner_ ? std::to_string(owner_->get_pid()) : "none");
     out += ongoing_acquisitions_.empty() ? " + no" : std::to_string(ongoing_acquisitions_.size());
     out += " queued acquisitions";
     out += ")";

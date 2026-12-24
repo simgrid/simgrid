@@ -16,6 +16,7 @@
 #include "xbt/str.h"
 #include "xbt/sysdep.h"
 #include <algorithm>
+#include <format>
 #include <boost/tokenizer.hpp>
 #include <map>
 
@@ -180,7 +181,7 @@ static void print_leaked_buffers()
   for (const auto& [_, elem] : allocs) {
     std::string key = "leaked allocations";
     if (not xbt_log_no_loc)
-      key = elem.file + ":" + std::to_string(elem.line) + ": " + key;
+      key = std::format("{}:{}: {}", elem.file, elem.line, key);
     auto& result = leaks_aggreg.try_emplace(key, buff_leak{0, 0, elem.size, elem.size}).first->second;
     result.count++;
     result.total_size += elem.size;

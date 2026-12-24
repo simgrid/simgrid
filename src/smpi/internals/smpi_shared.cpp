@@ -34,6 +34,7 @@
  *                                                                      ----
  */
 #include <algorithm>
+#include <format>
 #include <array>
 #include <cstring>
 #include <map>
@@ -74,7 +75,7 @@ namespace {
 class smpi_source_location : public std::string {
 public:
   smpi_source_location() = default;
-  smpi_source_location(const char* filename, int line) : std::string(std::string(filename) + ":" + std::to_string(line))
+  smpi_source_location(const char* filename, int line) : std::string(std::format("{}:{}", std::string(filename), line))
   {
   }
 };

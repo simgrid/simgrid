@@ -7,6 +7,7 @@
 #include "src/simgrid/math_utils.h"
 
 #include <Eigen/LU>
+#include <format>
 #include <iostream>
 #include <numeric>
 #include <sstream>
@@ -93,7 +94,7 @@ std::string BmfSolver::debug_alloc(const allocation_map_t& alloc) const
 {
   std::stringstream debug;
   for (const auto& [resource, players] : alloc) {
-    debug << "{" + std::to_string(resource) + ": [" + debug_vector(players) + "]}, ";
+    debug << std::format("{{{}: [{}]}}, ", resource, debug_vector(players));
   }
   return debug.str();
 }

@@ -38,6 +38,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <format>
 #include <map>
 #include <string>
 #include <vector>
@@ -618,11 +619,11 @@ std::string describe(const std::vector<Step>& steps, bool gc)
 {
   std::string res = gc ? "With clean_before:" : "Without clean_before:";
   for (auto const& step : steps) {
-    res += " T" + std::to_string(step.actor + 1);
+    res += std::format(" T{}", step.actor + 1);
     if (step.sync != 0)
-      res += "(after T" + std::to_string(step.sync) + ")";
-    res += (step.type == MemOpType::Write ? " W[" : " R[") + std::to_string(step_ranges[step.range][0]) + "," +
-           std::to_string(step_ranges[step.range][1]) + ");";
+      res += std::format("(after T{})", step.sync);
+    res += std::format("{}[{},{});", step.type == MemOpType::Write ? " W" : " R", step_ranges[step.range][0],
+                       step_ranges[step.range][1]);
   }
   return res;
 }
@@ -690,10 +691,10 @@ std::string compare_detectors(const std::vector<Step>& steps, bool gc)
       state.apply_transition(trace, aid, vcs[i]);
     } catch (const McDataRace& race) {
       if (racers.empty())
-        return describe(steps, gc) + " SlabTrack reports a race at step " + std::to_string(i + 1) +
+        return describe(steps, gc) + std::format(" SlabTrack reports a race at step {}", i + 1) +
                ", but not the naive detector";
       if (race.second_mem_op_ != current || race.second_mem_type_ != steps[i].type)
-        return describe(steps, gc) + " SlabTrack reports a wrong second access at step " + std::to_string(i + 1);
+        return describe(steps, gc) + std::format(" SlabTrack reports a wrong second access at step {}", i + 1);
       // The first reported access must race on every reported byte
       for (uintptr_t addr = race.location_; addr < race.location_ + race.sizes_[0]; addr++) {
         auto it          = racers.find(static_cast<uint16_t>(addr - memory_page_addr));
@@ -707,7 +708,7 @@ std::string compare_detectors(const std::vector<Step>& steps, bool gc)
       return ""; // Both detectors agree on the first race
     }
     if (not racers.empty())
-      return describe(steps, gc) + " SlabTrack misses the race of step " + std::to_string(i + 1);
+      return describe(steps, gc) + std::format(" SlabTrack misses the race of step {}", i + 1);
 
     for (auto const& page : trace)
       for (auto const& access : page)

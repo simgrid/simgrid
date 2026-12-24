@@ -14,6 +14,7 @@
 #include "src/smpi/include/smpi_actor.hpp"
 
 #include <limits>
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_comm, smpi, "Logging specific to SMPI (comm)");
 
@@ -626,7 +627,7 @@ MPI_Comm Comm::split_type(int type, int /*key*/, const Info*)
 }
 
 static inline std::string hash_message(int src, int dst, int tag){
-  return std::to_string(tag) + '_' + std::to_string(src) + '_' + std::to_string(dst);
+  return std::format("{}_{}_{}", tag, src, dst);
 }
 
 unsigned int Comm::get_sent_messages_count(int src, int dst, int tag)

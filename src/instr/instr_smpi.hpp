@@ -9,6 +9,7 @@
 #include "src/instr/instr_paje_containers.hpp"
 #include "src/instr/instr_private.hpp"
 #include <string>
+#include <format>
 
 /* Helper functions */
 XBT_PRIVATE simgrid::instr::Container* smpi_container(aid_t pid);
@@ -33,11 +34,10 @@ public:
 
   std::string get_composed_key() const
   {
-    return previous_filename + ':' + std::to_string(previous_linenumber) + ':' + filename + ':' +
-           std::to_string(linenumber);
+    return std::format("{}:{}:{}:{}", previous_filename, previous_linenumber, filename, linenumber);
   }
 
-  std::string get_call_location() const { return filename + ":" + std::to_string(linenumber) + ":" + func_call + "()"; }
+  std::string get_call_location() const { return std::format("{}:{}:{}()", filename, linenumber, func_call); }
 };
 
 #endif

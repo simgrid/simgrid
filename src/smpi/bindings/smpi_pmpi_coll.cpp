@@ -11,6 +11,7 @@
 #include "smpi_op.hpp"
 #include "src/smpi/include/smpi_actor.hpp"
 
+#include <format>
 #include <vector>
 
 XBT_LOG_EXTERNAL_DEFAULT_CATEGORY(smpi_pmpi);
@@ -464,12 +465,11 @@ int PMPI_Iscatterv(const void* sendbuf, const int* sendcounts, const int* displs
   } else {
     CHECK_NOT_IN_PLACE_ROOT(5, recvbuf)
   }
-  CHECK_COLLECTIVE_SIZES(comm,
-                         std::string(request == MPI_REQUEST_IGNORED ? "PMPI_Scatterv" : "PMPI_Iscatterv") +
-                             " with root " + std::to_string(root),
-                         rank == root ? simgrid::smpi::utils::bytes_with_each(comm->size(), sendcounts, sendtype)
-                                      : std::vector<size_t>(comm->size()),
-                         simgrid::smpi::utils::bytes_with(comm->size(), root, recvcount * recvtype->size()))
+  CHECK_COLLECTIVE_SIZES(
+      comm, std::format("{} with root {}", request == MPI_REQUEST_IGNORED ? "PMPI_Scatterv" : "PMPI_Iscatterv", root),
+      rank == root ? simgrid::smpi::utils::bytes_with_each(comm->size(), sendcounts, sendtype)
+                   : std::vector<size_t>(comm->size()),
+      simgrid::smpi::utils::bytes_with(comm->size(), root, recvcount * recvtype->size()))
 
   const SmpiBenchGuard suspend_bench;
 
@@ -526,8 +526,8 @@ int PMPI_Ireduce(const void *sendbuf, void *recvbuf, int count, MPI_Datatype dat
     CHECK_NOT_ALIASED(sendbuf, recvbuf)
   CHECK_REQUEST(8)
   CHECK_COLLECTIVE_SIZES(comm,
-                         std::string(request == MPI_REQUEST_IGNORED ? "PMPI_Reduce" : "PMPI_Ireduce") + " with op " +
-                             op->name() + " and root " + std::to_string(root),
+                         std::format("{} with op {} and root {}",
+                                     request == MPI_REQUEST_IGNORED ? "PMPI_Reduce" : "PMPI_Ireduce", op->name(), root),
                          simgrid::smpi::utils::bytes_with(comm->size(), root, count * datatype->size()),
                          comm->rank() == root ? std::vector<size_t>(comm->size(), count * datatype->size())
                                               : std::vector<size_t>(comm->size()))

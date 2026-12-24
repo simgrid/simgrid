@@ -15,6 +15,7 @@
 #include "xbt/system_error.hpp"
 
 #include <algorithm>
+#include <format>
 #include <array>
 #include <cstring>
 #include <fcntl.h>
@@ -48,7 +49,7 @@ RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string additionn
   xbt_assert(fcntl(master_socket_, F_SETFD, FD_CLOEXEC) != -1, "Cannot set close-on-exec on the master socket: %s",
              strerror(errno));
 
-  master_socket_name = "/tmp/simgrid-mc-" + std::to_string(getpid()) + '-' + additionnal_name;
+  master_socket_name = std::format("/tmp/simgrid-mc-{}-{}", getpid(), additionnal_name);
   xbt_assert(master_socket_name.length() < MC_SOCKET_NAME_LEN,
              "The socket name is too long for the affected size, probably because of the tid. Fix Me");
 

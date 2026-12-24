@@ -5,6 +5,7 @@
 
 #include "simgrid/plugins/ns3.hpp"
 
+#include <format>
 #include <random>
 #include <string>
 #include <unordered_set>
@@ -114,7 +115,7 @@ static void zoneCreation_cb(simgrid::s4u::NetZone const& zone)
              "On NS3 < 3.30, NSS value has to satisfy NSS == 1+(MCS/8) constraint. Bailing out");
 #endif
   wifi.SetRemoteStationManager("ns3::ConstantRateWifiManager", "ControlMode", ns3::StringValue("HtMcs0"), "DataMode",
-                               ns3::StringValue("HtMcs" + std::to_string(mcs_value)));
+                               ns3::StringValue(std::format("HtMcs{}", mcs_value)));
   wifiPhy.SetChannel(wifiChannel.Create());
   wifiPhy.Set("Antennas", ns3::UintegerValue(nss_value));
   wifiPhy.Set("MaxSupportedTxSpatialStreams", ns3::UintegerValue(nss_value));
@@ -204,7 +205,7 @@ static void clusterCreation_cb(simgrid::kernel::routing::ClusterCreationArgs con
 
   for (int const& i : cluster.radicals) {
     // Create private link
-    std::string host_id = cluster.prefix + std::to_string(i) + cluster.suffix;
+    std::string host_id = std::format("{}{}{}", cluster.prefix, i, cluster.suffix);
     auto const* src     = simgrid::s4u::Host::by_name(host_id)->get_netpoint();
     auto const* dst     = simgrid::s4u::Engine::get_instance()->netpoint_by_name_or_null(cluster.router_id);
     xbt_assert(dst != nullptr, "No router named %s", cluster.router_id.c_str());
