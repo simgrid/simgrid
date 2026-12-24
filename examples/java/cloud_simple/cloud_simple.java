@@ -198,7 +198,7 @@ class Main extends Actor {
         + " network one)");
     Engine.info("### Relocate VM0 between PM0 and PM1");
     vm0 = pm0.create_vm("VM0", 1);
-    vm0.set_ramsize(1024 * 1024 * 1024).start(); // 1GiB
+    vm0.set_ramsize(1024L * 1024 * 1024).start(); // 1GiB
 
     launch_communication_worker(vm0, pm2);
     this.sleep_for(0.01);

@@ -67,7 +67,7 @@ class peer extends Actor {
 
     /* Retrieve all the messages other peers have been sending to me until I receive all the corresponding "Finalize"
      * messages */
-    long pendingFinalizeMessages = peersCount - 1;
+    long pendingFinalizeMessages = (long) peersCount - 1;
     while (pendingFinalizeMessages > 0) {
       if (myMbox.ready()) {
         double start        = Engine.get_clock();

@@ -81,7 +81,7 @@ class DoxygenJavaReader:
     # SWIG generates a lot of plumbing (swigCPtr, swigCMemOwnBase, the
     # (long cPtr, boolean cMemoryOwn) constructor, getCPtr...). None of that
     # is part of the actual user-facing API, so we filter it out.
-    _SWIG_NOISE = re.compile(r"^(swig|getCPtr$)", re.IGNORECASE)
+    _SWIG_NOISE = re.compile(r"^(?:swig|getCPtr$)", re.IGNORECASE)
 
     # SWIG renders Java enum-like classes as a set of
     # "public static final <ClassName> CONST = new <ClassName>(\"CONST\");"
