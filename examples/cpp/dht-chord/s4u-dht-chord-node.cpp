@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2010-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -213,7 +214,7 @@ void Node::checkPredecessor()
     return;
 
   sg4::Mailbox* mailbox        = sg4::Mailbox::by_name(std::to_string(pred_id_));
-  sg4::Mailbox* return_mailbox = sg4::Mailbox::by_name(std::to_string(id_) + "_is_alive");
+  sg4::Mailbox* return_mailbox = sg4::Mailbox::by_name(std::format("{}_is_alive", id_));
 
   auto* message         = new ChordMessage(MessageType::PREDECESSOR_ALIVE);
   message->request_id   = pred_id_;
@@ -253,7 +254,7 @@ int Node::remoteGetPredecessor(int ask_to)
 {
   int predecessor_id                      = -1;
   sg4::Mailbox* mailbox                   = sg4::Mailbox::by_name(std::to_string(ask_to));
-  sg4::Mailbox* return_mailbox            = sg4::Mailbox::by_name(std::to_string(id_) + "_pred");
+  sg4::Mailbox* return_mailbox            = sg4::Mailbox::by_name(std::format("{}_pred", id_));
 
   auto* message         = new ChordMessage(MessageType::GET_PREDECESSOR);
   message->request_id   = id_;
@@ -324,7 +325,7 @@ int Node::remoteFindSuccessor(int ask_to, int id)
 {
   int successor                           = -1;
   sg4::Mailbox* mailbox                   = sg4::Mailbox::by_name(std::to_string(ask_to));
-  sg4::Mailbox* return_mailbox            = sg4::Mailbox::by_name(std::to_string(id_) + "_succ");
+  sg4::Mailbox* return_mailbox            = sg4::Mailbox::by_name(std::format("{}_succ", id_));
 
   auto* message         = new ChordMessage(MessageType::FIND_SUCCESSOR);
   message->request_id   = id_;

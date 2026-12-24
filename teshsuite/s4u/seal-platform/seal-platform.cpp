@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2010-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -63,7 +64,7 @@ static sg4::NetZone* create_zone(sg4::NetZone* root, const std::string& id)
 
   zone->set_gateway(zone->add_router("router" + id));
   for (int i = 0; i < n_host; i++) {
-    std::string hostname = id + "-cpu-" + std::to_string(i);
+    std::string hostname = std::format("{}-cpu-{}", id, i);
     auto* host           = zone->add_host(hostname, 1e9);
     host->add_disk("disk-" + hostname, 1e9, 1e6);
     const auto* link = zone->add_link("link-" + hostname, 1e9);

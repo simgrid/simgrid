@@ -12,6 +12,7 @@
 
 #include "simgrid/s4u.hpp"
 #include <cstdlib>
+#include <format>
 #include <iostream>
 #include <string>
 namespace sg4 = simgrid::s4u;
@@ -25,7 +26,7 @@ static void sender(int messages_count, size_t payload_size)
 
   /* Start dispatching all messages to the receiver */
   for (int i = 0; i < messages_count; i++) {
-    std::string message = "Message " + std::to_string(i);
+    std::string message = std::format("Message {}", i);
     auto* payload       = new std::string(message); // copy the data we send:
 
     // 'msgName' is not a stable storage location

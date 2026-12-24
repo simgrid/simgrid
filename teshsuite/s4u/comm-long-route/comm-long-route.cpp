@@ -7,6 +7,7 @@
 // with that many constraints in one action: neither overflow the stack nor take time growing with their square.
 
 #include "simgrid/s4u.hpp"
+#include <format>
 #include <string>
 #include <vector>
 
@@ -20,7 +21,7 @@ int main(int argc, char** argv)
   auto* bob   = zone->add_host("bob", "1Gf");
   std::vector<const simgrid::s4u::Link*> links;
   for (int i = 0; i < 100000; i++)
-    links.push_back(zone->add_link("link" + std::to_string(i), "1GBps"));
+    links.push_back(zone->add_link(std::format("link{}", i), "1GBps"));
   zone->add_route(alice, bob, links);
   zone->seal();
 

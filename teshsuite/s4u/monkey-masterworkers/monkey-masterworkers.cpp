@@ -20,6 +20,7 @@
  * See the simgrid-monkey script for more information.
  */
 
+#include <format>
 #include <simgrid/s4u.hpp>
 #include <xbt/config.hpp>
 #include <xbt/string.hpp>
@@ -112,7 +113,7 @@ int main(int argc, char* argv[])
 
   sg4::Host* master_host = rootzone->add_host("lilibeth 0", 1e9); // Host where the master will stay
   for (int i = 1; i < cfg_host_count; i++) {
-    auto hostname = "lilibeth " + std::to_string(i);
+    auto hostname = std::format("lilibeth {}", i);
     auto* host    = rootzone->add_host(hostname, 1e9);
     auto* link    = rootzone->add_link(hostname, "1MBps")->set_latency("24us")->seal();
     rootzone->add_route(master_host, host, {link});
