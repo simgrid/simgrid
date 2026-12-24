@@ -128,7 +128,7 @@ double BatteryModel::next_occurring_event(double now)
 
 /* Handler */
 
-Battery::Handler::Handler(double state_of_charge, Flow flow, Persistancy p, std::function<void()> callback)
+Battery::Handler::Handler(double state_of_charge, Flow flow, Persistancy p, const std::function<void()>& callback)
     : state_of_charge_(state_of_charge), flow_(flow), callback_(callback), persistancy_(p)
 {
 }
@@ -442,7 +442,7 @@ double Battery::get_energy_stored(const std::string& unit) const
  *  @return A shared pointer of the new Handler.
  */
 std::shared_ptr<Battery::Handler> Battery::schedule_handler(double state_of_charge, Flow flow, Handler::Persistancy p,
-                                                            std::function<void()> callback)
+                                                            const std::function<void()>& callback)
 {
   auto handler = Handler::init(state_of_charge, flow, p, callback);
   handlers_.push_back(handler);

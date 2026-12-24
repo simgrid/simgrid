@@ -26,8 +26,8 @@ class SolarPanel {
   double max_power_w_;
   double power_w_ = -1;
 
-  explicit SolarPanel(std::string name, double area_m2, double conversion_efficiency, double solar_irradiance_w_per_m2,
-                      double min_power_w, double max_power_w);
+  explicit SolarPanel(const std::string& name, double area_m2, double conversion_efficiency,
+                      double solar_irradiance_w_per_m2, double min_power_w, double max_power_w);
   void update();
 
   std::atomic_int_fast32_t refcount_{0};
@@ -47,7 +47,7 @@ public:
   static SolarPanelPtr init(const std::string& name, double area_m2, double conversion_efficiency,
                             double solar_irradiance_w_per_m2, double min_power_w, double max_power_w);
 
-  SolarPanelPtr set_name(std::string name);
+  SolarPanelPtr set_name(const std::string& name);
   SolarPanelPtr set_area(double area_m2);
   SolarPanelPtr set_conversion_efficiency(double e);
   SolarPanelPtr set_solar_irradiance(double solar_irradiance_w_per_m2);
