@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2017-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -66,7 +67,7 @@ static void manager(sg4::ExecTaskPtr t)
     static int round_robin_counter = 0;
     int ret                        = round_robin_counter;
     round_robin_counter            = round_robin_counter == 1 ? 0 : round_robin_counter + 1;
-    return "instance_" + std::to_string(ret);
+    return std::format("instance_{}", ret);
   });
   t->enqueue_firings(2);
   sg4::this_actor::sleep_for(250);

@@ -19,6 +19,7 @@
 
 #include "simgrid/s4u/Link.hpp"
 #include "simgrid/s4u/NetZone.hpp"
+#include <format>
 #include <simgrid/kernel/routing/NetPoint.hpp>
 #include <simgrid/s4u.hpp>
 
@@ -84,7 +85,7 @@ void load_platform(const sg4::Engine& e)
   zone_c->set_gateway(zone_c->add_router(std::string("zone_C") + "_router"));
   /* create host*_C1 */
   for (int i = 1; i <= 2; i++) {
-    std::string hostname = std::string("C1_h") + std::to_string(i);
+    std::string hostname = std::format("C1_h{}", i);
     sg4::Host* host      = zone_c->add_host(hostname, "1Gf");
     const sg4::Link* ll  = zone_c->add_link(hostname + "link", "1Gbps")->set_latency("100us");
     zone_c->add_route(host, nullptr, {sg4::LinkInRoute(ll, sg4::LinkInRoute::Direction::UP)}, true);

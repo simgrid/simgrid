@@ -38,6 +38,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <format>
 #include <map>
 #include <string>
 #include <vector>
@@ -185,7 +186,7 @@ static std::string speeds(const Scenario& s, const std::vector<double>& before, 
 
 static void run_scenario(const Scenario& s)
 {
-  sg4::Host* pm   = get_pm("pm" + std::to_string(s.pm_cores));
+  sg4::Host* pm   = get_pm(std::format("pm{}", s.pm_cores));
   sg4::Host* fast = get_pm("fast");
   if (s.event == "dvfs_down")
     pm->set_pstate(1); // Before creating the VMs, so that they get created on a PM that is not in its default pstate

@@ -5,6 +5,7 @@
 
 #include "src/internal_config.h" // HAVE_FUTEX_H
 #include "src/xbt/parmap.hpp"
+#include <format>
 #include <simgrid/s4u/Engine.hpp>
 #include <xbt.h>
 
@@ -36,7 +37,7 @@ static std::string parmap_mode_name(e_xbt_parmap_mode_t mode)
       name = "DEFAULT";
       break;
     default:
-      name = "UNKNOWN(" + std::to_string(mode) + ")";
+      name = std::format("UNKNOWN({})", static_cast<int>(mode));
       break;
   }
   return name;
