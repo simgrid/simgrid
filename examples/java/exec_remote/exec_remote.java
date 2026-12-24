@@ -6,6 +6,7 @@
 import org.simgrid.s4u.*;
 
 class wizard extends Actor {
+  private static final String DONE = "Done!";
   public void run() throws SimgridException
   {
     var e        = this.get_engine();
@@ -25,7 +26,7 @@ class wizard extends Actor {
 
     exec.await();
 
-    Engine.info("Done!");
+    Engine.info(DONE);
     Engine.info("And now, harder. Start a remote activity on Ginette and move it to Boivin after 0.5 sec");
     exec = this.exec_init(73293500).set_host(ginette);
     exec.start();
@@ -41,7 +42,7 @@ class wizard extends Actor {
                 ginette.get_load());
 
     exec.await();
-    Engine.info("Done!");
+    Engine.info(DONE);
 
     Engine.info("And now, even harder. Start a remote activity on Ginette and turn off the host after 0.5 sec");
     exec = this.exec_init(48.492e6).set_host(ginette);
@@ -54,7 +55,7 @@ class wizard extends Actor {
     } catch (HostFailureException ex) {
       Engine.info("Execution failed on %s", ginette.get_name());
     }
-    Engine.info("Done!");
+    Engine.info(DONE);
   }
 }
 

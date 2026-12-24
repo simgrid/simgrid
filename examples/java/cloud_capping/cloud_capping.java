@@ -75,6 +75,8 @@ class WorkerBusyLoop extends Actor {
 }
 
 class Master extends Actor {
+  private static final String WORKER1 = "worker1";
+  private static final String WORKER0 = "worker0";
   public void run() throws SimgridException { master_main(this); }
 
   static void test_dynamic_change(Master self) throws SimgridException
@@ -86,8 +88,8 @@ class Master extends Actor {
     vm0.start();
     vm1.start();
 
-    vm0.add_actor("worker0", new WorkerBusyLoop("Task0", -1));
-    vm1.add_actor("worker1", new WorkerBusyLoop("Task1", pm0.get_speed()));
+    vm0.add_actor(WORKER0, new WorkerBusyLoop("Task0", -1));
+    vm1.add_actor(WORKER1, new WorkerBusyLoop("Task1", pm0.get_speed()));
 
     self.sleep_for(3000); // let the activities end
     vm0.destroy();
@@ -102,27 +104,27 @@ class Master extends Actor {
     Engine.info("### Test: with/without activity set_bound");
 
     Engine.info("### Test: no bound for Task1@%s", host.get_name());
-    host.add_actor("worker0", new Worker(computation_amount, false, 0));
+    host.add_actor(WORKER0, new Worker(computation_amount, false, 0));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 50%% for Task1@%s", host.get_name());
-    host.add_actor("worker0", new Worker(computation_amount, true, cpu_speed / 2));
+    host.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed / 2));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 33%% for Task1@%s", host.get_name());
-    host.add_actor("worker0", new Worker(computation_amount, true, cpu_speed / 3));
+    host.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed / 3));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: zero for Task1@%s (i.e., unlimited)", host.get_name());
-    host.add_actor("worker0", new Worker(computation_amount, true, 0));
+    host.add_actor(WORKER0, new Worker(computation_amount, true, 0));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 200%% for Task1@%s (i.e., meaningless)", host.get_name());
-    host.add_actor("worker0", new Worker(computation_amount, true, cpu_speed * 2));
+    host.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed * 2));
 
     self.sleep_for(1000);
   }
@@ -137,44 +139,44 @@ class Master extends Actor {
     String hostB_name         = hostB.get_name();
 
     Engine.info("### Test: no bound for Task1@%s, no bound for Task2@%s", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, false, 0));
-    hostB.add_actor("worker1", new Worker(computation_amount, false, 0));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, false, 0));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, false, 0));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 0 for Task1@%s, 0 for Task2@%s (i.e., unlimited)", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, true, 0));
-    hostB.add_actor("worker1", new Worker(computation_amount, true, 0));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, true, 0));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, true, 0));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 50%% for Task1@%s, 50%% for Task2@%s", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, true, cpu_speed / 2));
-    hostB.add_actor("worker1", new Worker(computation_amount, true, cpu_speed / 2));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed / 2));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, true, cpu_speed / 2));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 25%% for Task1@%s, 25%% for Task2@%s", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, true, cpu_speed / 4));
-    hostB.add_actor("worker1", new Worker(computation_amount, true, cpu_speed / 4));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed / 4));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, true, cpu_speed / 4));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 75%% for Task1@%s, 100%% for Task2@%s", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, true, cpu_speed * 0.75));
-    hostB.add_actor("worker1", new Worker(computation_amount, true, cpu_speed));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed * 0.75));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, true, cpu_speed));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: no bound for Task1@%s, 25%% for Task2@%s", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, false, 0));
-    hostB.add_actor("worker1", new Worker(computation_amount, true, cpu_speed / 4));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, false, 0));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, true, cpu_speed / 4));
 
     self.sleep_for(1000);
 
     Engine.info("### Test: 75%% for Task1@%s, 25%% for Task2@%s", hostA_name, hostB_name);
-    hostA.add_actor("worker0", new Worker(computation_amount, true, cpu_speed * 0.75));
-    hostB.add_actor("worker1", new Worker(computation_amount, true, cpu_speed / 4));
+    hostA.add_actor(WORKER0, new Worker(computation_amount, true, cpu_speed * 0.75));
+    hostB.add_actor(WORKER1, new Worker(computation_amount, true, cpu_speed / 4));
 
     self.sleep_for(1000);
   }
@@ -241,13 +243,13 @@ class Master extends Actor {
     double computation_amount = cpu_speed * 10;
 
     Engine.info("# 10. (a) Put an activity on a VM without any bound.");
-    vm0.add_actor("worker0", new Worker(computation_amount, false, 0));
+    vm0.add_actor(WORKER0, new Worker(computation_amount, false, 0));
     self.sleep_for(1000);
     Engine.info(".");
 
     Engine.info("# 10. (b) set 10%% bound to the VM, and then put an activity on the VM.");
     vm0.set_bound(cpu_speed / 10);
-    vm0.add_actor("worker0", new Worker(computation_amount, false, 0));
+    vm0.add_actor(WORKER0, new Worker(computation_amount, false, 0));
     self.sleep_for(1000);
     Engine.info(".");
 
@@ -257,7 +259,7 @@ class Master extends Actor {
     Engine.info(".");
 
     Engine.info("# 10. (d) Put an activity again on the VM.");
-    vm0.add_actor("worker0", new Worker(computation_amount, false, 0));
+    vm0.add_actor(WORKER0, new Worker(computation_amount, false, 0));
     self.sleep_for(1000);
     Engine.info(".");
 

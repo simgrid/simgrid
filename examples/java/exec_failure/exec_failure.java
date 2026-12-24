@@ -22,6 +22,9 @@ import java.util.List;
 import org.simgrid.s4u.*;
 
 class Dispatcher extends Actor {
+  private static final String EXEC_ON_S_HAS_STATE_S = "  Exec on %s has state: %s";
+  private static final String STATE_OF_EACH_EXEC = "State of each exec:";
+  private static final String C_ = "---------------------------------";
   Host[] hosts;
   public Dispatcher(Host[] hosts) { this.hosts = hosts; }
 
@@ -36,7 +39,7 @@ class Dispatcher extends Actor {
       exec.start();
     }
 
-    Engine.info("---------------------------------");
+    Engine.info(C_);
     Engine.info("Wait on the first exec, which host is turned off at t=10 by the other actor.");
     try {
       pending_execs.get(0).await();
@@ -45,11 +48,11 @@ class Dispatcher extends Actor {
       Engine.info("Dispatcher has experienced a host failure exception, so it knows that something went wrong.");
     }
 
-    Engine.info("State of each exec:");
+    Engine.info(STATE_OF_EACH_EXEC);
     for (Exec exec : pending_execs)
-      Engine.info("  Exec on %s has state: %s", exec.get_host().get_name(), exec.get_state_str());
+      Engine.info(EXEC_ON_S_HAS_STATE_S, exec.get_host().get_name(), exec.get_state_str());
 
-    Engine.info("---------------------------------");
+    Engine.info(C_);
     Engine.info("Wait on the second exec, which host is turned off at t=12 by the other actor.");
     try {
       pending_execs.get(1).await();
@@ -57,11 +60,11 @@ class Dispatcher extends Actor {
     } catch (HostFailureException e) {
       Engine.info("Dispatcher has experienced a host failure exception, so it knows that something went wrong.");
     }
-    Engine.info("State of each exec:");
+    Engine.info(STATE_OF_EACH_EXEC);
     for (Exec exec : pending_execs)
-      Engine.info("  Exec on %s has state: %s", exec.get_host().get_name(), exec.get_state_str());
+      Engine.info(EXEC_ON_S_HAS_STATE_S, exec.get_host().get_name(), exec.get_state_str());
 
-    Engine.info("---------------------------------");
+    Engine.info(C_);
     Engine.info("Wait on the third exec, which should succeed.");
     try {
       pending_execs.get(2).await();
@@ -69,9 +72,9 @@ class Dispatcher extends Actor {
     } catch (HostFailureException e) {
       Engine.die("This wait was not supposed to fail.");
     }
-    Engine.info("State of each exec:");
+    Engine.info(STATE_OF_EACH_EXEC);
     for (Exec exec : pending_execs)
-      Engine.info("  Exec on %s has state: %s", exec.get_host().get_name(), exec.get_state_str());
+      Engine.info(EXEC_ON_S_HAS_STATE_S, exec.get_host().get_name(), exec.get_state_str());
   }
 }
 

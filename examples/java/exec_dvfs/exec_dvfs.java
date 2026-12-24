@@ -6,6 +6,7 @@
 import org.simgrid.s4u.*;
 
 class dvfs extends Actor {
+  private static final String CURRENT_POWER_PEAK_F = "Current power peak=%f";
   public void run()
   {
     double workload = 100E6;
@@ -14,7 +15,7 @@ class dvfs extends Actor {
     int nb = host.get_pstate_count();
     Engine.info("Count of Processor states=%d", nb);
 
-    Engine.info("Current power peak=%f", host.get_speed());
+    Engine.info(CURRENT_POWER_PEAK_F, host.get_speed());
 
     // Run a Computation
     this.execute(workload);
@@ -29,7 +30,7 @@ class dvfs extends Actor {
 
     host.set_pstate(new_pstate);
 
-    Engine.info("Current power peak=%f", host.get_speed());
+    Engine.info(CURRENT_POWER_PEAK_F, host.get_speed());
 
     // Run a second Computation
     this.execute(workload);
@@ -41,7 +42,7 @@ class dvfs extends Actor {
     host = get_engine().host_by_name("MyHost2");
     Engine.info("Count of Processor states=%d", host.get_pstate_count());
 
-    Engine.info("Current power peak=%f", host.get_speed());
+    Engine.info(CURRENT_POWER_PEAK_F, host.get_speed());
   }
 }
 
