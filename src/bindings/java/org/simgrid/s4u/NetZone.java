@@ -11,7 +11,7 @@ package org.simgrid.s4u;
  * Engine).
  */
 public class NetZone {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected NetZone(long cPtr) { swigCPtr = cPtr; }
 

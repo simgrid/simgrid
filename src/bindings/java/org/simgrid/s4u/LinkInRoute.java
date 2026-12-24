@@ -6,8 +6,8 @@
 package org.simgrid.s4u;
 
 public class LinkInRoute {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected LinkInRoute(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;

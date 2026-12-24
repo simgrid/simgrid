@@ -11,8 +11,8 @@ package org.simgrid.s4u;
  * instead.
  */
 public class Activity {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   protected Activity(long cPtr, boolean cMemoryOwn) {
     swigCMemOwnBase = cMemoryOwn;

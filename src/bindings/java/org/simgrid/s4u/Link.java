@@ -7,8 +7,8 @@ package org.simgrid.s4u;
 
 /** A Link represents the network facilities between hosts. */
 public class Link {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected Link(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;

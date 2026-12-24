@@ -12,8 +12,8 @@ package org.simgrid.s4u;
  * together.
  */
 public class Barrier {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   protected Barrier(long cPtr, boolean cMemoryOwn) {
     swigCMemOwnBase = cMemoryOwn;
