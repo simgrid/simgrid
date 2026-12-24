@@ -233,8 +233,8 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 
   // else, the actor status will tell when the replay is over
   for (; i < replay_size; i++) {
-    aid_t aid            = ((unsigned char*)aids)[i];
-    int times_considered = ((unsigned char*)times)[i];
+    aid_t aid            = ((Aid::storage_type*)aids)[i];
+    int times_considered = ((time_considered_t*)times)[i];
 
     XBT_VERB("MC asked to replay %ld(nb_times=%d)", aid, times_considered);
     kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(aid);
