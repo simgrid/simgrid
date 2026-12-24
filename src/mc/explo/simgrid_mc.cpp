@@ -130,7 +130,7 @@ int main(int argc, char** argv)
     auto val = simgrid::config::get_value<std::string>("model-check/setenv");
     if (not val.empty())
       val += ";";
-    val = "LD_PRELOAD=" + val + STHREAD_PATH;
+    val += std::string("LD_PRELOAD=") + STHREAD_PATH;
     simgrid::config::set_value("model-check/setenv", val);
   }
 #else
