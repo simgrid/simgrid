@@ -83,16 +83,14 @@ public:
   XBT_ATTRIB_NORETURN void report_crash(int status);
   /** Produce an error message indicating that a property was violated */
   XBT_ATTRIB_NORETURN void report_assertion_failure();
-  /** Check whether the application is deadlocked, and report it if so */
-  void check_deadlock();
+  /** Report the deadlock if this state is one. In that case, the application must currently be in that state. */
+  void check_deadlock(const State& state);
 
   /** Returns the amount of deadlocks seen so far (if model-checker/max-deadlocks is not 0) */
   int errors_seen() const { return errors_; }
 
   /** Returns whether the soft timeout elapsed, asking to end the exploration at the next backtracking point */
   bool soft_timouted() const;
-
-  bool is_critical_transition_explorer() const { return is_looking_for_critical; }
 
   /* sanity check returning true if there is no actor left in the simulation. Actors that are all blocked are a
    * deadlock, that the exploration must report. */

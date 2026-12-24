@@ -294,14 +294,16 @@ void Exploration::debug_replay(uintptr_t location)
 
   get_remote_app().replay_sequence(recipe, recipe_needing_actor_status, 0, true, location);
 }
-void Exploration::check_deadlock()
+void Exploration::check_deadlock(const State& state)
 {
-  if (get_remote_app().check_deadlock()) {
+  if (state.is_deadlock()) {
 
     // If we are looking for the critical transition, finding errors is normal
     // keep going, we want a correct trace!
     if (is_looking_for_critical)
       return;
+
+    get_remote_app().display_deadlock();
 
     if (_sg_mc_autoreplay)
       debug_replay();

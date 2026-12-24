@@ -224,38 +224,21 @@ void RemoteApp::get_actors_status(std::vector<std::optional<ActorState>>& wheret
   }
 }
 
-bool RemoteApp::check_deadlock(bool verbose) const
+void RemoteApp::display_deadlock() const
 {
-  if (checker_side_->has_been_killed_by_us())
-    return false; // If we killed the application ourselves, checking deadlock makes no sense
+  xbt_assert(checker_side_->get_channel().send(MessageType::DISPLAY_DEADLOCK) == 0,
+             "Could not ask the application to display its deadlock");
+  checker_side_->get_channel().expect_message(sizeof(s_mc_message_t), MessageType::DISPLAY_DEADLOCK_REPLY,
+                                              "Could not receive answer to DISPLAY_DEADLOCK");
 
   auto* explo = Exploration::get_instance();
-  // While looking for critical transition, we don't want to dilute the output with
-  // all the deadlock informations
-  if (explo->is_critical_transition_explorer())
-    verbose = false;
-
-  s_mc_message_int_t request = {};
-  request.type               = MessageType::DEADLOCK_CHECK;
-  request.value              = verbose;
-  xbt_assert(checker_side_->get_channel().send(request) == 0, "Could not check deadlock state");
-
-  auto answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
-      sizeof(s_mc_message_int_t), MessageType::DEADLOCK_CHECK_REPLY, "Could not receive message");
-
-  if (answer->value != 0) {
-    if (verbose) {
-      XBT_CINFO(mc_global, "Counter-example execution trace:");
-      for (auto const& frame : explo->get_textual_trace())
-        XBT_CINFO(mc_global, "  %s", frame.c_str());
-      XBT_INFO("You can debug the problem (and see the whole details) by rerunning it through simgrid-mc with the same "
-               "options, adding --cfg=model-check/replay:'%s'",
-               explo->get_record_trace().to_string().c_str());
-      explo->log_state();
-    }
-    return true;
-  }
-  return false;
+  XBT_CINFO(mc_global, "Counter-example execution trace:");
+  for (auto const& frame : explo->get_textual_trace())
+    XBT_CINFO(mc_global, "  %s", frame.c_str());
+  XBT_INFO("You can debug the problem (and see the whole details) by rerunning it through simgrid-mc with the same "
+           "options, adding --cfg=model-check/replay:'%s'",
+           explo->get_record_trace().to_string().c_str());
+  explo->log_state();
 }
 
 void RemoteApp::wait_for_requests()

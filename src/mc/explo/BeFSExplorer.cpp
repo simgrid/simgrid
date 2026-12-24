@@ -132,7 +132,7 @@ void BeFSExplorer::run()
       // ReversibleRace is an overapproximation), backtrace
       XBT_VERB("%lu actors remain, but none of them need to be interleaved (depth %zu).", state->get_actor_count(),
                stack_.size() + 1);
-      Exploration::check_deadlock();
+      Exploration::check_deadlock(*state);
 
       if (state->get_actor_count() == 0) {
         // Compute the race when reaching a leaf, and apply them immediately

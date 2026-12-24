@@ -103,25 +103,14 @@ AppSide* AppSide::get()
   return instance_.get();
 }
 
-void AppSide::handle_deadlock_check(const s_mc_message_int_t* request)
+void AppSide::handle_display_deadlock()
 {
-  const auto* engine     = kernel::EngineImpl::get_instance();
-  const auto& actor_list = engine->get_actor_list();
-  bool deadlock = not actor_list.empty() && std::none_of(begin(actor_list), end(actor_list), [](const auto& kv) {
-    return mc::actor_is_enabled(kv.second);
-  });
-
-  if (deadlock && request->value) {
-    XBT_CINFO(mc_global, "**************************");
-    XBT_CINFO(mc_global, "*** DEADLOCK DETECTED ***");
-    XBT_CINFO(mc_global, "**************************");
-    engine->display_all_actor_status();
-  }
-  // Send result:
-  s_mc_message_int_t answer = {};
-  answer.type               = MessageType::DEADLOCK_CHECK_REPLY;
-  answer.value              = deadlock;
-  xbt_assert(channel_.send(answer) == 0, "Could not send response: %s", strerror(errno));
+  XBT_CINFO(mc_global, "**************************");
+  XBT_CINFO(mc_global, "*** DEADLOCK DETECTED ***");
+  XBT_CINFO(mc_global, "**************************");
+  kernel::EngineImpl::get_instance()->display_all_actor_status();
+  // The checker waits for this answer to display its own information after ours
+  xbt_assert(channel_.send(MessageType::DISPLAY_DEADLOCK_REPLY) == 0, "Could not send response: %s", strerror(errno));
 }
 
 void AppSide::send_executed_transition(kernel::actor::ActorImpl* actor, bool want_transition)
@@ -504,9 +493,9 @@ void AppSide::handle_messages()
         received = channel_.receive(sizeof(s_mc_message_t));
         return;
 
-      case MessageType::DEADLOCK_CHECK:
-        received = channel_.receive(sizeof(s_mc_message_int_t));
-        handle_deadlock_check((s_mc_message_int_t*)received.second);
+      case MessageType::DISPLAY_DEADLOCK:
+        received = channel_.receive(sizeof(s_mc_message_t));
+        handle_display_deadlock();
         break;
 
       case MessageType::SIMCALL_EXECUTE:

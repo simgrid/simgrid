@@ -218,6 +218,8 @@ public:
    */
   std::unordered_set<Aid> get_backtrack_set() const;
   virtual bool has_enabled_actors() const;
+  /** Whether some actors remain in this state while none of them can run */
+  bool is_deadlock() const { return get_actor_count() > 0 && not has_enabled_actors(); }
   bool has_todo_actors() const;
 
   /* Returns the total amount of states created so far (for statistics) */

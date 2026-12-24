@@ -195,7 +195,7 @@ void DFSExplorer::explore(odpor::Execution& S, stack_t& state_stack)
 
   XBT_DEBUG("%lu actors remain, but none of them need to be interleaved (depth %zu).", s->get_actor_count(),
             state_stack.size() + 1);
-  Exploration::check_deadlock();
+  Exploration::check_deadlock(*s);
 
   if (s->get_actor_count() == 0) {
     explored_traces_++;

@@ -147,7 +147,8 @@ void ThreadLocalExplorer::backtrack_to_state(State* to_visit)
 
 void ThreadLocalExplorer::check_deadlock()
 {
-  if (get_remote_app().check_deadlock()) {
+  if (stack.back()->is_deadlock()) {
+    get_remote_app().display_deadlock();
     throw McWarning(ExitStatus::DEADLOCK);
   }
 }

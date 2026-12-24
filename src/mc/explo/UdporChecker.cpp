@@ -82,7 +82,8 @@ void UdporChecker::explore(const Configuration& C, EventSet D, EventSet A, Event
       XBT_VERB("Execution sequence:");
       for (auto const& s : get_textual_trace())
         XBT_VERB("  %s", s.c_str());
-      get_remote_app().check_deadlock();
+      if (stateC.is_deadlock())
+        get_remote_app().display_deadlock();
     }
 
     return;
