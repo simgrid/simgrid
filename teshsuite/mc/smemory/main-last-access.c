@@ -11,13 +11,13 @@
 
 int x = 0;
 
-static void* writer(void* arg)
+static void* writer(void*)
 {
   x = 1;
   return NULL;
 }
 
-static void* do_nothing(void* arg)
+static void* do_nothing(void*)
 {
   return NULL;
 }

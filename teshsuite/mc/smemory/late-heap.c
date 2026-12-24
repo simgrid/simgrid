@@ -13,7 +13,7 @@
 int first_access = 0;
 char* block;
 
-static void* writer(void* arg)
+static void* writer(void*)
 {
   block[0] = 1;
   return NULL;

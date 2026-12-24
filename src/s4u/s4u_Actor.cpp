@@ -793,7 +793,7 @@ sg_actor_t sg_actor_attach_pthread(const char* name, void* data, sg_host_t host)
   simgrid::s4u::this_actor::yield();
   return actor->get_ciface();
 }
-sg_actor_t sg_actor_attach(const char* name, void* data, sg_host_t host, xbt_dict_t properties)
+sg_actor_t sg_actor_attach(const char* name, void* data, sg_host_t host, xbt_dict_t)
 {
   return sg_actor_attach_pthread(name, data, host);
 }

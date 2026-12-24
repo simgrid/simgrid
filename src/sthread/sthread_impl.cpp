@@ -211,7 +211,7 @@ int sthread_create(unsigned long int* thread, const void* /*pthread_attr_t* attr
   *thread = reinterpret_cast<unsigned long>(actor.get());
   return 0;
 }
-int sthread_detach(sthread_t thread)
+int sthread_detach(sthread_t)
 {
   return 0;
 }
@@ -343,7 +343,7 @@ int sthread_mutex_destroy(sthread_mutex_t* mutex)
   return 0;
 }
 
-int sthread_barrier_init(sthread_barrier_t* barrier, const sthread_barrierattr_t* attr, unsigned count)
+int sthread_barrier_init(sthread_barrier_t* barrier, const sthread_barrierattr_t*, unsigned count)
 {
   auto b = sg4::Barrier::create(count);
   intrusive_ptr_add_ref(b.get());

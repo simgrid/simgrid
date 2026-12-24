@@ -16,13 +16,13 @@ struct point {
 struct point shared;
 struct point copy;
 
-static void* copier(void* arg)
+static void* copier(void*)
 {
   copy = shared;
   return NULL;
 }
 
-static void* writer(void* arg)
+static void* writer(void*)
 {
   shared.coords[2] = 1;
   return NULL;

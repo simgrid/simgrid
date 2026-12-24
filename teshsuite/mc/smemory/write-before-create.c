@@ -13,12 +13,12 @@
 
 int x = 0;
 
-static void* reader(void* arg)
+static void* reader(void*)
 {
   return (void*)(long)x;
 }
 
-static void* do_nothing(void* arg)
+static void* do_nothing(void*)
 {
   return NULL;
 }
