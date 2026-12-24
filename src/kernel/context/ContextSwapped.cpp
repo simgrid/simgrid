@@ -97,6 +97,16 @@ SwappedContext::SwappedContext(std::function<void()>&& code, actor::ActorImpl* a
           strerror(errno));
 
       this->stack_ = this->stack_ + guard_size;
+#ifdef __linux__
+    } else if (MC_is_active()) {
+      /* Each explored trace runs in a new process, which creates its actors again but only touches a few kB of each
+       * stack. In the heap, the kernel would often back them with huge pages, and clear 2 MB each time. */
+      void* alloc = mmap(nullptr, actor->get_stacksize(), PROT_READ | PROT_WRITE,
+                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_STACK, -1, 0);
+      xbt_assert(alloc != MAP_FAILED, "Failed to allocate stack: %s.", strerror(errno));
+      madvise(alloc, actor->get_stacksize(), MADV_NOHUGEPAGE); // Implied by MAP_STACK since Linux 6.7
+      this->stack_ = static_cast<unsigned char*>(alloc);
+#endif
     } else {
       this->stack_ = static_cast<unsigned char*>(xbt_malloc(actor->get_stacksize()));
     }
@@ -146,6 +156,12 @@ SwappedContext::~SwappedContext()
 
 #if SIMGRID_HAVE_SMEMORY
   mc::smemory::LiveBlocks::remove(reinterpret_cast<uintptr_t>(stack_));
+#endif
+#ifdef __linux__
+  if (MC_is_active()) {
+    munmap(stack_, get_actor()->get_stacksize());
+    return;
+  }
 #endif
   xbt_free(stack_);
 }
