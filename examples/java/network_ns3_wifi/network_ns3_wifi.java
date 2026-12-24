@@ -50,6 +50,11 @@ class WifiReceiver extends Actor {
 }
 
 public class network_ns3_wifi {
+  private static final String STA1_2 = "STA1-2";
+  private static final String STA0_1 = "STA0-1";
+  private static final String RECEIVER = "receiver";
+  private static final String SENDER = "sender";
+  private static final String STA0_0 = "STA0-0";
   public static void main(String[] args)
   {
     Engine e = new Engine(args);
@@ -58,24 +63,24 @@ public class network_ns3_wifi {
     int msg_size = (int)1e5;
 
     /* Communication between STA in the same wifi zone */
-    e.host_by_name("STA0-0").add_actor("sender", new WifiSender("1", msg_size, 10));
-    e.host_by_name("STA0-1").add_actor("receiver", new WifiReceiver("1"));
-    e.host_by_name("STA0-1").add_actor("sender", new WifiSender("2", msg_size, 20));
-    e.host_by_name("STA0-0").add_actor("receiver", new WifiReceiver("2"));
-    e.host_by_name("STA1-1").add_actor("sender", new WifiSender("3", msg_size, 30));
-    e.host_by_name("STA1-2").add_actor("receiver", new WifiReceiver("3"));
-    e.host_by_name("STA1-2").add_actor("sender", new WifiSender("4", msg_size, 40));
-    e.host_by_name("STA1-1").add_actor("receiver", new WifiReceiver("4"));
+    e.host_by_name(STA0_0).add_actor(SENDER, new WifiSender("1", msg_size, 10));
+    e.host_by_name(STA0_1).add_actor(RECEIVER, new WifiReceiver("1"));
+    e.host_by_name(STA0_1).add_actor(SENDER, new WifiSender("2", msg_size, 20));
+    e.host_by_name(STA0_0).add_actor(RECEIVER, new WifiReceiver("2"));
+    e.host_by_name("STA1-1").add_actor(SENDER, new WifiSender("3", msg_size, 30));
+    e.host_by_name(STA1_2).add_actor(RECEIVER, new WifiReceiver("3"));
+    e.host_by_name(STA1_2).add_actor(SENDER, new WifiSender("4", msg_size, 40));
+    e.host_by_name("STA1-1").add_actor(RECEIVER, new WifiReceiver("4"));
 
     /* Communication between STA of different wifi zones */
-    e.host_by_name("STA0-0").add_actor("sender", new WifiSender("5", msg_size, 50));
-    e.host_by_name("STA1-0").add_actor("receiver", new WifiReceiver("5"));
-    e.host_by_name("STA1-0").add_actor("sender", new WifiSender("6", msg_size, 60));
-    e.host_by_name("STA0-0").add_actor("receiver", new WifiReceiver("6"));
-    e.host_by_name("STA0-1").add_actor("sender", new WifiSender("7", msg_size, 70));
-    e.host_by_name("STA1-2").add_actor("receiver", new WifiReceiver("7"));
-    e.host_by_name("STA1-2").add_actor("sender", new WifiSender("8", msg_size, 80));
-    e.host_by_name("STA0-1").add_actor("receiver", new WifiReceiver("8"));
+    e.host_by_name(STA0_0).add_actor(SENDER, new WifiSender("5", msg_size, 50));
+    e.host_by_name("STA1-0").add_actor(RECEIVER, new WifiReceiver("5"));
+    e.host_by_name("STA1-0").add_actor(SENDER, new WifiSender("6", msg_size, 60));
+    e.host_by_name(STA0_0).add_actor(RECEIVER, new WifiReceiver("6"));
+    e.host_by_name(STA0_1).add_actor(SENDER, new WifiSender("7", msg_size, 70));
+    e.host_by_name(STA1_2).add_actor(RECEIVER, new WifiReceiver("7"));
+    e.host_by_name(STA1_2).add_actor(SENDER, new WifiSender("8", msg_size, 80));
+    e.host_by_name(STA0_1).add_actor(RECEIVER, new WifiReceiver("8"));
 
     e.run();
 

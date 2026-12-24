@@ -18,6 +18,9 @@
 import org.simgrid.s4u.*;
 
 class sender extends Actor {
+  private static final String BYTES = " bytes)";
+  private static final String BYTES_C34_IS = " bytes); c34 is ";
+  private static final String REMAINING = " (remaining: ";
   Host h1, h2, h3, h4;
   public sender(Host host1, Host host2, Host host3, Host host4)
   {
@@ -42,28 +45,28 @@ class sender extends Actor {
     noise.detach();
 
     Engine.info("After creation,  c12 is " + c12.get_state_str() +
-                " (remaining: " + String.format("%.2e", c12.get_remaining()) + " bytes); c34 is " +
-                c34.get_state_str() + " (remaining: " + String.format("%.2e", c34.get_remaining()) + " bytes)");
+                REMAINING + String.format("%.2e", c12.get_remaining()) + BYTES_C34_IS +
+                c34.get_state_str() + REMAINING + String.format("%.2e", c34.get_remaining()) + BYTES);
 
     sleep_for(1);
     Engine.info("One sec later,   c12 is " + c12.get_state_str() +
-                " (remaining: " + String.format("%.2e", c12.get_remaining()) + " bytes); c34 is " +
-                c34.get_state_str() + " (remaining: " + String.format("%.2e", c34.get_remaining()) + " bytes)");
+                REMAINING + String.format("%.2e", c12.get_remaining()) + BYTES_C34_IS +
+                c34.get_state_str() + REMAINING + String.format("%.2e", c34.get_remaining()) + BYTES);
 
     c34.start();
     Engine.info("After c34.start, c12 is " + c12.get_state_str() +
-                " (remaining: " + String.format("%.2e", c12.get_remaining()) + " bytes); c34 is " +
-                c34.get_state_str() + " (remaining: " + String.format("%.2e", c34.get_remaining()) + " bytes)");
+                REMAINING + String.format("%.2e", c12.get_remaining()) + BYTES_C34_IS +
+                c34.get_state_str() + REMAINING + String.format("%.2e", c34.get_remaining()) + BYTES);
 
     c12.await();
     Engine.info("After c12.await, c12 is " + c12.get_state_str() +
-                " (remaining: " + String.format("%.2e", c12.get_remaining()) + " bytes); c34 is " +
-                c34.get_state_str() + " (remaining: " + String.format("%.2e", c34.get_remaining()) + " bytes)");
+                REMAINING + String.format("%.2e", c12.get_remaining()) + BYTES_C34_IS +
+                c34.get_state_str() + REMAINING + String.format("%.2e", c34.get_remaining()) + BYTES);
 
     c34.await();
     Engine.info("After c34.await, c12 is " + c12.get_state_str() +
-                " (remaining: " + String.format("%.2e", c12.get_remaining()) + " bytes); c34 is " +
-                c34.get_state_str() + " (remaining: " + String.format("%.2e", c34.get_remaining()) + " bytes)");
+                REMAINING + String.format("%.2e", c12.get_remaining()) + BYTES_C34_IS +
+                c34.get_state_str() + REMAINING + String.format("%.2e", c34.get_remaining()) + BYTES);
 
     /* As usual, you don't have to explicitly start communications that were just init()ed.
        The await() will start it automatically. */

@@ -6,19 +6,20 @@
 import org.simgrid.s4u.*;
 
 class runner extends Actor {
+  private static final String MYHOST2 = "MyHost2";
   public void run() throws TimeoutException, HostFailureException
   {
     var e         = this.get_engine();
     double[] comp = {1e9, 1e9};
     double[] comm = {0.0, 0.0, 0.0, 0.0};
     // Different hosts.
-    Host[] hosts_diff = {e.host_by_name("MyHost2"), e.host_by_name("MyHost3")};
+    Host[] hosts_diff = {e.host_by_name(MYHOST2), e.host_by_name("MyHost3")};
     double start_time = Engine.get_clock();
     this.parallel_execute(hosts_diff, comp, comm);
     Engine.info("Computed 2-core activity on two different hosts. Took %.0f s", Engine.get_clock() - start_time);
 
     // Same host, monocore.
-    Host[] monocore_hosts = {e.host_by_name("MyHost2"), e.host_by_name("MyHost2")};
+    Host[] monocore_hosts = {e.host_by_name(MYHOST2), e.host_by_name(MYHOST2)};
     start_time            = Engine.get_clock();
     this.parallel_execute(monocore_hosts, comp, comm);
     Engine.info("Computed 2-core activity a 1-core host. Took %.0f s", Engine.get_clock() - start_time);
