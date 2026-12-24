@@ -95,7 +95,7 @@ public class energy_link {
     }
 
     if (args.length > 2) {
-      if (args[2] == "random") { // We're asked to get a random size
+      if (args[2].equals("random")) { // We're asked to get a random size
         Random rand = new Random();
 
         /* Parameters of the random generation of the flow size */

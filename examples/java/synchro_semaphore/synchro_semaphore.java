@@ -50,7 +50,7 @@ class consumer extends Actor {
       str = synchro_semaphore.buffer;
       Engine.info("Receiving '%s'", str);
       sem_empty.release();
-    } while (str != "");
+    } while (!str.isEmpty());
 
     Engine.info("Bye!");
   }
