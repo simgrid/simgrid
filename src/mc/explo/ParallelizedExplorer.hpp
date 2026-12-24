@@ -77,7 +77,7 @@ public:
   mutex_channel() = default;
   T pop() override
   {
-    std::unique_lock<std::mutex> lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
+    std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
     cv_.wait(lock, [&] { return !queue_.empty(); });
 
     T element = queue_.front();
@@ -94,7 +94,7 @@ public:
   }
   T pop_best(std::function<bool(T)> is_best)
   {
-    std::unique_lock<std::mutex> lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
+    std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
     cv_.wait(lock, [&] { return !queue_.empty(); });
 
     T element;

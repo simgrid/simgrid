@@ -513,7 +513,7 @@ void State::update_expected_total_children(bool is_leaf)
 }
 unsigned long State::PostFixTraversal::get_first_num()
 {
-  std::lock_guard<std::mutex> g(HEAD_.lock_);
+  std::lock_guard g(HEAD_.lock_);
   if (HEAD_.next_->self_)
     return HEAD_.next_->self_->get_num();
   else

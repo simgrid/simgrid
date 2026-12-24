@@ -491,9 +491,9 @@ double smpi_autobench()
   XBT_INFO("You requested an automatic benchmark of this machine. This may take some time.");
 
   // Allocate matrices
-  double* A = (double*)malloc(SIZE * SIZE * sizeof(double));
-  double* B = (double*)malloc(SIZE * SIZE * sizeof(double));
-  double* C = (double*)malloc(SIZE * SIZE * sizeof(double));
+  auto A = (double*)malloc(SIZE * SIZE * sizeof(double));
+  auto B = (double*)malloc(SIZE * SIZE * sizeof(double));
+  auto C = (double*)malloc(SIZE * SIZE * sizeof(double));
 
   // Fill in matrix values
   for (int i = 0; i < SIZE * SIZE; i++) {

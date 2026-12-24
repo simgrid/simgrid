@@ -533,7 +533,7 @@ TEST_CASE("kernel::bmf Loop", "[kernel-bmf-loop]")
      * The algorithm needs to restart from another point
      */
 
-    std::vector<double> C              = {1.0, 1.0, 1.0, 1.0, 1.0};
+    std::vector C              = {1.0, 1.0, 1.0, 1.0, 1.0};
     std::vector<std::vector<double>> A = {
         {0.0918589, 0.980201, 0.553352, 0.0471331, 0.397493, 0.0494386, 0.158874, 0.737557, 0.822504, 0.364411},
         {0.852866, 0.383171, 0.924183, 0.318345, 0.937625, 0.980201, 0.0471331, 0.0494386, 0.737557, 0.364411},

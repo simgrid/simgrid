@@ -439,8 +439,8 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
   replay_msg.then_one_way          = then_one_way;
   replay_msg.one_way               = get_one_way_message();
 
-  Aid::storage_type* aids  = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
-  time_considered_t* times = (time_considered_t*)alloca(sizeof(time_considered_t) * msg_length);
+  auto aids = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
+  auto times = (time_considered_t*)alloca(sizeof(time_considered_t) * msg_length);
 
   XBT_DEBUG("send a replay of size %lu", msg_length);
   int i = 0;

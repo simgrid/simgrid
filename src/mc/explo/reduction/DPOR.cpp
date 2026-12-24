@@ -40,7 +40,7 @@ std::unordered_set<Aid> DPOR::compute_ancestors(const odpor::Execution& S, Event
 {
 
   XBT_DEBUG("Computing the ancestors of aid %d before event %u", p.c_val(), i);
-  std::unordered_set<Aid> E = std::unordered_set<Aid>();
+  auto E = std::unordered_set<Aid>();
   for (const auto& state : (*state_stack)[i]->get_actors_list()) {
     if (not state.has_value() || not state.value().is_enabled())
       continue;

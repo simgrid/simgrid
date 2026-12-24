@@ -239,7 +239,7 @@ L07Action::L07Action(Model* model, const std::vector<s4u::Host*>& host_list, con
 
 Action* NetworkL07Model::communicate(s4u::Host* src, s4u::Host* dst, double size, double rate, bool /* streamed */)
 {
-  std::vector<s4u::Host*> host_list = {src, dst};
+  std::vector host_list = {src, dst};
   const auto* flops_amount          = new double[2]();
   auto* bytes_amount                = new double[4]();
 
@@ -276,7 +276,7 @@ StandardLinkImpl* NetworkL07Model::create_wifi_link(const std::string& name, con
 
 CpuAction* CpuL07::execution_start(double size, double user_bound)
 {
-  std::vector<s4u::Host*> host_list = {get_iface()};
+  std::vector host_list = {get_iface()};
 
   auto* flops_amount = new double[host_list.size()]();
   flops_amount[0]    = size;

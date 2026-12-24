@@ -162,7 +162,7 @@ std::vector<std::string> Exploration::get_textual_trace(const RecordTrace& recor
 void Exploration::run_critical_exploration_on_need(ExitStatus error)
 {
   if (_sg_mc_max_errors == 0 && _sg_mc_search_critical_transition && not is_looking_for_critical) {
-    ReductedExplorer* re_this = dynamic_cast<ReductedExplorer*>(this);
+    auto re_this = dynamic_cast<ReductedExplorer*>(this);
     xbt_assert(re_this != nullptr,
                "Cannot start the critical exploration on a reduction-less exploration (ie, on UDPOR)");
     is_looking_for_critical = true;

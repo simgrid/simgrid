@@ -647,7 +647,7 @@ int Win::finish_comms(){
   // Take the requests out of the vector before waiting, as other actors may push new ones meanwhile
   std::vector<MPI_Request> myreqs;
   myreqs.swap(requests_);
-  int size = static_cast<int>(myreqs.size());
+  auto size = static_cast<int>(myreqs.size());
   if (size > 0)
     Request::waitall(size, myreqs.data(), MPI_STATUSES_IGNORE);
   return size;

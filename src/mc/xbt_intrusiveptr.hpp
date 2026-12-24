@@ -333,7 +333,7 @@ template <class T, class U> intrusive_ptr<T> const_pointer_cast(intrusive_ptr<U>
 
 template <class T, class U> intrusive_ptr<T> dynamic_pointer_cast(intrusive_ptr<U>&& p) noexcept
 {
-  T* p2 = dynamic_cast<T*>(p.get());
+  auto p2 = dynamic_cast<T*>(p.get());
 
   intrusive_ptr<T> r(p2, false);
 
