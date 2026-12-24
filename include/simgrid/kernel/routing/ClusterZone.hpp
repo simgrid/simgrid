@@ -222,7 +222,7 @@ protected:
                            std::pair<resource::StandardLinkImpl*, resource::StandardLinkImpl*> link);
   bool private_link_exists_at(unsigned long position) const
   {
-    return private_links_.find(position) != private_links_.end();
+    return private_links_.contains(position);
   }
 
   unsigned long node_pos(unsigned long id) const { return id * num_links_per_node_; }

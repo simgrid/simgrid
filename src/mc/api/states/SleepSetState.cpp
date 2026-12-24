@@ -99,7 +99,7 @@ std::vector<Aid> SleepSetState::get_enabled_minus_sleep() const
   for (const auto& state : actors_to_run_) {
     if (not state.has_value())
       continue;
-    if (state->is_enabled() && sleep_set_.count(state->get_aid()) < 1) {
+    if (state->is_enabled() && not sleep_set_.contains(state->get_aid())) {
       actors.insert(actors.begin(), state->get_aid());
     }
   }

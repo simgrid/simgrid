@@ -248,7 +248,7 @@ public:
 
   template <class T, class... A> TypedConfigurationElement<T>* register_option(const std::string& name, A&&... a)
   {
-    xbt_assert(options.find(name) == options.end(), "Refusing to register the config element '%s' twice.",
+    xbt_assert(not options.contains(name), "Refusing to register the config element '%s' twice.",
                name.c_str());
     auto* variable = new TypedConfigurationElement<T>(name, std::forward<A>(a)...);
     XBT_DEBUG("Register cfg elm %s (%s) of type %s @%p in set %p)", name.c_str(), variable->get_description().c_str(),
@@ -285,7 +285,7 @@ inline ConfigurationElement* Config::get_dict_element(const std::string& name)
   std::string msg   = "Bad config key: " + name + "\n";
   std::string kebab = name;
   std::replace(begin(kebab), end(kebab), '_', '-'); // convert from snake_case to kebab-case
-  if (options.count(kebab) > 0)
+  if (options.contains(kebab))
     msg += "Did you mean '" + kebab + "'?\n";
   msg += "Existing config keys:\n";
   for (auto const& [opt_name, opt] : options)
@@ -300,7 +300,7 @@ inline ConfigurationElement& Config::operator[](const std::string& name)
 
 void Config::alias(const std::string& realname, const std::string& aliasname)
 {
-  xbt_assert(aliases.find(aliasname) == aliases.end(), "Alias '%s' already.", aliasname.c_str());
+  xbt_assert(not aliases.contains(aliasname), "Alias '%s' already.", aliasname.c_str());
   ConfigurationElement* element = this->get_dict_element(realname);
   xbt_assert(element, "Cannot define an alias to the non-existing option '%s'.", realname.c_str());
   this->aliases.try_emplace(aliasname, element);

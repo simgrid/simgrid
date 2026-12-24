@@ -124,7 +124,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
       if (not actor.has_value())
         continue;
       Aid aid = actor->get_aid();
-      if (E.count(aid) > 0) {
+      if (E.contains(aid)) {
         xbt_assert(actor->is_enabled(), "Asked to consider one among a set containing the disabled actor %d",
                    aid.c_val());
         state->consider_one(aid);
@@ -153,7 +153,7 @@ Aid ExplorationStrategy::ensure_one_considered_among_set_in(State* state, std::u
     if (not actor.has_value())
       continue;
     // If we find an actor already satisfying condition E, we return
-    if (E.count(actor->get_aid()) > 0 && (actor->is_done() or actor->is_todo()))
+    if (E.contains(actor->get_aid()) && (actor->is_done() or actor->is_todo()))
       return Aid::INVALID;
   }
 

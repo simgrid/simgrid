@@ -133,7 +133,7 @@ static std::unordered_map<std::string, std::string> trace_connect_list_link_lat;
 
 static void sg_platf_trace_connect(simgrid::kernel::routing::TraceConnectCreationArgs* trace_connect)
 {
-  simgrid_parse_assert(traces_set_list.find(trace_connect->trace) != traces_set_list.end(),
+  simgrid_parse_assert(traces_set_list.contains(trace_connect->trace),
                        "Cannot connect trace " + trace_connect->trace + " to " + trace_connect->element +
                            ": trace unknown");
 
@@ -1007,7 +1007,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   const auto* engine = simgrid::s4u::Engine::get_instance();
 
   for (auto const& [trace, name] : trace_connect_list_host_avail) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"HOST_AVAIL\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1018,7 +1018,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_host_avail.clear();
 
   for (auto const& [trace, name] : trace_connect_list_host_speed) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"SPEED\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1029,7 +1029,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_host_speed.clear();
 
   for (auto const& [trace, name] : trace_connect_list_link_avail) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"LINK_AVAIL\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1040,7 +1040,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_link_avail.clear();
 
   for (auto const& [trace, name] : trace_connect_list_link_bw) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"BANDWIDTH\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1051,7 +1051,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_link_bw.clear();
 
   for (auto const& [trace, name] : trace_connect_list_link_lat) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"LATENCY\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 

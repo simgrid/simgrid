@@ -279,7 +279,7 @@ Execution::get_missing_source_set_actors_from(EventHandle e, const std::unordere
       v.push_back(e_prime_in_E_prime_v);
 
       const Aid q = E_prime_v.get_actor_with_handle(e_prime_in_E_prime_v);
-      if (disqualified_actors.count(q) > 0) { // Did we already note that `q` is not an initial?
+      if (disqualified_actors.contains(q)) { // Did we already note that `q` is not an initial?
         continue;
       }
       const bool is_initial = std::none_of(v.begin(), v.end(), [&](const auto& e_star) {
@@ -289,7 +289,7 @@ Execution::get_missing_source_set_actors_from(EventHandle e, const std::unordere
         // If the backtrack set already contains `q`, we're done:
         // they've made note to search for (or have already searched for)
         // this initial
-        if (backtrack_set.count(q) > 0) {
+        if (backtrack_set.contains(q)) {
           return std::unordered_set<Aid>{};
         } else {
           I_E_prime_v.insert(q);
@@ -350,7 +350,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
   // the construction of v.
   for (auto e_star = e + 1; e_star <= get_latest_event_handle().value(); ++e_star) {
 
-    if (disqualified_actors.count(get_actor_with_handle(e_star)) > 0)
+    if (disqualified_actors.contains(get_actor_with_handle(e_star)))
       continue;
 
     if (happens_before(e, e_star)) {
@@ -379,7 +379,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
       // If the sleep set already contains `q`, we're done:
       // we've found an initial contained in the sleep set and
       // so the intersection is non-empty
-      if (sleep_E_prime.count((*transition_it)->aid_) > 0) {
+      if (sleep_E_prime.contains((*transition_it)->aid_)) {
         XBT_DEBUG("Discarding this potential because an initial actor is already in the sleep set");
         return std::nullopt;
       }
@@ -615,7 +615,7 @@ void MazurkiewiczTraces::log_data()
 
   std::map<size_t, int> nb_traces_of_size;
   for (auto const& trace : classes_) {
-    if (nb_traces_of_size.count(trace.size()) > 0) {
+    if (nb_traces_of_size.contains(trace.size())) {
       nb_traces_of_size[trace.size()] += 1;
     } else {
       nb_traces_of_size[trace.size()] = 1;

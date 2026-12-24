@@ -67,7 +67,7 @@ const UnfoldingEvent* Unfolding::insert(std::unique_ptr<UnfoldingEvent> e)
 
   EventSet immediate_conflicts_of_e = this->compute_immediate_conflicts_of(handle);
   for (auto const eprime : immediate_conflicts_of_e) {
-    if (this->immediate_conflicts_.count(eprime) > 0)
+    if (this->immediate_conflicts_.contains(eprime))
 
       this->immediate_conflicts_.at(eprime).insert(handle);
     else
@@ -101,7 +101,7 @@ EventSet Unfolding::compute_immediate_conflicts_of(const UnfoldingEvent* e) cons
 
 EventSet Unfolding::get_immediate_conflicts_of(const UnfoldingEvent* e) const
 {
-  if (immediate_conflicts_.count(e) > 0)
+  if (immediate_conflicts_.contains(e))
     return immediate_conflicts_.at(e);
   else
     return EventSet();

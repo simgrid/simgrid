@@ -337,14 +337,14 @@ void NetZoneImpl::add_bypass_route(NetPoint* src, NetPoint* dst, NetPoint* gw_sr
               gw_dst->get_cname());
     xbt_enforce(not link_list.empty(), "Bypass route between %s@%s and %s@%s cannot be empty.", src->get_cname(),
                 gw_src->get_cname(), dst->get_cname(), gw_dst->get_cname());
-    xbt_enforce(bypass_routes_.find({src, dst}) == bypass_routes_.end(),
+    xbt_enforce(not bypass_routes_.contains({src, dst}),
                 "The bypass route between %s@%s and %s@%s already exists.", src->get_cname(), gw_src->get_cname(),
                 dst->get_cname(), gw_dst->get_cname());
   } else {
     XBT_DEBUG("Load bypassRoute from %s to %s", src->get_cname(), dst->get_cname());
     xbt_enforce(not link_list.empty(), "Bypass route between %s and %s cannot be empty.", src->get_cname(),
                 dst->get_cname());
-    xbt_enforce(bypass_routes_.find({src, dst}) == bypass_routes_.end(),
+    xbt_enforce(not bypass_routes_.contains({src, dst}),
                 "The bypass route between %s and %s already exists.", src->get_cname(), dst->get_cname());
   }
 
@@ -367,7 +367,7 @@ bool NetZoneImpl::get_bypass_route(const NetPoint* src, const NetPoint* dst,
 
   /* Base case, no recursion is needed */
   if (dst->get_englobing_zone() == this && src->get_englobing_zone() == this) {
-    if (bypass_routes_.find({src, dst}) != bypass_routes_.end()) {
+    if (bypass_routes_.contains({src, dst})) {
       const BypassRoute* bypassedRoute = bypass_routes_.at({src, dst});
       add_link_latency(links, bypassedRoute->links, latency);
       XBT_DEBUG("Found a bypass route from '%s' to '%s' with %zu links", src->get_cname(), dst->get_cname(),

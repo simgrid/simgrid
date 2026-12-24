@@ -76,11 +76,11 @@ static void linkContainers(simgrid::instr::Container* src, simgrid::instr::Conta
   // check if we already register this pair (we only need one direction)
   std::string aux1 = src->get_name() + dst->get_name();
   std::string aux2 = dst->get_name() + src->get_name();
-  if (filter->find(aux1) != filter->end()) {
+  if (filter->contains(aux1)) {
     XBT_DEBUG("  linkContainers: already registered %s <-> %s (1)", src->get_cname(), dst->get_cname());
     return;
   }
-  if (filter->find(aux2) != filter->end()) {
+  if (filter->contains(aux2)) {
     XBT_DEBUG("  linkContainers: already registered %s <-> %s (2)", dst->get_cname(), src->get_cname());
     return;
   }

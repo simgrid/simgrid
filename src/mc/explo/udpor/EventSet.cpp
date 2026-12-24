@@ -120,7 +120,7 @@ bool EventSet::empty() const
 
 bool EventSet::contains(const UnfoldingEvent* e) const
 {
-  return this->events_.find(e) != this->events_.end();
+  return this->events_.contains(e);
 }
 
 bool EventSet::contains_equivalent_to(const UnfoldingEvent* e) const

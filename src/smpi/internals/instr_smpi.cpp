@@ -82,7 +82,7 @@ static const char* instr_find_color(const char* c_state)
   if (state.substr(0, 5) == "pmpi_")
     state = state.substr(5, std::string::npos); // Remove pmpi_ to allow for exact matches
 
-  if (smpi_colors.find(state) != smpi_colors.end()) { // Exact match in the map?
+  if (smpi_colors.contains(state)) { // Exact match in the map?
     return smpi_colors.find(state)->second.c_str();
   }
   for (const auto& [smpi_state, color] : smpi_colors) { // Is an entry of our map a substring of this state name?

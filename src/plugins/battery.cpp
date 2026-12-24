@@ -351,7 +351,7 @@ BatteryPtr Battery::init(const std::string& name, double state_of_charge, double
 void Battery::set_load(const std::string& name, double power_w)
 {
   kernel::actor::simcall_answered([this, &name, &power_w] {
-    if (named_loads_.find(name) == named_loads_.end())
+    if (not named_loads_.contains(name))
       named_loads_[name] = std::make_pair(true, power_w);
     else
       named_loads_[name].second = power_w;
