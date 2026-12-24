@@ -177,7 +177,7 @@ ChillerPtr Chiller::init(const std::string& name, double air_mass_kg, double spe
  *  @param name The new name of the Chiller.
  *  @return A ChillerPtr pointing to the modified Chiller.
  */
-ChillerPtr Chiller::set_name(const std::string& name)
+ChillerPtr Chiller::set_name(std::string name)
 {
   simgrid::kernel::actor::simcall_answered([this, name] { name_ = name; });
   return this;

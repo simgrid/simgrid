@@ -74,7 +74,7 @@ public:
   static ChillerPtr init(const std::string& name, double air_mass_kg, double specific_heat_j_per_kg_per_c, double alpha,
                          double cooling_efficiency, double initial_temp_c, double goal_temp_c, double max_power_w);
 
-  ChillerPtr set_name(const std::string& name);
+  ChillerPtr set_name(std::string name);
   ChillerPtr set_air_mass(double air_mass_kg);
   ChillerPtr set_specific_heat(double specific_heat_j_per_kg_per_c);
   ChillerPtr set_alpha(double alpha);
