@@ -41,13 +41,13 @@ public:
   maximal_subsets_iterator()                                    = default;
   explicit maximal_subsets_iterator(const Configuration& config,
                                     const std::optional<node_filter_function>& filter = std::nullopt,
-                                    std::optional<size_t> maximum_subset_size         = std::nullopt)
-      : maximal_subsets_iterator(config.get_events(), filter, maximum_subset_size)
+                                    std::optional<size_t> max_subset_size             = std::nullopt)
+      : maximal_subsets_iterator(config.get_events(), filter, max_subset_size)
   {
   }
   explicit maximal_subsets_iterator(const EventSet& events,
                                     const std::optional<node_filter_function>& filter = std::nullopt,
-                                    std::optional<size_t> maximum_subset_size         = std::nullopt);
+                                    std::optional<size_t> max_subset_size             = std::nullopt);
 
 private:
   std::vector<const UnfoldingEvent*> topological_ordering;
