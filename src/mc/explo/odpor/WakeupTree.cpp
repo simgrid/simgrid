@@ -321,9 +321,10 @@ void WakeupTree::force_insert(const PartialExecution& seq)
       continue;
     }
 
-    std::unique_ptr<WakeupTreeNode> new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    WakeupTreeNode* child = new_node.get();
     cur_node->add_child(std::move(new_node));
-    cur_node = new_node.get();
+    cur_node = child;
   }
 }
 
