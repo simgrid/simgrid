@@ -112,7 +112,7 @@ int main(void)
   fprintf(stderr, "\n== TEST: fstat() and lseek() ==\n");
   {
     char c;
-    int fd = open(path, O_CREAT | O_RDWR, 0640);
+    int fd = open(path, O_CREAT | O_RDWR, 0644);
     assert_perror(fd >= 0, "open");
 
     char buff[] = "0123456789";
@@ -146,7 +146,7 @@ int main(void)
   // ----------------------------------
   fprintf(stderr, "\n== TEST: readv()/writev() ==\n");
   {
-    int fd = open(path, O_CREAT | O_RDWR, 0640);
+    int fd = open(path, O_CREAT | O_RDWR, 0644);
     assert_perror(fd >= 0, "open");
 
     char w1[] = "ABC";
@@ -180,7 +180,7 @@ int main(void)
   // ----------------------------------
   fprintf(stderr, "\n== TEST: preadv()/pwritev() ==\n");
   {
-    int fd = open(path, O_CREAT | O_RDWR, 0640);
+    int fd = open(path, O_CREAT | O_RDWR, 0644);
     assert_perror(fd >= 0, "open");
 
     assert_perror(write(fd, "........", 8) == 8, "Preparing destination file with zeros");
