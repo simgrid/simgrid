@@ -393,11 +393,11 @@ ssize_t sthread_pwritev(int fd, const struct iovec* iov, int iovcnt, off_t offse
   }
   return res;
 }
-ssize_t sthread_preadv2(int fd, const struct iovec* iov, int iovcnt, off_t offset, int flags)
+ssize_t sthread_preadv2(int, const struct iovec*, int, off_t, int)
 {
   THROW_UNIMPLEMENTED;
 }
-ssize_t sthread_pwritev2(int fd, const struct iovec* iov, int iovcnt, off_t offset, int flags)
+ssize_t sthread_pwritev2(int, const struct iovec*, int, off_t, int)
 {
   THROW_UNIMPLEMENTED;
 }

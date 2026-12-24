@@ -102,7 +102,7 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
 }
 
 /** Return the associated value of the actor. For now it's not important, so we just return the depth. */
-int ExplorationStrategy::get_actor_valuation_in(const State* state, Aid aid) const
+int ExplorationStrategy::get_actor_valuation_in(const State* state, Aid) const
 {
   return static_cast<int>(state->get_depth());
 }
