@@ -278,11 +278,11 @@ static void sg_platf_new_cluster_hierarchical(const simgrid::kernel::routing::Cl
                          std::format("You specified {} levels but the parent count vector (the second one) contains {} "
                                      "levels.",
                                      n_lev, tmp.size()));
-    for (std::string const& parent : tmp) {
+    for (std::string const& parent_str : tmp) {
       try {
-        up.push_back(std::stoi(parent));
+        up.push_back(std::stoi(parent_str));
       } catch (const std::invalid_argument&) {
-        simgrid_parse_error("Invalid parent count: " + parent);
+        simgrid_parse_error("Invalid parent count: " + parent_str);
       }
     }
 

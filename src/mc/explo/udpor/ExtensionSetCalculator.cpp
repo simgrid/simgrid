@@ -612,16 +612,16 @@ bool ExtensionSetCalculator::is_mutex_available_before(const UnfoldingEvent* e, 
 
   for (const auto previous_event : e->get_history()) {
     XBT_DEBUG("  Considering event %s in the history", previous_event->to_string().c_str());
-    auto* previous_mutex = dynamic_cast<MutexTransition*>(previous_event->get_transition());
-    if (previous_mutex == nullptr)
+    auto* prev_mutex = dynamic_cast<MutexTransition*>(previous_event->get_transition());
+    if (prev_mutex == nullptr)
       continue;
 
     if (previous_event->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK &&
-        mutex->get_mutex() == previous_mutex->get_mutex())
+        mutex->get_mutex() == prev_mutex->get_mutex())
       requests_over_mutex++;
 
     if (previous_event->get_transition()->type_ == Transition::Type::MUTEX_UNLOCK &&
-        mutex->get_mutex() == previous_mutex->get_mutex())
+        mutex->get_mutex() == prev_mutex->get_mutex())
       requests_over_mutex--;
   }
   XBT_DEBUG("  Mutex requests : %lu", requests_over_mutex);

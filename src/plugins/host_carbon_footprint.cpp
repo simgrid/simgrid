@@ -278,12 +278,12 @@ double HostCarbonFootprint::getHostCarbonIntensity()
   return carbon_intensity;
 }
 
-void HostCarbonFootprint::setHostCarbonIntensity(double carbon_intensity)
+void HostCarbonFootprint::setHostCarbonIntensity(double intensity)
 {
   if (last_updated < simgrid::s4u::Engine::get_clock()) // We need to simcall this as it modifies the environment
     simgrid::kernel::actor::simcall_answered(std::bind(&HostCarbonFootprint::update, this));
 
-  this->carbon_intensity = carbon_intensity;
+  this->carbon_intensity = intensity;
 }
 
 HostCarbonFootprint::~HostCarbonFootprint() = default;

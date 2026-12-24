@@ -388,7 +388,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
 
   for (const auto& aid : sleep_E_prime) {
     const auto next_transition_aid = std::find_if(this->begin() + e + 1, this->end(),
-                                                  [&](const auto& e) { return e.get_transition()->aid_ == aid; });
+                                                  [&](const auto& tr) { return tr.get_transition()->aid_ == aid; });
 
     // If we are cutting exploration at some arbitrary depth, we might not find what we are looking for
     // It's okay, we just don't cut any exploration opportunity in that case

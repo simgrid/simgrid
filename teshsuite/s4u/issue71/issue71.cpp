@@ -36,8 +36,8 @@ int main(int argc, char* argv[])
     e.load_platform(platform_file);
     e.host_by_name("c1_0")->add_actor("actor", runner);
     e.run();
-  } catch (const simgrid::AssertionError& e) {
-    std::cout << e.what() << "\n";
+  } catch (const simgrid::AssertionError& err) {
+    std::cout << err.what() << "\n";
   }
 
   return 0;

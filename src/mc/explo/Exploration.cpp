@@ -472,10 +472,10 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
   //  - the actor status of the same states
 
   remote_app.set_one_way(true);
-  for (auto& state : state_needing_actor_status) {
-    state->update_incoming_transition_with_remote_app(remote_app, state->get_transition_in()->aid_,
-                                                      state->get_transition_in()->times_considered_);
-    state->initialize(remote_app);
+  for (auto& s : state_needing_actor_status) {
+    s->update_incoming_transition_with_remote_app(remote_app, s->get_transition_in()->aid_,
+                                                  s->get_transition_in()->times_considered_);
+    s->initialize(remote_app);
   }
   remote_app.set_one_way(false);
 
