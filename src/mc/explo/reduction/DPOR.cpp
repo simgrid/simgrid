@@ -102,21 +102,18 @@ unsigned long DPOR::apply_race_update(RemoteApp& remote_app, Reduction::RaceUpda
       XBT_DEBUG("Enabling the considered actor %d in state #%lu", considered.c_val(), state->get_num());
       if (not considered.has_value())
         continue; // Do not create a new state if the actor was already created before
-      StatePtr(new SleepSetState(remote_app, state,
-                                 new Transition(Transition::Type::UNKNOWN, considered,
-                                                state->get_actor_at(considered).get_times_considered()),
-                                 false),
-               true);
+      TransitionPtr transition(new Transition(Transition::Type::UNKNOWN, considered,
+                                              state->get_actor_at(considered).get_times_considered()));
+      StatePtr(new SleepSetState(remote_app, state, transition, false), true);
     } else {
       state->consider_all();
       for (auto const& actor : state->get_actors_list())
         if (actor.has_value())
-          if (state->get_children_state_of_aid(actor->get_aid(), actor->get_times_considered()) == nullptr)
-            StatePtr(new SleepSetState(
-                         remote_app, state,
-                         new Transition(Transition::Type::UNKNOWN, actor->get_aid(), actor->get_times_considered()),
-                         false),
-                     true);
+          if (state->get_children_state_of_aid(actor->get_aid(), actor->get_times_considered()) == nullptr) {
+            TransitionPtr transition(
+                new Transition(Transition::Type::UNKNOWN, actor->get_aid(), actor->get_times_considered()));
+            StatePtr(new SleepSetState(remote_app, state, transition, false), true);
+          }
     }
 
     if (opened_states != nullptr) {
