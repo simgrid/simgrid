@@ -282,7 +282,7 @@ Execution::get_missing_source_set_actors_from(EventHandle e, const std::unordere
       if (disqualified_actors.contains(q)) { // Did we already note that `q` is not an initial?
         continue;
       }
-      const bool is_initial = std::none_of(v.begin(), v.end(), [&](const auto& e_star) {
+      const bool is_initial = std::ranges::none_of(v, [&](const auto& e_star) {
         return E_prime_v.happens_before(e_star, e_prime_in_E_prime_v);
       });
       if (is_initial) {
@@ -471,7 +471,7 @@ std::optional<PartialExecution> Execution::get_shortest_odpor_sq_subset_insertio
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(preallocated_partial_execution_.begin(), preallocated_partial_execution_.end(),
+          std::ranges::find_if(preallocated_partial_execution_,
                        [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != preallocated_partial_execution_.end(),
                  "Invariant violated: actor `p` "
@@ -496,7 +496,7 @@ std::optional<PartialExecution> Execution::get_shortest_odpor_sq_subset_insertio
       // We assert this is the case here
       if (_sg_mc_debug) {
         const auto action_by_p_in_w =
-            std::find_if(preallocated_partial_execution_.begin(), preallocated_partial_execution_.end(),
+            std::ranges::find_if(preallocated_partial_execution_,
                          [=](const auto& action) { return action->aid_ == p; });
         xbt_assert(action_by_p_in_w == preallocated_partial_execution_.end(),
                    "Invariant violated: We claimed that actor `%d` is not an initial "

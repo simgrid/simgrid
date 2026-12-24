@@ -284,7 +284,7 @@ inline ConfigurationElement* Config::get_dict_element(const std::string& name)
 
   std::string msg   = "Bad config key: " + name + "\n";
   std::string kebab = name;
-  std::replace(begin(kebab), end(kebab), '_', '-'); // convert from snake_case to kebab-case
+  std::ranges::replace(kebab, '_', '-'); // convert from snake_case to kebab-case
   if (options.contains(kebab))
     msg += "Did you mean '" + kebab + "'?\n";
   msg += "Existing config keys:\n";

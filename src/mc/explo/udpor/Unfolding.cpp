@@ -43,7 +43,7 @@ const UnfoldingEvent* Unfolding::insert(std::unique_ptr<UnfoldingEvent> e)
   // Attempt to search first for an event in `U`. If it exists, we use that event
   // instead of `e` since it is semantically equivalent to `e` (i.e. `e` is
   // effectively already contained in the unfolding)
-  if (auto loc = std::find_if(U.begin(), U.end(), [=](const auto e_i) { return *e_i == *handle; }); loc != U.end()) {
+  if (auto loc = std::ranges::find_if(U, [=](const auto e_i) { return *e_i == *handle; }); loc != U.end()) {
     // Return the handle to that event and ignore adding in a duplicate event
     return *loc;
   }
@@ -53,7 +53,7 @@ const UnfoldingEvent* Unfolding::insert(std::unique_ptr<UnfoldingEvent> e)
   //
   // Note, though, that in this case we must move the event in `G` into
   // `U`: we've inserted `e` into the unfolding, so we expect it to be in `U`
-  if (auto loc = std::find_if(G.begin(), G.end(), [=](const auto e_i) { return *e_i == *handle; }); loc != G.end()) {
+  if (auto loc = std::ranges::find_if(G, [=](const auto e_i) { return *e_i == *handle; }); loc != G.end()) {
     const auto* e_equiv = *loc;
     G.remove(e_equiv);
     U.insert(e_equiv);

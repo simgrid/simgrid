@@ -2882,7 +2882,7 @@ static void java_main(int argc, char* argv[])
 
   // Change the "." in class name for "/".
   std::string arg0 = argv[0];
-  std::replace(begin(arg0), end(arg0), '.', '/');
+  std::ranges::replace(arg0, '.', '/');
   jclass actor_class = jenv->FindClass(arg0.c_str());
   // Retrieve the methodID for the constructor
   xbt_assert((actor_class != nullptr),

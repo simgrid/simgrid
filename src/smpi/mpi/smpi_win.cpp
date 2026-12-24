@@ -33,7 +33,7 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_rma, smpi, "Logging specific to SMPI (RMA o
 
 #define CHECK_WIN_LOCKED(win)                                                                                          \
   if (opened_ == 0) { /*check that post/start has been done*/                                                          \
-    bool locked = std::any_of(begin(win->lockers_), end(win->lockers_), [this](int it) { return it == this->rank_; }); \
+    bool locked = std::ranges::any_of(win->lockers_, [this](int it) { return it == this->rank_; }); \
     if (not locked)                                                                                                    \
       return MPI_ERR_WIN;                                                                                              \
   }
@@ -540,7 +540,7 @@ int Win::lock(int lock_type, int rank, int /*assert*/)
 {
   MPI_Win target_win = connected_wins_[rank];
 
-  if (std::find(begin(target_win->lockers_), end(target_win->lockers_), rank_) != end(target_win->lockers_)) {
+  if (std::ranges::find(target_win->lockers_, rank_) != end(target_win->lockers_)) {
     XBT_WARN("Attempt to lock rank %d of a MPI_Win that is already locked by this process", rank);
     return MPI_ERR_RMA_SYNC;
   }
@@ -566,8 +566,8 @@ int Win::lock(int lock_type, int rank, int /*assert*/)
 
 int Win::lock_all(int assert){
   // Check before taking any lock, so that an error leaves no lock taken. Other errors are caught by the first lock()
-  if (std::any_of(begin(connected_wins_), end(connected_wins_), [this](const MPI_Win& win) {
-        return std::find(begin(win->lockers_), end(win->lockers_), rank_) != end(win->lockers_);
+  if (std::ranges::any_of(connected_wins_, [this](const MPI_Win& win) {
+        return std::ranges::find(win->lockers_, rank_) != end(win->lockers_);
       })) {
     XBT_WARN("Attempt to lock all ranks of a MPI_Win that is already locked by this process");
     return MPI_ERR_RMA_SYNC;
@@ -661,7 +661,7 @@ int Win::finish_comms(int rank){
   // Also use the process id here since the request itself returns from src()
   // and dst() the process id, NOT the rank (which only exists in the context of a communicator).
   aid_t proc_id = comm_->group()->actor(rank);
-  auto it     = std::stable_partition(begin(requests_), end(requests_), [proc_id](const MPI_Request& req) {
+  auto it     = std::stable_partition(requests_.begin(), requests_.end(), [proc_id](const MPI_Request& req) {
     return (req == MPI_REQUEST_NULL || (req->src() != proc_id && req->dst() != proc_id));
   });
   std::vector<MPI_Request> myreqqs(it, end(requests_));

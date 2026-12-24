@@ -592,7 +592,7 @@ void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint* gatewa
 /* Whether the zone containing a gateway is one of the zones on a path computed by get_all_englobing_zones() */
 static bool is_on_path(const NetPoint* gateway, const std::vector<NetZoneImpl*>& path)
 {
-  return std::find(path.begin(), path.end(), gateway->get_englobing_zone()) != path.end();
+  return std::ranges::find(path, gateway->get_englobing_zone()) != path.end();
 }
 
 void NetZoneImpl::get_global_route_with_netzones(const NetPoint* src, const NetPoint* dst,
@@ -655,10 +655,10 @@ void NetZoneImpl::get_global_route_with_netzones(const NetPoint* src, const NetP
          * gateway, as in g5k.xml): resolve the route from the source to the gateway as any other route */
         get_global_route_with_netzones(src, route.gw_src_, src_to_src_ancestor, latency, netzones);
       }
-      std::move(src_to_src_ancestor.begin(), src_to_src_ancestor.end(), std::back_inserter(links));
+      std::ranges::move(src_to_src_ancestor, std::back_inserter(links));
     }
     /* Insert the route from the source ancestor to the destination ancestor into the global route */
-    std::move(route.link_list_.begin(), route.link_list_.end(), std::back_inserter(links));
+    std::ranges::move(route.link_list_, std::back_inserter(links));
     /* Get the route from the destination ancestor to the destination, if the destination ancestor is not the common
      * ancestor */
     if (dst_ancestor != common_ancestor) {
@@ -681,7 +681,7 @@ void NetZoneImpl::get_global_route_with_netzones(const NetPoint* src, const NetP
          * the destination as any other route */
         get_global_route_with_netzones(route.gw_dst_, dst, dst_ancestor_to_dst, latency, netzones);
       }
-      std::move(begin(dst_ancestor_to_dst), end(dst_ancestor_to_dst), std::back_inserter(links));
+      std::ranges::move(dst_ancestor_to_dst, std::back_inserter(links));
     }
   }
 }
@@ -865,11 +865,11 @@ const NetZoneImpl* NetZoneImpl::get_netzone_recursive(const NetPoint* netpoint) 
 bool NetZoneImpl::is_component_recursive(const NetPoint* netpoint) const
 {
   /* check direct components */
-  if (std::any_of(begin(vertices_), end(vertices_), [netpoint](const auto* elem) { return elem == netpoint; }))
+  if (std::ranges::any_of(vertices_, [netpoint](const auto* elem) { return elem == netpoint; }))
     return true;
 
   /* check childrens */
-  return std::any_of(begin(children_), end(children_),
+  return std::ranges::any_of(children_,
                      [netpoint](const auto* child) { return child->is_component_recursive(netpoint); });
 }
 

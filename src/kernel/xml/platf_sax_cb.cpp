@@ -55,7 +55,7 @@ void simgrid_parse_assert_netpoint(const std::string& hostname, const std::strin
 
   std::vector<simgrid::kernel::routing::NetPoint*> netpoints =
       simgrid::s4u::Engine::get_instance()->get_all_netpoints();
-  std::sort(netpoints.begin(), netpoints.end(),
+  std::ranges::sort(netpoints,
             [](const simgrid::kernel::routing::NetPoint* a, const simgrid::kernel::routing::NetPoint* b) {
               return a->get_name() < b->get_name();
             });
@@ -852,7 +852,7 @@ void ETag_simgrid_parse_config()
   for (auto const& [key, _] : current_property_set) {
     keys.push_back(key);
   }
-  std::sort(keys.begin(), keys.end());
+  std::ranges::sort(keys);
   for (const std::string& key : keys) {
     if (simgrid::config::is_default(key.c_str())) {
       std::string cfg = key + ":" + current_property_set.at(key);

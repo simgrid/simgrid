@@ -188,7 +188,7 @@ void DijkstraZone::get_local_route(const NetPoint* src, const NetPoint* dst, Rou
       const NetPoint* gw_dst_net_elm      = nullptr;
       const NetPoint* prev_gw_src_net_elm = nullptr;
       get_global_route(gw_dst_net_elm, prev_gw_src_net_elm, e_route_as_to_as, nullptr);
-      std::reverse(begin(e_route_as_to_as), end(e_route_as_to_as));
+      std::ranges::reverse(e_route_as_to_as);
       insert_link_latency(route->link_list_, e_route_as_to_as, lat);
     }
 

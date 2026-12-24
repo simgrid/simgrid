@@ -147,7 +147,7 @@ InsertionResult WakeupTreeNode::recursive_insert(WakeupTree& father, PartialExec
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
                                               "is claimed to be an initial after `w` but is "
                                               "not actually contained in `w`. This indicates that there "
@@ -174,7 +174,7 @@ InsertionResult WakeupTreeNode::recursive_insert(WakeupTree& father, PartialExec
       // if it really does occur we know it must then be an initial).
       // We assert this is the case here
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w == w.end(),
                  "Invariant violated: We claimed that actor `%d` is not an initial "
                  "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
@@ -214,7 +214,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
                                               "is claimed to be an initial after `w` but is "
                                               "not actually contained in `w`. This indicates that there "
@@ -239,7 +239,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
       // if it really does occur we know it must then be an initial).
       // We assert this is the case here
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w == w.end(),
                  "Invariant violated: We claimed that actor `%d` is not an initial "
                  "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
@@ -292,7 +292,7 @@ bool WakeupTreeNode::is_contained_in(WakeupTreeNode& other_tree) const
     return false;
 
   for (auto& child : children_) {
-    auto other_candidate = std::find_if(other_tree.children_.begin(), other_tree.children_.end(),
+    auto other_candidate = std::ranges::find_if(other_tree.children_,
                                         [&](const auto& node) { return child->have_same_content(*node); });
     if (other_candidate == other_tree.children_.end())
       return false;

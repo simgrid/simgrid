@@ -44,7 +44,7 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
   if (_sg_mc_strategy == "none") {
     // The initial case
     if (state->get_opened_transitions().size() == 0 and not must_be_todo) {
-      auto actor_opt = std::find_if(actors.begin(), actors.end(), [](auto& actor) {
+      auto actor_opt = std::ranges::find_if(actors, [](auto& actor) {
         return actor.has_value() and actor->is_enabled() and not actor->is_done();
       });
       if (actor_opt == actors.end())
@@ -114,7 +114,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
 
   auto actors = state->get_actors_list();
 
-  if (std::any_of(begin(E), end(E), [=](const auto& aid) {
+  if (std::ranges::any_of(E, [=](const auto& aid) {
         return actors.size() > aid.value() && actors[aid.value()].has_value() && actors[aid.value()]->is_todo();
       }))
     return Aid::INVALID;

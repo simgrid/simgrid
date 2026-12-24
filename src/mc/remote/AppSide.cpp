@@ -287,7 +287,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
     if (mc::actor_is_enabled(actor))
       fireables.emplace_back(aid);
   if (not is_random)
-    std::sort(fireables.begin(), fireables.end());
+    std::ranges::sort(fireables);
   while (fireables.size() > 0) {
     XBT_DEBUG("App<%d> is now going one way! There are %zu actors to run here", getpid(), fireables.size());
 
@@ -325,7 +325,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
       if (mc::actor_is_enabled(actor))
         fireables.emplace_back(aid);
     if (not is_random)
-      std::sort(fireables.begin(), fireables.end());
+      std::ranges::sort(fireables);
   }
   XBT_DEBUG("I've finished guys! What do I do now ?");
 

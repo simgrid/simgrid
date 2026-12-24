@@ -56,7 +56,7 @@ ModuleGroup& ModuleGroup::add(const char* id, const char* desc, std::function<vo
 
 Module const& ModuleGroup::by_name(const std::string& name) const
 {
-  if (auto pos = std::find_if(table_.begin(), table_.end(), [&name](const Module& item) { return item.name_ == name; });
+  if (auto pos = std::ranges::find_if(table_, [&name](const Module& item) { return item.name_ == name; });
       pos != table_.end())
     return *pos;
 

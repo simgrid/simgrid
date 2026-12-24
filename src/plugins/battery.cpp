@@ -458,8 +458,6 @@ std::vector<std::shared_ptr<Battery::Handler>> Battery::get_handlers()
 /** @brief Remove an Handler from the Battery. */
 void Battery::delete_handler(std::shared_ptr<Handler> handler)
 {
-  handlers_.erase(std::remove_if(handlers_.begin(), handlers_.end(),
-                                 [&handler](std::shared_ptr<Handler> e) { return handler == e; }),
-                  handlers_.end());
+  std::erase_if(handlers_, [&handler](std::shared_ptr<Handler> e) { return handler == e; });
 }
 } // namespace simgrid::plugins

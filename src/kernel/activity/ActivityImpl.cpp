@@ -69,7 +69,7 @@ actor::ActorImpl* ActivityImpl::unregister_first_simcall()
       act->unregister_simcall(simcall);
 
     if (not MC_is_active() && not MC_record_replay_is_active()) {
-      auto element = std::find(activities.begin(), activities.end(), this);
+      auto element = std::ranges::find(activities, this);
       int rank     = element != activities.end() ? static_cast<int>(std::distance(activities.begin(), element)) : -1;
       observer->set_result(rank);
     }

@@ -94,7 +94,7 @@ protected:
     if(this == a)
       throw std::invalid_argument("Cannot be its own successor");
 
-    if (std::any_of(begin(successors_), end(successors_), [a](ActivityPtr const& i) { return i.get() == a.get(); }))
+    if (std::ranges::any_of(successors_, [a](ActivityPtr const& i) { return i.get() == a.get(); }))
       throw std::invalid_argument("Dependency already exists");
 
     successors_.push_back(a);
@@ -108,7 +108,7 @@ protected:
       throw std::invalid_argument("Cannot ask to remove itself from successors list");
 
     auto p =
-        std::find_if(successors_.begin(), successors_.end(), [a](ActivityPtr const& i) { return i.get() == a.get(); });
+        std::ranges::find_if(successors_, [a](ActivityPtr const& i) { return i.get() == a.get(); });
     if (p == successors_.end())
       throw std::invalid_argument("Dependency does not exist. Can not be removed.");
 

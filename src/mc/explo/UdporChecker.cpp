@@ -287,7 +287,7 @@ UnfoldingEvent* UdporChecker::select_next_unfolding_event(const EventSet& A, con
   // behavior on all platforms, we always pick events with lower id's
   // to ensure we explore the unfolding deterministically.
   if (A.empty()) {
-    const auto min_event = std::min_element(enC.begin(), enC.end(),
+    const auto min_event = std::ranges::min_element(enC,
                                             [](const auto e1, const auto e2) { return e1->get_id() < e2->get_id(); });
     return const_cast<UnfoldingEvent*>(*min_event);
   } else {
@@ -300,7 +300,7 @@ UnfoldingEvent* UdporChecker::select_next_unfolding_event(const EventSet& A, con
               "trace: %s",
               get_record_trace().to_string().c_str());
     }
-    const auto min_event = std::min_element(intersection.begin(), intersection.end(),
+    const auto min_event = std::ranges::min_element(intersection,
                                             [](const auto e1, const auto e2) { return e1->get_id() < e2->get_id(); });
     return const_cast<UnfoldingEvent*>(*min_event);
   }

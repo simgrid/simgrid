@@ -21,7 +21,7 @@ void simgrid::kernel::lmm::FairBottleneck::do_solve()
   for (Variable& var : variable_set) {
     var.value_ = 0.0;
     XBT_DEBUG("Handling variable %p", &var);
-    if (var.sharing_penalty_ > 0.0 && std::find_if(begin(var.cnsts_), end(var.cnsts_), [](Element const& x) {
+    if (var.sharing_penalty_ > 0.0 && std::ranges::find_if(var.cnsts_, [](Element const& x) {
                                         return x.consumption_weight != 0.0;
                                       }) != end(var.cnsts_)) {
       saturated_variable_set.push_back(var);

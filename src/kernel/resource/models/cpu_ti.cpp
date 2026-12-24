@@ -268,7 +268,7 @@ long CpuTiProfile::binary_search(const std::vector<double>& array, double a)
 {
   if (array[0] > a)
     return 0;
-  auto pos = std::upper_bound(begin(array), end(array), a);
+  auto pos = std::ranges::upper_bound(array, a);
   return std::distance(begin(array), pos) - 1;
 }
 

@@ -229,7 +229,7 @@ static void sg_platf_new_cluster_hierarchical(const simgrid::kernel::routing::Cl
     
     // Parse attribute dimensions="dim1,dim2,dim3,...,dimN" and save them into a vector.
     boost::split(dimensions_str, cluster->topo_parameters, boost::is_any_of(","));
-    std::transform(begin(dimensions_str), end(dimensions_str), std::back_inserter(dimensions),
+    std::ranges::transform(dimensions_str, std::back_inserter(dimensions),
                    [](const std::string& s) { return std::stoi(s); });
 
     parent->add_netzone_torus(cluster->id, dimensions, cluster->bw, cluster->lat, cluster->sharing_policy)

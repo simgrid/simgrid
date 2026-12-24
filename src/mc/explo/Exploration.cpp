@@ -390,7 +390,7 @@ bool Exploration::empty()
 {
   std::vector<std::optional<simgrid::mc::ActorState>> actors;
   get_remote_app().get_actors_status(actors);
-  return std::none_of(actors.begin(), actors.end(),
+  return std::ranges::none_of(actors,
                       [](const std::optional<simgrid::mc::ActorState>& kv) { return kv.has_value(); });
 }
 

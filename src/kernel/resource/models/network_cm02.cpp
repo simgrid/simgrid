@@ -357,11 +357,11 @@ bool NetworkCm02Model::comm_get_route_info(const s4u::Host* src, const s4u::Host
              "You're trying to send data from %s to %s but there is no connecting path between these two hosts.",
              src->get_cname(), dst->get_cname());
 
-  bool failed = std::any_of(route.begin(), route.end(), [](const StandardLinkImpl* link) { return not link->is_on(); });
+  bool failed = std::ranges::any_of(route, [](const StandardLinkImpl* link) { return not link->is_on(); });
 
   if (not failed && cfg_crosstraffic) {
     dst->route_to(src, back_route, nullptr);
-    failed = std::any_of(back_route.begin(), back_route.end(),
+    failed = std::ranges::any_of(back_route,
                          [](const StandardLinkImpl* link) { return not link->is_on(); });
   }
   return failed;
@@ -377,9 +377,9 @@ void NetworkCm02Model::comm_action_set_bounds(const s4u::Host* src, const s4u::H
 
   /* transform data to user structures if necessary */
   if (has_network_factor_cb()) {
-    std::for_each(route.begin(), route.end(),
+    std::ranges::for_each(route,
                   [&s4u_route](StandardLinkImpl* l) { s4u_route.push_back(l->get_iface()); });
-    std::for_each(netzones.begin(), netzones.end(),
+    std::ranges::for_each(netzones,
                   [&s4u_netzones](kernel::routing::NetZoneImpl* n) { s4u_netzones.insert(n->get_iface()); });
   }
 

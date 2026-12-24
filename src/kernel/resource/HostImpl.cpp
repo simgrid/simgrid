@@ -131,7 +131,7 @@ void HostImpl::turn_off(const actor::ActorImpl* issuer)
   std::vector<simgrid::kernel::activity::ActivityImpl*> to_clean;
   for (auto const& activity : EngineImpl::get_instance()->get_maestro()->activities_) {
     auto const& hosts = activity->get_hosts();
-    if (std::find(hosts.begin(), hosts.end(), &piface_) != hosts.end()) {
+    if (std::ranges::find(hosts, &piface_) != hosts.end()) {
       to_clean.push_back(activity.get());
     }
   }

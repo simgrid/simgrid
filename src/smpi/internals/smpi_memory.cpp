@@ -67,7 +67,7 @@ static void smpi_get_executable_global_size()
       if (auto j = i + 1; j != map.end() && j->pathname.empty() && (j->prot & PROT_RWX) == PROT_RW &&
                           (char*)j->start_addr == smpi_data_exe_start + smpi_data_exe_size) {
         // Only count the portion of this region not present in the initial map.
-        auto found    = std::find_if(initial_vm_map.begin(), initial_vm_map.end(), [&j](const simgrid::xbt::VmMap& m) {
+        auto found    = std::ranges::find_if(initial_vm_map, [&j](const simgrid::xbt::VmMap& m) {
           return j->start_addr <= m.start_addr && m.start_addr < j->end_addr;
         });
         auto end_addr = (found == initial_vm_map.end() ? j->end_addr : found->start_addr);

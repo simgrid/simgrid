@@ -475,7 +475,7 @@ sg_host_t* sg_host_list()
   std::vector<simgrid::s4u::Host*> hosts = e->get_all_hosts();
 
   auto* res = xbt_new(sg_host_t, hosts.size());
-  std::copy(begin(hosts), end(hosts), res);
+  std::ranges::copy(hosts, res);
 
   return res;
 }
@@ -524,7 +524,7 @@ void sg_host_get_disks(const_sg_host_t host, unsigned int* disk_count, sg_disk_t
   std::vector<sg_disk_t> list = host->get_disks();
   *disk_count                 = list.size();
   *disks                      = xbt_new(sg_disk_t, list.size());
-  std::copy(begin(list), end(list), *disks);
+  std::ranges::copy(list, *disks);
 }
 sg_disk_t sg_host_get_disk_by_name(const_sg_host_t host, const char* name)
 {

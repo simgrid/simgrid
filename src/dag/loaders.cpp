@@ -51,7 +51,7 @@ static bool check_for_cycle(const std::vector<simgrid::s4u::ActivityPtr>& dag)
 {
   std::vector<simgrid::s4u::ActivityPtr> current;
 
-  std::copy_if(begin(dag), end(dag), back_inserter(current), [](const auto& a) {
+  std::ranges::copy_if(dag, back_inserter(current), [](const auto& a) {
     return dynamic_cast<simgrid::s4u::Exec*>(a.get()) != nullptr && a->has_no_successor();
   });
 
@@ -78,7 +78,7 @@ static bool check_for_cycle(const std::vector<simgrid::s4u::ActivityPtr>& dag)
     current = next;
   }
 
-  return not std::any_of(dag.begin(), dag.end(), [](const simgrid::s4u::ActivityPtr& a) { return not a->is_marked(); });
+  return not std::ranges::any_of(dag, [](const simgrid::s4u::ActivityPtr& a) { return not a->is_marked(); });
 }
 
 static YY_BUFFER_STATE input_buffer;
@@ -311,7 +311,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
       edges.push_back(edge);
 
     /* Be sure edges are sorted */
-    std::sort(edges.begin(), edges.end(), [](const Agedge_t* a, const Agedge_t* b) { return AGSEQ(a) < AGSEQ(b); });
+    std::ranges::sort(edges, [](const Agedge_t* a, const Agedge_t* b) { return AGSEQ(a) < AGSEQ(b); });
 
     for (Agedge_t* edge : edges) {
       const char* src_name = agnameof(agtail(edge));

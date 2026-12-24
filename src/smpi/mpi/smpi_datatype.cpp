@@ -382,13 +382,13 @@ int Datatype::get_contents(int max_integers, int max_addresses, int max_datatype
     return MPI_ERR_ARG;
   if (static_cast<unsigned>(max_integers) < contents_->integers_.size())
     return MPI_ERR_COUNT;
-  std::copy(begin(contents_->integers_), end(contents_->integers_), array_of_integers);
+  std::ranges::copy(contents_->integers_, array_of_integers);
   if (static_cast<unsigned>(max_addresses) < contents_->addresses_.size())
     return MPI_ERR_COUNT;
-  std::copy(begin(contents_->addresses_), end(contents_->addresses_), array_of_addresses);
+  std::ranges::copy(contents_->addresses_, array_of_addresses);
   if (static_cast<unsigned>(max_datatypes) < contents_->datatypes_.size())
     return MPI_ERR_COUNT;
-  std::copy(begin(contents_->datatypes_), end(contents_->datatypes_), array_of_datatypes);
+  std::ranges::copy(contents_->datatypes_, array_of_datatypes);
   for (auto& datatype : contents_->datatypes_)
     datatype->ref();
   return MPI_SUCCESS;

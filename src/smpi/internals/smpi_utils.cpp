@@ -191,7 +191,7 @@ static void print_leaked_buffers()
   }
   // now we can order by total size.
   std::vector<std::pair<std::string, buff_leak>> leaks(leaks_aggreg.begin(), leaks_aggreg.end());
-  std::sort(leaks.begin(), leaks.end(),
+  std::ranges::sort(leaks,
             [](auto const& a, auto const& b) { return a.second.total_size > b.second.total_size; });
 
   unsigned int i = 0;
@@ -354,7 +354,7 @@ std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* disp
   for (int i = 0; i < n; i++)
     if (counts[i] > 0)
       order.push_back(i);
-  std::sort(order.begin(), order.end(), [displs](int a, int b) { return displs[a] < displs[b]; });
+  std::ranges::sort(order, [displs](int a, int b) { return displs[a] < displs[b]; });
   int farthest = -1; // block reaching the farthest among the previous ones
   for (int i : order) {
     if (farthest != -1 && displs[i] < displs[farthest] + counts[farthest])
