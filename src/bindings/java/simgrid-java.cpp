@@ -297,7 +297,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* jvm, void*)
   simgrid::kernel::context::ContextFactory::initializer = []() {
     XBT_INFO("Using regular java threads.");
 
-    xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&maestro_jenv, NULL) == JNI_OK,
+    xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&maestro_jenv, nullptr) == JNI_OK,
                "The maestro thread could not be attached to the JVM");
 
     // Initialize the upcall mechanism
@@ -413,7 +413,7 @@ static std::string java_string_to_std_string(JNIEnv* jenv, jstring jstr)
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
   }
-  const char* pstr = (const char*)jenv->GetStringUTFChars(jstr, 0);
+  const char* pstr = (const char*)jenv->GetStringUTFChars(jstr, nullptr);
   if (!pstr) {
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
@@ -3124,7 +3124,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jname);
-  simgrid::s4u::Engine::set_config(str.c_str(), (int)jarg2);
+  simgrid::s4u::Engine::set_config(str, (int)jarg2);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_12(JNIEnv* jenv, jclass,
@@ -3135,7 +3135,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jname);
-  simgrid::s4u::Engine::set_config(str.c_str(), (bool)jarg2);
+  simgrid::s4u::Engine::set_config(str, (bool)jarg2);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_13(JNIEnv* jenv, jclass,
@@ -3146,7 +3146,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jname);
-  simgrid::s4u::Engine::set_config(str.c_str(), (double)jarg2);
+  simgrid::s4u::Engine::set_config(str, (double)jarg2);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_14(JNIEnv* jenv, jclass,

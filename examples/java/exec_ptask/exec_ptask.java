@@ -118,8 +118,8 @@ class runner extends Actor {
       computation_amounts[i] *= 1.5;
       communication_amounts[i] *= 1.5;
     }
-    Host[] newhosts       = new Host[] {hosts[0], hosts[1]};
-    double[] newcomp      = new double[] {computation_amounts[0], computation_amounts[1]};
+    Host[] newhosts       = {hosts[0], hosts[1]};
+    double[] newcomp      = {computation_amounts[0], computation_amounts[1]};
     double remaining_comm = communication_amounts[1];
     communication_amounts =
         new double[] {0, remaining_comm, remaining_comm, 0}; // Resizing a linearized matrix is hairly

@@ -9,22 +9,22 @@ class runner extends Actor {
   public void run() throws TimeoutException, HostFailureException
   {
     var e         = this.get_engine();
-    double[] comp = new double[] {1e9, 1e9};
-    double[] comm = new double[] {0.0, 0.0, 0.0, 0.0};
+    double[] comp = {1e9, 1e9};
+    double[] comm = {0.0, 0.0, 0.0, 0.0};
     // Different hosts.
-    Host[] hosts_diff = new Host[] {e.host_by_name("MyHost2"), e.host_by_name("MyHost3")};
+    Host[] hosts_diff = {e.host_by_name("MyHost2"), e.host_by_name("MyHost3")};
     double start_time = Engine.get_clock();
     this.parallel_execute(hosts_diff, comp, comm);
     Engine.info("Computed 2-core activity on two different hosts. Took %.0f s", Engine.get_clock() - start_time);
 
     // Same host, monocore.
-    Host[] monocore_hosts = new Host[] {e.host_by_name("MyHost2"), e.host_by_name("MyHost2")};
+    Host[] monocore_hosts = {e.host_by_name("MyHost2"), e.host_by_name("MyHost2")};
     start_time            = Engine.get_clock();
     this.parallel_execute(monocore_hosts, comp, comm);
     Engine.info("Computed 2-core activity a 1-core host. Took %.0f s", Engine.get_clock() - start_time);
 
     // Same host, multicore.
-    Host[] multicore_host = new Host[] {e.host_by_name("MyHost1"), e.host_by_name("MyHost1")};
+    Host[] multicore_host = {e.host_by_name("MyHost1"), e.host_by_name("MyHost1")};
     start_time            = Engine.get_clock();
     this.parallel_execute(multicore_host, comp, comm);
     Engine.info("Computed 2-core activity on a 4-core host. Took %.0f s", Engine.get_clock() - start_time);
@@ -39,13 +39,13 @@ class runner extends Actor {
     }
 
     Host h1                   = e.host_by_name("MyHost1");
-    Host[] multicore_overload = new Host[] {h1, h1, h1, h1, h1, h1};
+    Host[] multicore_overload = {h1, h1, h1, h1, h1, h1};
     start_time                = Engine.get_clock();
     this.parallel_execute(multicore_overload, comp6, comm6);
     Engine.info("Computed 6-core activity on a 4-core host. Took %.0f s", Engine.get_clock() - start_time);
 
     // Same host, adding some communication
-    double[] comm2 = new double[] {0, 1E7, 1E7, 0};
+    double[] comm2 = {0, 1E7, 1E7, 0};
     start_time     = Engine.get_clock();
     this.parallel_execute(multicore_host, comp, comm2);
     Engine.info("Computed 2-core activity on a 4-core host with some communication. Took %.0f s",

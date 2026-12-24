@@ -247,7 +247,6 @@ void Task::add_instances(int n)
     parallelism_degree_[std::format("instance_{}", i)]     = parallelism_degree_.at("instance_0");
     current_activities_[std::format("instance_{}", i)]     = {};
     internal_bytes_to_send_[std::format("instance_{}", i)] = internal_bytes_to_send_.at("instance_0");
-    ;
   }
 }
 
