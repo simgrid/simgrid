@@ -57,7 +57,7 @@ class consumer extends Actor {
 }
 
 public class synchro_semaphore {
-  static public String buffer; /* Where the data is exchanged */
+  public static String buffer; /* Where the data is exchanged */
 
   public static void main(String[] args)
   {

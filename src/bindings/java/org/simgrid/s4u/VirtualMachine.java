@@ -184,11 +184,11 @@ public class VirtualMachine extends Host {
     simgridJNI.VirtualMachine_on_this_migration_end_cb(swigCPtr, this, cb);
   }
 
-  public final static class State {
-    public final static VirtualMachine.State CREATED = new VirtualMachine.State("CREATED");
-    public final static VirtualMachine.State RUNNING = new VirtualMachine.State("RUNNING");
-    public final static VirtualMachine.State SUSPENDED = new VirtualMachine.State("SUSPENDED");
-    public final static VirtualMachine.State DESTROYED = new VirtualMachine.State("DESTROYED");
+  public static final class State {
+    public static final VirtualMachine.State CREATED = new VirtualMachine.State("CREATED");
+    public static final VirtualMachine.State RUNNING = new VirtualMachine.State("RUNNING");
+    public static final VirtualMachine.State SUSPENDED = new VirtualMachine.State("SUSPENDED");
+    public static final VirtualMachine.State DESTROYED = new VirtualMachine.State("DESTROYED");
 
     public final int swigValue() {
       return swigValue;
