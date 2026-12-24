@@ -116,7 +116,7 @@ private:
   struct Iterator : boost::iterator_facade<Iterator, const UnfoldingEvent* const, boost::forward_traversal_tag> {
   public:
     using optional_configuration = std::optional<std::reference_wrapper<const Configuration>>;
-    Iterator(const EventSet& initial_events, optional_configuration config = std::nullopt);
+    explicit Iterator(const EventSet& initial_events, optional_configuration config = std::nullopt);
 
   private:
     /// @brief Points in the graph from where to continue the search

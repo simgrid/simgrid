@@ -30,7 +30,7 @@ namespace simgrid::mc {
 //                         [31       31|30                               0]
 
 struct EpochIsNotPureIndex : public std::logic_error {
-  EpochIsNotPureIndex(const std::string& reason) : std::logic_error(reason) {}
+  explicit EpochIsNotPureIndex(const std::string& reason) : std::logic_error(reason) {}
 };
 
 struct Epoch {

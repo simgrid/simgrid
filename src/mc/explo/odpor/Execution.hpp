@@ -106,7 +106,7 @@ public:
 private:
   std::vector<Event> contents_;
   std::vector<std::vector<EventHandle>> skip_list_ = {{}};
-  Execution(std::vector<Event>&& contents) : contents_(std::move(contents)) {}
+  explicit Execution(std::vector<Event>&& contents) : contents_(std::move(contents)) {}
 
   /** @brief returns the eventhandle corresponding to:
    *  - the previous action made by actor if it exists
@@ -122,7 +122,7 @@ public:
   Execution(const Execution&)            = default;
   Execution& operator=(Execution const&) = default;
   Execution(Execution&&)                 = default;
-  Execution(const PartialExecution&);
+  explicit Execution(const PartialExecution&);
 
   std::vector<std::string> get_textual_trace() const;
   std::string get_one_string_textual_trace() const;

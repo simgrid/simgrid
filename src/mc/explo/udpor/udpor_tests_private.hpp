@@ -19,7 +19,7 @@ namespace simgrid::mc::udpor {
 struct IndependentAction final : public Transition {
   IndependentAction() = default;
   IndependentAction(Type type, Aid issuer, int times_considered = 0) : Transition(type, issuer, times_considered) {}
-  IndependentAction(Aid issuer, int times_considered = 0)
+  explicit IndependentAction(Aid issuer, int times_considered = 0)
       : IndependentAction(simgrid::mc::Transition::Type::UNKNOWN, issuer, times_considered)
   {
   }
@@ -42,7 +42,7 @@ struct IndependentAction final : public Transition {
 struct DependentAction final : public Transition {
   DependentAction() = default;
   DependentAction(Type type, Aid issuer, int times_considered = 0) : Transition(type, issuer, times_considered) {}
-  DependentAction(Aid issuer, int times_considered = 0)
+  explicit DependentAction(Aid issuer, int times_considered = 0)
       : DependentAction(simgrid::mc::Transition::Type::UNKNOWN, issuer, times_considered)
   {
   }
@@ -65,7 +65,7 @@ struct ConditionallyDependentAction final : public Transition {
       : Transition(type, issuer, times_considered)
   {
   }
-  ConditionallyDependentAction(Aid issuer, int times_considered = 0)
+  explicit ConditionallyDependentAction(Aid issuer, int times_considered = 0)
       : ConditionallyDependentAction(simgrid::mc::Transition::Type::UNKNOWN, issuer, times_considered)
   {
   }

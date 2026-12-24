@@ -52,7 +52,7 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
   public:
     // Construct a traversal information corresponding to the child of parameter state
     // in particular, the new traversal is just at the left of state traversal (in the list)
-    PostFixTraversal(StatePtr state);
+    explicit PostFixTraversal(StatePtr state);
     static unsigned long get_first_num();
     static void remove_first();
     static std::string get_traversal_as_ids();
