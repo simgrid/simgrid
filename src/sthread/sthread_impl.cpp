@@ -93,7 +93,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
     /* Note that this cannot be configured with --cfg because we are before the main() */
     if (view.rfind("STHREAD_IGNORE_BINARY", 0) == 0) {
       view.remove_prefix(std::min(view.rfind("=") + 1, view.size()));
-      binaries.push_back(std::string(view));
+      binaries.emplace_back(view);
     }
   }
   auto binary_view = std::string_view(argv[0]);

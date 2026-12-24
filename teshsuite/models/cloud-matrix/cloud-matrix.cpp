@@ -201,23 +201,23 @@ static void run_scenario(const Scenario& s)
   std::vector<Task> tasks;
   std::vector<sg4::Host*> hosts;
   for (char kind : s.a_tasks) {
-    tasks.push_back({kind, nullptr, nullptr});
+    tasks.emplace_back(kind, nullptr, nullptr);
     hosts.push_back(vm_a);
   }
   for (char kind : s.b_tasks) {
-    tasks.push_back({kind, nullptr, nullptr});
+    tasks.emplace_back(kind, nullptr, nullptr);
     hosts.push_back(vm_b);
   }
   for (char kind : s.c_tasks) {
-    tasks.push_back({kind, nullptr, nullptr});
+    tasks.emplace_back(kind, nullptr, nullptr);
     hosts.push_back(vm_c);
   }
   for (char kind : s.pm_tasks) {
-    tasks.push_back({kind, nullptr, nullptr});
+    tasks.emplace_back(kind, nullptr, nullptr);
     hosts.push_back(pm);
   }
   for (int i = 0; i < s.fast_tasks; i++) {
-    tasks.push_back({'o', nullptr, nullptr});
+    tasks.emplace_back('o', nullptr, nullptr);
     hosts.push_back(fast);
   }
   size_t first_a = 0;
