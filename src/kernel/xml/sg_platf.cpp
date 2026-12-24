@@ -5,6 +5,7 @@
 
 /* This file implements the public API to platform parsing                  */
 
+#include <format>
 #include <simgrid/Exception.hpp>
 #include <simgrid/kernel/routing/DijkstraZone.hpp>
 #include <simgrid/kernel/routing/DragonflyZone.hpp>
@@ -158,7 +159,7 @@ sg_platf_cluster_create_host(const simgrid::kernel::routing::ClusterCreationArgs
              "(total = %zu). Check the 'radical' parameter in XML",
              cluster->id.c_str(), id, cluster->radicals.size());
 
-  std::string host_id = cluster->prefix + std::to_string(cluster->radicals[id]) + cluster->suffix;
+  std::string host_id = std::format("{}{}{}", cluster->prefix, cluster->radicals[id], cluster->suffix);
   XBT_DEBUG("Cluster: creating host=%s speed=%f", host_id.c_str(), cluster->speeds.front());
   simgrid::s4u::Host* host = zone->add_host(host_id, cluster->speeds)
                                  ->set_core_count(cluster->core_amount)
@@ -178,7 +179,7 @@ sg_platf_cluster_create_loopback(const simgrid::kernel::routing::ClusterCreation
              "(total = %zu). Check the 'radical' parameter in XML",
              cluster->id.c_str(), id, cluster->radicals.size());
 
-  std::string link_id = cluster->id + "_link_" + std::to_string(cluster->radicals[id]) + "_loopback";
+  std::string link_id = std::format("{}_link_{}_loopback", cluster->id, cluster->radicals[id]);
   XBT_DEBUG("Cluster: creating loopback link=%s bw=%f", link_id.c_str(), cluster->loopback_bw);
 
   simgrid::s4u::Link* loopback = zone->add_link(link_id, cluster->loopback_bw)
@@ -194,7 +195,7 @@ static simgrid::s4u::Link* sg_platf_cluster_create_limiter(const simgrid::kernel
                                                            const std::vector<unsigned long>& /*coord*/,
                                                            unsigned long id)
 {
-  std::string link_id = cluster->id + "_link_" + std::to_string(id) + "_limiter";
+  std::string link_id = std::format("{}_link_{}_limiter", cluster->id, id);
   XBT_DEBUG("Cluster: creating limiter link=%s bw=%f", link_id.c_str(), cluster->limiter_link);
 
   simgrid::s4u::Link* limiter = zone->add_link(link_id, cluster->limiter_link)->seal();
@@ -258,9 +259,10 @@ static void sg_platf_new_cluster_hierarchical(const simgrid::kernel::routing::Cl
 
     // Then, a l-sized vector standing for the children number by level
     boost::split(tmp, parameters[1], boost::is_any_of(","));
-    simgrid_parse_assert(tmp.size() == n_lev, "You specified " + std::to_string(n_lev) +
-                                              " levels but the child count vector (the first one) contains " +
-                                              std::to_string(tmp.size()) + " levels.");
+    simgrid_parse_assert(tmp.size() == n_lev,
+                         std::format("You specified {} levels but the child count vector (the first one) contains {} "
+                                     "levels.",
+                                     n_lev, tmp.size()));
 
     for (std::string const& level : tmp) {
       try {
@@ -272,9 +274,10 @@ static void sg_platf_new_cluster_hierarchical(const simgrid::kernel::routing::Cl
 
     // Then, a l-sized vector standing for the parents number by level
     boost::split(tmp, parameters[2], boost::is_any_of(","));
-    simgrid_parse_assert(tmp.size() == n_lev, "You specified " + std::to_string(n_lev) +
-                                              " levels but the parent count vector (the second one) contains " +
-                                              std::to_string(tmp.size()) + " levels.");
+    simgrid_parse_assert(tmp.size() == n_lev,
+                         std::format("You specified {} levels but the parent count vector (the second one) contains {} "
+                                     "levels.",
+                                     n_lev, tmp.size()));
     for (std::string const& parent : tmp) {
       try {
         up.push_back(std::stoi(parent));
@@ -285,9 +288,10 @@ static void sg_platf_new_cluster_hierarchical(const simgrid::kernel::routing::Cl
 
     // Finally, a l-sized vector standing for the ports number with the lower level
     boost::split(tmp, parameters[3], boost::is_any_of(","));
-    simgrid_parse_assert(tmp.size() == n_lev, "You specified " + std::to_string(n_lev) +
-                                              " levels but the port count vector (the third one) contains " +
-                                              std::to_string(tmp.size()) + " levels.");
+    simgrid_parse_assert(tmp.size() == n_lev,
+                         std::format("You specified {} levels but the port count vector (the third one) contains {} "
+                                     "levels.",
+                                     n_lev, tmp.size()));
     for (std::string const& port : tmp) {
       try {
         count.push_back(std::stoi(port));
@@ -411,7 +415,7 @@ static void sg_platf_new_cluster_flat(simgrid::kernel::routing::ClusterCreationA
   }
 
   for (int const& i : cluster->radicals) {
-    std::string host_id = cluster->prefix + std::to_string(i) + cluster->suffix;
+    std::string host_id = std::format("{}{}{}", cluster->prefix, i, cluster->suffix);
 
     XBT_DEBUG("<host\tid=\"%s\"\tspeed=\"%f\">", host_id.c_str(), cluster->speeds.front());
     const auto* host = zone->add_host(host_id, cluster->speeds)
@@ -422,7 +426,7 @@ static void sg_platf_new_cluster_flat(simgrid::kernel::routing::ClusterCreationA
 
     XBT_DEBUG("</host>");
 
-    std::string link_id = cluster->id + "_link_" + std::to_string(i);
+    std::string link_id = std::format("{}_link_{}", cluster->id, i);
     XBT_DEBUG("<link\tid=\"%s\"\tbw=\"%f\"\tlat=\"%f\"/>", link_id.c_str(), cluster->bw, cluster->lat);
 
     // add a loopback link
@@ -533,7 +537,7 @@ static void sg_platf_build_cabinet(simgrid::kernel::routing::StarZone* zone,
                                    const simgrid::s4u::Link* backbone)
 {
   for (int const& radical : args->radicals) {
-    std::string id   = args->prefix + std::to_string(radical) + args->suffix;
+    std::string id   = std::format("{}{}{}", args->prefix, radical, args->suffix);
     auto const* host = zone->add_host(id, {args->speed})->seal();
 
     const auto* link_up   = zone->add_link("link_" + id + "_UP", {args->bw})->set_latency(args->lat)->seal();

@@ -8,6 +8,7 @@
 
 #include "src/mc/api/RemoteApp.hpp"
 #include "src/mc/api/states/State.hpp"
+#include <format>
 #include <string>
 
 namespace simgrid::mc {
@@ -40,15 +41,13 @@ public:
     if (sleep_set_.size() == 0)
       return "[]";
     else
-      return std::to_string('[') +
-             std::accumulate(std::next(sleep_set_.begin()), sleep_set_.end(),
-                             '<' + std::to_string(sleep_set_.begin()->first.c_val()) + ',' +
-                                 sleep_set_.begin()->second->to_string(),
-                             [](std::string a, auto b) {
-                               return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + ',' +
-                                      b.second->to_string();
-                             }) +
-             std::to_string(']');
+      return std::format("[{}]", std::accumulate(std::next(sleep_set_.begin()), sleep_set_.end(),
+                                                 std::format("<{},{}", sleep_set_.begin()->first.c_val(),
+                                                             sleep_set_.begin()->second->to_string()),
+                                                 [](std::string a, auto b) {
+                                                   return std::format("{};<{},{}", a, b.first.c_val(),
+                                                                      b.second->to_string());
+                                                 }));
   }
 };
 

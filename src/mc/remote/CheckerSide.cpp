@@ -17,6 +17,7 @@
 #include "xbt/system_error.hpp"
 
 #include <atomic>
+#include <format>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
@@ -281,7 +282,7 @@ std::string CheckerSide::get_foreign_children() const
 {
   std::vector<pid_t> children;
   std::error_code ec; // Without /proc (not on Linux), no child is seen
-  for (auto const& task : std::filesystem::directory_iterator("/proc/" + std::to_string(pid_) + "/task", ec)) {
+  for (auto const& task : std::filesystem::directory_iterator(std::format("/proc/{}/task", pid_), ec)) {
     std::ifstream file(task.path() / "children");
     for (pid_t child; file >> child;)
       children.push_back(child);
@@ -294,7 +295,7 @@ std::string CheckerSide::get_foreign_children() const
       continue;
     // Skip the processes that are gone or zombies (such as dead applications that are not reaped yet). The state
     // follows the command name, which is in parentheses and may contain spaces and parentheses.
-    std::ifstream stat_file("/proc/" + std::to_string(child) + "/stat");
+    std::ifstream stat_file(std::format("/proc/{}/stat", child));
     std::string stat;
     std::getline(stat_file, stat);
     auto name_start = stat.find('(');

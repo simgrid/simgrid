@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <format>
 #include <iterator>
 #include <limits>
 #include <memory>
@@ -341,7 +342,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
   XBT_DEBUG("... Sleepinging set at E_prime containing %s",
             std::accumulate(sleep_E_prime.begin(), sleep_E_prime.end(), std::string(), [](std::string a, Aid b) {
               xbt_assert(b != 0u, "How did we create an actor 0??");
-              return std::move(a) + ';' + std::to_string(b.c_val());
+              return std::format("{};{}", a, b.c_val());
             }).c_str());
 
   // For each event after e, find the first dependent on each actor. From this point,

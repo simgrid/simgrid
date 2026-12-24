@@ -10,6 +10,7 @@
 #include "xbt/string.hpp"
 
 #include <sstream>
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_trans_any, mc_transition, "Logging specific to MC WaitAny / TestAny transitions");
 
@@ -60,7 +61,7 @@ std::string WaitAnyTransition::to_string(bool verbose) const
   auto res = xbt::string_printf("WaitAny{ ");
   for (auto const* t : transitions_)
     res += t->to_string(verbose);
-  res += " } (times considered = " + std::to_string(times_considered_) + ")";
+  res += std::format(" }} (times considered = {})", times_considered_);
   return res;
 }
 Transition* WaitAnyTransition::get_current_transition() const

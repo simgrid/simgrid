@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2010-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -23,7 +24,7 @@ NetZoneContainer::NetZoneContainer(const std::string& name, unsigned int level, 
 {
   xbt_assert(s4u::Engine::get_instance()->netpoint_by_name_or_null(get_name()), "Element '%s' not found", get_cname());
   if (parent_) {
-    std::string type_name = "L" + std::to_string(level);
+    std::string type_name = std::format("L{}", level);
     type_                 = parent_->type_->by_name_or_create<ContainerType>(type_name);
     parent_->children_.try_emplace(get_name(), this);
     on_creation(*this);

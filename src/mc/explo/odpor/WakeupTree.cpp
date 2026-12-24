@@ -12,6 +12,7 @@
 #include "xbt/string.hpp"
 
 #include <algorithm>
+#include <format>
 #include <memory>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_wut, mc, "Logging specific to ODPOR WakeupTrees");
@@ -30,10 +31,9 @@ void WakeupTreeNode::add_child(std::unique_ptr<WakeupTreeNode> node)
 std::string WakeupTreeNode::string_of_whole_tree(const std::string& prefix, bool is_first, bool is_last) const
 {
 
-  std::string final_string = action_ == nullptr
-                                 ? "<>\n"
-                                 : prefix + (is_last ? "└──" : "├──") + "Actor " +
-                                       std::to_string(action_->aid_.c_val()) + ": " + action_->to_string(true) + "\n";
+  std::string final_string = action_ == nullptr ? "<>\n"
+                                                : std::format("{}{}Actor {}: {}\n", prefix, is_last ? "└──" : "├──",
+                                                              action_->aid_.c_val(), action_->to_string(true));
   bool is_next_first       = true;
   for (auto node_it = children_.begin(); node_it != children_.end(); node_it++) {
     auto node                    = node_it;

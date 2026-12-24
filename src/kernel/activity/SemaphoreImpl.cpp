@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/Exception.hpp>
+#include <format>
 #include <simgrid/s4u/Host.hpp>
 
 #include "src/kernel/activity/SemaphoreImpl.hpp"
@@ -20,7 +21,7 @@ namespace simgrid::kernel::activity {
 /* -------- Acquisition -------- */
 SemAcquisitionImpl::SemAcquisitionImpl(actor::ActorImpl* issuer, SemaphoreImpl* sem) : issuer_(issuer), semaphore_(sem)
 {
-  set_name(std::string("on semaphore ") + std::to_string(sem->get_id()));
+  set_name(std::format("on semaphore {}", sem->get_id()));
 }
 
 void SemAcquisitionImpl::wait_for(actor::ActorImpl* issuer, double timeout)

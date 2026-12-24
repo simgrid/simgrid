@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <format>
 #include <memory>
 #include <signal.h>
 #include <string_view>
@@ -289,7 +290,7 @@ void Exploration::debug_replay(uintptr_t location)
 
   XBT_DEBUG("Sending sequence for a replay (without actor_status): %s",
             std::accumulate(recipe.begin(), recipe.end(), std::string(), [](std::string a, auto b) {
-              return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' + std::to_string(b.second) + '>';
+              return std::format("{};<{}/{}>", a, b.first.c_val(), b.second);
             }).c_str());
 
   get_remote_app().replay_sequence(recipe, recipe_needing_actor_status, 0, false, true, location);
@@ -468,15 +469,13 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
 
   XBT_DEBUG("Sending sequence for a replay (without actor_status): %s",
             std::accumulate(recipe.begin(), recipe.end(), std::string(), [](std::string a, auto b) {
-              return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' + std::to_string(b.second) + '>';
+              return std::format("{};<{}/{}>", a, b.first.c_val(), b.second);
             }).c_str());
-  XBT_DEBUG("... (with actor_status): %s",
-            std::accumulate(recipe_needing_actor_status.begin(), recipe_needing_actor_status.end(), std::string(),
-                            [](std::string a, auto b) {
-                              return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' +
-                                     std::to_string(b.second) + '>';
-                            })
-                .c_str());
+  XBT_DEBUG(
+      "... (with actor_status): %s",
+      std::accumulate(recipe_needing_actor_status.begin(), recipe_needing_actor_status.end(), std::string(),
+                      [](std::string a, auto b) { return std::format("{};<{}/{}>", a, b.first.c_val(), b.second); })
+          .c_str());
 
   bool then_one_way = next_steps.then_one_way;
   if (not state_needing_actor_status.empty()) {

@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <boost/tokenizer.hpp>
+#include <format>
 
 XBT_LOG_EXTERNAL_DEFAULT_CATEGORY(ker_resource);
 
@@ -57,15 +58,15 @@ void FactorSet::parse(const std::string& values)
         try {
           fact.factor = std::stoi(*factor_iter);
         } catch (const std::invalid_argument&) {
-          throw std::invalid_argument("Invalid factor in chunk " + std::to_string(factors_.size() + 1) + ": " +
-                                      *factor_iter + " for " + name_);
+          throw std::invalid_argument(
+              std::format("Invalid factor in chunk {}: {} for {}", factors_.size() + 1, *factor_iter, name_));
         }
       } else {
         try {
           fact.values.push_back(xbt_parse_get_time(simgrid_parsed_filename, simgrid_parse_lineno, *factor_iter, ""));
         } catch (const std::invalid_argument&) {
-          throw std::invalid_argument("Invalid factor value " + std::to_string(iteration) + " in chunk " +
-                                      std::to_string(factors_.size() + 1) + ": " + *factor_iter + " for " + name_);
+          throw std::invalid_argument(std::format("Invalid factor value {} in chunk {}: {} for {}", iteration,
+                                                  factors_.size() + 1, *factor_iter, name_));
         }
       }
     }

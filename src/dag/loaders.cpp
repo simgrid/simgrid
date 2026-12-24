@@ -5,12 +5,13 @@
 
 #include "src/internal_config.h"
 #include <algorithm>
-#include <map>
+#include <format>
 #include <fstream>
-#include <simgrid/s4u/Host.hpp>
+#include <map>
 #include <simgrid/s4u/Comm.hpp>
 #include <simgrid/s4u/Engine.hpp>
 #include <simgrid/s4u/Exec.hpp>
+#include <simgrid/s4u/Host.hpp>
 #include <stdexcept>
 #include <xbt/asserts.h>
 #include <xbt/file.hpp>
@@ -443,8 +444,8 @@ void STag_dax__child()
   if (job != simgrid::s4u::jobs.end()) {
     current_child = job->second;
   } else {
-    throw std::out_of_range("Parse error on line " + std::to_string(dax_lineno) +
-                            ": Asked to add dependencies to the non-existent " + A_dax__child_ref + "task");
+    throw std::out_of_range(std::format("Parse error on line {}: Asked to add dependencies to the non-existent {}task",
+                                        dax_lineno, A_dax__child_ref));
   }
 }
 
@@ -461,9 +462,9 @@ void STag_dax__parent()
     parent->add_successor(current_child);
     XBT_DEBUG("Control-flow dependency from %s to %s", current_child->get_cname(), parent->get_cname());
   } else {
-    throw std::out_of_range("Parse error on line " + std::to_string(dax_lineno) + ": Asked to add a dependency from " +
-                            current_child->get_name() + " to " + A_dax__parent_ref + ", but " + A_dax__parent_ref +
-                            " does not exist");
+    throw std::out_of_range(
+        std::format("Parse error on line {}: Asked to add a dependency from {} to {}, but {} does not exist",
+                    dax_lineno, current_child->get_name(), A_dax__parent_ref, A_dax__parent_ref));
   }
 }
 

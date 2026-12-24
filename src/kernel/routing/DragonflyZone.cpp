@@ -8,6 +8,7 @@
 #include "src/kernel/resource/NetworkModel.hpp"
 #include "xbt/parse_units.hpp"
 
+#include <format>
 #include <numeric>
 #include <string>
 
@@ -130,8 +131,7 @@ void DragonflyZone::generate_links()
     routers_[i].black_links_.resize(num_chassis_per_group_);
 
     for (unsigned int j = 0; j < num_links_per_link_ * num_nodes_per_blade_; j += num_links_per_link_) {
-      std::string id = "local_link_from_router_" + std::to_string(i) + "_to_node_" +
-                       std::to_string(j / num_links_per_link_) + "_" + std::to_string(uniqueId);
+      std::string id = std::format("local_link_from_router_{}_to_node_{}_{}", i, j / num_links_per_link_, uniqueId);
       generate_link(id, 1, &linkup, &linkdown);
 
       routers_[i].my_nodes_[j] = linkup;
@@ -146,8 +146,8 @@ void DragonflyZone::generate_links()
   for (unsigned int i = 0; i < num_groups_ * num_chassis_per_group_; i++) {
     for (unsigned int j = 0; j < num_blades_per_chassis_; j++) {
       for (unsigned int k = j + 1; k < num_blades_per_chassis_; k++) {
-        std::string id = "green_link_in_chassis_" + std::to_string(i % num_chassis_per_group_) + "_between_routers_" +
-                         std::to_string(j) + "_and_" + std::to_string(k) + "_" + std::to_string(uniqueId);
+        std::string id = std::format("green_link_in_chassis_{}_between_routers_{}_and_{}_{}",
+                                     i % num_chassis_per_group_, j, k, uniqueId);
         generate_link(id, num_links_green_, &linkup, &linkdown);
 
         routers_[i * num_blades_per_chassis_ + j].green_links_[k] = linkup;
@@ -162,8 +162,8 @@ void DragonflyZone::generate_links()
     for (unsigned int j = 0; j < num_chassis_per_group_; j++) {
       for (unsigned int k = j + 1; k < num_chassis_per_group_; k++) {
         for (unsigned int l = 0; l < num_blades_per_chassis_; l++) {
-          std::string id = "black_link_in_group_" + std::to_string(i) + "_between_chassis_" + std::to_string(j) +
-                           "_and_" + std::to_string(k) + "_blade_" + std::to_string(l) + "_" + std::to_string(uniqueId);
+          std::string id =
+              std::format("black_link_in_group_{}_between_chassis_{}_and_{}_blade_{}_{}", i, j, k, l, uniqueId);
           generate_link(id, num_links_black_, &linkup, &linkdown);
 
           routers_[i * num_blades_per_chassis_ * num_chassis_per_group_ + j * num_blades_per_chassis_ + l]
@@ -183,9 +183,8 @@ void DragonflyZone::generate_links()
     for (unsigned int j = i + 1; j < num_groups_; j++) {
       unsigned int routernumi = i * num_blades_per_chassis_ * num_chassis_per_group_ + j;
       unsigned int routernumj = j * num_blades_per_chassis_ * num_chassis_per_group_ + i;
-      std::string id = "blue_link_between_group_" + std::to_string(i) + "_and_" + std::to_string(j) + "_routers_" +
-                       std::to_string(routernumi) + "_and_" + std::to_string(routernumj) + "_" +
-                       std::to_string(uniqueId);
+      std::string id =
+          std::format("blue_link_between_group_{}_and_{}_routers_{}_and_{}_{}", i, j, routernumi, routernumj, uniqueId);
       generate_link(id, num_links_blue_, &linkup, &linkdown);
 
       routers_[routernumi].blue_link_ = linkup;

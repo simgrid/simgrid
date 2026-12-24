@@ -13,6 +13,7 @@
 #include "xbt/thread.hpp"
 
 #include <algorithm>
+#include <format>
 #include <atomic>
 #include <boost/current_function.hpp>
 #include <boost/range/algorithm.hpp>
@@ -446,7 +447,7 @@ std::string State::PostFixTraversal::get_traversal_as_ids()
 
   auto curr = &HEAD_;
   while (curr != nullptr) {
-    res += std::to_string(curr->self_->num_) + ';';
+    res += std::format("{};", curr->self_->num_);
     curr = curr->next_;
   }
 

@@ -7,6 +7,7 @@
 #define SIMGRID_PLUGIN_PRODUCERCONSUMER_HPP
 
 #include <simgrid/s4u/Comm.hpp>
+#include <format>
 #include <simgrid/s4u/ConditionVariable.hpp>
 #include <simgrid/s4u/Mailbox.hpp>
 #include <simgrid/s4u/Mutex.hpp>
@@ -32,7 +33,7 @@ private:
   static unsigned long pc_id;
 
 protected:
-  const std::string id = "ProducerConsumer" + std::to_string(pc_id);
+  const std::string id = std::format("ProducerConsumer{}", pc_id);
   ProducerConsumerId() { ++pc_id; }
 };
 

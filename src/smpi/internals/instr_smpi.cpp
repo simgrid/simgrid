@@ -7,6 +7,7 @@
 #include "src/simgrid/sg_config.hpp"
 #include "src/smpi/include/smpi_actor.hpp"
 #include <simgrid/host.h>
+#include <format>
 #include <simgrid/s4u/Actor.hpp>
 #include <simgrid/s4u/Host.hpp>
 
@@ -95,7 +96,7 @@ static const char* instr_find_color(const char* c_state)
 
 XBT_PRIVATE simgrid::instr::Container* smpi_container(aid_t pid)
 {
-  return simgrid::instr::Container::by_name("rank-" + std::to_string(pid));
+  return simgrid::instr::Container::by_name(std::format("rank-{}", pid));
 }
 
 static std::string TRACE_smpi_put_key(aid_t src, aid_t dst, int tag, int send)
@@ -104,11 +105,11 @@ static std::string TRACE_smpi_put_key(aid_t src, aid_t dst, int tag, int send)
   static unsigned long long counter = 0;
   counter++;
   std::string key =
-      std::to_string(src) + "_" + std::to_string(dst) + "_" + std::to_string(tag) + "_" + std::to_string(counter);
+      std::format("{}_{}_{}_{}", src, dst, tag, counter);
 
   //push it
   std::string aux =
-      std::to_string(src) + "#" + std::to_string(dst) + "#" + std::to_string(tag) + "#" + std::to_string(send);
+      std::format("{}#{}#{}#{}", src, dst, tag, send);
   keys[aux].push_back(key);
 
   return key;
@@ -117,8 +118,7 @@ static std::string TRACE_smpi_put_key(aid_t src, aid_t dst, int tag, int send)
 static std::string TRACE_smpi_get_key(aid_t src, aid_t dst, int tag, int send)
 {
   std::string key;
-  std::string aux = std::to_string(src) + "#" + std::to_string(dst) + "#" + std::to_string(tag) + "#" +
-                    std::to_string(send == 1 ? 0 : 1);
+  std::string aux = std::format("{}#{}#{}#{}", src, dst, tag, send == 1 ? 0 : 1);
   if (auto it = keys.find(aux); it == keys.end()) {
     // first posted
     key = TRACE_smpi_put_key(src, dst, tag, send);
@@ -138,7 +138,7 @@ void TRACE_smpi_setup_container(aid_t pid, const_sg_host_t host)
     parent = simgrid::instr::Container::by_name_or_null(host->get_name());
     xbt_assert(parent != nullptr, "Could not find a parent for mpi rank 'rank-%ld' at function %s", pid, __func__);
   }
-  parent->create_child("rank-" + std::to_string(pid), "MPI"); // This container is of type MPI
+  parent->create_child(std::format("rank-{}", pid), "MPI"); // This container is of type MPI
 }
 
 void TRACE_smpi_init(aid_t pid, const std::string& calling_func)

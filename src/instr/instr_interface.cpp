@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/Exception.hpp>
+#include <format>
 #include <simgrid/kernel/routing/NetPoint.hpp>
 #include <simgrid/s4u/Engine.hpp>
 #include <xbt/random.hpp>
@@ -310,7 +311,7 @@ void declare_tracing_category(const std::string& name, const std::string& color)
     double red   = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
     double green = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
     double blue  = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
-    final_color  = std::to_string(red) + " " + std::to_string(green) + " " + std::to_string(blue);
+    final_color  = std::format("{} {} {}", red, green, blue);
   } else {
     final_color = color;
   }

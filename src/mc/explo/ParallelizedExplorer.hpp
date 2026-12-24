@@ -22,6 +22,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <deque>
+#include <format>
 #include <list>
 #include <memory>
 #include <mutex>
@@ -128,7 +129,7 @@ class ThreadLocalExplorer {
 public:
   ThreadLocalExplorer(const std::vector<char*>& args)
       : explorer_id(explorer_count++)
-      , remote_app_(std::make_unique<RemoteApp>(args, "thread" + std::to_string(explorer_id)))
+      , remote_app_(std::make_unique<RemoteApp>(args, std::format("thread{}", explorer_id)))
   {
   }
 

@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/Exception.hpp>
+#include <format>
 #include <simgrid/kernel/routing/NetPoint.hpp>
 #include <simgrid/s4u/Disk.hpp>
 #include <simgrid/s4u/Engine.hpp>
@@ -215,7 +216,7 @@ void STag_simgrid_parse_platform()
   /* Use fixed point arithmetic to avoid rounding errors ("4.1" for example cannot be represented exactly as a floating
    * point number) */
   const long int version           = lround(100.0 * simgrid_parse_get_double(A_simgrid_parse_platform_version));
-  const std::string version_string = std::to_string(version / 100) + "." + std::to_string(version % 100);
+  const std::string version_string = std::format("{}.{}", version / 100, version % 100);
 
   simgrid_parse_assert(version >= 100L, "******* BIG FAT WARNING *********\n "
                                         "You're using an ancient XML file.\n"

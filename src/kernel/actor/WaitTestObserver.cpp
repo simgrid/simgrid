@@ -14,6 +14,7 @@
 #include "src/kernel/actor/ActorImpl.hpp"
 #include "src/mc/remote/Channel.hpp"
 #include <sstream>
+#include <format>
 #include <string>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(obs_waittest, mc_observer,
@@ -62,10 +63,9 @@ static void serialize_activity_test(const activity::ActivityImpl* act, std::stri
 static std::string to_string_activity_test(const activity::ActivityImpl* act)
 {
   if (const auto* comm = dynamic_cast<activity::CommImpl const*>(act)) {
-    return "CommTest(comm_id:" + std::to_string(comm->get_id()) +
-           " src:" + std::to_string(comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1) +
-           " dst:" + std::to_string(comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1) +
-           " mbox:" + std::to_string(comm->get_mailbox_id()) + ")";
+    return std::format("CommTest(comm_id:{} src:{} dst:{} mbox:{})", comm->get_id(),
+                       comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1,
+                       comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1, comm->get_mailbox_id());
   } else {
     return "TestUnknownType()";
   }
@@ -123,22 +123,21 @@ static void serialize_activity_wait(const activity::ActivityImpl* act, bool time
 static std::string to_string_activity_wait(const activity::ActivityImpl* act)
 {
   if (const auto* comm = dynamic_cast<activity::CommImpl const*>(act)) {
-    return "CommWait(comm_id:" + std::to_string(comm->get_id()) +
-           " src:" + std::to_string(comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1) +
-           " dst:" + std::to_string(comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1) +
-           " mbox:" + (comm->get_mailbox() == nullptr ? "-" : comm->get_mailbox()->get_name()) +
-           "(id:" + std::to_string(comm->get_mailbox_id()) + "))";
+    return std::format("CommWait(comm_id:{} src:{} dst:{} mbox:{}(id:{}))", comm->get_id(),
+                       comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1,
+                       comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1,
+                       comm->get_mailbox() == nullptr ? "-" : comm->get_mailbox()->get_name(), comm->get_mailbox_id());
   } else if (dynamic_cast<activity::IoImpl const*>(act)) {
     return "WaitIo()";
   } else if (auto e = dynamic_cast<activity::ExecImpl const*>(act)) {
     auto res = std::string("WaitExec(@") + e->get_host()->get_name();
     if (e->get_host_number() > 1)
-      res += " and " + std::to_string(e->get_host_number() - 1) + " others";
+      res += std::format(" and {} others", e->get_host_number() - 1);
     return res + ")";
   } else if (auto b = dynamic_cast<activity::BarrierAcquisitionImpl const*>(act)) {
     return std::string("WaitBarrier(") + b->get_barrier()->to_string() + ")";
   } else if (auto m = dynamic_cast<activity::MutexAcquisitionImpl const*>(act)) {
-    return std::string("WaitMutex(id ") + std::to_string(m->get_mutex()->get_id()) + ")";
+    return std::format("WaitMutex(id {})", m->get_mutex()->get_id());
 
   } else {
     return std::string("WaitUnknownType() (") + typeid(act).name() + ")";

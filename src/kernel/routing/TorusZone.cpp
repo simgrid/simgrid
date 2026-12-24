@@ -10,6 +10,7 @@
 #include "xbt/parse_units.hpp"
 
 #include <numeric>
+#include <format>
 #include <string>
 #include <vector>
 
@@ -32,7 +33,7 @@ void TorusZone::create_torus_links(unsigned long id, int rank, unsigned long pos
                                          ? rank - (current_dimension - 1) * dim_product
                                          : rank + dim_product;
     // name of neighbor is not right for non contiguous cluster radicals (as id != rank in this case)
-    std::string link_id = get_name() + "_link_from_" + std::to_string(id) + "_to_" + std::to_string(neighbor_rank_id);
+    std::string link_id = std::format("{}_link_from_{}_to_{}", get_name(), id, neighbor_rank_id);
     const s4u::Link* linkup;
     const s4u::Link* linkdown;
     if (get_link_sharing_policy() == s4u::Link::SharingPolicy::SPLITDUPLEX) {
@@ -207,11 +208,11 @@ NetZone* NetZone::add_netzone_torus(const std::string& name, const std::vector<u
   if (int tot_elements = std::accumulate(dimensions.begin(), dimensions.end(), 1, std::multiplies<>()); dimensions.empty() || tot_elements <= 0)
     throw std::invalid_argument("TorusZone: incorrect dimensions parameter, each value must be > 0");
   if (bandwidth <= 0)
-    throw std::invalid_argument("TorusZone: incorrect bandwidth for internode communication, bw=" +
-                                std::to_string(bandwidth));
+    throw std::invalid_argument(
+        std::format("TorusZone: incorrect bandwidth for internode communication, bw={}", bandwidth));
   if (latency < 0)
-    throw std::invalid_argument("TorusZone: incorrect latency for internode communication, lat=" +
-                                std::to_string(latency));
+    throw std::invalid_argument(
+        std::format("TorusZone: incorrect latency for internode communication, lat={}", latency));
 
   auto* zone = new kernel::routing::TorusZone(name);
   zone->set_topology(dimensions);

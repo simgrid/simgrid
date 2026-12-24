@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/kernel/routing/NetPoint.hpp>
+#include <format>
 #include <simgrid/kernel/routing/NetZoneImpl.hpp>
 #include <simgrid/s4u/Actor.hpp>
 #include <simgrid/s4u/Comm.hpp>
@@ -25,7 +26,7 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(instr_routing, instr, "Tracing platform hierarch
 
 std::string instr_pid(simgrid::s4u::Actor const& proc)
 {
-  return proc.get_name() + "-" + std::to_string(proc.get_pid());
+  return std::format("{}-{}", proc.get_name(), proc.get_pid());
 }
 
 static simgrid::instr::Container* lowestCommonAncestor(const simgrid::instr::Container* a1,
@@ -90,9 +91,9 @@ static void linkContainers(simgrid::instr::Container* src, simgrid::instr::Conta
   filter->insert(aux2);
 
   // declare type
-  std::string link_typename = parent->get_type()->get_name() + "-" + src->get_type()->get_name() +
-                              std::to_string(src->get_type()->get_id()) + "-" + dst->get_type()->get_name() +
-                              std::to_string(dst->get_type()->get_id());
+  std::string link_typename =
+      std::format("{}-{}{}-{}{}", parent->get_type()->get_name(), src->get_type()->get_name(),
+                  src->get_type()->get_id(), dst->get_type()->get_name(), dst->get_type()->get_id());
   simgrid::instr::LinkType* link =
       parent->get_type()->by_name_or_create(link_typename, src->get_type(), dst->get_type());
   link->set_calling_container(parent);
@@ -558,12 +559,12 @@ void define_callbacks()
 
   if (TRACE_smpi_is_enabled() && TRACE_smpi_is_computing()) {
     s4u::Exec::on_start_cb([](s4u::Exec const& exec) {
-      Container::by_name("rank-" + std::to_string(s4u::Actor::self()->get_pid()))
+      Container::by_name(std::format("rank-{}", s4u::Actor::self()->get_pid()))
           ->get_state("MPI_STATE")
           ->push_event("computing", new CpuTIData("compute", exec.get_cost()));
     });
     s4u::Exec::on_completion_cb([](const s4u::Exec&) {
-      Container::by_name("rank-" + std::to_string(s4u::Actor::self()->get_pid()))->get_state("MPI_STATE")->pop_event();
+      Container::by_name(std::format("rank-{}", s4u::Actor::self()->get_pid()))->get_state("MPI_STATE")->pop_event();
     });
   }
 

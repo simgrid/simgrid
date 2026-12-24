@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2012-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -157,7 +158,7 @@ VariableType* Type::by_name_or_create(const std::string& name, const std::string
 
 LinkType* Type::by_name_or_create(const std::string& name, const Type* source, const Type* dest)
 {
-  std::string alias = name + "-" + std::to_string(source->id_) + "-" + std::to_string(dest->id_);
+  std::string alias = std::format("{}-{}-{}", name, source->id_, dest->id_);
   auto it           = children_.find(alias);
   if (it == children_.end()) {
     return new LinkType(name, source, dest, alias, this);

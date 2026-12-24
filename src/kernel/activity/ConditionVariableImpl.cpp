@@ -11,6 +11,7 @@
 #include "src/kernel/resource/CpuImpl.hpp"
 #include "src/mc/mc_replay.hpp"
 #include <cmath> // std::isfinite
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(ker_condition, ker_synchro, "Condition variables kernel-space implementation");
 
@@ -21,7 +22,7 @@ ConditionVariableAcquisitionImpl::ConditionVariableAcquisitionImpl(actor::ActorI
                                                                    ConditionVariableImpl* cond, MutexImpl* mutex)
     : issuer_(issuer), mutex_(mutex), cond_(cond)
 {
-  set_name(std::string("on condvar ") + std::to_string(cond_->get_id()));
+  set_name(std::format("on condvar {}", cond_->get_id()));
 }
 
 void ConditionVariableAcquisitionImpl::wait_for(actor::ActorImpl* issuer, double timeout)

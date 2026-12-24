@@ -8,6 +8,7 @@
 #include "src/mc/explo/udpor/History.hpp"
 
 #include <xbt/asserts.h>
+#include <format>
 #include <xbt/log.h>
 #include <xbt/string.hpp>
 
@@ -69,10 +70,10 @@ std::string UnfoldingEvent::to_string() const
 std::string UnfoldingEvent::to_dot_string() const
 {
   if (immediate_causes.empty())
-    return "\"Bot\" -> \"" + std::to_string(id) + "\"\n";
+    return std::format("\"Bot\" -> \"{}\"\n", id);
   std::string output = "";
   for (const auto* e : immediate_causes) {
-    output += "\"" + std::to_string(e->id) + "\" -> \"" + std::to_string(id) + "\"\n";
+    output += std::format("\"{}\" -> \"{}\"\n", e->id, id);
   }
   return output;
 }
