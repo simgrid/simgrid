@@ -137,10 +137,11 @@ void AppSide::handle_simcall_execute(const s_mc_message_simcall_execute_t* messa
 {
   kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(message->aid_);
   xbt_assert(actor != nullptr, "Invalid pid %d", message->aid_);
-  xbt_assert((actor->simcall_.observer_ == nullptr && actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE) ||
-                 actor->simcall_.observer_->is_enabled(),
+  xbt_assert(actor->simcall_.observer_ == nullptr
+                 ? actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE
+                 : actor->simcall_.observer_->is_enabled(),
              "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-             actor->simcall_.observer_->to_string().c_str());
+             actor->simcall_.observer_ == nullptr ? "no observer" : actor->simcall_.observer_->to_string().c_str());
 
   actor->simcall_handle(message->times_considered_);
   // Return a serialized observer, to build a Transition on Checker side. It must be sent before running the
@@ -200,10 +201,12 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     XBT_VERB("MC asked to replay %d(nb_times=%d)", aid, times_considered);
     kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(aid);
     xbt_assert(actor != nullptr, "Invalid pid %d at depth %u of replay", aid, i);
-    xbt_assert((actor->simcall_.observer_ == nullptr && actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE) ||
-                   actor->simcall_.observer_->is_enabled(),
+    xbt_assert(actor->simcall_.observer_ == nullptr
+                   ? actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE
+                   : actor->simcall_.observer_->is_enabled(),
                "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-               actor->simcall_.observer_->to_string().c_str());
+               actor->simcall_.observer_ == nullptr ? "no observer"
+                                                    : actor->simcall_.observer_->to_string().c_str());
 
     if (msg->debug) {
       XBT_INFO("***********************************************************************************");
@@ -247,11 +250,12 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
       xbt_assert(channel_.send() == 0, "Could not send the end of the replay to model-checker: %s", strerror(errno));
       return;
     }
-    xbt_assert((actor->simcall_.observer_ == nullptr &&
-                actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE) ||
-                   actor->simcall_.observer_->is_enabled(),
+    xbt_assert(actor->simcall_.observer_ == nullptr
+                   ? actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE
+                   : actor->simcall_.observer_->is_enabled(),
                "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-               actor->simcall_.observer_->to_string().c_str());
+               actor->simcall_.observer_ == nullptr ? "no observer"
+                                                    : actor->simcall_.observer_->to_string().c_str());
 
     actor->simcall_handle(times_considered);
     // The checker is asking for this message specifically to update the incoming
@@ -295,11 +299,12 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
 
     kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(chosen_aid);
     xbt_assert(actor != nullptr, "Invalid pid %ld", chosen_aid);
-    xbt_assert((actor->simcall_.observer_ == nullptr &&
-                actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE) ||
-                   actor->simcall_.observer_->is_enabled(),
+    xbt_assert(actor->simcall_.observer_ == nullptr
+                   ? actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE
+                   : actor->simcall_.observer_->is_enabled(),
                "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-               actor->simcall_.observer_->to_string().c_str());
+               actor->simcall_.observer_ == nullptr ? "no observer"
+                                                    : actor->simcall_.observer_->to_string().c_str());
 
     // Since the AppSide is allowed to decide what to pick, this means this is the first time we come here
     // hence, let's play the transition with considered_times = 0
