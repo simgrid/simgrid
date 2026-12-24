@@ -264,7 +264,8 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     simgrid::mc::execute_actors();
     // The false doesn't look safe, and it would be better to modify the msg content to rlly know if the checker want
     // the transition or not
-    send_actor_status(false);
+    pack_actor_status(false);
+    xbt_assert(channel_.send() == 0, "Could not send ACTORS_STATUS_REPLY: %s", strerror(errno));
   }
 }
 
@@ -305,55 +306,15 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
     // hence, let's play the transition with considered_times = 0
     actor->simcall_handle(0);
 
-    // Sending the transition message with the actual transition
+    // This also sends the actor status packed by the previous iteration: nothing may remain unsent while the
+    // application runs, as it may crash
     send_executed_transition(actor, true);
     // Make a step in the app
     simgrid::mc::execute_actors(); // May raise assertion errors, every packed data must be send before this.
 
-    // Sending the actor status
-    auto const& actor_list = kernel::EngineImpl::get_instance()->get_actor_list();
-    XBT_DEBUG("Serialize the actors to answer ACTORS_STATUS from the checker. %zu actors to go.", actor_list.size());
+    // Sent along with the next transition, so that the checker is only woken up once per transition
+    pack_actor_status(msg->want_transitions);
 
-    struct s_mc_message_actors_status_answer_t answer = {};
-    answer.type                                       = MessageType::ACTORS_STATUS_REPLY_COUNT;
-    answer.count                                      = static_cast<int>(actor_list.size());
-    channel_.pack(answer);
-
-    if (answer.count > 0) {
-      size_t status_size = actor_list.size() * sizeof(s_mc_message_actors_status_one_t);
-      auto* status       = (s_mc_message_actors_status_one_t*)xbt_malloc0(status_size);
-
-      int i = 0;
-      for (auto const& [aid, actor] : actor_list) {
-        xbt_assert(actor);
-        xbt_assert(actor->simcall_.observer_, "simcall %s in actor %s has no observer.", actor->simcall_.get_cname(),
-                   actor->get_cname());
-        status[i].type           = MessageType::ACTORS_STATUS_REPLY_TRANSITION;
-        xbt_assert(aid > 0, "Cannot send the status of an actor which AID is negative");
-        mc::Aid sent_aid{(unsigned long)aid};
-        status[i].aid            = sent_aid.value();
-        status[i].enabled        = mc::actor_is_enabled(actor);
-        status[i].max_considered = actor->simcall_.observer_->get_max_consider();
-        i++;
-      }
-
-      channel_.pack(status, status_size);
-
-      if (msg->want_transitions) {
-        // Serialize each transition to describe what each actor is doing
-        XBT_DEBUG("Deliver ACTOR_TRANSITION_PROBE payload");
-        for (int i = 0; i < answer.count; i++) {
-          const auto& actor        = actor_list.at(status[i].aid);
-          const int max_considered = status[i].max_considered;
-
-          for (int times_considered = 0; times_considered < max_considered; times_considered++) {
-            actor->simcall_.observer_->prepare(times_considered);
-            actor->simcall_.observer_->serialize(channel_);
-          }
-        }
-      }
-    }
-    xbt_assert(channel_.send() == 0, "Could not send ACTOR_EXECUTE answer: %s", strerror(errno));
     // re-compute the fireables actor so we can move on
     fireables.clear();
     for (auto const& [aid, actor] : engine->get_actor_list())
@@ -364,7 +325,8 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
   }
   XBT_DEBUG("I've finished guys! What do I do now ?");
 
-  xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send WAITING message to model-checker: %s",
+  channel_.pack(s_mc_message_t{MessageType::WAITING});
+  xbt_assert(channel_.send() == 0, "Could not send the last actor status and WAITING to model-checker: %s",
              strerror(errno));
 }
 
@@ -450,7 +412,7 @@ void AppSide::handle_wait_child(const s_mc_message_int_t* msg)
   xbt_assert(channel_.send(answer) == 0, "Could not send response to WAIT_CHILD: %s", strerror(errno));
 }
 
-void AppSide::send_actor_status(bool want_transitions)
+void AppSide::pack_actor_status(bool want_transitions)
 {
   auto const& actor_list = kernel::EngineImpl::get_instance()->get_actor_list();
   XBT_DEBUG("Serialize the actors to answer ACTORS_STATUS from the checker. %zu actors to go.", actor_list.size());
@@ -507,13 +469,12 @@ void AppSide::send_actor_status(bool want_transitions)
       XBT_DEBUG("Do not pack the transitions: the checker don't want them");
     }
   }
-  xbt_assert(channel_.send() == 0, "Could not send ACTORS_STATUS_REPLY: %s", strerror(errno));
-  XBT_DEBUG("Done sending ACTORS_STATUS_REPLY");
 }
 
 void AppSide::handle_actors_status(const s_mc_message_actors_status_t* msg)
 {
-  send_actor_status(msg->want_transitions_);
+  pack_actor_status(msg->want_transitions_);
+  xbt_assert(channel_.send() == 0, "Could not send ACTORS_STATUS_REPLY: %s", strerror(errno));
 }
 
 void AppSide::handle_actors_maxpid()
