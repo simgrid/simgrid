@@ -359,7 +359,7 @@ static void on_host_added(simgrid::s4u::Host& host)
     return;
 
   std::string name              = "dvfs-daemon-" + host.get_name();
-  simgrid::s4u::ActorPtr daemon = host.add_actor(name.c_str(), []() {
+  simgrid::s4u::ActorPtr daemon = host.add_actor(name, []() {
     /**
      * This lambda function is the function the actor (daemon) will execute
      * all the time - in the case of the dvfs plugin, this controls when to

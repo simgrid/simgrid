@@ -52,7 +52,7 @@ void JavaContext::initialized()
 
   // Attach the thread to the JVM
   JNIEnv* env;
-  xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&env, NULL) == JNI_OK,
+  xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&env, nullptr) == JNI_OK,
              "The thread could not be attached to the JVM");
   XBT_DEBUG("Attach thread %p (%s)", this, get_actor()->get_cname()); // Maestro does not take this execution path
   this->jenv_ = env;
@@ -71,7 +71,7 @@ void JavaContext::stop()
      * terminate it */
     // Cache the exception class
     static jclass klass = 0;
-    if (klass == 0) {
+    if (klass == nullptr) {
       klass = (jclass)jenv_->NewGlobalRef(jenv_->FindClass("org/simgrid/s4u/ForcefulKillException"));
       xbt_assert(klass, "Class not found");
     }
