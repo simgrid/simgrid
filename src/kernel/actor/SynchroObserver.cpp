@@ -134,7 +134,7 @@ void BarrierObserver::serialize(mc::Channel& channel) const
 {
   xbt_assert(barrier_ != nullptr || (acquisition_ != nullptr && acquisition_->barrier_ != nullptr));
   channel.pack(type_);
-  channel.pack<unsigned>((barrier_ != nullptr ? barrier_->get_id() : acquisition_->barrier_->get_id()));
+  channel.pack<unsigned>(barrier_ != nullptr ? barrier_->get_id() : acquisition_->barrier_->get_id());
   channel.pack<unsigned>(round_);
 }
 std::string BarrierObserver::to_string() const

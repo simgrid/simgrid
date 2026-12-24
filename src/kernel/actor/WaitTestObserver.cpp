@@ -51,8 +51,8 @@ static void serialize_activity_test(const activity::ActivityImpl* act, std::stri
   if (const auto* comm = dynamic_cast<activity::CommImpl const*>(act)) {
     channel.pack(mc::Transition::Type::COMM_TEST);
     channel.pack<unsigned>(comm->get_id());
-    channel.pack<aid_t>((comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1));
-    channel.pack<aid_t>((comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1));
+    channel.pack<aid_t>(comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1);
+    channel.pack<aid_t>(comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1);
     channel.pack<unsigned>(comm->get_mailbox_id());
     channel.pack<std::string>(call_location);
   } else {
@@ -112,8 +112,8 @@ static void serialize_activity_wait(const activity::ActivityImpl* act, bool time
     channel.pack<bool>(timeout);
     channel.pack<unsigned>(comm->get_id());
 
-    channel.pack<aid_t>((comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1));
-    channel.pack<aid_t>((comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1));
+    channel.pack<aid_t>(comm->src_actor_ != nullptr ? comm->src_actor_->get_pid() : -1);
+    channel.pack<aid_t>(comm->dst_actor_ != nullptr ? comm->dst_actor_->get_pid() : -1);
     channel.pack<unsigned>(comm->get_mailbox_id());
     channel.pack<std::string>(call_location);
   } else {
