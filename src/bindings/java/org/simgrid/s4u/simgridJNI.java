@@ -6,6 +6,7 @@
 package org.simgrid.s4u;
 
 public class simgridJNI {
+  private simgridJNI() {} // Static-only holder of the native method declarations
   public static final native void
   try_loading_some_symbols(long arg); // Dummy function to check whether simgrid-java is merged in libsimgrid
   public static final native void Actor_sleep_for(long jarg1, Actor jarg1_, double jarg2);
