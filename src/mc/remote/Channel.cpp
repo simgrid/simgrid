@@ -124,10 +124,10 @@ int Channel::send(const void* message, size_t size)
     return 0;
   }
 
-  int todo  = size;
+  int todo = static_cast<int>(size);
   auto pos = (char*)message;
   while (todo > 0) {
-    int done = ::send(this->socket_, pos, todo, 0);
+    int done = static_cast<int>(::send(this->socket_, pos, todo, 0));
     if (done == -1) {
       if (errno != EINTR) {
         XBT_ERROR("Channel::send failure: %s (pid: %d)", strerror(errno), (int)getpid());
@@ -206,7 +206,7 @@ std::pair<bool, void*> Channel::peek(size_t size)
 
   while (buffer_in_size_ < size) {
     /* Receive as much data as we can (filling MC_MESSAGE_LENGTH bytes in the buffer) to save some recv syscalls */
-    int avail = MC_MESSAGE_LENGTH - (buffer_in_next_ + buffer_in_size_);
+    int avail = static_cast<int>(MC_MESSAGE_LENGTH - (buffer_in_next_ + buffer_in_size_));
     if (socket_ == -1) { // Only fed through a loopback
       if (loopback_data_.empty())
         return std::make_pair(false, nullptr);
@@ -216,7 +216,7 @@ std::pair<bool, void*> Channel::peek(size_t size)
       buffer_in_size_ += got;
       continue;
     }
-    int got = recv(this->socket_, buffer_in_ + buffer_in_next_ + buffer_in_size_, avail, 0);
+    int got = static_cast<int>(recv(this->socket_, buffer_in_ + buffer_in_next_ + buffer_in_size_, avail, 0));
     xbt_enforce(got != -1 || errno == EAGAIN, "[tid:%s] Channel::receive failure: %s", simgrid::xbt::gettid().c_str(),
                 strerror(errno));
     if (got == 0) {

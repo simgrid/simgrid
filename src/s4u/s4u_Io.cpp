@@ -184,7 +184,7 @@ IoPtr Io::set_size(sg_size_t size)
 {
   xbt_assert(state_ == State::INITED || state_ == State::STARTING, "Cannot set size once the Io is started");
   boost::static_pointer_cast<kernel::activity::IoImpl>(pimpl_)->set_size(size);
-  set_remaining(size);
+  set_remaining(static_cast<double>(size));
   return this;
 }
 

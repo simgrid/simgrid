@@ -911,7 +911,7 @@ void mpi_info_get_nthkey_ ( int* info, int* n, char *key, int* ierr, int keylen)
   std::vector<char> tmp(MPI_MAX_INFO_KEY);
   *ierr = MPI_Info_get_nthkey( simgrid::smpi::Info::f2c(*info), *n, tmp.data());
   if (*ierr == MPI_SUCCESS) {
-    smpi_fortran_from_string(key, keylen, tmp.data(), strlen(tmp.data()));
+    smpi_fortran_from_string(key, keylen, tmp.data(), static_cast<int>(strlen(tmp.data())));
   }
 }
 

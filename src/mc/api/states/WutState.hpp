@@ -44,7 +44,7 @@ public:
    */
   StatePtr insert_into_tree(odpor::PartialExecution&, RemoteApp&);
 
-  unsigned int direct_children() const { return opened_.size() - closed_.size(); }
+  unsigned int direct_children() const { return static_cast<unsigned int>(opened_.size() - closed_.size()); }
 
   // Besides the opened children, an actor may still have variants to execute (e.g., the other communications of a
   // WaitAny), that are only opened when explored.

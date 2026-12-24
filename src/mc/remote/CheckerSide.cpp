@@ -317,7 +317,7 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
       sizeof(s_mc_message_int_t), MessageType::FORK_REPLY, "Could not receive answer to FORK_REPLY"));
 
   xbt_assert(answer->value != 0, "Error while forking the application.");
-  pid_ = answer->value;
+  pid_ = static_cast<int>(answer->value);
   channel_.on_peer_closed([this] { handle_waitpid(); });
   {
     const std::scoped_lock lock(app_pids_mutex_);
@@ -614,7 +614,7 @@ void CheckerSide::handle_waitpid()
 
     auto answer = (s_mc_message_int_t*)child_checker_->get_channel().expect_message(
         sizeof(s_mc_message_int_t), MessageType::WAIT_CHILD_REPLY, "Could not receive MessageType::WAIT_CHILD_REPLY");
-    status = answer->value;
+    status = static_cast<int>(answer->value);
     if (WIFSIGNALED(status) && not killed_by_us_) // We did not send the kill signal ourselves, so report it
       Exploration::get_instance()->report_crash(status);
     XBT_DEBUG("Child process is over");

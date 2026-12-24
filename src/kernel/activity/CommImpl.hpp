@@ -52,7 +52,7 @@ public:
 
   double get_rate() const { return rate_; }
   MailboxImpl* get_mailbox() const { return mbox_; }
-  unsigned get_mailbox_id() const { return mbox_id_; }
+  unsigned get_mailbox_id() const { return static_cast<unsigned int>(mbox_id_); }
   unsigned get_id() const { return id_; }
   bool is_assigned() const { return (to_ != nullptr && from_ != nullptr); }
 

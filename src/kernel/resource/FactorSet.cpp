@@ -101,7 +101,7 @@ double FactorSet::operator()(double size) const
   for (long unsigned i = 0; i < factors_.size(); i++) {
     auto const& fact = factors_[i];
 
-    if (size <= fact.factor) { // Too large already, use the previous value
+    if (size <= static_cast<double>(fact.factor)) { // Too large already, use the previous value
       if (i == 0) { // Before the first boundary: use the default value
         XBT_DEBUG("%s: %f <= %zu return default %f", name_.c_str(), size, fact.factor, default_value_);
         return default_value_;

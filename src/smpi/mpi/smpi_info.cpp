@@ -52,7 +52,7 @@ int Info::remove(const char *key){
 
 int Info::get_nkeys(int* nkeys) const
 {
-  *nkeys = map_.size();
+  *nkeys = static_cast<int>(map_.size());
   return MPI_SUCCESS;
 }
 
@@ -73,7 +73,7 @@ int Info::get_valuelen(const char* key, int* valuelen, int* flag) const
 {
   *flag=false;
   if (auto val = map_.find(key); val != map_.end()) {
-    *valuelen = val->second.length();
+    *valuelen = static_cast<int>(val->second.length());
     *flag=true;
   }
   return MPI_SUCCESS;

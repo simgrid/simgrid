@@ -148,8 +148,8 @@ public:
   /* Sometimes we need to re-insert MPI_REQUEST_NULL but we still need src,dst and tag */
   void addNullRequest(int src, int dst, int tag)
   {
-    int src_pid = MPI_COMM_WORLD->group()->actor(src) - 1;
-    int dest_pid = MPI_COMM_WORLD->group()->actor(dst) - 1;
+    int src_pid  = static_cast<int>(MPI_COMM_WORLD->group()->actor(src) - 1);
+    int dest_pid = static_cast<int>(MPI_COMM_WORLD->group()->actor(dst) - 1);
     store[req_key_t(src_pid, dest_pid, tag)].push_back(MPI_REQUEST_NULL);
   }
 };
@@ -466,9 +466,10 @@ void SendAction::kernel(simgrid::xbt::ReplayAction&)
     TRACE_smpi_send(get_pid(), get_pid(), dst_traced, args.tag, args.size * args.datatype1->size());
 
   if (get_name() == "send") {
-    Request::send(nullptr, args.size, args.datatype1, args.partner, args.tag, MPI_COMM_WORLD);
+    Request::send(nullptr, static_cast<int>(args.size), args.datatype1, args.partner, args.tag, MPI_COMM_WORLD);
   } else if (get_name() == "isend") {
-    MPI_Request request = Request::isend(nullptr, args.size, args.datatype1, args.partner, args.tag, MPI_COMM_WORLD);
+    MPI_Request request =
+        Request::isend(nullptr, static_cast<int>(args.size), args.datatype1, args.partner, args.tag, MPI_COMM_WORLD);
     req_storage.add(request);
   } else {
     xbt_die("Don't know this action, %s", get_name().c_str());
@@ -495,9 +496,10 @@ void RecvAction::kernel(simgrid::xbt::ReplayAction&)
   bool is_recv = false; // Help analyzers understanding that status is not used uninitialized
   if (get_name() == "recv") {
     is_recv = true;
-    Request::recv(nullptr, arg_size, args.datatype1, args.partner, args.tag, MPI_COMM_WORLD, &status);
+    Request::recv(nullptr, static_cast<int>(arg_size), args.datatype1, args.partner, args.tag, MPI_COMM_WORLD, &status);
   } else if (get_name() == "irecv") {
-    MPI_Request request = Request::irecv(nullptr, arg_size, args.datatype1, args.partner, args.tag, MPI_COMM_WORLD);
+    MPI_Request request =
+        Request::irecv(nullptr, static_cast<int>(arg_size), args.datatype1, args.partner, args.tag, MPI_COMM_WORLD);
     req_storage.add(request);
   } else {
     THROW_IMPOSSIBLE;
@@ -525,8 +527,8 @@ void SendRecvAction::kernel(simgrid::xbt::ReplayAction&)
   // FIXME: Hack the way to trace this one
   auto dst_hack = std::make_shared<std::vector<int>>();
   auto src_hack = std::make_shared<std::vector<int>>();
-  dst_hack->push_back(dst_traced);
-  src_hack->push_back(src_traced);
+  dst_hack->push_back(static_cast<int>(dst_traced));
+  src_hack->push_back(static_cast<int>(src_traced));
   TRACE_smpi_comm_in(my_proc_id, __func__,
                        new simgrid::instr::VarCollTIData(
                            "sendRecv", -1, args.sendcount,
@@ -615,13 +617,14 @@ void WaitAllAction::kernel(simgrid::xbt::ReplayAction&)
     std::vector<MPI_Request> reqs;
     req_storage.get_requests(reqs);
     unsigned long count_requests = reqs.size();
-    TRACE_smpi_comm_in(get_pid(), __func__, new simgrid::instr::CpuTIData("waitall", count_requests));
+    TRACE_smpi_comm_in(get_pid(), __func__,
+                       new simgrid::instr::CpuTIData("waitall", static_cast<double>(count_requests)));
     for (auto const& req : reqs) {
       if (req && (req->flags() & MPI_REQ_RECV)) {
         sender_receiver.emplace_back(req->src(), req->dst());
       }
     }
-    Request::waitall(count_requests, &(reqs.data())[0], MPI_STATUSES_IGNORE);
+    Request::waitall(static_cast<int>(count_requests), &(reqs.data())[0], MPI_STATUSES_IGNORE);
     req_storage.get_store().clear();
 
     for (MPI_Request& req : reqs)
@@ -649,7 +652,8 @@ void BcastAction::kernel(simgrid::xbt::ReplayAction&)
                      new simgrid::instr::CollTIData("bcast", args.root, -1.0, args.size,
                                                     0, Datatype::encode(args.datatype1), ""));
 
-  colls::bcast(send_buffer(args.size * args.datatype1->size()), args.size, args.datatype1, args.root, MPI_COMM_WORLD);
+  colls::bcast(send_buffer(args.size * args.datatype1->size()), static_cast<int>(args.size), args.datatype1, args.root,
+               MPI_COMM_WORLD);
 
   TRACE_smpi_comm_out(get_pid());
 }
@@ -812,13 +816,11 @@ void ScanAction::kernel(simgrid::xbt::ReplayAction&)
                      new simgrid::instr::CollTIData(get_name(), -1, args.comp_size,
                      args.size, 0, Datatype::encode(args.datatype1), ""));
   if (get_name() == "scan")
-    colls::scan(send_buffer(args.size * args.datatype1->size()),
-              recv_buffer(args.size * args.datatype1->size()), args.size,
-              args.datatype1, MPI_OP_NULL, MPI_COMM_WORLD);
+    colls::scan(send_buffer(args.size * args.datatype1->size()), recv_buffer(args.size * args.datatype1->size()),
+                static_cast<int>(args.size), args.datatype1, MPI_OP_NULL, MPI_COMM_WORLD);
   else
-    colls::exscan(send_buffer(args.size * args.datatype1->size()),
-              recv_buffer(args.size * args.datatype1->size()), args.size,
-              args.datatype1, MPI_OP_NULL, MPI_COMM_WORLD);
+    colls::exscan(send_buffer(args.size * args.datatype1->size()), recv_buffer(args.size * args.datatype1->size()),
+                  static_cast<int>(args.size), args.datatype1, MPI_OP_NULL, MPI_COMM_WORLD);
 
   if (args.comp_size != 0.0)
     simgrid::s4u::this_actor::exec_init(args.comp_size)
@@ -913,7 +915,7 @@ void smpi_replay_main(int rank, const char* private_trace_filename)
 
   /* and now, finalize everything */
   /* One active process will stop. Decrease the counter*/
-  unsigned int count_requests = storage[simgrid::s4u::this_actor::get_pid()].size();
+  unsigned int count_requests = static_cast<unsigned int>(storage[simgrid::s4u::this_actor::get_pid()].size());
   XBT_DEBUG("There are %u elements in reqq[*]", count_requests);
   if (count_requests > 0) {
     std::vector<MPI_Request> requests(count_requests);

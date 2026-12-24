@@ -211,7 +211,7 @@ int sthread_open(const char* pathname, int flags, mode_t mode)
                open_mod_to_text(mode, mod_buff, 511));
       return -1;
     }
-    res = read(realfd, vfile->content->data(), sb.st_size);
+    res = static_cast<int>(read(realfd, vfile->content->data(), sb.st_size));
     xbt_assert(res == sb.st_size, "Reading in %s yielded only %d bytes while stat() promised %d bytes (error: %s)",
                pathname, res, (int)sb.st_size, strerror(errno));
     close(realfd);
@@ -459,7 +459,7 @@ int sthread_fstat(int fd, struct stat* buf)
   buf->st_blksize = 4096;
   buf->st_blocks  = (buf->st_size + 4095) / 4096;
 
-  long now      = sg4::Engine::get_instance()->get_clock();
+  long now      = static_cast<long>(sg4::Engine::get_instance()->get_clock());
   buf->st_atime = now;
   buf->st_mtime = now;
   buf->st_ctime = now;

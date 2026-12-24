@@ -322,7 +322,7 @@ void ExecTask::fire(const std::string& instance)
     } else {
       auto comm = Comm::sendto_init(host_["dispatcher"], host_[instance])
                       ->set_name(get_name() + "_dispatcher_to_" + instance)
-                      ->set_payload_size(get_internal_bytes("dispatcher"));
+                      ->set_payload_size(static_cast<unsigned long>(get_internal_bytes("dispatcher")));
       comm->add_successor(exec);
       comm->start();
       store_activity(comm, instance);
@@ -334,7 +334,7 @@ void ExecTask::fire(const std::string& instance)
     } else {
       auto comm = Comm::sendto_init(host_[instance], host_["collector"])
                       ->set_name(get_name() + instance + "_to_collector")
-                      ->set_payload_size(get_internal_bytes(instance));
+                      ->set_payload_size(static_cast<unsigned long>(get_internal_bytes(instance)));
       exec->add_successor(comm);
       comm->on_this_completion_cb([this, instance](Comm const&) { complete(instance); });
       comm.detach();
@@ -431,7 +431,9 @@ void CommTask::fire(const std::string& instance)
     exec->on_this_completion_cb([this, instance](Exec const&) { complete(instance); });
     store_activity(exec, instance);
   } else {
-    auto comm = Comm::sendto_init(source_, destination_)->set_name(get_name())->set_payload_size(get_amount());
+    auto comm = Comm::sendto_init(source_, destination_)
+                    ->set_name(get_name())
+                    ->set_payload_size(static_cast<unsigned long>(get_amount()));
     comm->start();
     comm->on_this_completion_cb([this, instance](Comm const&) { complete(instance); });
     store_activity(comm, instance);
@@ -533,7 +535,11 @@ void IoTask::fire(const std::string& instance)
     exec->on_this_completion_cb([this, instance](Exec const&) { complete(instance); });
     store_activity(exec, instance);
   } else {
-    auto io = Io::init()->set_name(get_name())->set_size(get_amount())->set_disk(disk_)->set_op_type(type_);
+    auto io = Io::init()
+                  ->set_name(get_name())
+                  ->set_size(static_cast<unsigned long long>(get_amount()))
+                  ->set_disk(disk_)
+                  ->set_op_type(type_);
     io->start();
     io->on_this_completion_cb([this, instance](Io const&) { complete(instance); });
     store_activity(io, instance);

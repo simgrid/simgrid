@@ -197,7 +197,7 @@ void CpuAction::set_state(Action::State state)
 std::list<CpuImpl*> CpuAction::cpus() const
 {
   std::list<CpuImpl*> retlist;
-  int llen = get_variable()->get_number_of_constraint();
+  int llen = static_cast<int>(get_variable()->get_number_of_constraint());
 
   for (int i = 0; i < llen; i++) {
     /* Beware of composite actions: ptasks put links and cpus together */
@@ -213,7 +213,7 @@ std::list<CpuImpl*> CpuAction::cpus() const
 /** @brief returns the first CPU that this action is using */
 CpuImpl* CpuAction::cpu0() const
 {
-  int llen = get_variable()->get_number_of_constraint();
+  int llen = static_cast<int>(get_variable()->get_number_of_constraint());
   for (int i = 0; i < llen; i++) {
     /* Beware of composite actions: ptasks put links and cpus together */
     // extra pb: we cannot dynamic_cast from void*...

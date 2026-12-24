@@ -319,9 +319,9 @@ CommPtr Comm::set_dst_data(void** buff, size_t size)
 
 CommPtr Comm::set_payload_size(uint64_t bytes)
 {
-  set_remaining(bytes);
+  set_remaining(static_cast<double>(bytes));
   if (pimpl_) {
-    boost::static_pointer_cast<kernel::activity::CommImpl>(pimpl_)->set_size(bytes);
+    boost::static_pointer_cast<kernel::activity::CommImpl>(pimpl_)->set_size(static_cast<double>(bytes));
   }
   return this;
 }

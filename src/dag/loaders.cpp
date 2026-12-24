@@ -116,7 +116,7 @@ std::vector<ActivityPtr> create_DAG_from_json(const std::string& filename)
     else if (task["type"] == "transfer"){
       current = Comm::sendto_init()
                     ->set_name(task["name"].get<std::string>())
-                    ->set_payload_size(task["writtenBytes"].get<double>());
+                    ->set_payload_size(static_cast<unsigned long>(task["writtenBytes"].get<double>()));
       if (task.contains("machine"))
         comms_destinations[current] =
             simgrid::s4u::Engine::get_instance()->host_by_name(task["machine"].get<std::string>());
@@ -201,7 +201,9 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
     CommPtr newfile;
     if (file->dependencies_solved()) {
       for (auto const& it : file->get_successors()) {
-        newfile = Comm::sendto_init()->set_name(file->get_name())->set_payload_size(file->get_remaining());
+        newfile = Comm::sendto_init()
+                      ->set_name(file->get_name())
+                      ->set_payload_size(static_cast<unsigned long>(file->get_remaining()));
         root_task->add_successor(newfile);
         newfile->add_successor(it);
         result.push_back(newfile);
@@ -209,7 +211,9 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
     }
     if (file->has_no_successor()) {
       for (auto const& it : file->get_dependencies()) {
-        newfile = Comm::sendto_init()->set_name(file->get_name())->set_payload_size(file->get_remaining());
+        newfile = Comm::sendto_init()
+                      ->set_name(file->get_name())
+                      ->set_payload_size(static_cast<unsigned long>(file->get_remaining()));
         it->add_successor(newfile);
         newfile->add_successor(end_task);
         result.push_back(newfile);
@@ -222,7 +226,9 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
                    "This loop dependency will prevent the execution of the task.",
                    file->get_cname(), it->get_cname());
         }
-        newfile = Comm::sendto_init()->set_name(file->get_name())->set_payload_size(file->get_remaining());
+        newfile = Comm::sendto_init()
+                      ->set_name(file->get_name())
+                      ->set_payload_size(static_cast<unsigned long>(file->get_remaining()));
         it->add_successor(newfile);
         newfile->add_successor(it2);
         result.push_back(newfile);
@@ -325,7 +331,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
         std::string name = std::string(src_name) + "->" + dst_name;
         XBT_DEBUG("See <Comm id=%s amount = %.0f>", name.c_str(), size);
         if (not activities.contains(name)) {
-          act = Comm::sendto_init()->set_name(name)->set_payload_size(size)->start();
+          act = Comm::sendto_init()->set_name(name)->set_payload_size(static_cast<unsigned long>(size))->start();
           src->add_successor(act);
           act->add_successor(dst);
           activities.try_emplace(name, act);
@@ -419,7 +425,9 @@ void STag_dax__uses()
   auto it = simgrid::s4u::files.find(A_dax__uses_file);
   simgrid::s4u::CommPtr file;
   if (it == simgrid::s4u::files.end()) {
-    file = simgrid::s4u::Comm::sendto_init()->set_name(A_dax__uses_file)->set_payload_size(size);
+    file = simgrid::s4u::Comm::sendto_init()
+               ->set_name(A_dax__uses_file)
+               ->set_payload_size(static_cast<unsigned long>(size));
     simgrid::s4u::files[A_dax__uses_file] = file.get();
   } else {
     file = it->second;

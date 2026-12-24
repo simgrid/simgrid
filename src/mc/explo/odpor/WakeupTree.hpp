@@ -231,7 +231,7 @@ public:
   /**
    * @brief The number of children at depth one
    */
-  unsigned int count_direct_children() const { return root_->get_ordered_children().size(); }
+  unsigned int count_direct_children() const { return static_cast<unsigned int>(root_->get_ordered_children().size()); }
 
   std::vector<Aid> get_direct_children_actors() const
   {

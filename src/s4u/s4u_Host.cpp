@@ -522,7 +522,7 @@ void sg_host_set_data(sg_host_t host, void* userdata)
 void sg_host_get_disks(const_sg_host_t host, unsigned int* disk_count, sg_disk_t** disks)
 {
   std::vector<sg_disk_t> list = host->get_disks();
-  *disk_count                 = list.size();
+  *disk_count                 = static_cast<unsigned int>(list.size());
   *disks                      = xbt_new(sg_disk_t, list.size());
   std::ranges::copy(list, *disks);
 }
@@ -654,7 +654,7 @@ const char** sg_host_get_property_names(const_sg_host_t host, int* size)
 
   const char** res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
   if (size)
-    *size = props->size();
+    *size = static_cast<int>(props->size());
   int i = 0;
   for (auto const& [key, _] : *props)
     res[i++] = key.c_str();
@@ -701,7 +701,7 @@ const_sg_link_t* sg_host_get_route_links(const_sg_host_t from, const_sg_host_t t
 
   auto res = (const_sg_link_t*)xbt_malloc(sizeof(const_sg_link_t) * (vlinks.size() + 1));
   if (size)
-    *size = vlinks.size();
+    *size = static_cast<int>(vlinks.size());
   int i = 0;
   for (auto const& link : vlinks)
     res[i++] = link;
@@ -745,7 +745,7 @@ double sg_host_get_route_bandwidth(const_sg_host_t from, const_sg_host_t to)
 
 void sg_host_sendto(sg_host_t from, sg_host_t to, double byte_amount)
 {
-  simgrid::s4u::Comm::sendto(from, to, byte_amount);
+  simgrid::s4u::Comm::sendto(from, to, static_cast<unsigned long>(byte_amount));
 }
 
 void sg_host_get_actor_list(const_sg_host_t host, xbt_dynar_t whereto)
@@ -760,7 +760,7 @@ const_sg_actor_t* sg_host_get_actors(const_sg_host_t host, int* size)
 
   auto res = (const_sg_actor_t*)xbt_malloc(sizeof(const_sg_link_t) * (actors.size() + 1));
   if (size)
-    *size = actors.size();
+    *size = static_cast<int>(actors.size());
   int i = 0;
   for (auto actor : actors)
     res[i++] = actor.get();

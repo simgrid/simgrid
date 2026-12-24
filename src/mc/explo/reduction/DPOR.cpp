@@ -77,9 +77,10 @@ Reduction::RaceUpdate* DPOR::races_computation(odpor::Execution& E, stack_t* S, 
     StatePtr s = (*S)[i];
     // With persistency, we only need to test the race detection for the lastly taken proc
     Aid proc = s->get_transition_in()->aid_;
-    if (std::optional<EventHandle> opt_j = max_dependent_dpor(E, i - 1, s.get(), proc); opt_j.has_value()) {
+    if (std::optional<EventHandle> opt_j = max_dependent_dpor(E, static_cast<unsigned int>(i - 1), s.get(), proc);
+        opt_j.has_value()) {
       EventHandle j                       = opt_j.value();
-      std::unordered_set<Aid> ancestors   = compute_ancestors(E, i - 1, S, proc, j);
+      std::unordered_set<Aid> ancestors   = compute_ancestors(E, static_cast<unsigned int>(i - 1), S, proc, j);
       // note: computing the whole set is necessary with guiding strategy
 
       updates->add_element((*S)[j], std::move(ancestors));

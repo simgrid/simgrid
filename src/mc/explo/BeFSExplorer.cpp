@@ -158,8 +158,9 @@ void BeFSExplorer::run()
         double now = xbt_os_timer_elapsed(run_timer);
         xbt_os_walltimer_resume(run_timer);
         double states_per_sec = ((double)State::get_expanded_states()) / now;
-        double ETA            = ((double)initial_state->get_expected_total_children() - State::get_expanded_states()) /
-                     states_per_sec / 60 / 60;
+        double ETA =
+            ((double)initial_state->get_expected_total_children() - static_cast<double>(State::get_expanded_states())) /
+            states_per_sec / 60 / 60;
         XBT_INFO("[%lu traces in %.0fs] Explored a total of %.5e/%.5e states (%.0f states/second and %.0f "
                  "traces/second). Hence %3.2f%% completion rate. Completion in %.2f hours.",
                  explored_traces_, now, (double)State::get_expanded_states(),
@@ -218,13 +219,13 @@ void BeFSExplorer::run()
     auto next_state = reduction_->state_create(get_remote_app(), state, executed_transition);
 
     if (_sg_mc_cached_states_interval > 0 && next_state->get_num() % _sg_mc_cached_states_interval == 0) {
-      static unsigned max_files = sysconf(_SC_OPEN_MAX);
+      static unsigned max_files = static_cast<unsigned int>(sysconf(_SC_OPEN_MAX));
 
       // Save 100 FDs for when we want to restart an old fork: we need a new socket for it
       if (CheckerSide::get_count() > max_files - 100) {
         // For now, each CheckerSide takes 4 FDs, and we have about 12 FDs before creating the first CheckerSide
-        int cur_files =
-            std::distance(std::filesystem::directory_iterator("/proc/self/fd"), std::filesystem::directory_iterator{});
+        int cur_files = static_cast<int>(
+            std::distance(std::filesystem::directory_iterator("/proc/self/fd"), std::filesystem::directory_iterator{}));
         XBT_CRITICAL("Skipping a cached state because the amount of open files is too high: %d open files out of %u. "
                      "Please increase the max with `ulimit -n <value>` to improve the performances.",
                      (int)cur_files, max_files);
@@ -266,7 +267,7 @@ StatePtr BeFSExplorer::best_opened_state()
       XBT_DEBUG("No more opened state");
       return nullptr;
     }
-    int guess          = xbt::random::uniform_int(0, opened_states_.size() - 1);
+    int guess          = xbt::random::uniform_int(0, static_cast<int>(opened_states_.size() - 1));
     StatePtr candidate = std::move(opened_states_[guess]);
     opened_states_.erase(opened_states_.begin() + guess);
     while (not candidate->next_transition_guided().first.has_value()) {
@@ -275,7 +276,7 @@ StatePtr BeFSExplorer::best_opened_state()
         XBT_DEBUG("No more opened state");
         return nullptr;
       }
-      guess     = xbt::random::uniform_int(0, opened_states_.size() - 1);
+      guess     = xbt::random::uniform_int(0, static_cast<int>(opened_states_.size() - 1));
       candidate = std::move(opened_states_[guess]);
       opened_states_.erase(opened_states_.begin() + guess);
     }

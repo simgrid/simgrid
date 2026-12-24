@@ -107,7 +107,7 @@ void Execution::push_transition(TransitionPtr t, bool are_we_restoring_execution
   if (skip_list_.size() <= t->aid_.value())
     skip_list_.resize(t->aid_.value() + 1, {});
   contents_.push_back(Event(t, std::move(max_clock_vector), find_pre_event_of_aid(t->aid_)));
-  skip_list_[t->aid_.value()].push_back(this->size() - 1);
+  skip_list_[t->aid_.value()].push_back(static_cast<unsigned int>(this->size() - 1));
 
   if (are_we_restoring_execution)
     contents_.back().consider_races();

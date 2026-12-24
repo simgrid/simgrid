@@ -437,7 +437,7 @@ sg_netzone_t* sg_zone_get_childs(const_sg_netzone_t netzone, int* size)
 {
   auto children     = netzone->get_children();
   if (size)
-    *size = children.size();
+    *size = static_cast<int>(children.size());
   auto res = (sg_netzone_t*)xbt_malloc(sizeof(char*) * (children.size() + 1));
   int i             = 0;
   for (auto child : children)
@@ -484,7 +484,7 @@ const_sg_host_t* sg_zone_get_all_hosts(const_sg_netzone_t zone, int* size)
 
   auto res = (const_sg_host_t*)xbt_malloc(sizeof(const_sg_link_t) * (hosts.size() + 1));
   if (size)
-    *size = hosts.size();
+    *size = static_cast<int>(hosts.size());
   int i = 0;
   for (auto host : hosts)
     res[i++] = host;

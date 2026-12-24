@@ -106,12 +106,13 @@ int PMPI_Start(MPI_Request * request)
                        new simgrid::instr::Pt2PtTIData("Start", MPI_COMM_WORLD->group()->rank(req->dst()), req->size(), req->tag(),
                                                        simgrid::smpi::Datatype::encode(req->type())));
     if (not TRACE_smpi_view_internals() && req->flags() & MPI_REQ_SEND)
-      TRACE_smpi_send(my_proc_id, my_proc_id, getPid(req->comm(), req->dst()), req->tag(), req->size());
+      TRACE_smpi_send(my_proc_id, my_proc_id, getPid(req->comm(), static_cast<int>(req->dst())), req->tag(),
+                      req->size());
 
     req->start();
 
     if (not TRACE_smpi_view_internals() && req->flags() & MPI_REQ_RECV)
-      TRACE_smpi_recv(getPid(req->comm(), req->src()), my_proc_id, req->tag());
+      TRACE_smpi_recv(getPid(req->comm(), static_cast<int>(req->src())), my_proc_id, req->tag());
     retval = MPI_SUCCESS;
     TRACE_smpi_comm_out(my_proc_id);
   }
@@ -143,7 +144,8 @@ int PMPI_Startall(int count, MPI_Request * requests)
         for (int i = 0; i < count; i++) {
           const simgrid::smpi::Request* req = requests[i];
           if (req->flags() & MPI_REQ_SEND)
-            TRACE_smpi_send(my_proc_id, my_proc_id, getPid(req->comm(), req->dst()), req->tag(), req->size());
+            TRACE_smpi_send(my_proc_id, my_proc_id, getPid(req->comm(), static_cast<int>(req->dst())), req->tag(),
+                            req->size());
         }
 
       simgrid::smpi::Request::startall(count, requests);
@@ -152,7 +154,7 @@ int PMPI_Startall(int count, MPI_Request * requests)
         for (int i = 0; i < count; i++) {
           const simgrid::smpi::Request* req = requests[i];
           if (req->flags() & MPI_REQ_RECV)
-            TRACE_smpi_recv(getPid(req->comm(), req->src()), my_proc_id, req->tag());
+            TRACE_smpi_recv(getPid(req->comm(), static_cast<int>(req->src())), my_proc_id, req->tag());
         }
       TRACE_smpi_comm_out(my_proc_id);
     }
@@ -420,8 +422,8 @@ int PMPI_Sendrecv(const void* sendbuf, int sendcount, MPI_Datatype sendtype, int
     // FIXME: Hack the way to trace this one
     auto dst_hack = std::make_shared<std::vector<int>>();
     auto src_hack = std::make_shared<std::vector<int>>();
-    dst_hack->push_back(dst_traced);
-    src_hack->push_back(src_traced);
+    dst_hack->push_back(static_cast<int>(dst_traced));
+    src_hack->push_back(static_cast<int>(src_traced));
     TRACE_smpi_comm_in(my_proc_id, __func__,
                        new simgrid::instr::VarCollTIData(
                            "sendRecv", -1, sendcount,
@@ -479,8 +481,8 @@ int PMPI_Isendrecv(const void* sendbuf, int sendcount, MPI_Datatype sendtype, in
     // FIXME: Hack the way to trace this one
     auto dst_hack = std::make_shared<std::vector<int>>();
     auto src_hack = std::make_shared<std::vector<int>>();
-    dst_hack->push_back(dst_traced);
-    src_hack->push_back(src_traced);
+    dst_hack->push_back(static_cast<int>(dst_traced));
+    src_hack->push_back(static_cast<int>(src_traced));
     TRACE_smpi_comm_in(my_proc_id, __func__,
                        new simgrid::instr::VarCollTIData(
                            "isendRecv", -1, sendcount,
@@ -511,7 +513,7 @@ int PMPI_Sendrecv_replace(void* buf, int count, MPI_Datatype datatype, int dst, 
   CHECK_P2P_BUFFER(1, buf, count, datatype)
   CHECK_STATUS(9, MPI_ERR_ARG, status)
 
-  int size = datatype->get_extent() * count;
+  int size = static_cast<int>(datatype->get_extent() * count);
   if (size == 0)
     return MPI_SUCCESS;
   else if (size <0)
@@ -536,7 +538,7 @@ int PMPI_Isendrecv_replace(void* buf, int count, MPI_Datatype datatype, int dst,
   CHECK_REQUEST(10)
   *request = MPI_REQUEST_NULL;
 
-  int size = datatype->get_extent() * count;
+  int size = static_cast<int>(datatype->get_extent() * count);
   if (size == 0)
     return MPI_SUCCESS;
   else if (size <0)

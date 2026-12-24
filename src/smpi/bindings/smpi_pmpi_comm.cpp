@@ -259,7 +259,7 @@ int PMPI_Attr_get(MPI_Comm comm, int keyval, void* attr_value, int* flag) {
     return MPI_SUCCESS;
   case MPI_UNIVERSE_SIZE:
     *flag = 1;
-    universe_size                   = simgrid::s4u::Engine::get_instance()->get_host_count();
+    universe_size                   = static_cast<int>(simgrid::s4u::Engine::get_instance()->get_host_count());
     *static_cast<int**>(attr_value) = &universe_size;
     return MPI_SUCCESS;
   case MPI_LASTUSEDCODE:

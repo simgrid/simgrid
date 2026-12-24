@@ -136,7 +136,7 @@ TransitionPtr State::execute_next(Aid next, RemoteApp& app)
   const unsigned times_considered                = actors_to_run_[next.value()]->do_consider();
   const Transition* expected_executed_transition = nullptr;
   if (_sg_mc_debug) {
-    expected_executed_transition = actor_state.get_transition(times_considered).get();
+    expected_executed_transition = actor_state.get_transition(static_cast<unsigned char>(times_considered)).get();
     xbt_assert(actor_state.is_enabled(), "Tried to execute a disabled actor");
     xbt_assert(expected_executed_transition != nullptr,
                "Expected a transition with %u times considered to be noted in actor %d", times_considered,
@@ -170,7 +170,7 @@ TransitionPtr State::execute_next(Aid next, RemoteApp& app)
   outgoing_transition_ = TransitionPtr(just_executed);
 
   if (Exploration::need_actor_status_transitions())
-    actors_to_run_[next.value()]->set_transition(outgoing_transition_, times_considered);
+    actors_to_run_[next.value()]->set_transition(outgoing_transition_, static_cast<unsigned char>(times_considered));
   app.wait_for_requests();
 
   return outgoing_transition_;
