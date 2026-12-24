@@ -12,7 +12,7 @@ package org.simgrid.s4u;
  * using {@link Host#current}.
  */
 public class Host {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected Host(long cPtr) { swigCPtr = cPtr; }
 

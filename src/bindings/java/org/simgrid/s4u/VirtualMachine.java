@@ -10,7 +10,7 @@ package org.simgrid.s4u;
  * contained actors can get is constrained to the virtual machine size.
  */
 public class VirtualMachine extends Host {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected VirtualMachine(long cPtr)
   {

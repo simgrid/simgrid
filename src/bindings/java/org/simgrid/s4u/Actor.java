@@ -39,7 +39,7 @@ public abstract class Actor {
     fire_termination_signal(this);
   }
 
-  private transient long swigCPtr;
+  private long swigCPtr;
 
   protected static long getCPtr(Actor obj) {
     return (obj == null) ? 0 : obj.swigCPtr;

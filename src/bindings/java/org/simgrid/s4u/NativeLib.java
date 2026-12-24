@@ -181,7 +181,7 @@ public final class NativeLib {
 
   /** A hackish mechanism used to remove the file containing our library when the JVM shuts down */
   private static class FileCleaner implements Runnable {
-    private File dir;
+    private final File dir;
     public FileCleaner(File dir) { this.dir = dir; }
     @Override public void run()
     {

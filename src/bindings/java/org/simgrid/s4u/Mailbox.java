@@ -7,7 +7,7 @@ package org.simgrid.s4u;
 
 /** Mailboxes: Network rendez-vous points. */
 public class Mailbox {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected Mailbox(long cPtr) { swigCPtr = cPtr; }
 

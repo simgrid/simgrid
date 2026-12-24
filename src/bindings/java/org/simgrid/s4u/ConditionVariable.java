@@ -10,8 +10,8 @@ package org.simgrid.s4u;
  * the simulation world instead of blocking real threads.
  */
 public class ConditionVariable {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   protected ConditionVariable(long cPtr, boolean cMemoryOwn) {
     swigCMemOwnBase = cMemoryOwn;

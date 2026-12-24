@@ -8,8 +8,8 @@ package org.simgrid.s4u;
 import java.lang.ref.WeakReference;
 
 public class Engine {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected Engine(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;

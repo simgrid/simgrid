@@ -12,7 +12,7 @@ package org.simgrid.s4u;
  * corresponding data movement.
  */
 public class Disk {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected Disk(long cPtr) { swigCPtr = cPtr; }
 

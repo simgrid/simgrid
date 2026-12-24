@@ -12,8 +12,8 @@ package org.simgrid.s4u;
  * Pass true to create() to get a recursive mutex instead.
  */
 public class Mutex {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   protected Mutex(long cPtr, boolean cMemoryOwn) {
     swigCMemOwnBase = cMemoryOwn;
