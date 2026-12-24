@@ -72,6 +72,12 @@ static std::vector<std::pair<std::string, std::string>> get_application_env(int 
       {MC_ENV_SOCKET_FD, std::to_string(app_socket)},
       {MC_ENV_TRANSITION_TIMEOUT, std::to_string(_sg_mc_transition_timeout.get())}};
 
+  // Resolve all symbols when the application starts, as each fork would otherwise resolve again the ones that it uses.
+  // Without forks, each application only runs one trace, so the lazy binding remains cheaper.
+  // Use --cfg=model-check/setenv:LD_BIND_NOW= if you ever need to override this
+  if (not _sg_mc_nofork)
+    vars.emplace_back("LD_BIND_NOW", "1");
+
   /* Setup the tokenizer that parses the cfg:model-check/setenv parameter */
   using Tokenizer = boost::tokenizer<boost::char_separator<char>>;
   boost::char_separator<char> semicol_sep(";");
