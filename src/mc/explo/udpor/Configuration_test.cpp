@@ -328,7 +328,7 @@ TEST_CASE("simgrid::mc::udpor::Configuration: Topological Sort Order Very Compli
     EventSet events_seen;
     const auto ordered_events = C.get_topologically_sorted_events();
 
-    std::for_each(ordered_events.begin(), ordered_events.end(), [&events_seen](const UnfoldingEvent* e) {
+    std::ranges::for_each(ordered_events, [&events_seen](const UnfoldingEvent* e) {
       History history(e);
       for (const auto* e_hist : history) {
         // In this demo, we want to make sure that
@@ -355,7 +355,7 @@ TEST_CASE("simgrid::mc::udpor::Configuration: Topological Sort Order Very Compli
     EventSet events_seen;
     const auto ordered_events = C.get_topologically_sorted_events_of_reverse_graph();
 
-    std::for_each(ordered_events.begin(), ordered_events.end(), [&events_seen](const UnfoldingEvent* e) {
+    std::ranges::for_each(ordered_events, [&events_seen](const UnfoldingEvent* e) {
       History history(e);
 
       for (const auto* e_hist : history) {

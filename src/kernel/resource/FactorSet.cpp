@@ -73,7 +73,7 @@ void FactorSet::parse(const std::string& values)
     factors_.push_back(fact);
     XBT_DEBUG("smpi_factor:\t%zu: %zu values, first: %f", fact.factor, factors_.size(), fact.values[0]);
   }
-  std::sort(factors_.begin(), factors_.end(),
+  std::ranges::sort(factors_,
             [](const s_smpi_factor_t& pa, const s_smpi_factor_t& pb) { return (pa.factor < pb.factor); });
   for (auto const& fact : factors_) {
     XBT_DEBUG("smpi_factor:\t%zu: %zu values, first: %f", fact.factor, factors_.size(), fact.values[0]);

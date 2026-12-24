@@ -95,7 +95,7 @@ void System::validate_solver(const std::string& solver_name)
     xbt_die("Cannot use the BMF solver without installing Eigen3.");
 #endif
   }
-  if (std::find(opts.begin(), opts.end(), solver_name) == std::end(opts)) {
+  if (std::ranges::find(opts, solver_name) == std::end(opts)) {
     xbt_die("Invalid system solver, it should be one of: \"maxmin\", \"fairbottleneck\" or \"bmf\"");
   }
 }
@@ -303,7 +303,7 @@ static Element* find_elem(Constraint* cnst, Variable* var)
   // Search var's side if it is not longer than cnst's, whose elements are the enabled ones plus the disabled ones
   if (var->cnsts_.size() <= cnst->enabled_element_set_.size() + cnst->disabled_element_set_.size()) {
     auto it =
-        std::find_if(begin(var->cnsts_), end(var->cnsts_), [cnst](Element const& x) { return x.constraint == cnst; });
+        std::ranges::find_if(var->cnsts_, [cnst](Element const& x) { return x.constraint == cnst; });
     return it == end(var->cnsts_) ? nullptr : &*it;
   }
 

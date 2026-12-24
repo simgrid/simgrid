@@ -347,12 +347,12 @@ static int assignnodes(int ndim, const std::vector<int>& factors, std::vector<in
   /* Loop assigning factors from the highest to the lowest */
   for (auto pfact = factors.crbegin(); pfact != factors.crend(); ++pfact) {
     /* Assign a factor to the smallest bin */
-    auto pmin = std::min_element(dims.begin(), dims.end());
+    auto pmin = std::ranges::min_element(dims);
     *pmin *= *pfact;
   }
 
   /* Sort dimensions in decreasing order */
-  std::sort(dims.begin(), dims.end(), std::greater<>());
+  std::ranges::sort(dims, std::greater<>());
 
   return MPI_SUCCESS;
 }

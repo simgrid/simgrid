@@ -278,7 +278,7 @@ void CommDetExtension::complete_comm_pattern(const CommWaitTransition* transitio
   std::vector<PatternCommunication*>& incomplete_pattern = incomplete_communications_pattern[transition->aid_.value()];
   uintptr_t comm_addr                                    = transition->get_comm();
   auto current_comm_pattern =
-      std::find_if(begin(incomplete_pattern), end(incomplete_pattern),
+      std::ranges::find_if(incomplete_pattern,
                    [&comm_addr](const PatternCommunication* comm) { return (comm->comm_addr == comm_addr); });
   xbt_assert(current_comm_pattern != std::end(incomplete_pattern), "Corresponding communication not found!");
   std::unique_ptr<PatternCommunication> comm_pattern(*current_comm_pattern);

@@ -107,7 +107,7 @@ void AppSide::handle_deadlock_check(const s_mc_message_int_t* request)
 {
   const auto* engine     = kernel::EngineImpl::get_instance();
   const auto& actor_list = engine->get_actor_list();
-  bool deadlock = not actor_list.empty() && std::none_of(begin(actor_list), end(actor_list), [](const auto& kv) {
+  bool deadlock = not actor_list.empty() && std::ranges::none_of(actor_list, [](const auto& kv) {
     return mc::actor_is_enabled(kv.second);
   });
 
@@ -287,7 +287,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
     if (mc::actor_is_enabled(actor))
       fireables.emplace_back(aid);
   if (not is_random)
-    std::sort(fireables.begin(), fireables.end());
+    std::ranges::sort(fireables);
   while (fireables.size() > 0) {
     XBT_DEBUG("App<%d> is now going one way! There are %zu actors to run here", getpid(), fireables.size());
 
@@ -365,7 +365,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
       if (mc::actor_is_enabled(actor))
         fireables.emplace_back(aid);
     if (not is_random)
-      std::sort(fireables.begin(), fireables.end());
+      std::ranges::sort(fireables);
   }
   XBT_DEBUG("I've finished guys! What do I do now ?");
 

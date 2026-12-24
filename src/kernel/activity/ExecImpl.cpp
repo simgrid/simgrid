@@ -156,7 +156,7 @@ void ExecImpl::finish()
   on_termination(*this);
   if (model_action_ != nullptr) {
     if (auto const& hosts = get_hosts();
-        std::any_of(hosts.begin(), hosts.end(), [](const s4u::Host* host) { return not host->is_on(); })) {
+        std::ranges::any_of(hosts, [](const s4u::Host* host) { return not host->is_on(); })) {
       /* If one of the hosts running the synchro failed, so did the activity */
       set_state(State::FAILED);
     } else if (model_action_->get_state() == resource::Action::State::FAILED) {

@@ -161,7 +161,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
   std::vector<std::pair<MPI_Offset, MPI_Offset>> ranges;
   for (int i = 0; i < size; ++i)
     ranges.emplace_back(min_offsets[i], max_offsets[i]);
-  std::sort(ranges.begin(), ranges.end());
+  std::ranges::sort(ranges);
   std::vector<std::pair<MPI_Offset, MPI_Offset>> chunks;
   chunks.push_back(ranges[0]);
 

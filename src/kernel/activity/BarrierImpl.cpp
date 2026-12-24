@@ -55,7 +55,7 @@ BarrierAcquisitionImplPtr BarrierImpl::acquire_async(actor::ActorImpl* issuer)
       
       // Finish the acquisition if the owner is already blocked on its completion
       auto& synchros = acqui->get_issuer()->waiting_synchros_;
-      if (std::find(synchros.begin(), synchros.end(), acqui) != synchros.end())
+      if (std::ranges::find(synchros, acqui) != synchros.end())
         acqui->finish();
       // else, the issuer is not blocked on this acquisition so no need to release it
     }

@@ -113,16 +113,16 @@ bool UnfoldingEvent::conflicts_with(const UnfoldingEvent* other) const
   const EventSet unique_to_me    = my_history.subtracting(other_history);
   const EventSet unique_to_other = other_history.subtracting(my_history);
 
-  const bool conflicts_with_me    = std::any_of(unique_to_me.begin(), unique_to_me.end(),
+  const bool conflicts_with_me    = std::ranges::any_of(unique_to_me,
                                                 [&](const UnfoldingEvent* e) { return e->is_dependent_with(other); });
-  const bool conflicts_with_other = std::any_of(unique_to_other.begin(), unique_to_other.end(),
+  const bool conflicts_with_other = std::ranges::any_of(unique_to_other,
                                                 [&](const UnfoldingEvent* e) { return e->is_dependent_with(this); });
   return conflicts_with_me || conflicts_with_other;
 }
 
 bool UnfoldingEvent::conflicts_with_any(const EventSet& events) const
 {
-  return std::any_of(events.begin(), events.end(), [&](const auto e) { return e->conflicts_with(this); });
+  return std::ranges::any_of(events, [&](const auto e) { return e->conflicts_with(this); });
 }
 
 bool UnfoldingEvent::immediately_conflicts_with(const UnfoldingEvent* other) const

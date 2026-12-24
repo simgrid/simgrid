@@ -732,7 +732,7 @@ void smpi_exit(int res){
 
 void SMPI_executable_init(const std::string& executable)
 {
-  if (std::find(smpi_executables.begin(), smpi_executables.end(), executable) != smpi_executables.end())
+  if (std::ranges::find(smpi_executables, executable) != smpi_executables.end())
     return;
 
   XBT_DEBUG("Initialize SMPI for %s", executable.c_str());

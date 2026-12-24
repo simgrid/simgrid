@@ -84,7 +84,7 @@ template <typename T> std::string BmfSolver::debug_eigen(const T& obj) const
 template <typename C> std::string BmfSolver::debug_vector(const C& container) const
 {
   std::stringstream debug;
-  std::copy(container.begin(), container.end(),
+  std::ranges::copy(container,
             std::ostream_iterator<typename std::remove_reference_t<decltype(container)>::value_type>(debug, " "));
   return debug.str();
 }

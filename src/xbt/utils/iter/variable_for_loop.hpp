@@ -49,10 +49,10 @@ public:
     // for-loop has no effect (since there would be no way to choose
     // one element from the empty collection(s))
     const auto has_effect =
-        std::none_of(collections.begin(), collections.end(), [](const auto& c) { return c.get().empty(); });
+        std::ranges::none_of(collections, [](const auto& c) { return c.get().empty(); });
 
     if (has_effect && (not collections.empty())) {
-      std::transform(collections.begin(), collections.end(), std::back_inserter(current_subset),
+      std::ranges::transform(collections, std::back_inserter(current_subset),
                      [](const auto& c) { return c.get().cbegin(); });
       underlying_collections = std::move(collections);
     }

@@ -396,7 +396,7 @@ void FatTreeZone::check_topology(unsigned int n_levels, const std::vector<unsign
                                   std::to_string(vector.size()) + " elements, must have " + std::to_string(n_levels));
 
     auto check_zero = [](unsigned int i) { return i == 0; };
-    if (std::any_of(vector.begin(), vector.end(), check_zero))
+    if (std::ranges::any_of(vector, check_zero))
       throw std::invalid_argument("FatTreeZone: invalid " + var_name + " parameter, all values must be greater than 0");
   };
 

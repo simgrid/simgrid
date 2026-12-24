@@ -89,7 +89,7 @@ int main(int argc, char** argv)
     for (i = 1; argv_copy[i] != nullptr && argv_copy[i][0] == '-'; i++)
       if (strcmp(argv_copy[i], "--sthread") != 0)
         options.push_back(argv_copy[i]);
-    std::stable_partition(options.begin(), options.end(), [&replay_arg](const char* option) {
+    std::ranges::stable_partition(options, [&replay_arg](const char* option) {
       return std::string_view(option).starts_with(replay_arg);
     });
     if (const char* env = getenv("STHREAD_ARGS"); want_sthread || env != nullptr) {

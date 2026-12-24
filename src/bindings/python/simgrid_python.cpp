@@ -598,7 +598,7 @@ PYBIND11_MODULE(simgrid, m)
       .def(py::init([](std::vector<std::string> args) {
              auto argc = static_cast<int>(args.size());
              std::vector<char*> argv(args.size() + 1); // argv[argc] is nullptr
-             std::transform(begin(args), end(args), begin(argv), [](std::string& s) { return &s.front(); });
+             std::ranges::transform(args, begin(argv), [](std::string& s) { return &s.front(); });
              // Currently this can be dangling, we should wrap this somehow.
              auto* e = new simgrid::s4u::Engine(&argc, argv.data());
              // Register per-actor Python state save/restore.

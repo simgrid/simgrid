@@ -119,7 +119,7 @@ protected:
 
   size_t get_opened_size()
   {
-    return std::count_if(opened_.begin(), opened_.end(), [](auto const& ptr_t) { return ptr_t != nullptr; });
+    return std::ranges::count_if(opened_, [](auto const& ptr_t) { return ptr_t != nullptr; });
   }
 
   /** Store the (aid,times considered) that have been closed. This is usefull to determine wether a given state is

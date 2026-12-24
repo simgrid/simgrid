@@ -292,7 +292,7 @@ MPI_Comm Comm::split(int color, int key)
         /* Add self in the group */
         recvbuf[2 * i] = MPI_UNDEFINED;
         rankmap.emplace_back(recvbuf[2 * i + 1], i);
-        std::sort(begin(rankmap), end(rankmap));
+        std::ranges::sort(rankmap);
         group_out = new Group(rankmap.size());
         if (i == 0) {
           group_root = group_out; /* Save root's group */

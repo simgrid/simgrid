@@ -143,7 +143,7 @@ void HostCarbonFootprint::update()
         }
 
         // Sort by time
-        std::sort(intensity_changes.begin(), intensity_changes.end());
+        std::ranges::sort(intensity_changes);
 
         XBT_DEBUG("[%s] Found %zu carbon_intensity changes in period [%.8f-%.8f] s", host_name.c_str(),
                   intensity_changes.size(), start_time, finish_time);

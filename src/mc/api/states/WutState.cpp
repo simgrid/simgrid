@@ -77,7 +77,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
                                               "is claimed to be an initial after `w` but is "
                                               "not actually contained in `w`. This indicates that there "
@@ -103,7 +103,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       // if it really does occur we know it must then be an initial).
       // We assert this is the case here
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w == w.end(),
                  "Invariant violated: We claimed that actor `%d` is not an initial "
                  "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."

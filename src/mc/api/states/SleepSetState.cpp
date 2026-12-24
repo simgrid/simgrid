@@ -103,7 +103,7 @@ std::vector<Aid> SleepSetState::get_enabled_minus_sleep() const
 
 bool SleepSetState::is_actor_sleeping(Aid actor) const
 {
-  return std::find_if(sleep_set_.begin(), sleep_set_.end(), [=](const auto& pair) { return pair.first == actor; }) !=
+  return std::ranges::find_if(sleep_set_, [=](const auto& pair) { return pair.first == actor; }) !=
          sleep_set_.end();
 }
 

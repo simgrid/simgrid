@@ -445,7 +445,7 @@ void EngineImpl::add_actor_to_run_list_no_check(actor::ActorImpl* actor)
 
 void EngineImpl::add_actor_to_run_list(actor::ActorImpl* actor)
 {
-  if (std::find(begin(actors_to_run_), end(actors_to_run_), actor) != end(actors_to_run_)) {
+  if (std::ranges::find(actors_to_run_, actor) != end(actors_to_run_)) {
     XBT_DEBUG("Actor %s is already in the to_run list", actor->get_cname());
   } else {
     XBT_DEBUG("Inserting [%p] %s(%s) in the to_run list", actor, actor->get_cname(), actor->get_host()->get_cname());

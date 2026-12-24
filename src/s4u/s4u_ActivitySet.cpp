@@ -45,7 +45,7 @@ void ActivitySet::wait_all_for(double timeout) const
 ActivityPtr ActivitySet::test_any()
 {
   std::vector<kernel::activity::ActivityImpl*> act_impls(activities_.size());
-  std::transform(begin(activities_), end(activities_), begin(act_impls),
+  std::ranges::transform(activities_, begin(act_impls),
                  [](const ActivityPtr& act) { return act->pimpl_.get(); });
 
   kernel::actor::ActorImpl* issuer = kernel::actor::ActorImpl::self();
@@ -82,7 +82,7 @@ void ActivitySet::handle_failed_activities()
 ActivityPtr ActivitySet::wait_any_for(double timeout)
 {
   std::vector<kernel::activity::ActivityImpl*> act_impls(activities_.size());
-  std::transform(begin(activities_), end(activities_), begin(act_impls),
+  std::ranges::transform(activities_, begin(act_impls),
                  [](const ActivityPtr& activity) { return activity->pimpl_.get(); });
 
   kernel::actor::ActorImpl* issuer = kernel::actor::ActorImpl::self();

@@ -80,7 +80,7 @@ public:
 
   inline void static max_emplace_left(ClockVector& cv1, const ClockVector& cv2)
   {
-    std::transform(cv2.begin(), cv2.end(), cv1.contents_.begin(), cv1.contents_.begin(),
+    std::ranges::transform(cv2, cv1.contents_, cv1.contents_.begin(),
                    [](Clock a, Clock b) { return std::max(a, b); });
   }
 };

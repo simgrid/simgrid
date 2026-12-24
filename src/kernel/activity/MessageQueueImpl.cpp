@@ -48,7 +48,7 @@ void MessageQueueImpl::remove(const MessImplPtr& mess)
              (mess->get_queue() ? mess->get_queue()->get_cname() : "(null)"), get_cname());
 
   mess->set_queue(nullptr);
-  auto it = std::find(queue_.begin(), queue_.end(), mess);
+  auto it = std::ranges::find(queue_, mess);
   if (it != queue_.end())
     queue_.erase(it);
   else
@@ -57,7 +57,7 @@ void MessageQueueImpl::remove(const MessImplPtr& mess)
 
 MessImplPtr MessageQueueImpl::find_matching_message(MessImplType type)
 {
-  auto iter = std::find_if(queue_.begin(), queue_.end(), [&type](const MessImplPtr& mess)
+  auto iter = std::ranges::find_if(queue_, [&type](const MessImplPtr& mess)
   {
     return (mess->get_type() == type);
   });

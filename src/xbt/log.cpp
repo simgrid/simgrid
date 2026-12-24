@@ -573,7 +573,7 @@ static void xbt_log_help_categories_rec(xbt_log_category_t category, const std::
   for (xbt_log_category_t cat = category; cat != nullptr; cat = cat->nextSibling)
     cats.push_back(cat);
 
-  std::sort(begin(cats), end(cats),
+  std::ranges::sort(cats,
             [](const s_xbt_log_category_t* a, const s_xbt_log_category_t* b) { return strcmp(a->name, b->name) < 0; });
 
   for (auto const& cat : cats) {
