@@ -216,7 +216,7 @@ Eigen::VectorXd BmfSolver::equilibrium(const allocation_map_t& alloc) const
 bool BmfSolver::disturb_allocation(allocation_map_t& alloc, std::vector<int>& alloc_by_player)
 {
   while (gen_.next(alloc_by_player)) {
-    if (allocations_.find(alloc_by_player) == allocations_.end()) {
+    if (not allocations_.contains(alloc_by_player)) {
       allocations_.clear();
       allocations_.insert(alloc_by_player);
       alloc.clear();

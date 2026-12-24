@@ -282,7 +282,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
     const std::string name = agnameof(node);
     double amount = atof(agget(node, (char*)"size"));
 
-    if (activities.find(name) == activities.end()) {
+    if (not activities.contains(name)) {
       XBT_DEBUG("See <Exec id = %s amount = %.0f>", name.c_str(), amount);
       act = Exec::init()->set_name(name)->set_flops_amount(amount)->start();
       activities.try_emplace(name, act);
@@ -293,12 +293,12 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
     }
   }
   /*Check if 'root' and 'end' nodes have been explicitly declared.  If not, create them. */
-  if (activities.find("root") == activities.end())
+  if (not activities.contains("root"))
     root = Exec::init()->set_name("root")->set_flops_amount(0)->start();
   else
     root = activities.at("root");
 
-  if (activities.find("end") == activities.end())
+  if (not activities.contains("end"))
     end = Exec::init()->set_name("end")->set_flops_amount(0)->start();
   else
     end = activities.at("end");
@@ -323,7 +323,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
       if (size > 0) {
         std::string name = std::string(src_name) + "->" + dst_name;
         XBT_DEBUG("See <Comm id=%s amount = %.0f>", name.c_str(), size);
-        if (activities.find(name) == activities.end()) {
+        if (not activities.contains(name)) {
           act = Comm::sendto_init()->set_name(name)->set_payload_size(size)->start();
           src->add_successor(act);
           act->add_successor(dst);

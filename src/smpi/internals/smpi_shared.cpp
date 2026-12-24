@@ -536,7 +536,7 @@ void smpi_shared_free(void *ptr)
 int smpi_shared_known_call(const char* func, const char* input)
 {
   std::string loc = std::string(func) + ":" + input;
-  return calls.find(loc) != calls.end();
+  return calls.contains(loc);
 }
 
 void* smpi_shared_get_call(const char* func, const char* input) {

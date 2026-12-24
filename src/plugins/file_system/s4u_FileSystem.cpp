@@ -273,7 +273,7 @@ int File::unlink() const
   auto* content    = local_disk_->extension<FileSystemDiskExt>()->get_content();
   const char* name = local_disk_->get_cname();
 
-  if (not content || content->find(path_) == content->end()) {
+  if (not content || not content->contains(path_)) {
     XBT_WARN("File %s is not on disk %s. Impossible to unlink", path_.c_str(), name);
     return -1;
   } else {

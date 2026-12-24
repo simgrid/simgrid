@@ -164,7 +164,7 @@ bind_flag(std::string& value, const char* name, const char* description,
   declare_flag(name, description, value,
                std::function<void(const std::string&)>([&value, name, valid_values, callback](const std::string& val) {
                  callback(val);
-                 if (valid_values.find(val) != valid_values.end()) {
+                 if (valid_values.contains(val)) {
                    value = val;
                    return;
                  }

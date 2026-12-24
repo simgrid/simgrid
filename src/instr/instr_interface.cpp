@@ -217,7 +217,7 @@ void declare_mark(const std::string& mark_type)
     return;
 
   // check if mark_type is already declared
-  if (declared_marks.find(mark_type) != declared_marks.end()) {
+  if (declared_marks.contains(mark_type)) {
     throw TracingError(XBT_THROW_POINT,
                        xbt::string_printf("mark_type with name (%s) is already declared", mark_type.c_str()));
   }
@@ -298,7 +298,7 @@ void declare_tracing_category(const std::string& name, const std::string& color)
     return;
 
   // check if category is already created
-  if (created_categories.find(name) != created_categories.end())
+  if (created_categories.contains(name))
     return;
 
   created_categories.emplace(name);

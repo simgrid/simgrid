@@ -19,7 +19,7 @@ int main(int argc, char* argv[])
   }
 
   const auto* properties = simgrid::s4u::Actor::self()->get_properties();
-  if (properties->find("smpi_replay") == properties->end()) {
+  if (not properties->contains("smpi_replay")) {
     XBT_ERROR("invalid smpireplaymain execution. Please use smpirun -replay instead.");
     return 1;
   }
