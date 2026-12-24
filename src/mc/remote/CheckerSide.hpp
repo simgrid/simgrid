@@ -34,6 +34,8 @@ class CheckerSide {
   // In one way, the application is picking transitions, executing them, sending the transition and actor status until
   // reaching a leaf or a problem
   bool is_one_way = false;
+  // Amount of transitions requested by execute_sequence() whose actor status was not received yet
+  size_t remaining_in_sequence_ = 0;
   // When max-depth is reached, we kill the child process but we don't want to report this as a failure
   bool killed_by_us_ = false;
   // Whether handle_waitpid() already reaped the application
@@ -110,6 +112,17 @@ public:
   pid_t get_pid() const { return pid_; }
 
   void go_one_way();
+
+  /** Ask the application to execute this sequence from its current state, without waiting for the answers. They are
+   * read as in one way by the next calls to handle_simcall() and RemoteApp::get_actors_status(), which must follow
+   * exactly that sequence. The one way mode stops by itself once the last actor status is received. */
+  void execute_sequence(const std::deque<std::pair<Aid, time_considered_t>>& sequence);
+  /** To be called after receiving each actor status */
+  void on_actors_status_received()
+  {
+    if (remaining_in_sequence_ > 0 && --remaining_in_sequence_ == 0)
+      is_one_way = false;
+  }
 
   bool get_one_way() const { return is_one_way; }
   void set_one_way(bool b) { is_one_way = b; }

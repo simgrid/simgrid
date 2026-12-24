@@ -213,6 +213,7 @@ void RemoteApp::get_actors_status(std::vector<std::optional<ActorState>>& wheret
       whereto[actor.aid].emplace(actor.aid, actor.enabled, actor.max_considered, std::move(actor_transitions));
     }
   }
+  checker_side_->on_actors_status_received();
   XBT_DEBUG("Done receiving ACTORS_STATUS_REPLY");
   for (auto state : whereto) {
     if (state.has_value())

@@ -18,8 +18,10 @@
 #include "src/mc/transition/Transition.hpp"
 
 #include <cstdlib>
+#include <deque>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_dfs, mc, "DFS exploration algorithm of the model-checker");
@@ -53,6 +55,32 @@ void DFSExplorer::log_state() // override
   Exploration::log_state();
 }
 
+/* Returns the transitions that the exploration will certainly execute from this state, starting with the given actor.
+ *
+ * ODPOR inserts whole wakeup sequences in the tree, as chains of states that are not initialized yet: the first opened
+ * transition of each of them is the next one to be explored. The last transition of a chain is left out, because it may
+ * be disabled (the reversible races are over-approximated). The other reductions create no such chain. */
+static std::deque<std::pair<Aid, time_considered_t>> get_known_sequence(State& state, Aid next)
+{
+  std::deque<std::pair<Aid, time_considered_t>> sequence;
+  // The application only streams its answers without the pending transitions, and the random choices are unpredictable
+  if (not Exploration::can_go_one_way() || Exploration::need_actor_status_transitions() || _sg_mc_strategy != "none")
+    return sequence;
+
+  time_considered_t times = state.get_actor_at(next).get_times_considered();
+  StatePtr child          = state.get_children_state_of_aid(next, times);
+  while (child != nullptr && not child->has_been_initialized() && not child->get_opened_transitions().empty()) {
+    sequence.emplace_back(next, times);
+    // The application must be idle in the states to checkpoint, to be forked
+    if (_sg_mc_cached_states_interval > 0 && child->get_num() % _sg_mc_cached_states_interval == 0)
+      break;
+    next  = child->get_opened_transitions().front()->aid_;
+    times = 0; // The variants of a transition are explored in order
+    child = child->get_children_state_of_aid(next, times);
+  }
+  return sequence;
+}
+
 void DFSExplorer::step_exploration(odpor::Execution& S, Aid next_actor, stack_t& state_stack)
 {
 
@@ -76,6 +104,10 @@ void DFSExplorer::step_exploration(odpor::Execution& S, Aid next_actor, stack_t&
         XBT_DEBUG("  <%d,%s>", aid.c_val(), transition->to_string().c_str());
     }
   }
+
+  if (not get_remote_app().is_one_way())
+    if (auto sequence = get_known_sequence(*state, next_actor); not sequence.empty())
+      get_remote_app().execute_sequence(sequence);
 
   XBT_DEBUG("Going to execute actor %d", next_actor.c_val());
 

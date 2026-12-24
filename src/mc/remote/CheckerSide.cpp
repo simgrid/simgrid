@@ -634,6 +634,14 @@ void CheckerSide::go_one_way()
   }
 }
 
+void CheckerSide::execute_sequence(const std::deque<std::pair<Aid, time_considered_t>>& sequence)
+{
+  xbt_assert(not is_one_way && not sequence.empty());
+  handle_replay({}, sequence, replayed_traces_.size(), false, 0); // Nothing is replayed: replayed_traces_ is unchanged
+  is_one_way             = true;
+  remaining_in_sequence_ = sequence.size();
+}
+
 void CheckerSide::terminate_one_way()
 {
   xbt_assert(is_one_way);

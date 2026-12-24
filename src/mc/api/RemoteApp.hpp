@@ -96,6 +96,11 @@ public:
   /** Tell the checker side that the application should now pick transitions, execute them, send the reply and actor
    *  status until reaching a leaf or a problem */
   void go_one_way() { checker_side_->go_one_way(); }
+  /** Ask the application to execute that sequence, whose answers are then read as in one way (see CheckerSide) */
+  void execute_sequence(const std::deque<std::pair<Aid, time_considered_t>>& sequence)
+  {
+    checker_side_->execute_sequence(sequence);
+  }
   bool is_one_way() { return checker_side_->get_one_way(); }
   void set_one_way(bool b) { checker_side_->set_one_way(b); }
   void terminate_one_way() { checker_side_->terminate_one_way(); }

@@ -228,8 +228,7 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
   XBT_DEBUG("Now going to ask for actor status for the next %u transitions", replay_size - i - 1);
   if (i >= replay_size)
     // Say the server that the replay is over and that it should proceed
-    xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send MESSAGE_WAITING to model-checker: %s",
-               strerror(errno));
+    channel_.pack(s_mc_message_t{MessageType::WAITING});
 
   // else, the actor status will tell when the replay is over
   for (; i < replay_size; i++) {
@@ -247,15 +246,15 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 
     actor->simcall_handle(times_considered);
     // The checker is asking for this message specifically to update the incoming
-    // transition, so let's sent it with 'true'
+    // transition, so let's sent it with 'true'. As in handle_one_way(), this also sends the previous actor status.
     send_executed_transition(actor, true);
 
     simgrid::mc::execute_actors();
     // The false doesn't look safe, and it would be better to modify the msg content to rlly know if the checker want
     // the transition or not
     pack_actor_status(false);
-    xbt_assert(channel_.send() == 0, "Could not send ACTORS_STATUS_REPLY: %s", strerror(errno));
   }
+  xbt_assert(channel_.send() == 0, "Could not send the end of the replay to model-checker: %s", strerror(errno));
 }
 
 void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
