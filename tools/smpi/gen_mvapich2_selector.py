@@ -29,6 +29,11 @@ MPIR_Csel_search() does. Branches that end up selecting the same kernel as their
 fallback are pruned, so the emitted code stays readable.
 """
 
+INT_COMM_SIZE_WIDE = 'int comm_size    = comm->size();'
+INT_COMM_SIZE      = 'int comm_size = comm->size();'
+LONG_NBYTES        = 'long nbytes   = static_cast<long>(sendcount) * sendtype->size();'
+ALGORITHM_KW       = 'algorithm='
+
 import argparse
 import json
 import os
@@ -131,20 +136,20 @@ SIGNATURES = {
     'allreduce': {
         'sig': 'const void* sendbuf, void* recvbuf, int count, MPI_Datatype datatype, MPI_Op op, MPI_Comm comm',
         'args': 'sendbuf, recvbuf, count, datatype, op, comm',
-        'locals': ['int comm_size    = comm->size();',
+        'locals': [INT_COMM_SIZE_WIDE,
                    'long nbytes      = static_cast<long>(count) * datatype->size();',
                    'bool commutative = (op == MPI_OP_NULL || op->is_commutative());',
                    'bool builtin_op  = (op != MPI_OP_NULL && op->is_predefined());']},
     'bcast': {
         'sig': 'void* buf, int count, MPI_Datatype datatype, int root, MPI_Comm comm',
         'args': 'buf, count, datatype, root, comm',
-        'locals': ['int comm_size = comm->size();',
+        'locals': [INT_COMM_SIZE,
                    'long nbytes   = static_cast<long>(count) * datatype->size();']},
     'allgather': {
         'sig': 'const void *sendbuf, int sendcount, MPI_Datatype sendtype, void *recvbuf, int recvcount, '
                'MPI_Datatype recvtype, MPI_Comm comm',
         'args': 'sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm',
-        'locals': ['int comm_size = comm->size();',
+        'locals': [INT_COMM_SIZE,
                    'long nbytes   = static_cast<long>(recvcount) * recvtype->size();']},
     'allgatherv': {
         'sig': 'const void *sendbuf, int sendcount, MPI_Datatype sendtype, void *recvbuf, const int *recvcounts, '
@@ -159,19 +164,19 @@ SIGNATURES = {
         'sig': 'const void *sendbuf, int sendcount, MPI_Datatype sendtype, void *recvbuf, int recvcount, '
                'MPI_Datatype recvtype, int root, MPI_Comm comm',
         'args': 'sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, root, comm',
-        'locals': ['int comm_size = comm->size();',
-                   'long nbytes   = static_cast<long>(sendcount) * sendtype->size();']},
+        'locals': [INT_COMM_SIZE,
+                   LONG_NBYTES]},
     'scatter': {
         'sig': 'const void *sendbuf, int sendcount, MPI_Datatype sendtype, void *recvbuf, int recvcount, '
                'MPI_Datatype recvtype, int root, MPI_Comm comm',
         'args': 'sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, root, comm',
-        'locals': ['int comm_size = comm->size();',
-                   'long nbytes   = static_cast<long>(sendcount) * sendtype->size();']},
+        'locals': [INT_COMM_SIZE,
+                   LONG_NBYTES]},
     'reduce': {
         'sig': 'const void *sendbuf, void *recvbuf, int count, MPI_Datatype datatype, MPI_Op op, int root, '
                'MPI_Comm comm',
         'args': 'sendbuf, recvbuf, count, datatype, op, root, comm',
-        'locals': ['int comm_size    = comm->size();',
+        'locals': [INT_COMM_SIZE_WIDE,
                    'long nbytes      = static_cast<long>(count) * datatype->size();',
                    'bool commutative = (op == MPI_OP_NULL || op->is_commutative());',
                    'bool builtin_op  = (op != MPI_OP_NULL && op->is_predefined());']},
@@ -189,20 +194,20 @@ SIGNATURES = {
         'sig': 'const void *sendbuf, int sendcount, MPI_Datatype sendtype, void *recvbuf, int recvcount, '
                'MPI_Datatype recvtype, MPI_Comm comm',
         'args': 'sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype, comm',
-        'locals': ['int comm_size = comm->size();',
-                   'long nbytes   = static_cast<long>(sendcount) * sendtype->size();']},
+        'locals': [INT_COMM_SIZE,
+                   LONG_NBYTES]},
     'alltoallv': {
         'sig': 'const void *sendbuf, const int *sendcounts, const int *sdispls, MPI_Datatype sendtype, '
                'void *recvbuf, const int *recvcounts, const int *rdispls, MPI_Datatype recvtype, MPI_Comm comm',
         'args': 'sendbuf, sendcounts, sdispls, sendtype, recvbuf, recvcounts, rdispls, recvtype, comm',
-        'locals': ['int comm_size    = comm->size();',
+        'locals': [INT_COMM_SIZE_WIDE,
                    'long total_count = 0; for (int i = 0; i < comm_size; i++) total_count += sendcounts[i];',
                    'long nbytes      = static_cast<long>(sendcounts[comm->rank()]) * sendtype->size();'],
         'total': 'total_count * sendtype->size()'},
     'barrier': {
         'sig': 'MPI_Comm comm',
         'args': 'comm',
-        'locals': ['int comm_size = comm->size();']},
+        'locals': [INT_COMM_SIZE]},
 }
 
 # Where the JSON picks nothing SMPI can execute (an algorithm pruned by its restrictions,
@@ -237,7 +242,7 @@ def split_predicate(key):
     """'avg_msg_size<2048' -> ('avg_msg_size', '<', '2048'); 'comm_size=any' -> ('comm_size', None, 'any')"""
     if key.endswith('=any'):
         return key[:-len('=any')], None, 'any'
-    if key.startswith('algorithm='):
+    if key.startswith(ALGORITHM_KW):
         return None, None, None
     m = re.match(r'^([a-z_]+)=([a-z_0-9]+)$', key)
     if m:
@@ -315,8 +320,8 @@ class Generator:
 
     # ---- JSON -> AST -----------------------------------------------------------------
     def build(self, node, assumptions):
-        keys = [k for k in node if not k.startswith('algorithm=')]
-        leaf = next((k for k in node if k.startswith('algorithm=')), None)
+        keys = [k for k in node if not k.startswith(ALGORITHM_KW)]
+        leaf = next((k for k in node if k.startswith(ALGORITHM_KW)), None)
         if leaf is not None and not keys:
             return self.leaf(node, leaf, assumptions)
 
@@ -397,7 +402,7 @@ class Generator:
 
     def leaf(self, node, leaf, assumptions):
         self.stats['leaves'] += 1
-        name = leaf[len('algorithm='):]
+        name = leaf[len(ALGORITHM_KW):]
         _, algo = alg_key(name)
         if '_inter_' in name:
             self.stats['inter'] += 1
@@ -410,7 +415,7 @@ class Generator:
         if entry is None:
             die('%s has no SMPI kernel; add it to the mapping of %s' % (name, self.coll))
         template, honoured = entry
-        params = [k for k in node[leaf] if not k.startswith('algorithm=')]
+        params = [k for k in node[leaf] if not k.startswith(ALGORITHM_KW)]
         values = dict(p.split('=', 1) for p in params if '=' in p)
         ignored = [p for p in params if p.split('=')[0] not in honoured]
         kernel = re.sub(r'%\(([a-z_0-9]+)(?:\|([^)]*))?\)s',
