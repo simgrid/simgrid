@@ -29,6 +29,7 @@ public class Mess extends Activity {
   public Object get_payload() { return simgridJNI.Mess_get_payload(getCPtr(), this); }
 
   public Actor get_sender() { return simgridJNI.Mess_get_sender(getCPtr(), this); }
+  @Override
   public boolean is_assigned() { return simgridJNI.Mess_is_assigned(getCPtr(), this); }
 
   public Actor get_receiver() { return simgridJNI.Mess_get_receiver(getCPtr(), this); }
@@ -51,6 +52,7 @@ public class Mess extends Activity {
     return this;
   }
 
+  @Override
   public String get_name() { return simgridJNI.Mess_get_name(getCPtr(), this); }
 
   public Mess set_tracing_category(String category)
@@ -61,12 +63,14 @@ public class Mess extends Activity {
 
   public String get_tracing_category() { return simgridJNI.Mess_get_tracing_category(getCPtr(), this); }
 
+  @Override
   public Mess cancel()
   {
     simgridJNI.Mess_cancel(getCPtr(), this);
     return this;
   }
 
+  @Override
   public Mess await_for(double timeout)
   {
     simgridJNI.Mess_await_for(getCPtr(), this, timeout);
