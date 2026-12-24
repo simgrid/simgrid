@@ -37,8 +37,7 @@ void ActivityImpl::register_simcall(actor::Simcall* simcall)
 void ActivityImpl::unregister_simcall(actor::Simcall* simcall)
 {
   // Remove the first occurrence of simcall:
-  auto j = boost::range::find(simcalls_, simcall);
-  if (j != simcalls_.end())
+  if (auto j = boost::range::find(simcalls_, simcall); j != simcalls_.end())
     simcalls_.erase(j);
 
   auto s = boost::range::find(simcall->issuer_->waiting_synchros_, this);
@@ -51,8 +50,7 @@ actor::ActorImpl* ActivityImpl::unregister_first_simcall()
   actor::Simcall* simcall = simcalls_.front();
   simcalls_.pop_front();
 
-  auto s = boost::range::find(simcall->issuer_->waiting_synchros_, this);
-  if (s != simcall->issuer_->waiting_synchros_.end())
+  if (auto s = boost::range::find(simcall->issuer_->waiting_synchros_, this); s != simcall->issuer_->waiting_synchros_.end())
     simcall->issuer_->waiting_synchros_.erase(s);
 
   if (simcall->timeout_cb_) { // The timeout, if any, is now useless as the activity finished

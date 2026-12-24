@@ -110,8 +110,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
              max);
   // Detect overlapping regions: if the sum of per-rank spans exceeds the global span,
   // ranks read overlapping data, so fall back to independent per-rank reads.
-  int overlap = (empty == 0) && (tot > (max - min));
-  if (overlap) {
+  if (int overlap = (empty == 0) && (tot > (max - min)); overlap) {
     int ret = T(this, buf, count, datatype, status);
     simgrid::smpi::colls::barrier(comm_);
     return ret;

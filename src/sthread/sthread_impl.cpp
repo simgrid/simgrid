@@ -101,8 +101,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
   int args_argc;
   char** engine_argv;
   int* engine_argc;
-  auto myargs = getenv("STHREAD_ARGS");
-  if (myargs != nullptr) {
+  if (auto myargs = getenv("STHREAD_ARGS"); myargs != nullptr) {
     if (not sthread_quiet)
       XBT_INFO("sthread is not using the parameters from the command line, but '%s' from STHREAD_ARGS", myargs);
     std::vector<std::string> result;

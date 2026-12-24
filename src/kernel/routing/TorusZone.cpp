@@ -204,8 +204,7 @@ NetZone* NetZone::add_netzone_torus(const std::string& name, const std::vector<u
 NetZone* NetZone::add_netzone_torus(const std::string& name, const std::vector<unsigned long>& dimensions,
                                       double bandwidth, double latency, Link::SharingPolicy sharing_policy)
 {
-  int tot_elements = std::accumulate(dimensions.begin(), dimensions.end(), 1, std::multiplies<>());
-  if (dimensions.empty() || tot_elements <= 0)
+  if (int tot_elements = std::accumulate(dimensions.begin(), dimensions.end(), 1, std::multiplies<>()); dimensions.empty() || tot_elements <= 0)
     throw std::invalid_argument("TorusZone: incorrect dimensions parameter, each value must be > 0");
   if (bandwidth <= 0)
     throw std::invalid_argument("TorusZone: incorrect bandwidth for internode communication, bw=" +

@@ -304,8 +304,7 @@ static int smpi_run_entry_point(const F& entry_point, const std::string& executa
   try {
     int argc    = static_cast<int>(args4argv.size() - 1);
     char** argv = args4argv.data();
-    int res = entry_point(argc, argv);
-    if (res != 0) {
+    if (int res = entry_point(argc, argv); res != 0) {
       XBT_WARN("SMPI process did not return 0. Return value: %d", res);
       if (smpi_exit_status == 0)
         smpi_exit_status = res;

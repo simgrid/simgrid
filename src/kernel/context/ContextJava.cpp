@@ -65,8 +65,7 @@ void JavaContext::stop()
  // sthread_disable();
 
   /* Unregister the thread from the JVM */
-  jint error = simgrid_cached_jvm->DetachCurrentThread();
-  if (error != JNI_OK) {
+  if (jint error = simgrid_cached_jvm->DetachCurrentThread(); error != JNI_OK) {
     XBT_DEBUG("Thread %s cannot be detached. Raise a Java exception to stop it", get_actor()->get_cname());
     /* The corresponding actor is probably still ongoing but killed forcefully. Raising a ForcefulKillException will
      * terminate it */
