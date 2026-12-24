@@ -108,7 +108,7 @@ static sg4::NetZone* create_hostzone(sg4::NetZone* zone, const std::vector<unsig
     if (i == 0)
       host_zone->set_gateway(host->get_netpoint());
     /* create split-duplex link */
-    auto* link = host_zone->add_split_duplex_link("link-" + cpu_name, link_bw)->set_latency(link_lat);
+    const auto* link = host_zone->add_split_duplex_link("link-" + cpu_name, link_bw)->set_latency(link_lat);
     /* connecting CPU to outer world */
     host_zone->add_route(host, nullptr, {{link, sg4::LinkInRoute::Direction::UP}}, true);
   }

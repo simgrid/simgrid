@@ -190,7 +190,8 @@ void SwappedContext::swap_into(SwappedContext* to)
 #endif
 
   // Call the factory's before_context_switch hook if registered (for language bindings)
-  if (auto* factory = dynamic_cast<SwappedContextFactory*>(&factory_); factory && factory->before_context_switch_hook_)
+  if (const auto* factory = dynamic_cast<SwappedContextFactory*>(&factory_);
+      factory && factory->before_context_switch_hook_)
     factory->before_context_switch_hook_(this, to);
 
   before_context_switch(to);

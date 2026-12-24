@@ -114,7 +114,7 @@ int main(int argc, char** argv)
     // Honor sthread
 #ifdef STHREAD_PATH /* only on Linux for now */
     if (want_sthread) {
-      char* env         = getenv("LD_PRELOAD");
+      const char* env   = getenv("LD_PRELOAD");
       std::string value = sthread_path + (env == nullptr ? "" : std::string(":") + env);
       setenv("LD_PRELOAD", value.c_str(), 1);
     } else if (want_no_sthread) {
@@ -126,7 +126,7 @@ int main(int argc, char** argv)
     execvp(params[0], params.data());
     perror("Error while starting the replay");
     std::cerr << "Please make sure that the binary exists and is executable. The command line was:\n  ";
-    for (auto* p : params)
+    for (const auto* p : params)
       std::cerr << " '" << p << "'";
     std::cerr << "\nExiting now.\n";
     xbt_abort();

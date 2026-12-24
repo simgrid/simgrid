@@ -42,7 +42,7 @@ public:
                                            std::vector<StatePtr>* opened_states) override
   {
 
-    State* s = S->back().get();
+    const State* s = S->back().get();
     // let's look for race only on the maximal executions
     if (s->has_enabled_actors())
       return new RaceUpdate();
@@ -55,7 +55,7 @@ public:
       auto E_prime = E.get_prefix_before(e_prime + 1);
       for (const auto e_race : E_prime.get_reversible_races_of(e_prime)) {
 
-        State* prev_state  = (*S)[e_race].get();
+        const State* prev_state = (*S)[e_race].get();
         const auto choices = E_prime.get_missing_source_set_actors_from(e_race, prev_state->get_backtrack_set());
         if (not choices.empty())
           updates->add_element((*S)[e_race], choices);

@@ -763,7 +763,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1on_1exit(JNIEnv* 
 
 XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1self(JNIEnv*, jclass jcls)
 {
-  Actor* self    = simgrid::s4u::Actor::self();
+  const Actor* self = simgrid::s4u::Actor::self();
   jobject result = self ? self->extension<ActorJavaExt>()->jactor_ : nullptr;
   return result;
 }

@@ -150,7 +150,7 @@ ssize_t Io::deprecated_wait_any_for(const std::vector<IoPtr>& ios, double timeou
   for (const auto& io : ios)
     set.push(io);
 
-  auto* ret = set.wait_any_for(timeout).get();
+  const auto* ret = set.wait_any_for(timeout).get();
   for (size_t i = 0; i < ios.size(); i++)
     if (ios[i].get() == ret)
       return i;

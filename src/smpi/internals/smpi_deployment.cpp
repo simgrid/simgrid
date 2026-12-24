@@ -79,7 +79,7 @@ void SMPI_app_instance_join(const std::string& instance_id)
         return actor_instance != nullptr && strcmp(actor_instance, instance_id.c_str()) == 0;
       });
 
-  for (auto& act : actors)
+  for (const auto& act : actors)
     act->join();
 }
 

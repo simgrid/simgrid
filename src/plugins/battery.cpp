@@ -243,7 +243,7 @@ double Battery::next_occurring_handler()
   consumed_power_w = std::min(consumed_power_w, -nominal_charge_power_w_);
 
   double time_delta = -1;
-  for (auto& handler : handlers_) {
+  for (const auto& handler : handlers_) {
     double lost_power_w   = provided_power_w / discharge_efficiency_;
     double gained_power_w = consumed_power_w * charge_efficiency_;
     if ((lost_power_w == gained_power_w) or (handler->state_of_charge_ == get_state_of_charge()) or

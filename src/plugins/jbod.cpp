@@ -178,7 +178,7 @@ sg_size_t Jbod::write(sg_size_t size)
 JbodIo* JbodIo::start()
 {
   if (type_ == s4u::Io::OpType::READ) {
-    for (auto& io : pending_ios_)
+    for (const auto& io : pending_ios_)
       io->start();
   } else if (type_ == s4u::Io::OpType::WRITE) {
     transfer_->start();

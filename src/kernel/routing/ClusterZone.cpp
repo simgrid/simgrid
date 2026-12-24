@@ -82,11 +82,11 @@ std::tuple<NetPoint*, s4u::Link*, s4u::Link*> ClusterBase::fill_leaf_from_cb(uns
   kernel::routing::NetPoint* gw       = nullptr;
   auto dims                           = index_to_dims(position);
   if (netzone_cb_) {
-    s4u::NetZone* netzone = netzone_cb_(get_iface(), dims, position);
+    const s4u::NetZone* netzone = netzone_cb_(get_iface(), dims, position);
     netpoint              = netzone->get_netpoint();
     gw                    = netzone->get_gateway();
   } else {
-    s4u::Host* host = host_cb_(get_iface(), dims, position);
+    const s4u::Host* host = host_cb_(get_iface(), dims, position);
     netpoint        = host->get_netpoint();
   }
 

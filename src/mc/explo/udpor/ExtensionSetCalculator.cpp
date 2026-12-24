@@ -605,7 +605,8 @@ bool ExtensionSetCalculator::is_mutex_available_before(const UnfoldingEvent* e, 
   XBT_DEBUG("Wondering if the mutex is available just after %s history", e->to_string().c_str());
   unsigned long requests_over_mutex = 0;
 
-  if (auto* previous_mutex = dynamic_cast<MutexTransition*>(e->get_transition()); previous_mutex != nullptr && e->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK &&
+  if (const auto* previous_mutex = dynamic_cast<MutexTransition*>(e->get_transition());
+      previous_mutex != nullptr && e->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK &&
       mutex->dispatch_depends(e->get_transition()))
     requests_over_mutex++;
 

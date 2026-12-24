@@ -35,7 +35,7 @@ static sg4::NetZone* create_cluster(sg4::NetZone* root, const std::string& clust
   /* create all hosts and connect them to outside world */
   for (const std::string& hostname : hosts) {
     /* create host */
-    sg4::Host* host = cluster->add_host(hostname, "1Gf");
+    const sg4::Host* host = cluster->add_host(hostname, "1Gf");
 
     /* create link */
     const sg4::Link* l = cluster->add_link(hostname + "link", "1Gbps")->set_latency("100us");
@@ -60,11 +60,11 @@ void load_platform(const sg4::Engine& e)
   simgrid::s4u::NetZone* zone_a = root->add_netzone_star("zone_A");
   zone_a->set_gateway(zone_a->add_router(std::string("zone_A") + "_router"));
   /* create cluster_A1 */
-  simgrid::s4u::NetZone* clusterA1 = create_cluster(zone_a, "cluster_A1", {"A1_h1", "A1_h2"});
+  const simgrid::s4u::NetZone* clusterA1 = create_cluster(zone_a, "cluster_A1", {"A1_h1", "A1_h2"});
   const sg4::Link* llA1 = zone_a->add_link(std::string("") + "A1" + "plink", "1Gbps")->set_latency("100us");
   zone_a->add_route(clusterA1, nullptr, {sg4::LinkInRoute(llA1, sg4::LinkInRoute::Direction::UP)}, true);
   /* create cluster_A2 */
-  simgrid::s4u::NetZone* clusterA2 = create_cluster(zone_a, "cluster_A2", {"A2_h1"});
+  const simgrid::s4u::NetZone* clusterA2 = create_cluster(zone_a, "cluster_A2", {"A2_h1"});
   const sg4::Link* llA2 = zone_a->add_link(std::string("") + "A2" + "plink", "1Gbps")->set_latency("100us");
   zone_a->add_route(clusterA2, nullptr, {sg4::LinkInRoute(llA2, sg4::LinkInRoute::Direction::UP)}, true);
   /* seal zone_A */
@@ -74,7 +74,7 @@ void load_platform(const sg4::Engine& e)
   simgrid::s4u::NetZone* zone_b = root->add_netzone_star("zone_B");
   zone_b->set_gateway(zone_b->add_router(std::string("zone_B") + "_router"));
   /* create cluster_B1 */
-  simgrid::s4u::NetZone* clusterB1 = create_cluster(zone_b, "cluster_B1", {"B1_h1"});
+  const simgrid::s4u::NetZone* clusterB1 = create_cluster(zone_b, "cluster_B1", {"B1_h1"});
   const sg4::Link* llB1 = zone_b->add_link(std::string("") + "B1" + "plink", "1Gbps")->set_latency("100us");
   zone_b->add_route(clusterB1, nullptr, {sg4::LinkInRoute(llB1, sg4::LinkInRoute::Direction::UP)}, true);
   /* seal zone_B */
@@ -86,7 +86,7 @@ void load_platform(const sg4::Engine& e)
   /* create host*_C1 */
   for (int i = 1; i <= 2; i++) {
     std::string hostname = std::format("C1_h{}", i);
-    sg4::Host* host      = zone_c->add_host(hostname, "1Gf");
+    const sg4::Host* host = zone_c->add_host(hostname, "1Gf");
     const sg4::Link* ll  = zone_c->add_link(hostname + "link", "1Gbps")->set_latency("100us");
     zone_c->add_route(host, nullptr, {sg4::LinkInRoute(ll, sg4::LinkInRoute::Direction::UP)}, true);
   }
