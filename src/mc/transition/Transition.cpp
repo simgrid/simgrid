@@ -12,6 +12,7 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
+#include <stdexcept>
 #include <utility>
 
 #if SIMGRID_HAVE_MC
@@ -249,13 +250,15 @@ public:
   }
   constexpr void overwrite_lut_rule([[maybe_unused]] size_t i, [[maybe_unused]] size_t j) const
   {
-    throw "A pairwise transition dependency rule is overwritten in the LUT! Clang shows the involved transitions in "
-          "the call stack as parameters to this->overwrite_lut_rule()";
+    throw std::logic_error(
+        "A pairwise transition dependency rule is overwritten in the LUT! Clang shows the involved transitions in "
+        "the call stack as parameters to this->overwrite_lut_rule()");
   }
   constexpr void inverted_lut_rule([[maybe_unused]] size_t i, [[maybe_unused]] size_t j) const
   {
-    throw "A pairwise transition dependency rule is defined in reverse order in the LUT! Clang shows the involved "
-          "transitions in the call stack as parameters to this->inverted_lut_rule()";
+    throw std::logic_error(
+        "A pairwise transition dependency rule is defined in reverse order in the LUT! Clang shows the involved "
+        "transitions in the call stack as parameters to this->inverted_lut_rule()");
   }
 
   // Register a symmetric rule between two types with optional overwrite assertion protection
@@ -352,8 +355,9 @@ public:
 
   constexpr void missing_lut_rule([[maybe_unused]] size_t i, [[maybe_unused]] size_t j) const
   {
-    throw "A required pairwise transition dependency rule is missing in the LUT! Clang shows the involved transitions "
-          "in the call stack as parameters to this->missing_lut_rule()";
+    throw std::logic_error(
+        "A required pairwise transition dependency rule is missing in the LUT! Clang shows the involved transitions "
+        "in the call stack as parameters to this->missing_lut_rule()");
   }
 
   constexpr auto build() const
