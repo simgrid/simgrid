@@ -209,10 +209,10 @@ NetZone* NetZone::add_netzone_torus(const std::string& name, const std::vector<u
     throw std::invalid_argument("TorusZone: incorrect dimensions parameter, each value must be > 0");
   if (bandwidth <= 0)
     throw std::invalid_argument(
-        std::format("TorusZone: incorrect bandwidth for internode communication, bw={}", bandwidth));
+        std::format("TorusZone: incorrect bandwidth for internode communication, bw={:f}", bandwidth));
   if (latency < 0)
     throw std::invalid_argument(
-        std::format("TorusZone: incorrect latency for internode communication, lat={}", latency));
+        std::format("TorusZone: incorrect latency for internode communication, lat={:f}", latency));
 
   auto* zone = new kernel::routing::TorusZone(name);
   zone->set_topology(dimensions);
