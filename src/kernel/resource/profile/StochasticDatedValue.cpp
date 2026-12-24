@@ -15,13 +15,14 @@ namespace simgrid::kernel::profile {
 double StochasticDatedValue::draw(Distribution law, std::vector<double> params)
 {
   switch (law) {
-    case Distribution::DET:
+    using enum Distribution;
+    case DET:
       return params[0];
-    case Distribution::EXP:
+    case EXP:
       return simgrid::xbt::random::exponential(params[0]);
-    case Distribution::UNIF:
+    case UNIF:
       return simgrid::xbt::random::uniform_real(params[0], params[1]);
-    case Distribution::NORM:
+    case NORM:
       return simgrid::xbt::random::normal(params[0], params[1]);
     default:
       xbt_die("Unimplemented distribution");

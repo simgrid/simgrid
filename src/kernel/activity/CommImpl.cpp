@@ -363,11 +363,12 @@ void CommImpl::resume()
 
 void CommImpl::cancel()
 {
+  using enum State;
   /* if the synchro is a waiting state means that it is still in a mbox so remove from it and delete it */
-  if (get_state() == State::WAITING) {
+  if (get_state() == WAITING) {
     if (not detached_) {
       mbox_->remove(this);
-      set_state(State::CANCELED);
+      set_state(CANCELED);
       // No transfer will ever complete this activity: answer the actors that already wait for it right now (actors
       // waiting later on will be answered by wait_for/wait_any_for, that call finish() on terminated activities).
       // Don't finish() it when nobody waits: this is the case when a terminating actor cancels the activities it still
@@ -376,7 +377,7 @@ void CommImpl::cancel()
         finish();
     }
   } else if (not MC_is_active() /* when running the MC there are no model actions */
-             && not MC_record_replay_is_active() && (get_state() == State::READY || get_state() == State::RUNNING)) {
+             && not MC_record_replay_is_active() && (get_state() == READY || get_state() == RUNNING)) {
     model_action_->cancel();
   }
   CommImplPtr tmp = this; // Make sure the object does not disappear until after we check whether we need to remove it
@@ -438,23 +439,24 @@ void CommImpl::finish()
 
     /* Check out for errors, and answer the simcall */
     switch (get_state()) {
-      case State::FAILED: // FIXME: probably useless nowadays
+      using enum State;
+      case FAILED: // FIXME: probably useless nowadays
         issuer->exception_ = std::make_exception_ptr(NetworkFailureException(XBT_THROW_POINT, "Remote peer failed"));
         break;
 
-      case State::SRC_HOST_FAILURE:
+      case SRC_HOST_FAILURE:
         xbt_assert(issuer != src_actor_);
-        set_state(State::FAILED);
+        set_state(FAILED);
         issuer->exception_ = std::make_exception_ptr(NetworkFailureException(XBT_THROW_POINT, "Remote peer failed"));
         break;
 
-      case State::DST_HOST_FAILURE:
+      case DST_HOST_FAILURE:
         xbt_assert(issuer != dst_actor_);
-        set_state(State::FAILED);
+        set_state(FAILED);
         issuer->exception_ = std::make_exception_ptr(NetworkFailureException(XBT_THROW_POINT, "Remote peer failed"));
         break;
 
-      case State::LINK_FAILURE:
+      case LINK_FAILURE:
         XBT_DEBUG("Link failure in synchro %p between '%s' and '%s': posting an exception to the issuer: %s (%p) "
                   "detached:%d",
                   this, src_actor_ ? src_actor_->get_host()->get_cname() : nullptr,
@@ -466,11 +468,11 @@ void CommImpl::finish()
         } else {
           XBT_DEBUG("I'm neither source nor dest");
         }
-        set_state(State::FAILED);
+        set_state(FAILED);
         issuer->throw_exception(std::make_exception_ptr(NetworkFailureException(XBT_THROW_POINT, "Link failure")));
         break;
 
-      case State::CANCELED:
+      case CANCELED:
         if (issuer == dst_actor_)
           issuer->exception_ =
               std::make_exception_ptr(CancelException(XBT_THROW_POINT, "Communication canceled by the sender"));
@@ -480,7 +482,7 @@ void CommImpl::finish()
         break;
 
       default:
-        xbt_assert(get_state() == State::DONE, "Internal error in CommImpl::finish(): unexpected synchro state %s",
+        xbt_assert(get_state() == DONE, "Internal error in CommImpl::finish(): unexpected synchro state %s",
                    get_state_str());
     }
     issuer->simcall_answer();

@@ -57,12 +57,13 @@ simgrid::config::Flag<bool> _smpi_cfg_simulate_computation{
 simgrid::config::Flag<std::string> _smpi_cfg_shared_malloc_string{
     "smpi/shared-malloc", "Whether SMPI_SHARED_MALLOC is enabled. Disable it for debugging purposes.", "global",
     [](const std::string& val) {
+      using enum SharedMallocType;
       if ((val == "yes") || (val == "1") || (val == "on") || (val == "global")) {
-        _smpi_cfg_shared_malloc = SharedMallocType::GLOBAL;
+        _smpi_cfg_shared_malloc = GLOBAL;
       } else if (val == "local") {
-        _smpi_cfg_shared_malloc = SharedMallocType::LOCAL;
+        _smpi_cfg_shared_malloc = LOCAL;
       } else if ((val == "no") || (val == "0") || (val == "off")) {
-        _smpi_cfg_shared_malloc = SharedMallocType::NONE;
+        _smpi_cfg_shared_malloc = NONE;
       } else {
         xbt_die("Invalid value '%s' for option smpi/shared-malloc. Possible values: 'on' or 'global', 'local', 'off'",
                 val.c_str());
@@ -243,24 +244,25 @@ void smpi_init_options_internal(bool called_by_smpi_main)
   simgrid::config::declare_flag<std::string>(
       "smpi/privatization", "How we should privatize global variable at runtime (no, yes, mmap, dlopen).",
       default_privatization, [](const std::string& smpi_privatize_option) {
+        using enum SmpiPrivStrategies;
         if (smpi_privatize_option == "no" || smpi_privatize_option == "0" || smpi_privatize_option == "OFF")
-          _smpi_cfg_privatization = SmpiPrivStrategies::NONE;
+          _smpi_cfg_privatization = NONE;
         else if (smpi_privatize_option == "yes" || smpi_privatize_option == "1" || smpi_privatize_option == "ON")
-          _smpi_cfg_privatization = SmpiPrivStrategies::DEFAULT;
+          _smpi_cfg_privatization = DEFAULT;
         else if (smpi_privatize_option == "mmap")
-          _smpi_cfg_privatization = SmpiPrivStrategies::MMAP;
+          _smpi_cfg_privatization = MMAP;
         else if (smpi_privatize_option == "dlopen")
-          _smpi_cfg_privatization = SmpiPrivStrategies::DLOPEN;
+          _smpi_cfg_privatization = DLOPEN;
         else
           xbt_die("Invalid value for smpi/privatization: '%s'", smpi_privatize_option.c_str());
 
         if (not running_with_smpi_main) {
           XBT_DEBUG("Running without smpi_main(); disable smpi/privatization.");
-          _smpi_cfg_privatization = SmpiPrivStrategies::NONE;
+          _smpi_cfg_privatization = NONE;
         }
-        if (not HAVE_WORKING_MMAP && _smpi_cfg_privatization == SmpiPrivStrategies::MMAP) {
+        if (not HAVE_WORKING_MMAP && _smpi_cfg_privatization == MMAP) {
           XBT_INFO("mmap privatization is broken on this platform, switching to dlopen privatization instead.");
-          _smpi_cfg_privatization = SmpiPrivStrategies::DLOPEN;
+          _smpi_cfg_privatization = DLOPEN;
         }
       });
 

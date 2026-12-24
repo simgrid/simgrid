@@ -85,10 +85,11 @@ Activity* Activity::wait_for_or_cancel(double timeout)
 
 bool Activity::test()
 {
-  if (state_ == State::CANCELED || state_ == State::FINISHED || state_ == State::FAILED)
+  using enum State;
+  if (state_ == CANCELED || state_ == FINISHED || state_ == FAILED)
     return true;
 
-  if (state_ == State::INITED || state_ == State::STARTING)
+  if (state_ == INITED || state_ == STARTING)
     this->start();
 
   // The activity is now RUNNING
@@ -96,7 +97,7 @@ bool Activity::test()
   kernel::actor::ActivityTestSimcall observer{issuer, pimpl_.get(), "test"};
   if (kernel::actor::simcall_answered([&observer] { return observer.get_activity()->test(observer.get_issuer()); },
                                       &observer)) {
-    complete(State::FINISHED);
+    complete(FINISHED);
     return true;
   }
   return false;
