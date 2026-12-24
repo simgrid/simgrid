@@ -51,7 +51,7 @@ public:
     Persistancy persistancy_;
 
   public:
-    Handler(double state_of_charge, Flow flow, Persistancy p, std::function<void()> callback);
+    Handler(double state_of_charge, Flow flow, Persistancy p, const std::function<void()>& callback);
     static std::shared_ptr<Handler> init(double state_of_charge, Flow flow, Persistancy p,
                                          std::function<void()> callback);
 
@@ -139,7 +139,7 @@ public:
   double get_energy_consumed() const;
   double get_energy_stored(const std::string& unit = "J") const;
   std::shared_ptr<Handler> schedule_handler(double threshold, Flow flow, Handler::Persistancy p,
-                                            std::function<void()> callback);
+                                            const std::function<void()>& callback);
   std::vector<std::shared_ptr<Handler>> get_handlers();
   void delete_handler(std::shared_ptr<Handler> handler);
 };

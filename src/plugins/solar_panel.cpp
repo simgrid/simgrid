@@ -65,8 +65,8 @@ void SolarPanel::update()
   });
 }
 
-SolarPanel::SolarPanel(std::string name, double area_m2, double conversion_efficiency, double solar_irradiance_w_per_m2,
-                       double min_power_w, double max_power_w)
+SolarPanel::SolarPanel(const std::string& name, double area_m2, double conversion_efficiency,
+                       double solar_irradiance_w_per_m2, double min_power_w, double max_power_w)
     : name_(name)
     , area_m2_(area_m2)
     , conversion_efficiency_(conversion_efficiency)
@@ -107,7 +107,7 @@ SolarPanelPtr SolarPanel::init(const std::string& name, double area_m2, double c
  *  @param name The new name of the Solar Panel.
  *  @return A SolarPanelPtr pointing to the modified SolarPanel.
  */
-SolarPanelPtr SolarPanel::set_name(std::string name)
+SolarPanelPtr SolarPanel::set_name(const std::string& name)
 {
   kernel::actor::simcall_answered([this, name] { name_ = name; });
   return this;
