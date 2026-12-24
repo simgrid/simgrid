@@ -160,7 +160,7 @@ static std::vector<std::string> smpi_read_replay(const std::string& replayfile)
 static std::vector<std::string> smpi_deployment_get_args(int rank_id, const std::vector<std::string>& replay,
                                                          const std::vector<const char*>& run_args)
 {
-  std::vector<std::string> args{std::to_string(rank_id)};
+  std::vector args{std::to_string(rank_id)};
   // pass arguments to process only if not a replay execution
   if (replay.empty())
     args.insert(args.end(), begin(run_args), end(run_args));
@@ -217,7 +217,7 @@ void SMPI_executable_start(const std::string& executable, const std::vector<simg
 {
   SMPI_executable_init(executable);
 
-  int hosts_size = static_cast<int>(hosts.size());
+  auto hosts_size = static_cast<int>(hosts.size());
 
   for (int i = 0; i < hosts_size; i++) {
     simgrid::s4u::Host* host = hosts[i];

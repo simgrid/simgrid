@@ -727,7 +727,7 @@ void Engine::set_netzone_root(const s4u::NetZone* netzone)
 
 std::vector<NetZone*> Engine::get_all_netzones() const
 {
-  std::vector<kernel::routing::NetZoneImpl*> netzone_pimpl_list = {pimpl_->netzone_root_};
+  std::vector netzone_pimpl_list = {pimpl_->netzone_root_};
   std::vector<NetZone*> netzone_list;
   get_filtered_netzones_recursive(pimpl_->netzone_root_->get_iface(), &netzone_pimpl_list);
   for (auto const& n : netzone_pimpl_list) {

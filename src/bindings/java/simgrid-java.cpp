@@ -1010,7 +1010,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1create(JNIEnv* j
                                                                        jobject jhost, jobject jactor)
 {
   std::string name = java_string_to_std_string(jenv, jname);
-  Host* host       = (Host*)chost;
+  auto host = (Host*)chost;
   jactor           = jenv->NewGlobalRef(jactor);
 
   ActorPtr result = Actor::init(name, host);
@@ -2736,8 +2736,8 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1Engine(JNIEnv* jen
   // The size: +1 for the final NULL and +1 for the initial "java"
   // cargs is passed to SimGrid that removes its arguments from it. We build a clean Java args vector from it
   // cargs_saver will be used at the end to free all strings we strdup'ed, even if SimGrid removed them from cargs
-  char** cargs       = (char**)malloc((len + 2) * sizeof(char*));
-  char** cargs_saver = (char**)malloc((len + 2) * sizeof(char*));
+  auto cargs = (char**)malloc((len + 2) * sizeof(char*));
+  auto cargs_saver = (char**)malloc((len + 2) * sizeof(char*));
   if (cargs == nullptr || cargs_saver == nullptr) {
     free(cargs);
     free(cargs_saver);
@@ -3907,7 +3907,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Link_1get_1name(JNIEn
                                                                            jobject jthis)
 {
   try {
-    simgrid::s4u::Link* arg1 = (simgrid::s4u::Link*)cthis;
+    auto arg1 = (simgrid::s4u::Link*)cthis;
     const char* result       = (arg1)->get_cname();
     return result ? jenv->NewStringUTF(result) : nullptr;
   } catch (ForcefulKillException const&) {

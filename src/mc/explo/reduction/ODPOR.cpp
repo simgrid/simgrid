@@ -50,7 +50,7 @@ Reduction::RaceUpdate* ODPOR::races_computation(odpor::Execution& E, stack_t* S,
                 E.get_transition_for_handle(e_prime)->to_string().c_str(), e,
                 E.get_transition_for_handle(e)->to_string().c_str());
 
-      WutState* prev_state = static_cast<WutState*>((*S)[e].get());
+      auto prev_state = static_cast<WutState*>((*S)[e].get());
 
       auto actor_after_e = ((*S)[e + 1].get())->get_transition_in()->aid_;
 

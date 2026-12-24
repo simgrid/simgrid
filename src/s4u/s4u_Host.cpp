@@ -699,7 +699,7 @@ const_sg_link_t* sg_host_get_route_links(const_sg_host_t from, const_sg_host_t t
   std::vector<simgrid::s4u::Link*> vlinks;
   from->route_to(to, vlinks, nullptr);
 
-  const_sg_link_t* res = (const_sg_link_t*)xbt_malloc(sizeof(const_sg_link_t) * (vlinks.size() + 1));
+  auto res = (const_sg_link_t*)xbt_malloc(sizeof(const_sg_link_t) * (vlinks.size() + 1));
   if (size)
     *size = vlinks.size();
   int i = 0;
@@ -758,7 +758,7 @@ const_sg_actor_t* sg_host_get_actors(const_sg_host_t host, int* size)
 {
   std::vector<simgrid::s4u::ActorPtr> actors = host->get_all_actors();
 
-  const_sg_actor_t* res = (const_sg_actor_t*)xbt_malloc(sizeof(const_sg_link_t) * (actors.size() + 1));
+  auto res = (const_sg_actor_t*)xbt_malloc(sizeof(const_sg_link_t) * (actors.size() + 1));
   if (size)
     *size = actors.size();
   int i = 0;

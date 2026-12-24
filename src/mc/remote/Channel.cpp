@@ -125,7 +125,7 @@ int Channel::send(const void* message, size_t size)
   }
 
   int todo  = size;
-  char* pos = (char*)message;
+  auto pos = (char*)message;
   while (todo > 0) {
     int done = ::send(this->socket_, pos, todo, 0);
     if (done == -1) {

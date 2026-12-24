@@ -121,7 +121,7 @@ double BmfSolver::get_maxmin_share(int resource, const std::vector<int>& bounded
 
 std::vector<int> BmfSolver::alloc_map_to_vector(const allocation_map_t& alloc) const
 {
-  std::vector<int> alloc_by_player(A_.cols(), -1);
+  std::vector alloc_by_player(A_.cols(), -1);
   for (const auto& [resource, players] : alloc) {
     for (auto p : players) {
       alloc_by_player[p] = resource;
