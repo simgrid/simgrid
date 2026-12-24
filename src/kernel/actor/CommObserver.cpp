@@ -29,7 +29,7 @@ void CommIsendSimcall::serialize(mc::Channel& channel) const
 {
   /* Note that the comm_ is 0 until after the execution of the simcall */
   channel.pack(mc::Transition::Type::COMM_ASYNC_SEND);
-  channel.pack<unsigned>((comm_ ? comm_->get_id() : 0));
+  channel.pack<unsigned>(comm_ ? comm_->get_id() : 0);
   channel.pack<unsigned>(mbox_->get_id());
   channel.pack<int>(tag_);
   channel.pack<std::string>(fun_call_);
@@ -44,7 +44,7 @@ void CommIrecvSimcall::serialize(mc::Channel& channel) const
 {
   /* Note that the comm_ is 0 until after the execution of the simcall */
   channel.pack(mc::Transition::Type::COMM_ASYNC_RECV);
-  channel.pack<unsigned>((comm_ ? comm_->get_id() : 0));
+  channel.pack<unsigned>(comm_ ? comm_->get_id() : 0);
   channel.pack<unsigned>(mbox_->get_id());
   channel.pack<int>(tag_);
   channel.pack<std::string>(fun_call_);
