@@ -99,6 +99,9 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
    *  Used by the critical transition algorithm */
   bool has_correct_descendent_ = false;
 
+  /** Whether an explorer already searched the races between the incoming transition and the previous ones */
+  std::atomic_bool incoming_races_computed_ = false;
+
   /** @brief Add transition to the opened_ one in this state.
    *  If we find a placeholder for transition, replace it. Else simply add it. */
   void update_opened(TransitionPtr transition);
@@ -182,6 +185,8 @@ public:
   TransitionPtr const get_transition_out() const { return outgoing_transition_; }
   TransitionPtr const get_transition_in() const { return incoming_transition_; }
   State* get_parent_state() const { return parent_state_.get(); }
+  bool are_incoming_races_computed() const { return incoming_races_computed_; }
+  void mark_incoming_races_computed() { incoming_races_computed_ = true; }
   void reset_parent_state();
 
   std::vector<std::optional<ActorState>> const& get_actors_list() const { return actors_to_run_; }

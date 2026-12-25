@@ -236,7 +236,9 @@ void Explorer(ThreadLocalExplorer& local_explorer)
       XBT_DEBUG("... taking transition <Actor %d: %s> from state %lu to reconstitute the execution sequence",
                 (*iter)->get_transition_in()->aid_.c_val(), (*iter)->get_transition_in()->to_string().c_str(),
                 (*iter)->get_num());
-      local_explorer.execution_seq.push_transition((*iter)->get_transition_in());
+      // The races of a transition only need to be computed by the first trace containing it
+      local_explorer.execution_seq.push_transition((*iter)->get_transition_in(),
+                                                   (*iter)->are_incoming_races_computed());
     }
 
     // Explore until reaching a leaf

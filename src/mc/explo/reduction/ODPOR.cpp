@@ -60,6 +60,7 @@ Reduction::RaceUpdate* ODPOR::races_computation(odpor::Execution& E, stack_t* S,
       }
     }
     E.get_event_with_handle(e_prime).consider_races();
+    (*S)[e_prime + 1]->mark_incoming_races_computed();
   }
   updates->last_explored_state_ = S->back().get();
   XBT_DEBUG("Packing a total of %zu race updates", updates->get_value().size());
