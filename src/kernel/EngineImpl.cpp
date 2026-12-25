@@ -361,12 +361,12 @@ void EngineImpl::register_default(const actor::ActorCodeFactory& code)
 void EngineImpl::add_model(std::shared_ptr<resource::Model> model, const std::vector<resource::Model*>& dependencies)
 {
   auto model_name = model->get_name();
-  xbt_assert(models_prio_.find(model_name) == models_prio_.end(),
-             "Model %s already exists, use model.set_name() to change its name", model_name.c_str());
+  xbt_assert(not models_prio_.contains(model_name), "Model %s already exists, use model.set_name() to change its name",
+             model_name.c_str());
 
   for (const auto* dep : dependencies) {
-    xbt_assert(models_prio_.find(dep->get_name()) != models_prio_.end(),
-               "Model %s doesn't exists. Impossible to use it as dependency.", dep->get_name().c_str());
+    xbt_assert(models_prio_.contains(dep->get_name()), "Model %s doesn't exists. Impossible to use it as dependency.",
+               dep->get_name().c_str());
   }
   models_.push_back(model.get());
   models_prio_[model_name] = std::move(model);

@@ -39,7 +39,7 @@ TEST_CASE("simgrid::xbt::subsets_iterator: Iteration General Properties")
         std::unordered_set<int> elements_seen(k);
         for (const auto& element_ptr : subset) {
           const auto& element = *element_ptr;
-          REQUIRE(elements_seen.find(element) == elements_seen.end());
+          REQUIRE(not elements_seen.contains(element));
           elements_seen.insert(element);
         }
       }
@@ -64,7 +64,7 @@ TEST_CASE("simgrid::xbt::powerset_iterator: Iteration General Properties")
       std::unordered_set<int> elements_seen(k);
       for (const auto& element_ptr : subset) {
         const auto& element = *element_ptr;
-        REQUIRE(elements_seen.find(element) == elements_seen.end());
+        REQUIRE(not elements_seen.contains(element));
         elements_seen.insert(element);
         element_counts[element]++;
       }

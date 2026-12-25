@@ -141,7 +141,7 @@ static pid_t spawn_application(int app_socket, int checker_socket, const std::ve
   for (char** var = environ; *var != nullptr; var++)
     env.emplace_back(*var);
   for (auto const& [name, value] : get_application_env(app_socket)) {
-    std::erase_if(env, [&name](const std::string& var) { return var.starts_with(name + "="); });
+    std::erase_if(env, [&name](std::string_view var) { return var.starts_with(name + "="); });
     env.push_back(name + "=" + value);
   }
   std::vector<char*> envp;
