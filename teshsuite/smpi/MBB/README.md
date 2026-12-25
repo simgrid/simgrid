@@ -19,6 +19,13 @@ checkout to extract them. Local changes not merged upstream yet:
 - The RMA GlobalConcurrency cases only use a third rank when both accesses are remote ones.
 - In the lock mode of the RMA GlobalConcurrency cases, the local buffer accesses (RMA calls to rank 0) also lock the
   window of rank 0, as an RMA call needs an access epoch on its target.
+- The bufread and bufwrite accesses of the RMA GlobalConcurrency cases use the first element of the window, as
+  `MPI_Compare_and_swap` and `MPI_Fetch_and_op` only update that one.
+- In the rmarequest mode of the RMA GlobalConcurrency cases, the correct cases flush the window and call a barrier after
+  waiting for the request, as this wait does not order the operation with the accesses of the other ranks.
+- The correct cases of `errors/coll/ParamMatchingType.py` only use `MPI_IN_PLACE` at the root of `MPI_Gather` and
+  `MPI_Reduce`.
+- The cases giving the same request twice in an array use a count of 2 instead of 1.
 - The generators are discovered in a sorted order, so that the cases are numbered the same way on every machine.
 
 To update the copy from an MBB checkout in `$MBB`:
@@ -98,29 +105,7 @@ MBB does not cover everything that `../MBI/` tests yet, at any generation level.
 
 ## Known failures
 
-Categorization of the 154 cases still failing at level 2 (November 2026), by where the fix probably belongs.
-
-### Bugs in MBB (9 cases)
-
-These cases are wrong: SimGrid rightfully reports an error on a correct program, or the program is not erroneous.
-
-- `Correct-mpi_gather-002` (1 case, reported as `MPI_ERR_BUFFER`): `errors/coll/ParamMatchingType.py` passes
-  `MPI_IN_PLACE` as the send buffer on every rank, while MPI only allows it at the root of rooted collectives. The
-  generator should only use `MPI_IN_PLACE` at the root.
-- `Correct-rmarequest-*` (4 cases, reported as data races): in the `rmarequest` synchronization of
-  `errors/rma/GlobalConcurrency.py`, rank 0 waits for the local completion of its request-based RMA call on the window
-  of rank 1, while another rank accesses the same location: rank 1 gets data into it (`raccumulate_localbufwrite` and
-  `rget_accumulate_localbufwrite`), or rank 2 puts data into it (`rget_put` and `rget_rput`). This wait does not order
-  anything with the other rank, so the program has a data race. The generator should synchronize both ranks, for
-  instance with a barrier after the wait.
-- `GlobalConcurrency-lock-compare_and_swap_bufread-001` and `GlobalConcurrency-lock-fetch_and_op_bufread-001` (2
-  cases, not detected): the `bufread` and `bufwrite` instructions of `errors/rma/GlobalConcurrency.py` access
-  `winbuf[1]`, while `MPI_Compare_and_swap` and `MPI_Fetch_and_op` only update `winbuf[0]`. MPI only forbids
-  conflicting accesses to the same location, so these programs have no data race. The other RMA calls of these cases
-  update 10 elements, which include `winbuf[1]`. The generator should access `winbuf[0]` instead.
-- `InvalidParam-Request-mpi_waitany-001` and `InvalidParam-Request-mpi_waitsome-001` (2 cases, not detected): the
-  request appears twice in the array, but `count` is 1, so only the first entry is used and the program is correct.
-  The generator should pass a count of 2.
+Categorization of the 145 cases still failing at level 2 (December 2026), by where the fix probably belongs.
 
 ### Missing checks in SMPI (56 cases)
 

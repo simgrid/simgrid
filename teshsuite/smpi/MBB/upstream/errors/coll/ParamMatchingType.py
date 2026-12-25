@@ -157,7 +157,11 @@ def get_correct_case(type_1, count_1, func_to_use, comm):
         c = CorrectMPICallFactory.get(func_to_use)
         c.set_rank_executing('not0')
         c.set_arg("comm", comm_var_name)
-        if c.has_arg("recvbuf"):
+        if func_to_use in ["mpi_gather", "mpi_igather", "mpi_reduce", "mpi_ireduce"]:
+            # MPI_IN_PLACE is only allowed at the root, which is the only rank using its receive buffer
+            c.set_arg("recvbuf", "NULL")
+            c.set_arg("sendbuf", buf_name)
+        elif c.has_arg("recvbuf"):
             c.set_arg("recvbuf", buf_name)
             c.set_arg("sendbuf", "MPI_IN_PLACE")
         else:

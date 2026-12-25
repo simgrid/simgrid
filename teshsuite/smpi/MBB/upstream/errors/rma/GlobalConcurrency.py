@@ -39,8 +39,8 @@ class GlobalConcurrencyErrorRMA(ErrorGenerator):
         localbufread.set_arg("target_rank", "0")
 
         self.buf_instructions = {
-            "bufread": Instruction(f'printf("winbuf is %d\\n", {CorrectParameterFactory().winbuf_var_name}[1]);', 1, "bufread"),
-            "bufwrite": Instruction(f'{CorrectParameterFactory().winbuf_var_name}[1] = 42;', 1, "bufwrite"),
+            "bufread": Instruction(f'printf("winbuf is %d\\n", {CorrectParameterFactory().winbuf_var_name}[0]);', 1, "bufread"),
+            "bufwrite": Instruction(f'{CorrectParameterFactory().winbuf_var_name}[0] = 42;', 1, "bufwrite"),
             "localbufread": localbufread,
             "localbufwrite": localbufwrite
         }
@@ -153,9 +153,14 @@ class GlobalConcurrencyErrorRMA(ErrorGenerator):
         tm.register_instruction(alloc1)
         tm.register_instruction(op1, "OP1")
 
-        # if accesses should be synced, wait for local completion of operation here
+        # if accesses should be synced, complete the operation here. The wait only completes it locally, and does not
+        # order it with the accesses of the other ranks
         if shouldsync:
             tm.register_instruction(wait, rank_to_execute=0)
+            tm.register_instruction(
+                self.cfmpi.mpi_win_flush_all(), rank_to_execute=0)
+            tm.register_instruction(
+                self.cfmpi.mpi_barrier(), rank_to_execute="all")
 
         tm.register_instruction(alloc2)
         tm.register_instruction(op2, "OP2")
