@@ -87,10 +87,10 @@ public:
 
   StatePtr state_create(RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition) override
   {
-    auto res             = Reduction::state_create(remote_app, parent_state, incoming_transition);
-    auto sleep_set_state = static_cast<SleepSetState*>(res.get());
+    auto res = Reduction::state_create(remote_app, parent_state, incoming_transition);
 
-    if (not sleep_set_state->get_enabled_minus_sleep().empty()) {
+    if (auto sleep_set_state = static_cast<SleepSetState*>(res.get());
+        not sleep_set_state->get_enabled_minus_sleep().empty()) {
       Exploration::get_strategy()->consider_best_in(sleep_set_state);
     }
 

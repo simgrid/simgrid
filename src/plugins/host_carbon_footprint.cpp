@@ -177,9 +177,7 @@ void HostCarbonFootprint::update()
 
         for (const auto& change : intensity_changes) {
           double segment_end_time = change.first;
-          double segment_duration = segment_end_time - current_time;
-
-          if (segment_duration > 0) {
+          if (double segment_duration = segment_end_time - current_time; segment_duration > 0) {
             double instantaneous_power_consumption = sg_host_get_current_consumption(host_);
             double energy_this_segment             = instantaneous_power_consumption * segment_duration;
             double energy_this_segment_kwh         = energy_this_segment / 3.6e6;
