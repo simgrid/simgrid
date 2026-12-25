@@ -3,7 +3,15 @@
 ! output ignore
 $ "${bindir:=.}/../../smpi_script/bin/smpicc" -smemory -g "${srcdir:=.}/mpi/rma_lock_race.c" -o "${bindir:=.}/mpi_rma_lock_race"
 
-p The put of rank 0 races with the write of rank 1
+p The put of rank 0 races with the write of rank 1 under shared locks
 ! expect return 5
 ! output ignore
-$ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quiet -wrapper "${bindir:=.}/../../bin/simgrid-mc --cfg=model-check/reduction:odpor" --log=xbt_cfg.thresh:warning --log=no_loc -platform ${srcdir:=.}/../../examples/platforms/cluster_backbone.xml -np 2 "${bindir:=.}/mpi_rma_lock_race"
+$ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quiet -wrapper "${bindir:=.}/../../bin/simgrid-mc --cfg=model-check/reduction:odpor" --log=xbt_cfg.thresh:warning --log=no_loc -platform ${srcdir:=.}/../../examples/platforms/cluster_backbone.xml -np 2 "${bindir:=.}/mpi_rma_lock_race" shared
+
+p An exclusive lock waits for the shared ones, and conversely
+! output ignore
+$ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quiet -wrapper "${bindir:=.}/../../bin/simgrid-mc --cfg=model-check/reduction:odpor" --log=xbt_cfg.thresh:warning --log=no_loc -platform ${srcdir:=.}/../../examples/platforms/cluster_backbone.xml -np 2 "${bindir:=.}/mpi_rma_lock_race" mixed
+
+p An exclusive lock waits for the other exclusive ones
+! output ignore
+$ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quiet -wrapper "${bindir:=.}/../../bin/simgrid-mc --cfg=model-check/reduction:odpor" --log=xbt_cfg.thresh:warning --log=no_loc -platform ${srcdir:=.}/../../examples/platforms/cluster_backbone.xml -np 2 "${bindir:=.}/mpi_rma_lock_race" exclusive

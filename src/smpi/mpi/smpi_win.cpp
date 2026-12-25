@@ -19,7 +19,10 @@
 #include "src/smpi/include/smpi_actor.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <mutex> // std::scoped_lock
+#include <ranges>
+#include <utility>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_rma, smpi, "Logging specific to SMPI (RMA operations)");
 
@@ -72,6 +75,7 @@ Win::Win(void* base, MPI_Aint size, int disp_unit, MPI_Info info, MPI_Comm comm,
     colls::bcast(&bar_ptr, sizeof(s4u::Barrier*), MPI_BYTE, 0, comm);
     if (rank_ != 0)
       bar_ = s4u::BarrierPtr(bar_ptr);
+    std::ranges::generate_n(std::back_inserter(lock_mutexes_), comm->size(), [] { return s4u::Mutex::create(); });
   }
   this->add_f();
 }
@@ -99,9 +103,8 @@ int Win::del(Win* win){
   }
   if (win->allocated_)
     xbt_free(win->base_);
-  for (auto m : {win->lock_mut_, win->atomic_mut_})
-    if (m->get_owner() != nullptr)
-      m->unlock();
+  if (win->atomic_mut_->get_owner() != nullptr)
+    win->atomic_mut_->unlock();
 
   F2C::free_f(win->f2c_id());
   win->cleanup_attr<Win>();
@@ -549,15 +552,20 @@ int Win::lock(int lock_type, int rank, int /*assert*/)
     return MPI_ERR_RMA_SYNC;
   }
 
-  if ((lock_type == MPI_LOCK_EXCLUSIVE && target_win->mode_ != MPI_LOCK_SHARED)|| target_win->mode_ == MPI_LOCK_EXCLUSIVE){
-    target_win->lock_mut_->lock();
-    target_win->mode_+= lock_type;//add the lock_type to differentiate case when we are switching from EXCLUSIVE to SHARED (no release needed in the unlock)
-    if(lock_type == MPI_LOCK_SHARED){//the window used to be exclusive, it's now shared.
-      target_win->lock_mut_->unlock();
-   }
-  } else if (not(target_win->mode_ == MPI_LOCK_SHARED && lock_type == MPI_LOCK_EXCLUSIVE))
-    target_win->mode_ += lock_type; // don't set to exclusive if it's already shared
+  const bool exclusive = lock_type == MPI_LOCK_EXCLUSIVE;
+  if (not target_win->lock_mutexes_.empty()) {
+    if (exclusive)
+      for (auto const& mutex : target_win->lock_mutexes_)
+        mutex->lock();
+    else
+      target_win->lock_mutexes_[rank_]->lock();
+  }
+  while (target_win->exclusive_ || (exclusive && not target_win->lockers_.empty())) {
+    target_win->lock_waiters_++;
+    target_win->lock_free_->acquire();
+  }
 
+  target_win->exclusive_ = exclusive;
   target_win->lockers_.push_back(rank_);
 
   flush(rank);
@@ -584,14 +592,28 @@ int Win::lock_all(int assert){
 
 int Win::unlock(int rank){
   MPI_Win target_win = connected_wins_[rank];
-  int target_mode = target_win->mode_;
-  target_win->mode_= 0;
-  target_win->lockers_.remove(rank_);
-  if (target_mode==MPI_LOCK_EXCLUSIVE){
-    target_win->lock_mut_->unlock();
+  if (std::ranges::find(target_win->lockers_, rank_) == end(target_win->lockers_)) {
+    XBT_WARN("Attempt to unlock rank %d of a MPI_Win that is not locked by this process", rank);
+    return MPI_ERR_RMA_SYNC;
   }
 
+  // The next locker must see the effects of the calls done under this lock
   flush(rank);
+
+  const bool exclusive   = target_win->exclusive_;
+  target_win->exclusive_ = false;
+  target_win->lockers_.remove(rank_);
+  if (target_win->lockers_.empty())
+    for (int waiters = std::exchange(target_win->lock_waiters_, 0); waiters > 0; waiters--)
+      target_win->lock_free_->release();
+
+  if (not target_win->lock_mutexes_.empty()) {
+    if (exclusive) // In the reverse order, so that the next locker cannot start before the end
+      for (auto const& mutex : std::views::reverse(target_win->lock_mutexes_))
+        mutex->unlock();
+    else
+      target_win->lock_mutexes_[rank_]->unlock();
+  }
   return MPI_SUCCESS;
 }
 

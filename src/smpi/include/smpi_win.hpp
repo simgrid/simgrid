@@ -7,10 +7,11 @@
 #define SMPI_WIN_HPP_INCLUDED
 
 #include "simgrid/s4u/Barrier.hpp"
+#include "simgrid/s4u/Semaphore.hpp"
+#include "smpi_config.hpp"
 #include "smpi_errhandler.hpp"
 #include "smpi_f2c.hpp"
 #include "smpi_keyvals.hpp"
-#include "smpi_config.hpp"
 
 #include <vector>
 #include <list>
@@ -33,12 +34,17 @@ class Win : public F2C, public Keyval {
   int opened_               = 0;
   MPI_Group src_group_      = MPI_GROUP_NULL; // for post/wait
   MPI_Group dst_group_      = MPI_GROUP_NULL; // for start/complete
-  int count_                = 0; // for ordering the accs
-  s4u::MutexPtr lock_mut_   = s4u::Mutex::create();
+  int count_                = 0;              // for ordering the accs
   s4u::MutexPtr atomic_mut_ = s4u::Mutex::create(true); // Recursive, as accumulate() locks it inside get_accumulate()
   std::list<int> lockers_;
+  bool exclusive_ = false; // Whether the window is locked with MPI_LOCK_EXCLUSIVE
+  // The lockers that must wait do it on the semaphore, which gets one token for each of them when the window is free
+  int lock_waiters_            = 0;
+  s4u::SemaphorePtr lock_free_ = s4u::Semaphore::create(0);
+  // The model checker must see which locks conflict: a shared lock takes the mutex of its rank, so that shared locks
+  // are independent, and an exclusive one takes them all. Empty out of the model checker, as many ranks make it slow.
+  std::vector<s4u::MutexPtr> lock_mutexes_;
   int rank_; // to identify owner for barriers in MPI_COMM_WORLD
-  int mode_ = 0; // exclusive or shared lock
   bool allocated_;
   bool dynamic_;
   MPI_Errhandler errhandler_ = _smpi_cfg_default_errhandler_is_error ? MPI_ERRORS_ARE_FATAL : MPI_ERRORS_RETURN;

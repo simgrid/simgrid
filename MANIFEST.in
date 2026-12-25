@@ -2167,6 +2167,8 @@ include teshsuite/smpi/type-struct/type-struct.c
 include teshsuite/smpi/type-struct/type-struct.tesh
 include teshsuite/smpi/type-vector/type-vector.c
 include teshsuite/smpi/type-vector/type-vector.tesh
+include teshsuite/smpi/win-lock/win-lock.c
+include teshsuite/smpi/win-lock/win-lock.tesh
 include teshsuite/xbt/cmdline/cmdline.c
 include teshsuite/xbt/cmdline/cmdline.tesh
 include teshsuite/xbt/log_large/log_large.c

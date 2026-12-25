@@ -1,0 +1,3 @@
+p Systematic test of the shared and exclusive locks of a window
+$ ${bindir:=.}/../../../smpi_script/bin/smpirun -np 4 -platform ${platfdir:=.}/small_platform.xml -hostfile ../hostfile --cfg=smpi/simulate-computation:no --log=smpi_config.thres:warning --log=xbt_cfg.thres:warning ${bindir:=.}/win-lock
+> 1024 scenarios, 0 failures
