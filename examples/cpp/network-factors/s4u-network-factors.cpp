@@ -157,7 +157,7 @@ public:
   }
   void operator()() const
   {
-    const std::vector<double> msg_sizes = {64e3, 64e6, 64e9}; // 64KB, 64MB, 64GB
+    const std::vector msg_sizes = {64e3, 64e6, 64e9}; // 64KB, 64MB, 64GB
 
     for (double size : msg_sizes) {
       for (const auto* host : hosts_) {
