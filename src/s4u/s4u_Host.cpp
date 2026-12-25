@@ -652,7 +652,7 @@ const char** sg_host_get_property_names(const_sg_host_t host, int* size)
     return nullptr;
   }
 
-  const char** res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
+  auto res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
   if (size)
     *size = static_cast<int>(props->size());
   int i = 0;
@@ -756,7 +756,7 @@ void sg_host_get_actor_list(const_sg_host_t host, xbt_dynar_t whereto)
 }
 const_sg_actor_t* sg_host_get_actors(const_sg_host_t host, int* size)
 {
-  std::vector<simgrid::s4u::ActorPtr> actors = host->get_all_actors();
+  auto actors = host->get_all_actors();
 
   auto res = (const_sg_actor_t*)xbt_malloc(sizeof(const_sg_link_t) * (actors.size() + 1));
   if (size)

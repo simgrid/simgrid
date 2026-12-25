@@ -413,7 +413,7 @@ static std::string java_string_to_std_string(JNIEnv* jenv, jstring jstr)
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
   }
-  const char* pstr = (const char*)jenv->GetStringUTFChars(jstr, nullptr);
+  auto pstr = (const char*)jenv->GetStringUTFChars(jstr, nullptr);
   if (!pstr) {
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
@@ -445,7 +445,7 @@ static std::vector<std::string> java_stringarray_to_vector(JNIEnv* jenv, jobject
   }
   int len = jenv->GetArrayLength(jarray);
   for (int i = 0; i < len; i++) {
-    jstring elt = (jstring)jenv->GetObjectArrayElement(jarray, i);
+    auto elt = (jstring)jenv->GetObjectArrayElement(jarray, i);
     res.push_back(java_string_to_std_string(jenv, elt));
     if (elt)
       jenv->DeleteLocalRef(elt);
@@ -2033,7 +2033,7 @@ XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Comm_1get_1payload(JN
                                                                               jobject jthis)
 {
   auto self    = (Comm*)cthis;
-  jobject glob = (jobject)self->get_payload();
+  auto glob    = (jobject)self->get_payload();
   auto local   = jenv->NewLocalRef(glob);
   jenv->DeleteGlobalRef(glob);
 
@@ -2716,7 +2716,7 @@ static jobjectArray cleaned_args;
 XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1Engine(JNIEnv* jenv, jclass, jobjectArray jargs)
 {
   check_nullparam(jargs, "The engine arguments shall not be null");
-  int len = (int)jenv->GetArrayLength(jargs);
+  auto len = (int)jenv->GetArrayLength(jargs);
   if (len < 0) {
     SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "array length negative");
     return 0;
@@ -2736,8 +2736,8 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1Engine(JNIEnv* jen
 
   cargs[0] = (char*)"java"; // SimGrid expects argv[0] to be useless
   for (jsize i = 0; i < len; i++) {
-    jstring j_string     = (jstring)jenv->GetObjectArrayElement(jargs, i);
-    const char* tmp      = j_string ? jenv->GetStringUTFChars(j_string, 0) : "";
+    auto j_string        = (jstring)jenv->GetObjectArrayElement(jargs, i);
+    auto tmp             = j_string ? jenv->GetStringUTFChars(j_string, 0) : "";
     cargs[i + 1]         = strdup(tmp);
     cargs_saver[i + 1]   = cargs[i + 1];
     if (j_string) {
@@ -4391,7 +4391,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1add_1host_1_1S
 
   std::vector<std::string> speeds;
   for (int i = 0; i < jenv->GetArrayLength(jspeeds); i++) {
-    jstring elt = (jstring)jenv->GetObjectArrayElement(jspeeds, i);
+    auto elt = (jstring)jenv->GetObjectArrayElement(jspeeds, i);
     speeds.push_back(java_string_to_std_string(jenv, elt));
     if (elt)
       jenv->DeleteLocalRef(elt);
@@ -4727,7 +4727,7 @@ JNIEXPORT jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1get_1payload(JNI
                                                                              jobject jthis)
 {
   auto self    = (Mess*)cthis;
-  jobject glob = (jobject)self->get_payload();
+  auto glob    = (jobject)self->get_payload();
   auto local   = jenv->NewLocalRef(glob);
   jenv->DeleteGlobalRef(glob);
 

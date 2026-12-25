@@ -265,8 +265,8 @@ public:
   constexpr DependencyTableBuilder& rule(Transition::Type t1, Transition::Type t2, DependencyAction action,
                                          bool overwrite = false)
   {
-    size_t i = static_cast<size_t>(t1);
-    size_t j = static_cast<size_t>(t2);
+    auto i = static_cast<size_t>(t1);
+    auto j = static_cast<size_t>(t2);
 
     if (j < i) // This is enforced to not introduce falltraps in the switch cases: t1 and t2 are who you think they are
       inverted_lut_rule(i, j);
@@ -284,7 +284,7 @@ public:
   // Define a rule for a specific type against ALL other transition types
   constexpr DependencyTableBuilder& rule_all(Transition::Type t, DependencyAction action, bool overwrite = false)
   {
-    uint8_t i = static_cast<uint8_t>(t);
+    auto i = static_cast<uint8_t>(t);
     for (size_t j = 0; j < N; j++) {
       if (i < j)
         rule(t, static_cast<Transition::Type>(j), action, overwrite);
@@ -297,9 +297,9 @@ public:
   // Inject asymmetric actions for Actor Join blanket row/columns
   constexpr DependencyTableBuilder& rule_all_actor_join(bool overwrite = false)
   {
-    size_t join_idx = static_cast<size_t>(Transition::Type::ACTOR_JOIN);
+    auto join_idx = static_cast<size_t>(Transition::Type::ACTOR_JOIN);
     for (size_t i = 0; i < N; ++i) {
-      Transition::Type t_i = static_cast<Transition::Type>(i);
+      auto t_i = static_cast<Transition::Type>(i);
       if (i < join_idx) {
         rule(t_i, Transition::Type::ACTOR_JOIN, DependencyAction::EVAL_T2_ACTOR_JOIN, overwrite);
       } else if (i > join_idx) {
@@ -315,9 +315,9 @@ public:
   // Inject asymmetric actions for Actor Create blanket row/columns
   constexpr DependencyTableBuilder& rule_all_actor_create(bool overwrite = false)
   {
-    size_t create_idx = static_cast<size_t>(Transition::Type::ACTOR_CREATE);
+    auto create_idx = static_cast<size_t>(Transition::Type::ACTOR_CREATE);
     for (size_t i = 0; i < N; ++i) {
-      Transition::Type t_i = static_cast<Transition::Type>(i);
+      auto t_i = static_cast<Transition::Type>(i);
       if (i < create_idx) {
         rule(t_i, Transition::Type::ACTOR_CREATE, DependencyAction::EVAL_T2_ACTOR_CREATE, overwrite);
       } else if (i > create_idx) {

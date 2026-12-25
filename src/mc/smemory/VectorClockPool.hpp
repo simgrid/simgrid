@@ -67,7 +67,7 @@ struct VectorClockPtrHash {
     uint64_t hash                = 0xcbf29ce484222325ULL;
     constexpr uint64_t fnv_prime = 0x100000001b3ULL;
 
-    const uint8_t* bytes = reinterpret_cast<const uint8_t*>(vc->clocks.data());
+    auto bytes = reinterpret_cast<const uint8_t*>(vc->clocks.data());
     for (std::size_t i = 0; i < sizeof(vc->clocks); ++i) {
       hash ^= bytes[i];
       hash *= fnv_prime;

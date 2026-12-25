@@ -167,7 +167,7 @@ void Exploration::run_critical_exploration_on_need(ExitStatus error)
     xbt_assert(re_this != nullptr,
                "Cannot start the critical exploration on a reduction-less exploration (ie, on UDPOR)");
     is_looking_for_critical = true;
-    stack_t stack           = get_stack();
+    auto stack              = get_stack();
     CriticalTransitionExplorer explorer(std::move(remote_app_), std::move(re_this->reduction_), &stack);
 
     // This will be executed after the first (and only) critical exploration:

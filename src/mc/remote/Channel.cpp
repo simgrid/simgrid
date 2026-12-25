@@ -127,7 +127,7 @@ int Channel::send(const void* message, size_t size)
   int todo = static_cast<int>(size);
   auto pos = (char*)message;
   while (todo > 0) {
-    int done = static_cast<int>(::send(this->socket_, pos, todo, 0));
+    auto done = static_cast<int>(::send(this->socket_, pos, todo, 0));
     if (done == -1) {
       if (errno != EINTR) {
         XBT_ERROR("Channel::send failure: %s (pid: %d)", strerror(errno), (int)getpid());

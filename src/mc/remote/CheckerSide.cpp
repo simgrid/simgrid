@@ -427,7 +427,7 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;
 
-  s_mc_message_replay_t replay_msg = {};
+  auto replay_msg                  = s_mc_message_replay_t{};
   replay_msg.type                  = MessageType::REPLAY;
   replay_msg.debug                 = debug;
   replay_msg.watch                 = location;

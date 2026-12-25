@@ -650,7 +650,7 @@ const char** sg_actor_get_property_names(const_sg_actor_t actor, int* size)
     return nullptr;
   }
 
-  const char** res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
+  auto res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
   if (size)
     *size = static_cast<int>(props->size());
   int i = 0;

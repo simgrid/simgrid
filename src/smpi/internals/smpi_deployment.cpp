@@ -220,7 +220,7 @@ void SMPI_executable_start(const std::string& executable, const std::vector<simg
   auto hosts_size = static_cast<int>(hosts.size());
 
   for (int i = 0; i < hosts_size; i++) {
-    simgrid::s4u::Host* host = hosts[i];
+    auto host                = hosts[i];
     std::string rank_id      = std::to_string(i);
     std::vector<std::string> args{rank_id};
     args.insert(args.end(), run_args.begin(), run_args.end());
