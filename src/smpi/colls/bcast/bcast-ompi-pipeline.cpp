@@ -143,8 +143,7 @@ int bcast__ompi_pipeline( void* buffer,
                                 comm);
 
             /* wait for and forward the previous segment to children */
-            Request::wait( &recv_reqs[req_index ^ 0x1],
-                                     MPI_STATUSES_IGNORE );
+            Request::wait(&recv_reqs[req_index ^ 0x1], MPI_STATUS_IGNORE);
 
             for( i = 0; i < tree->tree_nextsize; i++ ) {
                 send_reqs[i]=Request::isend(tmpbuf, count_by_segment, datatype,
@@ -161,7 +160,7 @@ int bcast__ompi_pipeline( void* buffer,
         }
 
         /* Process the last segment */
-        Request::wait( &recv_reqs[req_index], MPI_STATUSES_IGNORE );
+        Request::wait(&recv_reqs[req_index], MPI_STATUS_IGNORE);
         sendcount = original_count - (num_segments - 1) * count_by_segment;
         for( i = 0; i < tree->tree_nextsize; i++ ) {
             send_reqs[i] = Request::isend(tmpbuf, sendcount, datatype,

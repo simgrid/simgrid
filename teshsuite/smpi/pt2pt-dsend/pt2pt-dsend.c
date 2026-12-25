@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
     data=22;
     MPI_Send(&data,1,MPI_INT32_T,(rank+1)%2,666,MPI_COMM_WORLD);
   } else {
-    MPI_Recv(&data,1,MPI_INT32_T,MPI_ANY_SOURCE,666,MPI_COMM_WORLD,NULL);
+    MPI_Recv(&data, 1, MPI_INT32_T, MPI_ANY_SOURCE, 666, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
     if (data !=22) {
       printf("rank %d: Damn, data does not match (got %d)\n",rank, data);
     }

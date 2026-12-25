@@ -1675,6 +1675,8 @@ considered as errors by all developers, and some checks are costly. Concerned ch
    the same root.
  - Calling MPI_Win_fence only once in a program, hence just opening an epoch without
    ever closing it.
+ - MPI_STATUS_IGNORE and MPI_STATUSES_IGNORE must be used where they are expected: neither
+   the other one nor NULL are accepted instead.
  - A request must not be repeated in the arrays given to MPI_Waitany and similar
    functions.
  - The size of the buffers allocated with malloc() is tracked (as with

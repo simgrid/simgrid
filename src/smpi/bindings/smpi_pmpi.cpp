@@ -228,7 +228,7 @@ int PMPI_Get_processor_name(char *name, int *resultlen)
 
 int PMPI_Get_count(const MPI_Status * status, MPI_Datatype datatype, int *count)
 {
-  if (status == nullptr || count == nullptr) {
+  if (status == nullptr || status == MPI_STATUS_IGNORE || status == MPI_STATUSES_IGNORE || count == nullptr) {
     return MPI_ERR_ARG;
   } else if ((const void*)status == (const void*)&mpi_status_ignore_ ||
              (const void*)status == (const void*)&mpi_statuses_ignore_) {

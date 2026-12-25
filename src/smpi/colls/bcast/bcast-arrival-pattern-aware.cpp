@@ -82,8 +82,7 @@ int bcast__arrival_pattern_aware(void *buf, int count,
 
       while (sent_count < (size - 1)) {
         for (i = 1; i < size; i++) {
-          Request::iprobe(i, MPI_ANY_TAG, comm, &flag_array[i],
-                     MPI_STATUSES_IGNORE);
+          Request::iprobe(i, MPI_ANY_TAG, comm, &flag_array[i], MPI_STATUS_IGNORE);
         }
 
         header_index = 0;

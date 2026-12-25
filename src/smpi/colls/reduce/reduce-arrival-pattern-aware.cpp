@@ -83,7 +83,7 @@ int reduce__arrival_pattern_aware(const void *buf, void *rbuf,
 
         for (i = 1; i < size; i++) {
           if (already_received[i] == 0) {
-            Request::iprobe(i, MPI_ANY_TAG, comm, &flag_array[i], MPI_STATUSES_IGNORE);
+            Request::iprobe(i, MPI_ANY_TAG, comm, &flag_array[i], MPI_STATUS_IGNORE);
             simgrid::s4u::this_actor::sleep_for(0.0001);
           }
             }

@@ -230,8 +230,9 @@ typedef struct {
 typedef SMPI_Win* MPI_Win;
 typedef SMPI_Info* MPI_Info;
 
-#define MPI_STATUS_IGNORE ((MPI_Status*)NULL)
-#define MPI_STATUSES_IGNORE ((MPI_Status*)NULL)
+/* These values are distinct and not NULL, so that SMPI detects when the wrong one is used */
+#define MPI_STATUS_IGNORE ((MPI_Status*)1)
+#define MPI_STATUSES_IGNORE ((MPI_Status*)2)
 #define MPI_STATUS_SIZE 5
 
 #if defined(c_plusplus) || defined(__cplusplus)

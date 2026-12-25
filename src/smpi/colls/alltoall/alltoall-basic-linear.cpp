@@ -49,7 +49,7 @@ int alltoall__basic_linear(const void *sendbuf, int sendcount, MPI_Datatype send
     /* Wait for them all. */
     Request::startall(count, requests);
     XBT_DEBUG("<%d> wait for %d requests", rank, count);
-    Request::waitall(count, requests, MPI_STATUS_IGNORE);
+    Request::waitall(count, requests, MPI_STATUSES_IGNORE);
     for(i = 0; i < count; i++) {
       if(requests[i]!=MPI_REQUEST_NULL)
         Request::unref(&requests[i]);

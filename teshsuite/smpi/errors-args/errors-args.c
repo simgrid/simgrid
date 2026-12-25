@@ -52,6 +52,11 @@ static void local_errors(void)
   MPI_Recv(rbuf, 1, MPI_INT, 0, 40000, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
   MPI_Wait(&req, MPI_STATUS_IGNORE);
 
+  expect_error(MPI_Wait(&req, NULL), "NULL status");
+  expect_error(MPI_Wait(&req, MPI_STATUSES_IGNORE), "MPI_STATUSES_IGNORE for a single status");
+  expect_error(MPI_Waitall(1, &req, NULL), "NULL statuses");
+  expect_error(MPI_Waitall(1, &req, MPI_STATUS_IGNORE), "MPI_STATUS_IGNORE for an array of statuses");
+
   MPI_Request reqs[2];
   int index;
   MPI_Isend(sbuf, 1, MPI_INT, 0, 5, MPI_COMM_WORLD, &reqs[0]);

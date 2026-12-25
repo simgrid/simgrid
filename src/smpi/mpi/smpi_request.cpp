@@ -1316,7 +1316,7 @@ int Request::waitall(int count, MPI_Request requests[], MPI_Status status[])
 
   std::ranges::sort(accumulates, sort_accumulates);
   for (auto& req : accumulates)
-    finish_wait(&req, status);
+    finish_wait(&req, MPI_STATUS_IGNORE);
 
   return retvalue;
 }

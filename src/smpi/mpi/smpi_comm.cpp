@@ -314,7 +314,7 @@ MPI_Comm Comm::split(int color, int key)
         if(i != 0 && group_out != MPI_COMM_WORLD->group() && group_out != MPI_GROUP_EMPTY)
           Group::unref(group_out);
 
-        Request::waitall(reqs, requests.data(), MPI_STATUS_IGNORE);
+        Request::waitall(reqs, requests.data(), MPI_STATUSES_IGNORE);
       }
     }
     group_out = group_root; /* exit with root's group */

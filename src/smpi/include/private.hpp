@@ -621,22 +621,33 @@ XBT_PRIVATE void private_execute_flops(double flops);
 
 /* Check the status argument of a routine taking a single status.
  *
- * A valid value is either MPI_STATUS_IGNORE (NULL) or a pointer to a real
- * MPI_Status. In Fortran, MPI_STATUSES_IGNORE is a distinct object from
- * MPI_STATUS_IGNORE: giving it to a routine taking a single status is a user
- * error, and dereferencing it as an MPI_Status would corrupt memory.
+ * A valid value is either MPI_STATUS_IGNORE or a pointer to a real MPI_Status. As many codes confuse MPI_STATUS_IGNORE,
+ * MPI_STATUSES_IGNORE and NULL, the wrong ones are only errors in pedantic mode, and replaced otherwise. In Fortran,
+ * MPI_STATUSES_IGNORE is an object, and giving it to a routine taking a single status is always an error.
  */
-#define CHECK_STATUS(num, err, status)\
-  CHECK_ARGS((const void*)(status) == (const void*)&mpi_statuses_ignore_, (err),\
-             "%s: param %d %s is neither MPI_STATUS_IGNORE nor a valid MPI_Status pointer", __func__, (num), _XBT_STRINGIFY(status))
+#define CHECK_STATUS(num, err, status)                                                                                 \
+  {                                                                                                                    \
+    CHECK_ARGS((const void*)(status) == (const void*)&mpi_statuses_ignore_ ||                                          \
+                   (_smpi_cfg_pedantic && ((status) == nullptr || (status) == MPI_STATUSES_IGNORE)),                   \
+               (err), "%s: param %d %s is neither MPI_STATUS_IGNORE nor a valid MPI_Status pointer", __func__, (num),  \
+               _XBT_STRINGIFY(status))                                                                                 \
+    if ((status) == nullptr || (status) == MPI_STATUSES_IGNORE)                                                        \
+      (status) = MPI_STATUS_IGNORE;                                                                                    \
+  }
 
 /* Check the status argument of a routine taking an array of statuses.
  *
  * Symmetrically to CHECK_STATUS, MPI_STATUS_IGNORE must not be used here.
  */
-#define CHECK_STATUSES(num, err, status)\
-  CHECK_ARGS((const void*)(status) == (const void*)&mpi_status_ignore_, (err),\
-             "%s: param %d %s is neither MPI_STATUSES_IGNORE nor a valid MPI_Status array pointer", __func__, (num), _XBT_STRINGIFY(status))
+#define CHECK_STATUSES(num, err, status)                                                                               \
+  {                                                                                                                    \
+    CHECK_ARGS((const void*)(status) == (const void*)&mpi_status_ignore_ ||                                            \
+                   (_smpi_cfg_pedantic && ((status) == nullptr || (status) == MPI_STATUS_IGNORE)),                     \
+               (err), "%s: param %d %s is neither MPI_STATUSES_IGNORE nor a valid MPI_Status array pointer", __func__, \
+               (num), _XBT_STRINGIFY(status))                                                                          \
+    if ((status) == nullptr || (status) == MPI_STATUS_IGNORE)                                                          \
+      (status) = MPI_STATUSES_IGNORE;                                                                                  \
+  }
 
 #define CHECK_MPI_NULL(num, val, err, ptr)\
   {\
