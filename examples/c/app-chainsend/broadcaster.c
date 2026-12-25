@@ -42,6 +42,7 @@ static void broadcaster_send_file(const_broadcaster_t bc)
     char* file_piece = bprintf("piece-%u", current_piece);
     sg_comm_t comm   = sg_mailbox_put_async(bc->first, file_piece, MESSAGE_SEND_DATA_HEADER_SIZE + PIECE_SIZE);
     sg_activity_set_push(bc->pending_sends, (sg_activity_t)comm);
+    sg_comm_unref(comm); /* The set has its own reference */
   }
   sg_activity_set_wait_all(bc->pending_sends);
 }

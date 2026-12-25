@@ -36,6 +36,7 @@ static void peer_forward_file(peer_t p)
                   sg_mailbox_get_name(p->next));
         sg_comm_t send = sg_mailbox_put_async(p->next, received, MESSAGE_SEND_DATA_HEADER_SIZE + PIECE_SIZE);
         sg_activity_set_push(p->pending_sends, (sg_activity_t)send);
+        sg_comm_unref(send); /* The set has its own reference */
       } else
         free(received);
 
