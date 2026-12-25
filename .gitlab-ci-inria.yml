@@ -155,7 +155,7 @@ pip-oldstable:
     - medium # Inria infra
   script:
   - apt-get --allow-releaseinfo-change update
-  - apt install -y python3-pip cmake libboost-dev g++ gcc pybind11-dev python3-build python3-venv
+  - apt install -y python3-pip cmake libboost-dev g++ gcc pybind11-dev python3-build python3-venv libfmt-dev
   - cmake .
   - make dist
   - tar xf simgrid*tar.gz ; rm simgrid*tar.gz
@@ -247,7 +247,7 @@ debian-oldstable:
     - large  # Inria infra
   script:
   - apt-get --allow-releaseinfo-change update
-  - apt install -y libboost-stacktrace-dev python3-numpy-dev    build-essential gfortran ninja-build cmake libboost-dev libgraphviz-dev nlohmann-json3-dev default-jdk-headless  python3-dev pybind11-dev python3-all libns3-dev libdw-dev
+  - apt install -y libboost-stacktrace-dev python3-numpy-dev    build-essential gfortran ninja-build cmake libboost-dev libgraphviz-dev nlohmann-json3-dev default-jdk-headless  python3-dev pybind11-dev python3-all libns3-dev libdw-dev libfmt-dev
   - cmake -GNinja -Denable_python=ON -Denable_java=ON -Denable_documentation=OFF -Denable_testsuite_smpi_MPICH3=ON -Denable_model-checking=ON -Denable_testsuite_McMini=ON -Denable_compile_warnings=ON -DLTO_EXTRA_FLAG="auto" .
   - ninja --verbose all tests
   - ctest -T Test --output-junit result.xml -j$(nproc) --output-on-failure
@@ -272,7 +272,7 @@ ubuntu22-release:
     - large  # Inria infra
   script:
   - apt-get --allow-releaseinfo-change update
-  - apt install -y libboost-stacktrace-dev python3-numpy-dev    build-essential gfortran ninja-build cmake libboost-dev libgraphviz-dev nlohmann-json3-dev default-jdk-headless valgrind  python3-dev pybind11-dev python3-all libns3-dev libdw-dev
+  - apt install -y libboost-stacktrace-dev python3-numpy-dev    build-essential gfortran ninja-build cmake libboost-dev libgraphviz-dev nlohmann-json3-dev default-jdk-headless valgrind  python3-dev pybind11-dev python3-all libns3-dev libdw-dev libfmt-dev
   - apt -y clean && apt -y autoclean
   # Python is too old on that system for our bindings to build, so don't enable them
   - cmake -GNinja -Denable_java=ON -Denable_ns3=OFF -Denable_documentation=OFF -Denable_testsuite_smpi_MPICH3=ON -Denable_testsuite_McMini=ON -Denable_compile_warnings=ON -DLTO_EXTRA_FLAG="auto" .

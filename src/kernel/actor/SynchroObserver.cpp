@@ -186,6 +186,7 @@ std::string ConditionVariableObserver::to_string() const
                        timeout_ >= 0 ? "yes" : "no");
   }
   if (type_ == CONDVAR_ASYNC_LOCK) {
+    // mutex_ is only defined if acquisition_ is not (only if type != WAIT)
     return std::format("{}(cond_id: {}, mutex_id:{}timeout: {})", std::string(mc::Transition::to_c_str(type_)),
                        get_cond()->get_id(), get_mutex()->get_id(), timeout_ >= 0 ? "yes" : "no");
   }
