@@ -8,7 +8,7 @@
  * Each scenario exchanges one message from rank 0 to rank 1, combining the ways to send, to receive and to complete the
  * requests, the message sizes, the datatypes and the relative dates of these steps. We check the received data and
  * status, the value of the request handles, and that the synchronous sends do not complete before their receive. Some
- * more scenarios test MPI_Cancel, MPI_PROC_NULL, and the null or inactive requests.
+ * more scenarios test MPI_Cancel, MPI_PROC_NULL, the null or inactive requests, and the messages never received.
  *
  * The ranks never synchronize with messages, that would interfere with the tested ones. Instead, each scenario starts
  * at a known simulated date, and lasts long enough for every message to arrive.
@@ -364,6 +364,65 @@ static void test_cancel_send(int s, int count, enum completion how, enum order o
   }
 }
 
+/* Send 3 messages of the given sizes with the same tag, cancel some of them (given as a bit mask) before any receive is
+ * posted, and check that exactly the other ones are received, in order. */
+static void test_cancel_sequence(const int sizes[3], int cancelled)
+{
+  snprintf(label, sizeof(label), "Cancel in a sequence %d %d %d, %c%c%c", sizes[0], sizes[1], sizes[2],
+           cancelled & 1 ? 'x' : '-', cancelled & 2 ? 'x' : '-', cancelled & 4 ? 'x' : '-');
+  if (!selected())
+    return;
+
+  int first_value = scenarios * 1000;
+  begin_round();
+  if (rank == 0) {
+    int data[3][MAX_COUNT];
+    MPI_Request reqs[3];
+    for (int m = 0; m < 3; m++) {
+      for (int i = 0; i < sizes[m]; i++)
+        data[m][i] = first_value + 300 * m + i;
+      MPI_Isend(data[m], sizes[m], MPI_INT, 1, TAG, MPI_COMM_WORLD, &reqs[m]);
+    }
+    for (int m = 0; m < 3; m++)
+      if (cancelled & (1 << m))
+        MPI_Cancel(&reqs[m]);
+    for (int m = 0; m < 3; m++) {
+      int flag;
+      MPI_Status status;
+      MPI_Wait(&reqs[m], &status);
+      MPI_Test_cancelled(&status, &flag);
+      CHECK(flag == ((cancelled >> m) & 1), "message %d is %s", m, flag ? "cancelled" : "not cancelled")
+    }
+  } else {
+    sleep_until(start + 0.2);
+    for (int m = 0; m < 3; m++) {
+      if (cancelled & (1 << m))
+        continue;
+      MPI_Status status;
+      fill_buffer(0, 1, 0);
+      MPI_Recv(buffer, sizes[m], MPI_INT, 0, TAG, MPI_COMM_WORLD, &status);
+      check_status(&status, 0, TAG, MPI_INT, sizes[m]);
+      check_buffer(sizes[m], 1, first_value + 300 * m);
+    }
+  }
+}
+
+/* Send a message that is never received. Only the end of the simulation can go wrong, when the message is destroyed. */
+static void test_never_received(int s, int count, int stride)
+{
+  snprintf(label, sizeof(label), "Never received %s %d %s", sends[s].name, count, stride == 1 ? "int" : "vector");
+  if (!selected() || rank == 1)
+    return;
+
+  MPI_Request req;
+  MPI_Status status;
+  sends[s].post(buffer, count, stride == 1 ? MPI_INT : vector_type, 1, TAG, MPI_COMM_WORLD, &req);
+  if (sends[s].persistent)
+    MPI_Start(&req);
+  complete(&req, WAIT, &status, 1);
+  check_handle(&req, sends[s].persistent, 1);
+}
+
 /* The communications with MPI_PROC_NULL complete immediately */
 static void test_proc_null(const char* name, int is_send, int kind, int persistent, enum completion how)
 {
@@ -445,6 +504,21 @@ int main(int argc, char* argv[])
       test_inactive(0, how);
     }
   }
+
+  for (int seq = 0; seq < 64; seq++) { /* Every sequence of 3 sizes among the 4 possible ones */
+    const int sizes[] = {counts[seq % 4], counts[seq / 4 % 4], counts[seq / 16]};
+    for (int cancelled = 0; cancelled < 8; cancelled++)
+      test_cancel_sequence(sizes, cancelled);
+  }
+
+  /* To run last, as these messages could match the receives of the other scenarios. The synchronous and rendez-vous
+   * sends would block, and the ready ones require a receive. */
+  for (int s = 0; s < SIZEOF_ARRAY(sends); s++)
+    for (int c = 0; c < SIZEOF_ARRAY(counts); c++)
+      for (int stride = 1; stride <= 2; stride++)
+        if (!sends[s].synchronous && !sends[s].ready && counts[c] < MAX_COUNT)
+          test_never_received(s, counts[c], stride);
+  begin_round(); /* The receiver must still be alive when these messages are sent */
 
   int total = 0;
   MPI_Reduce(&failures, &total, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
