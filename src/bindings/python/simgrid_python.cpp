@@ -576,10 +576,8 @@ PYBIND11_MODULE(simgrid, m)
       .def(
           "on_exit",
           [](py::object fun) {
-            fun.inc_ref(); // keep alive after return
-            simgrid::s4u::this_actor::on_exit([fun_p = fun.ptr()](bool failed) {
+            simgrid::s4u::this_actor::on_exit([fun](bool failed) {
               try {
-                const auto fun = py::reinterpret_borrow<py::function>(fun_p);
                 fun(failed);
               } catch (const py::error_already_set& e) {
                 xbt_die("Error while executing the on_exit lambda: %s", e.what());
@@ -1118,12 +1116,8 @@ PYBIND11_MODULE(simgrid, m)
       .def(
           "add_actor",
           [](Host* host, const std::string& name, py::object fun, py::args args) {
-            fun.inc_ref();  // keep alive after return
-            args.inc_ref(); // keep alive after return
-            return host->add_actor(name, [fun_p = fun.ptr(), args_p = args.ptr()]() {
+            return host->add_actor(name, [fun, args]() {
               try {
-                const auto fun  = py::reinterpret_borrow<py::object>(fun_p);
-                const auto args = py::reinterpret_borrow<py::args>(args_p);
                 fun(*args);
               } catch (const py::error_already_set& ex) {
                 if (ex.matches(pyForcefulKillEx)) {
@@ -1748,12 +1742,8 @@ PYBIND11_MODULE(simgrid, m)
           [](const std::string& name, Host* h, py::object fun, py::args args) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "Actor.create() is deprecated, use Engine.add_actor().", 2);
 
-            fun.inc_ref();  // keep alive after return
-            args.inc_ref(); // keep alive after return
-            return h->add_actor(name, [fun_p = fun.ptr(), args_p = args.ptr()]() {
+            return h->add_actor(name, [fun, args]() {
               try {
-                const auto fun  = py::reinterpret_borrow<py::object>(fun_p);
-                const auto args = py::reinterpret_borrow<py::args>(args_p);
                 fun(*args);
               } catch (const py::error_already_set& ex) {
                 if (ex.matches(pyForcefulKillEx)) {

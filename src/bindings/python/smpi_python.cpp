@@ -131,14 +131,10 @@ void SMPI_bindings(py::module& m)
           .def(
               "app_instance_register",
               [](const std::string& name, std::vector<Host*> const hosts, py::object fun, py::args args) {
-                fun.inc_ref();  // keep alive after return
-                args.inc_ref(); // keep alive after return
                 return SMPI_app_instance_start(
                     name.c_str(),
-                    [fun_p = fun.ptr(), args_p = args.ptr()]() {
+                    [fun, args]() {
                       try {
-                        const auto fun  = py::reinterpret_borrow<py::object>(fun_p);
-                        const auto args = py::reinterpret_borrow<py::args>(args_p);
                         fun(*args);
                       } catch (const py::error_already_set& ex) {
                         if (ex.matches(pyForcefulKillEx)) {
@@ -154,12 +150,10 @@ void SMPI_bindings(py::module& m)
           .def(
               "app_instance_start",
               [](const std::string& name, py::object fun, std::vector<Host*> const hosts) {
-                fun.inc_ref(); // keep alive after return
                 return SMPI_app_instance_start(
                     name.c_str(),
-                    [fun_p = fun.ptr()]() {
+                    [fun]() {
                       try {
-                        const auto fun = py::reinterpret_borrow<py::object>(fun_p);
                         fun();
                       } catch (const py::error_already_set& ex) {
                         if (ex.matches(pyForcefulKillEx)) {
