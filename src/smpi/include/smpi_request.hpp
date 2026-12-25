@@ -68,7 +68,7 @@ public:
   int flags() const { return flags_; }
   bool detached() const { return detached_; }
   /** True while the comm of this request is not terminated, be it matched or not. That comm uses the request as match
-   *  data, and writes the received size in it: deleting the request would leave dangling pointers in the comm. */
+   *  data, and writes the received size in it: the request cannot be deleted yet. */
   bool in_flight() const;
   std::string name() const override { return "MPI_Request"; }
   MPI_Datatype type() const { return type_; }
@@ -82,7 +82,10 @@ public:
   std::vector<MPI_Request> get_nbc_requests() const;
   static void finish_wait(MPI_Request* request, MPI_Status* status);
   static void unref(MPI_Request* request);
+  /** Free a request on behalf of the application. If it is still in flight, it is completed later on. */
   static void release(MPI_Request* request);
+  /** Complete the released requests whose comm is terminated, or all of them if blocking. */
+  static void complete_released(bool blocking);
   static int wait(MPI_Request* req, MPI_Status* status);
   static MPI_Request bsend_init(const void* buf, int count, MPI_Datatype datatype, int dst, int tag, MPI_Comm comm);
   static MPI_Request send_init(const void* buf, int count, MPI_Datatype datatype, int dst, int tag, MPI_Comm comm);

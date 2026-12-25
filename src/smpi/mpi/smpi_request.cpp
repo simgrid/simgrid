@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <mutex> // std::scoped_lock and std::unique_lock
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_request, smpi, "Logging specific to SMPI (request)");
@@ -117,12 +118,25 @@ void Request::release(MPI_Request* request)
 {
   MPI_Request req = *request;
   *request        = MPI_REQUEST_NULL;
-  if (req->in_flight())
-    req->ref(); // Its comm still references the request: keep it alive until the end of the simulation
-  else if (req->action_ != nullptr)
-    wait(&req, MPI_STATUS_IGNORE); // Its comm is terminated, but the data is only delivered when completing the request
-  if (req != MPI_REQUEST_NULL)
+  const bool active = req->action_ != nullptr;
+  if (not active || (req->flags_ & MPI_REQ_PERSISTENT))
     unref(&req);
+  if (active) {
+    smpi_process()->released_requests().push_back(req);
+    complete_released(false);
+  }
+}
+
+void Request::complete_released(bool blocking)
+{
+  auto& released = smpi_process()->released_requests();
+  // Extract the requests before waiting for them, as wait() comes back here
+  auto first = blocking ? released.begin()
+                        : std::stable_partition(released.begin(), released.end(), std::mem_fn(&Request::in_flight));
+  std::vector<MPI_Request> completed(first, released.end());
+  released.erase(first, released.end());
+  for (MPI_Request& req : completed)
+    wait(&req, MPI_STATUS_IGNORE);
 }
 
 bool Request::match_types(MPI_Datatype stype, MPI_Datatype rtype){
@@ -1147,6 +1161,9 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
   }
   if(req->src_ != MPI_PROC_NULL && req->dst_ != MPI_PROC_NULL)
     unref(request);
+
+  if (not smpi_process()->released_requests().empty())
+    complete_released(false);
 }
 
 int Request::wait(MPI_Request * request, MPI_Status * status)

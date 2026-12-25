@@ -39,6 +39,7 @@ class ActorExt {
   MPI_Info info_env_;
   void* bsend_buffer_    = nullptr;
   int bsend_buffer_size_ = 0;
+  std::vector<MPI_Request> released_requests_; // Freed by the application, but not completed yet
 
 #if HAVE_PAPI
   /** Contains hardware data as read by PAPI **/
@@ -93,6 +94,7 @@ public:
   MPI_Info info_env();
   void bsend_buffer(void** buf, int* size);
   int set_bsend_buffer(void* buf, int size);
+  std::vector<MPI_Request>& released_requests() { return released_requests_; }
 };
 
 } // namespace simgrid::smpi
