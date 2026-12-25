@@ -41,8 +41,10 @@ std::vector<std::string> describe_data_race(const McDataRace& race, const char* 
   // The blocks that held the location, which designate it independently of the memory layout of the process. There
   // is none for a global variable, or for memory allocated before the execution and not freed during it.
   for (auto const& block : race.blocks_) {
-    std::string line =
-        xbt::string_printf("  The location is at offset %zu of a %zu-byte block ", block.offset, block.size);
+    std::string line = "  The location is ";
+    // The offset in a stack depends on the compiler and on the frames of SimGrid
+    line += xbt_log_no_loc ? "in" : xbt::string_printf("at offset %zu of", block.offset);
+    line += xbt::string_printf(" a %zu-byte block ", block.size);
     if (block.allocation_rank != 0)
       line += xbt::string_printf("allocated by actor %d (its allocation #%u) before %s #%u", block.allocator,
                                  block.allocation, step_name, block.allocation_rank);
