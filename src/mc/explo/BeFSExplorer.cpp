@@ -17,8 +17,8 @@
 #include "xbt/asserts.h"
 #include "xbt/log.h"
 #include "xbt/random.hpp"
-#include "xbt/xbt_os_time.h"
 
+#include <chrono>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -88,8 +88,7 @@ void BeFSExplorer::run()
 
   XBT_DEBUG("**************************************************");
 
-  auto run_timer = xbt_os_timer_new();
-  xbt_os_walltimer_start(run_timer);
+  const auto start_time = std::chrono::steady_clock::now();
 
   stack_.push_back(initial_state);
   visited_states_count_++;
@@ -154,9 +153,7 @@ void BeFSExplorer::run()
       }
 
       if (_sg_mc_eta_steps != 0 and explored_traces_ % abs(_sg_mc_eta_steps) == 0) {
-        xbt_os_walltimer_stop(run_timer);
-        double now = xbt_os_timer_elapsed(run_timer);
-        xbt_os_walltimer_resume(run_timer);
+        const double now      = std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
         double states_per_sec = ((double)State::get_expanded_states()) / now;
         double ETA =
             ((double)initial_state->get_expected_total_children() - static_cast<double>(State::get_expanded_states())) /

@@ -72,7 +72,7 @@ public:
   explicit CommDetExtension(Exploration& explo) : exploration_(explo) {}
 
   std::vector<simgrid::mc::PatternCommunicationList> initial_communications_pattern;
-  std::vector<std::vector<simgrid::mc::PatternCommunication*>> incomplete_communications_pattern;
+  std::vector<std::vector<std::unique_ptr<simgrid::mc::PatternCommunication>>> incomplete_communications_pattern;
 
   bool initial_communications_pattern_done = false;
   bool recv_deterministic                  = true;
@@ -162,7 +162,7 @@ void CommDetExtension::restore_communications_pattern(const simgrid::mc::State* 
     incomplete_communications_pattern[i].clear();
     for (simgrid::mc::PatternCommunication const& comm :
          state->extension<simgrid::mc::StateCommDet>()->incomplete_comm_pattern_[i])
-      incomplete_communications_pattern[i].push_back(new simgrid::mc::PatternCommunication(comm.dup()));
+      incomplete_communications_pattern[i].push_back(std::make_unique<PatternCommunication>(comm.dup()));
   }
 }
 
@@ -246,8 +246,7 @@ void CommDetExtension::enforce_deterministic_pattern(Aid actor, const PatternCom
 void CommDetExtension::get_comm_pattern(const Transition* transition)
 {
   const mc::PatternCommunicationList& initial_pattern = initial_communications_pattern[transition->aid_.value()];
-  const std::vector<PatternCommunication*>& incomplete_pattern =
-      incomplete_communications_pattern[transition->aid_.value()];
+  const auto& incomplete_pattern                      = incomplete_communications_pattern[transition->aid_.value()];
 
   auto pattern   = std::make_unique<PatternCommunication>();
   pattern->index = static_cast<int>(initial_pattern.index_comm + incomplete_pattern.size());
@@ -271,19 +270,18 @@ void CommDetExtension::get_comm_pattern(const Transition* transition)
 
   XBT_DEBUG("Insert incomplete comm pattern %p type:%d for process %d (comm: %" PRIxPTR ")", pattern.get(),
             (int)pattern->type, transition->aid_.c_val(), pattern->comm_addr);
-  incomplete_communications_pattern[transition->aid_.value()].push_back(pattern.release());
+  incomplete_communications_pattern[transition->aid_.value()].push_back(std::move(pattern));
 }
 
 void CommDetExtension::complete_comm_pattern(const CommWaitTransition* transition)
 {
   /* Complete comm pattern */
-  std::vector<PatternCommunication*>& incomplete_pattern = incomplete_communications_pattern[transition->aid_.value()];
-  uintptr_t comm_addr                                    = transition->get_comm();
-  auto current_comm_pattern =
-      std::ranges::find_if(incomplete_pattern,
-                   [&comm_addr](const PatternCommunication* comm) { return (comm->comm_addr == comm_addr); });
+  auto& incomplete_pattern  = incomplete_communications_pattern[transition->aid_.value()];
+  uintptr_t comm_addr       = transition->get_comm();
+  auto current_comm_pattern = std::ranges::find_if(
+      incomplete_pattern, [&comm_addr](const auto& comm) { return (comm->comm_addr == comm_addr); });
   xbt_assert(current_comm_pattern != std::end(incomplete_pattern), "Corresponding communication not found!");
-  std::unique_ptr<PatternCommunication> comm_pattern(*current_comm_pattern);
+  std::unique_ptr<PatternCommunication> comm_pattern = std::move(*current_comm_pattern);
 
   comm_pattern->src_proc = transition->get_sender();
   comm_pattern->dst_proc = transition->get_receiver();

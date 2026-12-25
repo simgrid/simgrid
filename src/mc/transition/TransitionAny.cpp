@@ -21,16 +21,16 @@ TestAnyTransition::TestAnyTransition(Aid issuer, int times_considered, mc::Chann
 {
   unsigned size = channel.unpack<unsigned>();
   for (unsigned i = 0; i < size; i++) {
-    Transition* t = deserialize_transition(issuer, 0, channel);
+    std::unique_ptr<Transition> t(deserialize_transition(issuer, 0, channel));
     XBT_DEBUG("TestAny received transition %u/%u %s", (i + 1), size, t->to_string(true).c_str());
-    transitions_.push_back(t);
+    transitions_.push_back(std::move(t));
   }
   call_location_ = std::make_unique<std::string>(channel.unpack<std::string>());
 }
 std::string TestAnyTransition::to_string(bool verbose) const
 {
   auto res = xbt::string_printf("TestAny(%s){ ", this->result() ? "TRUE" : "FALSE");
-  for (auto const* t : transitions_) {
+  for (auto const& t : transitions_) {
     res += t->to_string(verbose);
     res += "; ";
   }
@@ -50,16 +50,16 @@ WaitAnyTransition::WaitAnyTransition(Aid issuer, int times_considered, mc::Chann
 {
   unsigned size = channel.unpack<unsigned>();
   for (unsigned i = 0; i < size; i++) {
-    Transition* t = deserialize_transition(issuer, 0, channel);
+    std::unique_ptr<Transition> t(deserialize_transition(issuer, 0, channel));
     XBT_DEBUG("WaitAny received transition %u/%u %s", (i + 1), size, t->to_string(true).c_str());
-    transitions_.push_back(t);
+    transitions_.push_back(std::move(t));
   }
   call_location_ = std::make_unique<std::string>(channel.unpack<std::string>());
 }
 std::string WaitAnyTransition::to_string(bool verbose) const
 {
   auto res = xbt::string_printf("WaitAny{ ");
-  for (auto const* t : transitions_)
+  for (auto const& t : transitions_)
     res += t->to_string(verbose);
   res += std::format(" }} (times considered = {})", times_considered_);
   return res;
@@ -67,14 +67,14 @@ std::string WaitAnyTransition::to_string(bool verbose) const
 Transition* WaitAnyTransition::get_current_transition() const
 {
   int times_considered = times_considered_;
-  for (auto* t : transitions_) {
-    auto const* wait = static_cast<const CommWaitTransition*>(t);
+  for (auto const& t : transitions_) {
+    auto const* wait = static_cast<const CommWaitTransition*>(t.get());
 
     if (not wait->is_enabled())
       continue;
 
     if (times_considered == 0)
-      return t;
+      return t.get();
     else
       times_considered--;
   }

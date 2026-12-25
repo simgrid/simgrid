@@ -11,12 +11,14 @@
 #include "src/mc/transition/TransitionComm.hpp"
 
 #include <algorithm>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace simgrid::mc {
 
 class TestAnyTransition final : public Transition {
-  std::vector<Transition*> transitions_;
+  std::vector<std::unique_ptr<Transition>> transitions_;
 
 public:
   TestAnyTransition(Aid issuer, int times_considered, mc::Channel& channel);
@@ -25,18 +27,18 @@ public:
   bool reversible_race(const Transition* other, const odpor::Execution* exec, EventHandle this_handle,
                        EventHandle other_handle) const override;
 
-  Transition* get_current_transition() const { return transitions_.at(times_considered_); }
+  Transition* get_current_transition() const { return transitions_.at(times_considered_).get(); }
   bool result() const
   {
-    return std::ranges::any_of(transitions_, [](const Transition* transition) {
-      const auto* tested_transition = static_cast<const CommTestTransition*>(transition);
+    return std::ranges::any_of(transitions_, [](const auto& transition) {
+      const auto* tested_transition = static_cast<const CommTestTransition*>(transition.get());
       return (tested_transition->get_sender().has_value() && tested_transition->get_receiver().has_value());
     });
   }
 };
 
 class WaitAnyTransition final : public Transition {
-  std::vector<Transition*> transitions_;
+  std::vector<std::unique_ptr<Transition>> transitions_;
 
 public:
   WaitAnyTransition(Aid issuer, int times_considered, mc::Channel& channel);
