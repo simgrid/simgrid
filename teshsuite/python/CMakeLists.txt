@@ -9,6 +9,7 @@ foreach(example borken-context corrupt-stack platform-mix several-profiles)
                                --setenv pythoncmd=${PYTHON_EXECUTABLE}
 			       --setenv LD_LIBRARY_PATH=${TESH_LIBRARY_PATH}
 			       --setenv PYTHONPATH=${CMAKE_BINARY_DIR}/lib
+			       --setenv LD_PRELOAD=${SANITIZER_PRELOAD}
 			       --cd ${CMAKE_CURRENT_SOURCE_DIR}/${example}
                                ${example}.tesh)
   endif()

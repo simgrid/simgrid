@@ -98,7 +98,8 @@ foreach (example activityset_awaitall activityset_awaitallfor activityset_awaita
     else()
       set(LIB_PATH LD_LIBRARY_PATH=${CMAKE_BINARY_DIR}/lib:$ENV{LD_LIBRARY_PATH})
     endif()
-    ADD_TESH(java-${example} --setenv LD_PRELOAD=$ENV{SAN_LIBS} --setenv ${LIB_PATH} --setenv LC_CTYPE=C --setenv javacmd="${Java_JAVA_EXECUTABLE} -Xcheck:jni ${javac_args}" --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv srcdir=${CMAKE_CURRENT_SOURCE_DIR} ${_${example}_teshfile})
+    # The JVM leaks memory on exit, so ASan must not search for leaks here
+    ADD_TESH(java-${example} --setenv LD_PRELOAD=${SANITIZER_PRELOAD} --setenv ASAN_OPTIONS=detect_leaks=0:\$ASAN_OPTIONS --setenv ${LIB_PATH} --setenv LC_CTYPE=C --setenv javacmd="${Java_JAVA_EXECUTABLE} -Xcheck:jni ${javac_args}" --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv srcdir=${CMAKE_CURRENT_SOURCE_DIR} ${_${example}_teshfile})
   endif()
 
   set(examples_src  ${examples_src}  ${_${example}_sources})

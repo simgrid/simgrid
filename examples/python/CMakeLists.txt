@@ -43,6 +43,7 @@ foreach(example actor-create actor-daemon actor-join actor-kill actor-migrate ac
                                --setenv pythoncmd=${PYTHON_EXECUTABLE}
                                --setenv LD_LIBRARY_PATH=${TESH_LIBRARY_PATH}
                                --setenv PYTHONPATH=${CMAKE_BINARY_DIR}/lib
+                               --setenv LD_PRELOAD=${SANITIZER_PRELOAD}
                                --cd ${CMAKE_CURRENT_SOURCE_DIR}/${example}
                                ${example}.tesh)
     else()

@@ -71,6 +71,7 @@ foreach(x monkey-masterworkers)
              --setenv pythoncmd=${PYTHON_EXECUTABLE}
              --setenv LD_LIBRARY_PATH=${TESH_LIBRARY_PATH}
              --setenv PYTHONPATH=${CMAKE_BINARY_DIR}/lib
+             --setenv LD_PRELOAD=${SANITIZER_PRELOAD}
              --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms
              --cd ${CMAKE_BINARY_DIR}/teshsuite/s4u/${x}
              ${CMAKE_HOME_DIRECTORY}/teshsuite/s4u/${x}/${x}.py.tesh)
@@ -86,7 +87,8 @@ foreach(x  monkey-masterworkers monkey-semaphore)
   if(enable_python)
     if(NOT DEFINED _${x}_disable_python)
       ADD_TEST(monkey-python-${x} "${PYTHON_EXECUTABLE}" ${CMAKE_HOME_DIRECTORY}/tools/simgrid-monkey "${PYTHON_EXECUTABLE}" ${CMAKE_CURRENT_SOURCE_DIR}/${x}/${x}.py)
-      set_tests_properties(monkey-python-${x} PROPERTIES ENVIRONMENT "PYTHONPATH=${CMAKE_BINARY_DIR}/lib")
+      set_tests_properties(monkey-python-${x} PROPERTIES
+                           ENVIRONMENT "PYTHONPATH=${CMAKE_BINARY_DIR}/lib;LD_PRELOAD=${SANITIZER_PRELOAD}")
     endif()
   endif()
 endforeach()
