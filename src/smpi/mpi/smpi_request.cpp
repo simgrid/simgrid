@@ -163,7 +163,8 @@ bool Request::match_common(MPI_Request req, MPI_Request sender, MPI_Request rece
             (req == receiver ? "send" : "recv"), sender->src_, receiver->src_, sender->tag_, receiver->tag_,
             sender->comm_->id(), receiver->comm_->id());
 
-  if ((receiver->comm_->id() == MPI_UNDEFINED || sender->comm_->id() == MPI_UNDEFINED ||
+  if ((sender->flags_ & MPI_REQ_CANCELLED) == 0 &&
+      (receiver->comm_->id() == MPI_UNDEFINED || sender->comm_->id() == MPI_UNDEFINED ||
        receiver->comm_->id() == sender->comm_->id()) &&
       ((receiver->src_ == MPI_ANY_SOURCE && (receiver->comm_->group()->rank(sender->src_) != MPI_UNDEFINED)) ||
        receiver->src_ == sender->src_) &&
@@ -727,8 +728,16 @@ void Request::startall(int count, MPI_Request * requests)
 
 void Request::cancel()
 {
-  if (flags_ & MPI_REQ_MATCHED)
-    return; // Too late: the communication must complete normally
+  if (flags_ & (MPI_REQ_MATCHED | MPI_REQ_CANCELLED))
+    return; // Too late: the communication must complete normally, or is already cancelled
+  // The comm of a detached send remains in the mailbox, but a cancelled send never matches. This cannot work if the
+  // request is restarted afterward, so let the persistent ones complete normally. MPI allows both outcomes.
+  if (detached_ && (flags_ & MPI_REQ_PERSISTENT))
+    return;
+  if ((flags_ & MPI_REQ_SEND) && not message_id_.empty()) {
+    comm_->cancel_message(comm_->group()->rank(src_), comm_->group()->rank(dst_), tag_, message_id_.back());
+    message_id_.pop_back();
+  }
   this->flags_ |= MPI_REQ_CANCELLED;
   if (this->action_ != nullptr)
     (boost::static_pointer_cast<simgrid::kernel::activity::CommImpl>(this->action_))->cancel();

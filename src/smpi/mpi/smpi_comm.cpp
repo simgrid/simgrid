@@ -647,7 +647,20 @@ unsigned int Comm::get_received_messages_count(int src, int dst, int tag)
 
 void Comm::increment_received_messages_count(int src, int dst, int tag)
 {
-  recv_messages_[hash_message(src, dst, tag)]++;
+  const std::string hash = hash_message(src, dst, tag);
+  unsigned int& next     = recv_messages_[hash];
+  do {
+    next++;
+  } while (not cancelled_messages_.empty() && cancelled_messages_.erase({hash, next}) > 0);
+}
+
+/** Do not wait for this message before receiving the next ones */
+void Comm::cancel_message(int src, int dst, int tag, unsigned int id)
+{
+  if (id == get_received_messages_count(src, dst, tag))
+    increment_received_messages_count(src, dst, tag);
+  else
+    cancelled_messages_.emplace(hash_message(src, dst, tag), id);
 }
 
 unsigned int Comm::get_collectives_count()

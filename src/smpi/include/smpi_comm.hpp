@@ -6,14 +6,15 @@
 #ifndef SMPI_COMM_HPP_INCLUDED
 #define SMPI_COMM_HPP_INCLUDED
 
-#include <list>
-#include <string>
-#include <memory>
-#include "smpi_errhandler.hpp"
-#include "smpi_keyvals.hpp"
-#include "smpi_group.hpp"
-#include "smpi_topo.hpp"
 #include "smpi_config.hpp"
+#include "smpi_errhandler.hpp"
+#include "smpi_group.hpp"
+#include "smpi_keyvals.hpp"
+#include "smpi_topo.hpp"
+#include <list>
+#include <memory>
+#include <set>
+#include <string>
 
 namespace simgrid::smpi {
 
@@ -41,6 +42,7 @@ class Comm : public F2C, public Keyval{
 
   std::unordered_map<std::string, unsigned int> sent_messages_;
   std::unordered_map<std::string, unsigned int> recv_messages_;
+  std::set<std::pair<std::string, unsigned int>> cancelled_messages_; // IDs that will never be received
   unsigned int collectives_count_ = 0;
   std::vector<unsigned int> collectives_counts_; // for MPI_COMM_WORLD only
 
@@ -97,6 +99,7 @@ public:
   void increment_sent_messages_count(int src, int dst, int tag);
   unsigned int get_received_messages_count(int src, int dst, int tag);
   void increment_received_messages_count(int src, int dst, int tag);
+  void cancel_message(int src, int dst, int tag, unsigned int id);
   unsigned int get_collectives_count();
   void increment_collectives_count();
 };

@@ -311,6 +311,59 @@ static void test_cancel(int r, enum completion how, enum order order)
   }
 }
 
+/* Cancel a send before its receive is posted, while it is in transit, or once it is delivered. It is too late to cancel
+ * in the last cases. MPI lets the implementation decide in the first one: the message is either cancelled or received.
+ * Other messages are sent before and after it with the same tag, and must be received in any case. */
+static void test_cancel_send(int s, int count, enum completion how, enum order order)
+{
+  static const char* const dates[] = {"in transit", "once delivered", "before the receive"};
+  snprintf(label, sizeof(label), "Cancel %s %d, %s, %s", sends[s].name, count, dates[order], completions[how]);
+  if (!selected())
+    return;
+
+  int first_value = scenarios * 1000;
+  int cancelled   = 0;
+  MPI_Status status;
+  begin_round();
+  if (rank == 0) {
+    MPI_Request req;
+    sleep_until(start + 0.1);
+    fill_buffer(10, 1, first_value);
+    MPI_Send(buffer, 10, MPI_INT, 1, TAG, MPI_COMM_WORLD);
+    fill_buffer(count, 1, first_value + 1);
+    sends[s].post(buffer, count, MPI_INT, 1, TAG, MPI_COMM_WORLD, &req);
+    if (sends[s].persistent)
+      MPI_Start(&req);
+    sleep_until(start + (order == SEND_LATE ? 0.3 : 0.1001));
+    MPI_Cancel(&req);
+    complete(&req, how, &status, 1);
+    MPI_Test_cancelled(&status, &cancelled);
+    CHECK(!cancelled || order == RECV_LATE, "cancelled a send that is already matched")
+    check_handle(&req, sends[s].persistent, 1);
+    fill_buffer(10, 1, first_value + 2);
+    MPI_Send(buffer, 10, MPI_INT, 1, TAG, MPI_COMM_WORLD);
+    MPI_Send(&cancelled, 1, MPI_INT, 1, TAG + 1, MPI_COMM_WORLD);
+  } else {
+    int next[MAX_COUNT];
+    MPI_Request reqs[2];
+    sleep_until(start + (order == RECV_LATE ? 0.2 : 0));
+    fill_buffer(0, 1, 0);
+    MPI_Irecv(buffer, MAX_COUNT, MPI_INT, 0, TAG, MPI_COMM_WORLD, &reqs[0]);
+    MPI_Irecv(next, MAX_COUNT, MPI_INT, 0, TAG, MPI_COMM_WORLD, &reqs[1]);
+    MPI_Wait(&reqs[0], MPI_STATUS_IGNORE);
+    check_buffer(10, 1, first_value);
+    MPI_Wait(&reqs[1], &status);
+    MPI_Recv(&cancelled, 1, MPI_INT, 0, TAG + 1, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+    if (!cancelled) {
+      check_status(&status, 0, TAG, MPI_INT, count);
+      CHECK(count == 0 || next[count - 1] == first_value + count, "wrong data in the message that was not cancelled")
+      MPI_Recv(next, MAX_COUNT, MPI_INT, 0, TAG, MPI_COMM_WORLD, &status);
+    }
+    check_status(&status, 0, TAG, MPI_INT, 10);
+    CHECK(next[9] == first_value + 11, "wrong data in the message following the cancelled one")
+  }
+}
+
 /* The communications with MPI_PROC_NULL complete immediately */
 static void test_proc_null(const char* name, int is_send, int kind, int persistent, enum completion how)
 {
@@ -381,8 +434,12 @@ int main(int argc, char* argv[])
         test_cancel(r, how, order);
       test_proc_null(recvs[r].name, 0, r, recvs[r].persistent, how);
     }
-    for (int s = 0; s < SIZEOF_ARRAY(sends); s++)
+    for (int s = 0; s < SIZEOF_ARRAY(sends); s++) {
+      if (how != FREE) /* We could not know whether the send was cancelled */
+        for (enum order order = TOGETHER; order <= (sends[s].ready ? SEND_LATE : RECV_LATE); order++)
+          test_cancel_send(s, counts[(how + s) % SIZEOF_ARRAY(counts)], how, order);
       test_proc_null(sends[s].name, 1, s, sends[s].persistent, how);
+    }
     if (how != FREE) {
       test_inactive(1, how);
       test_inactive(0, how);
