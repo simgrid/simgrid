@@ -22,11 +22,7 @@ namespace simgrid::mc {
 
 std::set<unsigned long> WutState::state_with_remaining_work = {};
 
-WutState::~WutState()
-{
-  // xbt_assert(not owned_by_the_explorers_);
-  // xbt_assert(state_with_remaining_work.find(get_num()) == state_with_remaining_work.end());
-}
+WutState::~WutState() {}
 
 StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app)
 {

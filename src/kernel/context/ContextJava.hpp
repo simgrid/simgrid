@@ -30,7 +30,6 @@ public:
   ~JavaContext() override;
 
   void initialized() override;
-  // void finalizing() override;
   void stop() override;
 };
 

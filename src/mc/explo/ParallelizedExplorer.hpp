@@ -32,8 +32,6 @@
 #include <unordered_map>
 #include <vector>
 
-// template <typename T> using parallel_channel = boost::lockfree::queue<T, boost::lockfree::capacity<65534>>;
-
 namespace simgrid::mc {
 
 template <typename T> class ParallelChannel {
@@ -173,9 +171,7 @@ public:
 };
 
 // Wrapper function around explorer that helps handling the different termination cases of the explorer
-void ExplorerHandler( // const std::vector<char*>& args, Reduction* reduction_algo_,
-                      // parallel_channel<State*>* opened_heads_, parallel_channel<Reduction::RaceUpdate*>* races_list_,
-    ThreadLocalExplorer* local_explorer, ExitStatus* exploration_result);
+void ExplorerHandler(ThreadLocalExplorer* local_explorer, ExitStatus* exploration_result);
 
 void Explorer(ThreadLocalExplorer&);
 RecordTrace get_record_trace_from_stack(stack_t& stack);

@@ -62,7 +62,6 @@ void JavaContext::stop()
 {
   XBT_DEBUG("Stopping thread %s", get_actor()->get_cname());
   this->get_actor()->cleanup_from_self();
- // sthread_disable();
 
   /* Unregister the thread from the JVM */
   if (jint error = simgrid_cached_jvm->DetachCurrentThread(); error != JNI_OK) {
