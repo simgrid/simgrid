@@ -52,6 +52,14 @@ static void local_errors(void)
   MPI_Recv(rbuf, 1, MPI_INT, 0, 40000, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
   MPI_Wait(&req, MPI_STATUS_IGNORE);
 
+  MPI_Request reqs[2];
+  int index;
+  MPI_Isend(sbuf, 1, MPI_INT, 0, 5, MPI_COMM_WORLD, &reqs[0]);
+  reqs[1] = reqs[0];
+  expect_error(MPI_Waitany(2, reqs, &index, MPI_STATUS_IGNORE), "request given twice");
+  MPI_Recv(rbuf, 1, MPI_INT, 0, 5, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+  MPI_Wait(&reqs[0], MPI_STATUS_IGNORE);
+
   expect_error(MPI_Bsend(sbuf, 1, MPI_INT, 0, 2, MPI_COMM_WORLD), "no buffer attached");
   int two[1]  = {2};
   int zero[1] = {0};

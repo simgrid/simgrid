@@ -1675,6 +1675,8 @@ considered as errors by all developers, and some checks are costly. Concerned ch
    the same root.
  - Calling MPI_Win_fence only once in a program, hence just opening an epoch without
    ever closing it.
+ - A request must not be repeated in the arrays given to MPI_Waitany and similar
+   functions.
  - The size of the buffers allocated with malloc() is tracked (as with
    :ref:`cfg=smpi/display-allocs`, but without the final report), so that MPI calls
    using more memory than allocated are detected.

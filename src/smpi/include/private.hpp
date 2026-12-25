@@ -724,10 +724,17 @@ XBT_PRIVATE void private_execute_flops(double flops);
               "  absolute addresses.",                                                                                 \
               __func__, (num), _XBT_STRINGIFY(buf)) CHECK_BUFFER(num, buf, count, datatype)}
 
-/* Check an array of requests, that cannot be NULL unless empty */
+/* Check an array of requests, that cannot be NULL unless empty. In pedantic mode, check that no request is repeated */
 #define CHECK_REQUESTS(num, count, requests)                                                                           \
-  CHECK_ARGS((count) > 0 && (requests) == nullptr, MPI_ERR_REQUEST, "%s: param %d %s cannot be NULL", __func__, (num), \
-             _XBT_STRINGIFY(requests))
+  {                                                                                                                    \
+    CHECK_ARGS((count) > 0 && (requests) == nullptr, MPI_ERR_REQUEST, "%s: param %d %s cannot be NULL", __func__,      \
+               (num), _XBT_STRINGIFY(requests))                                                                        \
+    for (int i_ = 1; _smpi_cfg_pedantic && i_ < (count); i_++)                                                         \
+      CHECK_ARGS((requests)[i_] != MPI_REQUEST_NULL &&                                                                 \
+                     std::find((requests), (requests) + i_, (requests)[i_]) != (requests) + i_,                        \
+                 MPI_ERR_REQUEST, "%s: param %d %s: request %d appears twice", __func__, (num),                        \
+                 _XBT_STRINGIFY(requests), i_)                                                                         \
+  }
 
 /* A buffered send needs an attached buffer, large enough for the message and MPI_BSEND_OVERHEAD */
 #define CHECK_BSEND_BUFFER(count, datatype)                                                                            \
