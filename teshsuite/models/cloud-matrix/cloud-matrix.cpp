@@ -146,7 +146,7 @@ static std::vector<double> energies()
 {
   std::vector<double> res;
   for (auto const& name : pm_names)
-    res.push_back(sg_host_get_consumed_energy(get_pm(name)));
+    res.emplace_back(sg_host_get_consumed_energy(get_pm(name)));
   return res;
 }
 
@@ -164,7 +164,7 @@ static std::vector<double> remaining(const std::vector<Task>& tasks)
 {
   std::vector<double> res;
   for (auto const& task : tasks)
-    res.push_back(task.exec->get_remaining());
+    res.emplace_back(task.exec->get_remaining());
   return res;
 }
 
@@ -232,7 +232,7 @@ static void run_scenario(const Scenario& s)
   // First phase. The tasks start their exec when the master sleeps, at the current date. Each thread computes FLOPS.
   std::vector<double> initial_amounts;
   for (auto const& task : tasks)
-    initial_amounts.push_back(FLOPS * threads_of(task.kind));
+    initial_amounts.emplace_back(FLOPS * threads_of(task.kind));
   auto energy_start = energies();
   sg4::this_actor::sleep_for(PHASE);
   std::string line = s.label() + " | P1 " + speeds(s, initial_amounts, remaining(tasks), PHASE) + " W" +
@@ -276,13 +276,13 @@ static void run_scenario(const Scenario& s)
     for (auto const& task : tasks)
       task.actor->kill();
   } else if (s.end == "actor_end") {
-    for (size_t i = 0; i < tasks.size(); i++)
+    for ([[maybe_unused]] auto const& task : tasks)
       sem->release();
   } else if (s.end == "complete_waited") {
     sg4::this_actor::sleep_for(COMPLETION);
   } else if (s.end == "complete_unwaited") {
     sg4::this_actor::sleep_for(COMPLETION);
-    for (size_t i = 0; i < tasks.size(); i++)
+    for ([[maybe_unused]] auto const& task : tasks)
       sem->release();
   } else {
     xbt_die("Unknown end %s", s.end.c_str());
@@ -306,10 +306,13 @@ static void run_scenario(const Scenario& s)
 static std::vector<std::string> task_sets(const std::string& kinds, size_t max_size)
 {
   std::vector<std::string> res = {""};
-  for (size_t i = 0; i < res.size(); i++) // res grows while iterating
+  size_t i                     = 0;
+  while (i < res.size()) { // res grows while iterating
     if (res[i].size() < max_size)
       for (size_t k = res[i].empty() ? 0 : kinds.find(res[i].back()); k < kinds.size(); k++)
-        res.push_back(res[i] + kinds[k]);
+        res.emplace_back(res[i] + kinds[k]);
+    i++;
+  }
   return res;
 }
 
@@ -332,26 +335,26 @@ static std::vector<Scenario> all_scenarios()
             for (size_t c = b; c < small_vm_tasks.size(); c++)
               for (int pm_tasks = 0; pm_tasks <= pm_cores + 1; pm_tasks++)
                 for (int fast_tasks : {0, 1})
-                  res.push_back({pm_cores, a_cores, a_tasks, small_vm_tasks[b], small_vm_tasks[c],
-                                 std::string(pm_tasks, 'o'), fast_tasks, "none", "cancel"});
+                  res.emplace_back(pm_cores, a_cores, a_tasks, small_vm_tasks[b], small_vm_tasks[c],
+                                   std::string(pm_tasks, 'o'), fast_tasks, "none", "cancel");
 
   // 2. Other bounds: below, around and above the core speed
   for (auto const& a_tasks : task_sets("obqtB", 2))
     if (a_tasks.find_first_of("qtB") != std::string::npos)
       for (std::string pm_tasks : {"", "o"})
-        res.push_back({4, 2, a_tasks, "", "", pm_tasks, 0, "none", "cancel"});
+        res.emplace_back(4, 2, a_tasks, "", "", pm_tasks, 0, "none", "cancel");
 
   // 3. Multi-threaded tasks, bounded or not, directly on the PM and in a VM
   for (int pm_cores : {1, 2, 4})
     for (auto const& pm_tasks : task_sets("odhl", 3))
       if (pm_tasks.find_first_of("dhl") != std::string::npos)
-        res.push_back({pm_cores, 1, "", "", "", pm_tasks, 0, "none", "cancel"});
+        res.emplace_back(pm_cores, 1, "", "", "", pm_tasks, 0, "none", "cancel");
   for (int pm_cores : {2, 4})
     for (int a_cores : {1, 2})
       for (auto const& a_tasks : task_sets("odhl", 2))
         if (a_tasks.find_first_of("dhl") != std::string::npos)
           for (std::string pm_tasks : {"", "o", "d"})
-            res.push_back({pm_cores, a_cores, a_tasks, "", "", pm_tasks, 0, "none", "cancel"});
+            res.emplace_back(pm_cores, a_cores, a_tasks, "", "", pm_tasks, 0, "none", "cancel");
 
   // 4. Moves: an exec or an actor moving between the PM and the VMs, or VM A moving to the 'fast' PM. VM A may be
   //    empty when an exec or an actor moves into it. The tasks that move may be multi-threaded.
@@ -361,15 +364,15 @@ static std::vector<Scenario> all_scenarios()
         for (std::string pm_tasks : {"o", "oo", "d", "h"}) {
           for (auto const& event : moves)
             if (not a_tasks.empty() || event.find("pm2vm") != std::string::npos)
-              res.push_back({pm_cores, a_cores, a_tasks, "", "", pm_tasks, 0, event, "cancel"});
+              res.emplace_back(pm_cores, a_cores, a_tasks, "", "", pm_tasks, 0, event, "cancel");
           if (a_tasks.empty())
             continue;
           for (auto const& event : vm_moves)
             for (int fast_tasks : {0, 1})
-              res.push_back({pm_cores, a_cores, a_tasks, "", "", pm_tasks, fast_tasks, event, "cancel"});
+              res.emplace_back(pm_cores, a_cores, a_tasks, "", "", pm_tasks, fast_tasks, event, "cancel");
           if (pm_cores == 4)
             for (auto const& event : pm_changes)
-              res.push_back({pm_cores, a_cores, a_tasks, "", "", pm_tasks, 0, event, "cancel"});
+              res.emplace_back(pm_cores, a_cores, a_tasks, "", "", pm_tasks, 0, event, "cancel");
         }
 
   // 5. Terminations, with and without moves or speed changes
@@ -379,16 +382,16 @@ static std::vector<Scenario> all_scenarios()
         if (a_tasks.empty()) { // Only to see an exec or an actor moving into an empty VM, and terminating there
           for (auto const& event : moves)
             if (event.find("pm2vm") != std::string::npos)
-              res.push_back({4, a_cores, a_tasks, "", "", "o", 0, event, end});
+              res.emplace_back(4, a_cores, a_tasks, "", "", "o", 0, event, end);
           continue;
         }
-        res.push_back({4, a_cores, a_tasks, "", "", "o", 0, "none", end});
+        res.emplace_back(4, a_cores, a_tasks, "", "", "o", 0, "none", end);
         for (auto const& event : moves)
-          res.push_back({4, a_cores, a_tasks, "", "", "o", 0, event, end});
+          res.emplace_back(4, a_cores, a_tasks, "", "", "o", 0, event, end);
         for (auto const& event : vm_moves)
-          res.push_back({4, a_cores, a_tasks, "", "", "o", 0, event, end});
+          res.emplace_back(4, a_cores, a_tasks, "", "", "o", 0, event, end);
         for (auto const& event : pm_changes)
-          res.push_back({4, a_cores, a_tasks, "", "", "o", 0, event, end});
+          res.emplace_back(4, a_cores, a_tasks, "", "", "o", 0, event, end);
       }
 
   return res;

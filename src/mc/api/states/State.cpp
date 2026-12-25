@@ -191,26 +191,14 @@ std::unordered_set<Aid> State::get_backtrack_set() const
 
 bool State::has_enabled_actors() const
 {
-  for (const auto& state : get_actors_list()) {
-    if (not state.has_value())
-      continue;
-    if (state.value().is_enabled()) {
-      return true;
-    }
-  }
-  return false;
+  return std::ranges::any_of(get_actors_list(),
+                             [](const auto& actor) { return actor.has_value() && actor.value().is_enabled(); });
 }
 
 bool State::has_todo_actors() const
 {
-  for (const auto& state : get_actors_list()) {
-    if (not state.has_value())
-      continue;
-    if (state.value().is_todo()) {
-      return true;
-    }
-  }
-  return false;
+  return std::ranges::any_of(get_actors_list(),
+                             [](const auto& actor) { return actor.has_value() && actor.value().is_todo(); });
 }
 
 void State::register_as_correct()
@@ -293,13 +281,13 @@ void State::update_incoming_transition_with_remote_app(const RemoteApp& remote_a
 void State::update_opened(TransitionPtr transition)
 {
   xbt_assert(transition != nullptr);
-  for (size_t i = 0; i < opened_.size(); i++) {
-    if (opened_[i]->aid_ != transition->aid_)
+  for (auto& opened_transition : opened_) {
+    if (opened_transition->aid_ != transition->aid_)
       continue;
-    if (opened_[i]->times_considered_ != transition->times_considered_)
+    if (opened_transition->times_considered_ != transition->times_considered_)
       continue;
 
-    opened_[i] = transition;
+    opened_transition = transition;
     return;
   }
 

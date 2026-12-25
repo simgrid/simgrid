@@ -523,7 +523,7 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
 
   // If we initialized something and it has not yet been given a possible thing to explore, pick something. The
   // application was already asked to go one way if possible.
-  if (state_needing_actor_status.size() != 0 and not target_state->next_transition().has_value())
+  if (not state_needing_actor_status.empty() and not target_state->next_transition().has_value())
     static_cast<SleepSetState*>(target_state)->add_arbitrary_transition(remote_app);
 
   return;

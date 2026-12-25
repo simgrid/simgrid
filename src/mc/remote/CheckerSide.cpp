@@ -477,7 +477,7 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
   xbt_assert(get_channel().send() == 0, "Could not send message to the app: %s", strerror(errno));
 
   replayed_traces_.resize(start_depth);
-  for (size_t j = 0; j < to_replay.size(); j++) {
+  for ([[maybe_unused]] const auto& ignored : to_replay) {
     auto trace = std::make_shared<smemory::MemoryAccessTrace>();
     trace->deserialize(get_channel());
     replayed_traces_.push_back(std::move(trace));

@@ -288,7 +288,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
       fireables.emplace_back(aid);
   if (not is_random)
     std::ranges::sort(fireables);
-  while (fireables.size() > 0) {
+  while (not fireables.empty()) {
     XBT_DEBUG("App<%d> is now going one way! There are %zu actors to run here", getpid(), fireables.size());
 
     unsigned long chosen = is_random ? xbt::random::uniform_int(0, static_cast<int>(fireables.size() - 1))

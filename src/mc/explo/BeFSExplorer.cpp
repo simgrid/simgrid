@@ -263,7 +263,7 @@ StatePtr BeFSExplorer::best_opened_state()
 
     // Else we are picking uniformly among opened_states
   } else {
-    if (opened_states_.size() == 0) {
+    if (opened_states_.empty()) {
       XBT_DEBUG("No more opened state");
       return nullptr;
     }
@@ -272,7 +272,7 @@ StatePtr BeFSExplorer::best_opened_state()
     opened_states_.erase(opened_states_.begin() + guess);
     while (not candidate->next_transition_guided().first.has_value()) {
       XBT_DEBUG("Candidate state #%lu discarded because the next transition guided is -1", candidate->get_num());
-      if (opened_states_.size() == 0) {
+      if (opened_states_.empty()) {
         XBT_DEBUG("No more opened state");
         return nullptr;
       }
