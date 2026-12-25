@@ -1004,10 +1004,10 @@ PYBIND11_MODULE(simgrid, m)
       .def(
           "route_to",
           [](const simgrid::s4u::Host* h, const simgrid::s4u::Host* to) {
-            auto* list = new std::vector<Link*>();
-            double bw  = 0;
-            h->route_to(to, *list, &bw);
-            return make_tuple(list, bw);
+            std::vector<Link*> list;
+            double bw = 0;
+            h->route_to(to, list, &bw);
+            return std::make_tuple(list, bw);
           },
           "Retrieves the list of links and the bandwidth between two hosts.")
       .def(
@@ -1978,10 +1978,10 @@ PYBIND11_MODULE(simgrid, m)
              auto* ret = new ActivitySet();
              for (auto a : activities)
                ret->push(a);
-             return ActivitySetPtr(ret);
+             return ActivitySetPtr(ret, false); // The set is created with one reference
            }),
            "Create an ActivitySet containing the given activities.")
-      .def(py::init([]() { return ActivitySetPtr(new ActivitySet()); }), "Create an empty ActivitySet.")
+      .def(py::init([]() { return ActivitySetPtr(new ActivitySet(), false); }), "Create an empty ActivitySet.")
 
       .def("push", &ActivitySet::push, py::arg("activity"), "Add an activity to the set")
       .def("erase", &ActivitySet::erase, py::arg("activity"), "Remove that activity from the set")
