@@ -36,10 +36,13 @@ static pid_t child;
 
 static void fork_child()
 {
-  child = fork();
+  const pid_t parent = getpid();
+  child              = fork();
   xbt_assert(child >= 0, "fork() failed: %s", strerror(errno));
   if (child == 0) {
     prctl(PR_SET_PDEATHSIG, SIGKILL); // Do not survive a failure of the test
+    if (getppid() != parent)          // The checker killed our parent before the prctl()
+      _exit(0);
 #ifndef SIMGRID_HAVE_MUSL
     closefrom(3);                     // Do not keep the socket to the model checker open
 #endif
