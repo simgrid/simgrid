@@ -33,6 +33,13 @@ TEST_CASE("Channel: the on_peer_closed callback runs when the peer closes while 
     REQUIRE_THROWS_AS(channel.unpack<int>(), std::runtime_error);
   }
 
+  SECTION("unpack when the peer did not read everything")
+  {
+    REQUIRE(channel.send(MessageType::CONTINUE) == 0);
+    close(sockets[1]);
+    REQUIRE_THROWS_AS(channel.unpack<int>(), std::runtime_error);
+  }
+
   SECTION("unpack a string")
   {
     close(sockets[1]);

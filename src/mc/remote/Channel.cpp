@@ -217,12 +217,13 @@ std::pair<bool, void*> Channel::peek(size_t size)
       continue;
     }
     int got = static_cast<int>(recv(this->socket_, buffer_in_ + buffer_in_next_ + buffer_in_size_, avail, 0));
-    xbt_enforce(got != -1 || errno == EAGAIN, "[tid:%s] Channel::receive failure: %s", simgrid::xbt::gettid().c_str(),
-                strerror(errno));
-    if (got == 0) {
+    // The connection is reset instead of closed when the peer terminates without reading everything that we sent
+    if (got == 0 || (got == -1 && errno == ECONNRESET)) {
       XBT_DEBUG("%s: Connection closed :(", xbt::gettid().c_str());
       return std::make_pair(false, nullptr);
     }
+    xbt_enforce(got != -1 || errno == EAGAIN, "[tid:%s] Channel::receive failure: %s", simgrid::xbt::gettid().c_str(),
+                strerror(errno));
     buffer_in_size_ += got;
     XBT_DEBUG("%s receives %d bytes from the network (avail was %d). New size: %zu", xbt::gettid().c_str(), got, avail,
               buffer_in_size_);
