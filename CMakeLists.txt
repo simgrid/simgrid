@@ -561,6 +561,12 @@ if(NOT (enable_smemory STREQUAL "OFF"))
       target_include_directories(smemory_pass PRIVATE ${LLVM_INCLUDE_DIRS})
       target_compile_definitions(smemory_pass PRIVATE ${LLVM_DEFINITIONS})
 
+      # Library linked by mclang, that must be the one preloaded by simgrid-mc --sthread: they would conflict otherwise
+      if(enable_lib_in_sthread)
+        set(MCLANG_STHREAD sthread-bundled)
+      else()
+        set(MCLANG_STHREAD sthread)
+      endif()
       configure_file(${CMAKE_HOME_DIRECTORY}/src/mc/smemory/mclang.in   ${CMAKE_BINARY_DIR}/mclang @ONLY)
       configure_file(${CMAKE_HOME_DIRECTORY}/src/mc/smemory/mclang++.in ${CMAKE_BINARY_DIR}/mclang++ @ONLY)
       execute_process(COMMAND chmod a=rx ${CMAKE_BINARY_DIR}/mclang)
@@ -1032,6 +1038,24 @@ file(REMOVE ${CMAKE_BINARY_DIR}/src/internal_config.h.generated)
 file(REMOVE ${CMAKE_BINARY_DIR}/include/simgrid/config.h.generated)
 file(REMOVE ${CMAKE_BINARY_DIR}/include/simgrid/version.h.generated)
 
+# The SimGrid of libsthread-bundled is configured without SMPI and the optional libraries (see MakeLib.cmake)
+function(generate_sthread_config)
+  foreach(feature HAVE_DWELF_STACKTRACE HAVE_GRAPHVIZ HAVE_PAPI HAVE_SMPI HAVE_XXHASH SIMGRID_HAVE_NS3
+                  SMPI_FORTRAN SMPI_GFORTRAN SMPI_FLANG SMPI_IFORT)
+    set(${feature} 0) # Only in the scope of this function
+  endforeach()
+  if(HAVE_RAW_CONTEXTS)
+    set(HAVE_BOOST_CONTEXTS 0)
+  endif()
+  configure_file(${CMAKE_HOME_DIRECTORY}/src/internal_config.h.in
+                 ${CMAKE_BINARY_DIR}/sthread-config/src/internal_config.h @ONLY)
+  configure_file(${CMAKE_HOME_DIRECTORY}/include/simgrid/config.h.in
+                 ${CMAKE_BINARY_DIR}/sthread-config/include/simgrid/config.h @ONLY)
+endfunction()
+if(enable_sthread AND enable_lib_in_sthread)
+  generate_sthread_config()
+endif()
+
 ### Print the result of configuration
 message("")
 message("##########################################")
@@ -1061,6 +1085,7 @@ message("        Cmake Generator .............: ${CMAKE_GENERATOR}")
 message("        Site ........................: ${SITE}")
 message("        Install prefix ..............: ${CMAKE_INSTALL_PREFIX}")
 message("        sthread path ................: ${STHREAD_PATH}")
+message("        bundled sthread path ........: ${STHREAD_BUNDLED_PATH}")
 message("        Release .....................: simgrid-${release_version}")
 message("")
 message("        Compiler: C .................: ${CMAKE_C_COMPILER} (id: ${CMAKE_C_COMPILER_ID})")

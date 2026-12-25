@@ -812,7 +812,8 @@ with ``model-check/setenv``. For example, you can preload a library as follows:
 ``-cfg=model-check/setenv:LD_PRELOAD=toto;LD_LIBRARY_PATH=/tmp``.
 
 If you are using simgrid-mc to start your program, you can also use the ``--sthread`` flag to directly use the right flag to
-load the sthread.so library through LD_PRELOAD.
+load the sthread.so library through LD_PRELOAD. If SimGrid was compiled with ``enable_lib_in_sthread``, this flag loads
+libsthread-bundled.so instead (but for SMPI programs), which contains its own SimGrid and makes the exploration faster.
 
 .. _options_mc_perf:
 

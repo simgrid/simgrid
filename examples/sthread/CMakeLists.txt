@@ -20,6 +20,9 @@ foreach(x
     if(SIMGRID_HAVE_MC)
       add_dependencies(tests-mc pthread-${x})
       ADD_TESH(pthread-mc-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+      if(enable_lib_in_sthread)
+        ADD_TESH(pthread-mc-bundled-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+      endif()
     endif()
   endif()
 
@@ -44,6 +47,9 @@ foreach(x
     if(SIMGRID_HAVE_MC)
       add_dependencies(tests-mc pthread-${x})
       ADD_TESH(pthread-mc-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+      if(enable_lib_in_sthread)
+        ADD_TESH(pthread-mc-bundled-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+      endif()
     endif()
   endif()
 
@@ -65,6 +71,9 @@ foreach(x
 
     add_dependencies(tests sdisk-${x})
     ADD_TESH(sdisk-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/sdisk-${x}.tesh)
+    if(enable_lib_in_sthread)
+      ADD_TESH(sdisk-bundled-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/sdisk-${x}.tesh)
+    endif()
   endif()
 
   set(tesh_files    ${tesh_files}    ${CMAKE_CURRENT_SOURCE_DIR}/sdisk-${x}.tesh)

@@ -68,6 +68,15 @@ int main(int argc, char** argv)
       replay = true;
   }
 
+#ifdef STHREAD_PATH /* only on Linux for now */
+  std::string sthread_path = STHREAD_PATH;
+#ifdef STHREAD_BUNDLED_PATH
+  // The bundled version is faster, but it does not see the MPI ranks of the programs started by smpirun
+  if (getenv("SMPI_GLOBAL_SIZE") == nullptr)
+    sthread_path = STHREAD_BUNDLED_PATH;
+#endif
+#endif
+
   if (replay) {
     /* Prepare the execve parameters, from the original command line (xbt_log_init removed the --log options) */
     std::vector<char*> params;
@@ -106,7 +115,7 @@ int main(int argc, char** argv)
 #ifdef STHREAD_PATH /* only on Linux for now */
     if (want_sthread) {
       char* env         = getenv("LD_PRELOAD");
-      std::string value = std::string(STHREAD_PATH) + (env == nullptr ? "" : std::string(":") + env);
+      std::string value = sthread_path + (env == nullptr ? "" : std::string(":") + env);
       setenv("LD_PRELOAD", value.c_str(), 1);
     } else if (want_no_sthread) {
       unsetenv("LD_PRELOAD");
@@ -130,7 +139,7 @@ int main(int argc, char** argv)
     auto val = simgrid::config::get_value<std::string>("model-check/setenv");
     if (not val.empty())
       val += ";";
-    val += std::string("LD_PRELOAD=") + STHREAD_PATH;
+    val += "LD_PRELOAD=" + sthread_path;
     simgrid::config::set_value("model-check/setenv", val);
   }
 #else

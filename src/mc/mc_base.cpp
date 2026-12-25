@@ -54,8 +54,9 @@ std::string transition_timeout_message()
 
 static const char* warning_message =
     "WARNING: the checker seems to be behaving as an application. To verify McSimGrid itself, you must:\n"
-    " * Compile sthread with `enable_lib_in_sthread` in cmake, to ensure that the SimGrid shipped with sthread\n"
-    "   does not interfere with the one living in the verified McSimGrid. This message shall disappear after that.\n"
+    " * Use libsthread-bundled, that is built with `enable_lib_in_sthread` in cmake, to ensure that the SimGrid of\n"
+    "   sthread does not interfere with the one living in the verified McSimGrid. This message shall disappear after\n"
+    "   that. `simgrid-mc --sthread` uses this library when it was built.\n"
     " * The verified McSimGrid must run with the thread factory since the other context factories are not\n"
     "   observed by McSimGrid, so the verifying McSimGrid will not see them.\n"
     " * The verifying McSimGrid needs `no-fork`, as threaded applications cannot be verified without it.\n"

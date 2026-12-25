@@ -53,6 +53,8 @@
 /* MC variables */
 /* Path to sthread library */
 #cmakedefine STHREAD_PATH "@STHREAD_PATH@"
+/* Path to the sthread library that contains its own SimGrid, if built */
+#cmakedefine STHREAD_BUNDLED_PATH "@STHREAD_BUNDLED_PATH@"
 /* malloc-tweaking API (GNU-only?) */
 #cmakedefine01 HAVE_MALLOPT
 /* the xxHash library makes smemory faster */

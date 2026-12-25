@@ -2,4 +2,4 @@
 # The explicit -L takes precedence over the system directories, where an older libsthread may be installed, and
 # the rpath makes the instrumented programs load this libsthread too
 @CMAKE_CXX_COMPILER@ -Wno-unused-command-line-argument "-fpass-plugin=@CMAKE_INSTALL_FULL_LIBDIR@/smemory_pass.so" "$@" \
-    -L@CMAKE_INSTALL_FULL_LIBDIR@ -Wl,-rpath,@CMAKE_INSTALL_FULL_LIBDIR@ -lsthread
+    -L@CMAKE_INSTALL_FULL_LIBDIR@ -Wl,-rpath,@CMAKE_INSTALL_FULL_LIBDIR@ -l@MCLANG_STHREAD@
