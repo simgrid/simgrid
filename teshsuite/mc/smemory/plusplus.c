@@ -18,7 +18,7 @@ static void funcB()
   funcA();
 }
 
-static void* thread_code(void*)
+static void* thread_code(void* ignored)
 {
   funcB();
   return NULL;

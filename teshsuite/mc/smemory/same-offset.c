@@ -12,13 +12,13 @@
 _Alignas(4096) char page1[4096];
 _Alignas(4096) char page2[4096];
 
-static void* write_page1(void*)
+static void* write_page1(void* arg)
 {
   page1[8] = 1;
   return NULL;
 }
 
-static void* write_page2(void*)
+static void* write_page2(void* arg)
 {
   page2[8] = 1;
   return NULL;

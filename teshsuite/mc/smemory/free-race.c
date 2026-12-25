@@ -12,12 +12,12 @@
 
 int* shared;
 
-static void* reader(void*)
+static void* reader(void* arg)
 {
   return (void*)(long)*shared;
 }
 
-static void* freer(void*)
+static void* freer(void* arg)
 {
   free(shared);
   return NULL;

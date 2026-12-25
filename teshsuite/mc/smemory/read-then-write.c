@@ -12,12 +12,12 @@
 
 int x = 0;
 
-static void* reader(void*)
+static void* reader(void* arg)
 {
   return (void*)(long)x;
 }
 
-static void* writer(void*)
+static void* writer(void* arg)
 {
   x = 1;
   return NULL;
