@@ -575,9 +575,11 @@ sonarqube:
   script:
   - apt-get --allow-releaseinfo-change update
   - apt install -y unzip curl python3-coverage wget
-  # Install sonar wrapper and sonar scanner
-  # get the version number from https://docs.sonarsource.com/sonarqube-server/10.8/analyzing-source-code/scanners/sonarscanner/ (try to download it)
-  - export SONAR_SCANNER_VERSION=7.2.0.5079
+  # Install sonar wrapper and sonar scanner, always fetching the latest CLI release.
+  # The current version is published by SonarSource (same pointer their GitHub action uses); see also
+  # https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-cli/
+  - export SONAR_SCANNER_VERSION=$(curl -sSLf https://raw.githubusercontent.com/SonarSource/sonarqube-scan-action/master/sonar-scanner-version | sed -n 's/^sonar-scanner-version=//p')
+  - echo "Using SonarScanner CLI $SONAR_SCANNER_VERSION"
   - export SONAR_SCANNER_HOME=$HOME/.sonar/sonar-scanner-$SONAR_SCANNER_VERSION-linux-x64
   - curl --create-dirs -sSLo $HOME/.sonar/sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$SONAR_SCANNER_VERSION-linux-x64.zip
   - unzip -q -o $HOME/.sonar/sonar-scanner.zip -d $HOME/.sonar/
