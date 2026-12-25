@@ -11,6 +11,7 @@
 #include "src/kernel/resource/CpuImpl.hpp"
 #include "src/mc/mc_replay.hpp"
 #include <cmath> // std::isfinite
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(ker_condition, ker_synchro, "Condition variables kernel-space implementation");
 
@@ -21,7 +22,7 @@ ConditionVariableAcquisitionImpl::ConditionVariableAcquisitionImpl(actor::ActorI
                                                                    ConditionVariableImpl* cond, MutexImpl* mutex)
     : issuer_(issuer), mutex_(mutex), cond_(cond)
 {
-  set_name(std::string("on condvar ") + std::to_string(cond_->get_id()));
+  set_name(std::format("on condvar {}", cond_->get_id()));
 }
 
 void ConditionVariableAcquisitionImpl::wait_for(actor::ActorImpl* issuer, double timeout)
@@ -91,8 +92,9 @@ void ConditionVariableAcquisitionImpl::cancel()
 {
   /* Remove myself from the list of interested parties */
   const auto* issuer = get_issuer();
-  auto it            = std::find_if(cond_->ongoing_acquisitions_.begin(), cond_->ongoing_acquisitions_.end(),
-                                    [issuer](ConditionVariableAcquisitionImplPtr acqui) { return acqui->get_issuer() == issuer; });
+  auto it = std::ranges::find_if(cond_->ongoing_acquisitions_, [issuer](ConditionVariableAcquisitionImplPtr acqui) {
+    return acqui->get_issuer() == issuer;
+  });
   xbt_assert(it != cond_->ongoing_acquisitions_.end(), "Cannot find myself in the waiting queue that I have to leave");
   cond_->ongoing_acquisitions_.erase(it);
   get_issuer()->activities_.erase(this);
@@ -120,7 +122,7 @@ void ConditionVariableImpl::signal()
 
     // Finish the acquisition if the owner is already blocked on its completion
     auto& synchros = acqui->get_issuer()->waiting_synchros_;
-    if (std::find(synchros.begin(), synchros.end(), acqui) != synchros.end())
+    if (std::ranges::find(synchros, acqui) != synchros.end())
       acqui->finish();
     // else, the issuer is not blocked on this acquisition so no need to release it
   }

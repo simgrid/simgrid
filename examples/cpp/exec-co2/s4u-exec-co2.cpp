@@ -11,7 +11,7 @@ namespace sg4 = simgrid::s4u;
 
 static void test_execution()
 {
-  sg4::Host* host = sg4::this_actor::get_host();
+  const sg4::Host* host = sg4::this_actor::get_host();
 
   double host_speed_in_flops = host->get_speed();
 

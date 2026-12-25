@@ -537,7 +537,7 @@ EventSet ExtensionSetCalculator::partially_extend_MutexAsyncLock(const Configura
 
 std::pair<Aid, Aid> ExtensionSetCalculator::firstTwoOwners(uintptr_t mutex_id, EventSet history)
 {
-  std::pair<Aid, Aid> two_owners(Aid::INVALID, Aid::INVALID);
+  std::pair two_owners(Aid::INVALID, Aid::INVALID);
   for (const auto e : history) {
     if (e->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK) {
       if (not two_owners.first.has_value())
@@ -605,23 +605,23 @@ bool ExtensionSetCalculator::is_mutex_available_before(const UnfoldingEvent* e, 
   XBT_DEBUG("Wondering if the mutex is available just after %s history", e->to_string().c_str());
   unsigned long requests_over_mutex = 0;
 
-  auto* previous_mutex = dynamic_cast<MutexTransition*>(e->get_transition());
-  if (previous_mutex != nullptr && e->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK &&
+  if (const auto* previous_mutex = dynamic_cast<MutexTransition*>(e->get_transition());
+      previous_mutex != nullptr && e->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK &&
       mutex->dispatch_depends(e->get_transition()))
     requests_over_mutex++;
 
   for (const auto previous_event : e->get_history()) {
     XBT_DEBUG("  Considering event %s in the history", previous_event->to_string().c_str());
-    auto* previous_mutex = dynamic_cast<MutexTransition*>(previous_event->get_transition());
-    if (previous_mutex == nullptr)
+    auto* prev_mutex = dynamic_cast<MutexTransition*>(previous_event->get_transition());
+    if (prev_mutex == nullptr)
       continue;
 
     if (previous_event->get_transition()->type_ == Transition::Type::MUTEX_ASYNC_LOCK &&
-        mutex->get_mutex() == previous_mutex->get_mutex())
+        mutex->get_mutex() == prev_mutex->get_mutex())
       requests_over_mutex++;
 
     if (previous_event->get_transition()->type_ == Transition::Type::MUTEX_UNLOCK &&
-        mutex->get_mutex() == previous_mutex->get_mutex())
+        mutex->get_mutex() == prev_mutex->get_mutex())
       requests_over_mutex--;
   }
   XBT_DEBUG("  Mutex requests : %lu", requests_over_mutex);
@@ -788,8 +788,7 @@ std::optional<const UnfoldingEvent*> ExtensionSetCalculator::find_ActorCreate_Ev
     if (transition->type_ != Transition::Type::ACTOR_CREATE)
       continue;
     // If there is an ActorCreate ...
-    const auto create_t = (ActorCreateTransition*)(transition);
-    if (create_t->get_child() != actor)
+    if (const auto create_t = (ActorCreateTransition*)(transition); create_t->get_child() != actor)
       continue;
     // and it created actor ...
     // then we found our guy
@@ -840,22 +839,22 @@ int ExtensionSetCalculator::available_token_after(const UnfoldingEvent* e, unsig
   int nb_unlock    = 0;
 
   unsigned long min_event_num = -1;
-  for (auto history_event = history.begin(); history_event != history.end(); history_event++) {
+  for (const auto& history_event : history) {
 
-    if ((*history_event)->get_id() > min_event_num)
+    if (history_event->get_id() > min_event_num)
       continue;
 
-    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>((*history_event)->get_transition());
+    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>(history_event->get_transition());
 
     if (sem_transition == nullptr or sem_transition->get_sem() != sem_id)
       continue;
-    min_event_num = (*history_event)->get_id();
+    min_event_num = history_event->get_id();
     max_capacity  = sem_transition->get_capacity();
-    XBT_DEBUG("\t\t ... potential first event about this sem is %s ...", (*history_event)->to_string().c_str());
+    XBT_DEBUG("\t\t ... potential first event about this sem is %s ...", history_event->to_string().c_str());
     if (sem_transition->type_ == Transition::Type::SEM_ASYNC_LOCK)
-      max_capacity += (*history_event)->has_been_executed() ? 1 : 0;
+      max_capacity += history_event->has_been_executed() ? 1 : 0;
     if (sem_transition->type_ == Transition::Type::SEM_UNLOCK)
-      max_capacity += (*history_event)->has_been_executed() ? -1 : 0;
+      max_capacity += history_event->has_been_executed() ? -1 : 0;
   }
 
   if (min_event_num == (unsigned long)-1) { // The only event in relation with sem_id is the event e itself
@@ -872,8 +871,8 @@ int ExtensionSetCalculator::available_token_after(const UnfoldingEvent* e, unsig
   }
 
   XBT_DEBUG("\t\t ... initial value is %d ...", max_capacity);
-  for (auto history_event = history.begin(); history_event != history.end(); history_event++) {
-    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>((*history_event)->get_transition());
+  for (const auto& history_event : history) {
+    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>(history_event->get_transition());
 
     if (sem_transition == nullptr or sem_transition->get_sem() != sem_id)
       continue;

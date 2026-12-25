@@ -13,6 +13,7 @@
 #include "simgrid/s4u.hpp"
 
 #include <cstring>
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_CATEGORY(s4u_test, "Messages specific for this s4u example");
 
@@ -47,7 +48,7 @@ static void sender(std::vector<std::string> args)
   XBT_INFO("Sender spec: %s", args[0].c_str());
   for (unsigned int test = 1; test <= args[0].size(); test++) {
     simgrid::s4u::this_actor::sleep_until(test * 5 - 5);
-    auto* mboxName = new std::string("Test #" + std::to_string(test));
+    auto* mboxName = new std::string(std::format("Test #{}", test));
     auto* mbox     = simgrid::s4u::Mailbox::by_name(*mboxName);
 
     switch (args[0][test - 1]) {
@@ -94,7 +95,7 @@ static void receiver(std::vector<std::string> args)
   XBT_INFO("Receiver spec: %s", args[0].c_str());
   for (unsigned int test = 1; test <= args[0].size(); test++) {
     simgrid::s4u::this_actor::sleep_until(test * 5 - 5);
-    std::string mboxName        = "Test #" + std::to_string(test);
+    std::string mboxName        = std::format("Test #{}", test);
     simgrid::s4u::Mailbox* mbox = simgrid::s4u::Mailbox::by_name(mboxName);
     std::string* received       = nullptr;
 

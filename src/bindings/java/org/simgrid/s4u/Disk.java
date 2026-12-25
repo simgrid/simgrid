@@ -12,7 +12,7 @@ package org.simgrid.s4u;
  * corresponding data movement.
  */
 public class Disk {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected Disk(long cPtr) { swigCPtr = cPtr; }
 
@@ -178,9 +178,9 @@ public class Disk {
   /** Add a callback fired when this specific Disk is destroyed */
   public void on_this_destruction_cb(CallbackDisk cb) { simgridJNI.Disk_on_this_destruction_cb(swigCPtr, this, cb); }
 
-  public final static class SharingPolicy {
-    public final static Disk.SharingPolicy NONLINEAR = new Disk.SharingPolicy("NONLINEAR", simgridJNI.Disk_SharingPolicy_NONLINEAR_get());
-    public final static Disk.SharingPolicy LINEAR = new Disk.SharingPolicy("LINEAR", simgridJNI.Disk_SharingPolicy_LINEAR_get());
+  public static final class SharingPolicy {
+    public static final Disk.SharingPolicy NONLINEAR = new Disk.SharingPolicy("NONLINEAR", simgridJNI.Disk_SharingPolicy_NONLINEAR_get());
+    public static final Disk.SharingPolicy LINEAR = new Disk.SharingPolicy("LINEAR", simgridJNI.Disk_SharingPolicy_LINEAR_get());
 
     public final int swigValue() {
       return swigValue;
@@ -222,10 +222,10 @@ public class Disk {
     private final String swigName;
   }
 
-  public final static class Operation {
-    public final static Disk.Operation READ = new Disk.Operation("READ", simgridJNI.Disk_Operation_READ_get());
-    public final static Disk.Operation WRITE = new Disk.Operation("WRITE", simgridJNI.Disk_Operation_WRITE_get());
-    public final static Disk.Operation READWRITE = new Disk.Operation("READWRITE", simgridJNI.Disk_Operation_READWRITE_get());
+  public static final class Operation {
+    public static final Disk.Operation READ = new Disk.Operation("READ", simgridJNI.Disk_Operation_READ_get());
+    public static final Disk.Operation WRITE = new Disk.Operation("WRITE", simgridJNI.Disk_Operation_WRITE_get());
+    public static final Disk.Operation READWRITE = new Disk.Operation("READWRITE", simgridJNI.Disk_Operation_READWRITE_get());
 
     public final int swigValue() {
       return swigValue;

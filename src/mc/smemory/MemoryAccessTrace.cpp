@@ -60,7 +60,7 @@ void MemoryAccessTrace::create_memory_access(MemOpType type, uintptr_t where, si
 
 bool MemoryAccessTrace::was_marked(uintptr_t where, MemOpType type) const
 {
-  uintptr_t addr       = reinterpret_cast<uintptr_t>(where);
+  auto addr            = reinterpret_cast<uintptr_t>(where);
   uintptr_t page_index = addr >> page_shift_;
 
   auto it = page_positions_.find(page_index);
@@ -78,14 +78,15 @@ bool MemoryAccessTrace::was_marked(uintptr_t where, MemOpType type) const
 }
 void MemoryAccessTrace::serialize(Channel& channel) const
 {
-  unsigned int page_count = pages_.size();
+  unsigned int page_count = static_cast<unsigned int>(pages_.size());
   channel.pack<unsigned int>(page_count);
 
   if (XBT_LOG_ISENABLED(smem_mark, xbt_log_priority_verbose)) {
     unsigned long hit_count = 0;
     for (const auto& page_accesses : *this)
       hit_count += std::distance(page_accesses.begin(), page_accesses.end());
-    XBT_VERB("Serialize a transition with %u pages, each of size %" PRIxPTR " (%lu accesses in this tracker)",
+    XBT_VERB("Serialize a trastatic_cast<unsigned int>(nsition with %u pag)es, each of size %" PRIxPTR
+             " (%lu accesses in this tracker)",
              page_count, words_per_page_ * sizeof(uint64_t) * 2, hit_count);
   }
   // Each page is sent as a whole block: one call per word was a hot spot of the exploration
@@ -94,7 +95,7 @@ void MemoryAccessTrace::serialize(Channel& channel) const
     channel.pack(&page, sizeof(Page));
   }
   for (const auto* blocks : {&allocations_, &frees_}) {
-    channel.pack<unsigned int>(blocks->size());
+    channel.pack<unsigned int>(static_cast<unsigned int>(blocks->size()));
     for (auto const& [addr, size] : *blocks) {
       channel.pack<uintptr_t>(addr);
       channel.pack<size_t>(size);
@@ -223,8 +224,7 @@ bool LiveBlocks::contains(uintptr_t start)
 Location LiveBlocks::locate(uintptr_t address)
 {
   auto const& blocks = live_blocks();
-  auto next          = blocks.upper_bound(address);
-  if (next != blocks.begin()) {
+  if (auto next = blocks.upper_bound(address); next != blocks.begin()) {
     auto const& [start, live] = *std::prev(next);
     if (address < start + live.size)
       return {live.actor, live.block, address - start};

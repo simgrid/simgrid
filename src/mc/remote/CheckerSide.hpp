@@ -58,7 +58,7 @@ class CheckerSide {
 
   /* Handles one waitpid() status of our ptraced child: resumes it if stopped, reports its crash if any (noreturn).
    * Returns whether the child is still alive, i.e. whether more statuses are to come. */
-  bool handle_dead_child(int status);
+  bool handle_dead_child(int status) const;
   static s_mc_message_one_way_t get_one_way_message();
 
 public:

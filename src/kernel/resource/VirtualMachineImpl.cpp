@@ -93,7 +93,7 @@ const activity::ExecImpl* get_exec_impl(s4u::Exec const& exec)
 void account_exec(const activity::ExecImpl* exec, const s4u::Host* host)
 {
   const auto* vm = dynamic_cast<const s4u::VirtualMachine*>(host);
-  if (vm == nullptr || accounted_execs.find(exec) != accounted_execs.end())
+  if (vm == nullptr || accounted_execs.contains(exec))
     return;
   VirtualMachineImpl* vm_impl = vm->get_vm_impl();
   double bound                = exec->get_bound();
@@ -116,7 +116,7 @@ void unaccount_exec(const activity::ExecImpl* exec)
 void on_exec_start(s4u::Exec const& exec)
 {
   const activity::ExecImpl* impl = get_exec_impl(exec);
-  xbt_assert(accounted_execs.find(impl) == accounted_execs.end(), "Exec %s is started while already accounted in a VM",
+  xbt_assert(not accounted_execs.contains(impl), "Exec %s is started while already accounted in a VM",
              impl->get_cname());
   if (not exec.is_suspended()) // An exec started in the suspended state will be accounted when resumed
     account_exec(impl, exec.get_host());
@@ -164,7 +164,7 @@ static void on_pm_speed_change(s4u::Host const& host)
 {
   if (dynamic_cast<const s4u::VirtualMachine*>(&host) != nullptr)
     return; // The speed of a vCPU changes because of its PM, from below
-  for (auto* vm : VirtualMachineImpl::allVms_) {
+  for (const auto* vm : VirtualMachineImpl::allVms_) {
     if (vm->get_pm() != &host)
       continue;
     vm->get_vm_impl()->on_physical_host_speed_change();

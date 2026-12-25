@@ -17,6 +17,7 @@
 #include "xbt/system_error.hpp"
 
 #include <atomic>
+#include <format>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
@@ -140,7 +141,7 @@ static pid_t spawn_application(int app_socket, int checker_socket, const std::ve
   for (char** var = environ; *var != nullptr; var++)
     env.emplace_back(*var);
   for (auto const& [name, value] : get_application_env(app_socket)) {
-    std::erase_if(env, [&name](const std::string& var) { return var.starts_with(name + "="); });
+    std::erase_if(env, [&name](std::string_view var) { return var.starts_with(name + "="); });
     env.push_back(name + "=" + value);
   }
   std::vector<char*> envp;
@@ -281,7 +282,7 @@ std::string CheckerSide::get_foreign_children() const
 {
   std::vector<pid_t> children;
   std::error_code ec; // Without /proc (not on Linux), no child is seen
-  for (auto const& task : std::filesystem::directory_iterator("/proc/" + std::to_string(pid_) + "/task", ec)) {
+  for (auto const& task : std::filesystem::directory_iterator(std::format("/proc/{}/task", pid_), ec)) {
     std::ifstream file(task.path() / "children");
     for (pid_t child; file >> child;)
       children.push_back(child);
@@ -294,7 +295,7 @@ std::string CheckerSide::get_foreign_children() const
       continue;
     // Skip the processes that are gone or zombies (such as dead applications that are not reaped yet). The state
     // follows the command name, which is in parentheses and may contain spaces and parentheses.
-    std::ifstream stat_file("/proc/" + std::to_string(child) + "/stat");
+    std::ifstream stat_file(std::format("/proc/{}/stat", child));
     std::string stat;
     std::getline(stat_file, stat);
     auto name_start = stat.find('(');
@@ -321,11 +322,11 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
 {
   count_++;
 
-  auto* answer = (s_mc_message_int_t*)(get_channel().expect_message(sizeof(s_mc_message_int_t), MessageType::FORK_REPLY,
-                                                                    "Could not receive answer to FORK_REPLY"));
+  const auto* answer = (s_mc_message_int_t*)(get_channel().expect_message(
+      sizeof(s_mc_message_int_t), MessageType::FORK_REPLY, "Could not receive answer to FORK_REPLY"));
 
   xbt_assert(answer->value != 0, "Error while forking the application.");
-  pid_ = answer->value;
+  pid_ = static_cast<int>(answer->value);
   channel_.on_peer_closed([this] { handle_waitpid(); });
   {
     const std::scoped_lock lock(app_pids_mutex_);
@@ -408,7 +409,7 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
 
   peek_assertion_failure();
 
-  auto* answer = (s_mc_message_simcall_execute_answer_t*)(get_channel().expect_message(
+  const auto* answer = (s_mc_message_simcall_execute_answer_t*)(get_channel().expect_message(
       sizeof(s_mc_message_simcall_execute_answer_t), MessageType::SIMCALL_EXECUTE_REPLY,
       "Could not receive answer to SIMCALL_EXECUTE"));
   xbt_assert(answer->aid == aid.value(), "The application did not execute the expected actor (expected %d, ran %d)",
@@ -431,7 +432,7 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;
 
-  s_mc_message_replay_t replay_msg = {};
+  auto replay_msg                  = s_mc_message_replay_t{};
   replay_msg.type                  = MessageType::REPLAY;
   replay_msg.debug                 = debug;
   replay_msg.watch                 = location;
@@ -439,8 +440,8 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
   replay_msg.then_one_way          = then_one_way;
   replay_msg.one_way               = get_one_way_message();
 
-  Aid::storage_type* aids  = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
-  time_considered_t* times = (time_considered_t*)alloca(sizeof(time_considered_t) * msg_length);
+  auto aids = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
+  auto times = (time_considered_t*)alloca(sizeof(time_considered_t) * msg_length);
 
   XBT_DEBUG("send a replay of size %lu", msg_length);
   int i = 0;
@@ -476,7 +477,7 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
   xbt_assert(get_channel().send() == 0, "Could not send message to the app: %s", strerror(errno));
 
   replayed_traces_.resize(start_depth);
-  for (size_t j = 0; j < to_replay.size(); j++) {
+  for ([[maybe_unused]] const auto& ignored : to_replay) {
     auto trace = std::make_shared<smemory::MemoryAccessTrace>();
     trace->deserialize(get_channel());
     replayed_traces_.push_back(std::move(trace));
@@ -535,7 +536,7 @@ Aid CheckerSide::get_aid_of_next_transition()
   } else {
     auto [more_data2, got] = get_channel().peek(sizeof(struct s_mc_message_simcall_execute_answer_t));
     xbt_assert(more_data2);
-    auto* msg = static_cast<struct s_mc_message_simcall_execute_answer_t*>(got);
+    const auto* msg = static_cast<struct s_mc_message_simcall_execute_answer_t*>(got);
     xbt_assert(msg->type == MessageType::SIMCALL_EXECUTE_REPLY,
                "The next message on the wire is not a SIMCALL_EXECUTE as expected but a %s",
                is_valid_MessageType((int)msg->type) ? to_c_str(msg->type) : "invalid message");
@@ -562,7 +563,7 @@ void CheckerSide::wait_for_requests()
     sync_with_app();
 }
 
-bool CheckerSide::handle_dead_child(int status)
+bool CheckerSide::handle_dead_child(int status) const
 {
 #ifdef __linux__
   /* PTRACE_O_TRACEEXIT stops the child at the beginning of its exit, which lets us read its exit status. It then
@@ -622,9 +623,9 @@ void CheckerSide::handle_waitpid()
     xbt_assert(child_checker_->get_channel().send(request) == 0,
                "Could not ask my child to waitpid its child for me: %s", strerror(errno));
 
-    auto answer = (s_mc_message_int_t*)child_checker_->get_channel().expect_message(
+    const auto* answer = (s_mc_message_int_t*)child_checker_->get_channel().expect_message(
         sizeof(s_mc_message_int_t), MessageType::WAIT_CHILD_REPLY, "Could not receive MessageType::WAIT_CHILD_REPLY");
-    status = answer->value;
+    status = static_cast<int>(answer->value);
     if (WIFSIGNALED(status) && not killed_by_us_) // We did not send the kill signal ourselves, so report it
       Exploration::get_instance()->report_crash(status);
     XBT_DEBUG("Child process is over");

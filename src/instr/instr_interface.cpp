@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/Exception.hpp>
+#include <format>
 #include <simgrid/kernel/routing/NetPoint.hpp>
 #include <simgrid/s4u/Engine.hpp>
 #include <xbt/random.hpp>
@@ -217,7 +218,7 @@ void declare_mark(const std::string& mark_type)
     return;
 
   // check if mark_type is already declared
-  if (declared_marks.find(mark_type) != declared_marks.end()) {
+  if (declared_marks.contains(mark_type)) {
     throw TracingError(XBT_THROW_POINT,
                        xbt::string_printf("mark_type with name (%s) is already declared", mark_type.c_str()));
   }
@@ -298,7 +299,7 @@ void declare_tracing_category(const std::string& name, const std::string& color)
     return;
 
   // check if category is already created
-  if (created_categories.find(name) != created_categories.end())
+  if (created_categories.contains(name))
     return;
 
   created_categories.emplace(name);
@@ -310,7 +311,7 @@ void declare_tracing_category(const std::string& name, const std::string& color)
     double red   = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
     double green = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
     double blue  = simgrid::xbt::random::uniform_real(0.0, std::nextafter(1.0, 2.0));
-    final_color  = std::to_string(red) + " " + std::to_string(green) + " " + std::to_string(blue);
+    final_color  = std::format("{:f} {:f} {:f}", red, green, blue);
   } else {
     final_color = color;
   }

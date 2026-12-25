@@ -52,7 +52,7 @@ void JavaContext::initialized()
 
   // Attach the thread to the JVM
   JNIEnv* env;
-  xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&env, NULL) == JNI_OK,
+  xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&env, nullptr) == JNI_OK,
              "The thread could not be attached to the JVM");
   XBT_DEBUG("Attach thread %p (%s)", this, get_actor()->get_cname()); // Maestro does not take this execution path
   this->jenv_ = env;
@@ -62,17 +62,15 @@ void JavaContext::stop()
 {
   XBT_DEBUG("Stopping thread %s", get_actor()->get_cname());
   this->get_actor()->cleanup_from_self();
- // sthread_disable();
 
   /* Unregister the thread from the JVM */
-  jint error = simgrid_cached_jvm->DetachCurrentThread();
-  if (error != JNI_OK) {
+  if (jint error = simgrid_cached_jvm->DetachCurrentThread(); error != JNI_OK) {
     XBT_DEBUG("Thread %s cannot be detached. Raise a Java exception to stop it", get_actor()->get_cname());
     /* The corresponding actor is probably still ongoing but killed forcefully. Raising a ForcefulKillException will
      * terminate it */
     // Cache the exception class
     static jclass klass = 0;
-    if (klass == 0) {
+    if (klass == nullptr) {
       klass = (jclass)jenv_->NewGlobalRef(jenv_->FindClass("org/simgrid/s4u/ForcefulKillException"));
       xbt_assert(klass, "Class not found");
     }

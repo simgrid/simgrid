@@ -15,7 +15,6 @@ using namespace simgrid::mc::udpor;
 
 static void compare_cv(const ClockVector& cv, std::vector<Aid> content)
 {
-  // REQUIRE(cv.size() == content.size());
   auto cv_it = cv.begin();
   for (auto v : content) {
     if (v.has_value() && cv_it->has_value())
@@ -34,11 +33,12 @@ TEST_CASE("simgrid::mc::odpor::Execution: Constructing Executions")
 
 TEST_CASE("simgrid::mc::odpor::Execution: Predecessor of each event")
 {
+  using enum Transition::Type;
   Execution execution;
-  execution.push_transition(new IndependentAction(Transition::Type::UNKNOWN, 1u));
-  execution.push_transition(new IndependentAction(Transition::Type::UNKNOWN, 2u));
-  execution.push_transition(new IndependentAction(Transition::Type::UNKNOWN, 1u));
-  execution.push_transition(new IndependentAction(Transition::Type::UNKNOWN, 1u));
+  execution.push_transition(new IndependentAction(UNKNOWN, 1u));
+  execution.push_transition(new IndependentAction(UNKNOWN, 2u));
+  execution.push_transition(new IndependentAction(UNKNOWN, 1u));
+  execution.push_transition(new IndependentAction(UNKNOWN, 1u));
 
   REQUIRE_FALSE(execution.get_event_with_handle(0).get_predecessor().has_value());
   REQUIRE_FALSE(execution.get_event_with_handle(1).get_predecessor().has_value());
@@ -46,7 +46,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: Predecessor of each event")
   REQUIRE(execution.get_event_with_handle(3).get_predecessor() == 2u);
 
   execution.remove_last_event();
-  execution.push_transition(new IndependentAction(Transition::Type::UNKNOWN, 2u));
+  execution.push_transition(new IndependentAction(UNKNOWN, 2u));
   REQUIRE(execution.get_event_with_handle(3).get_predecessor() == 1u);
 }
 
@@ -161,16 +161,17 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Happens-Before")
 
   SECTION("Happens-before is transitively-closed")
   {
+    using enum Transition::Type;
     SECTION("Example 1")
     {
       // Given a reversible race between events `e1` and `e3` in a simulation,
       // we assert that `e5` would be eliminated from being contained in
       // the sequence `notdep(e1, E)`
-      const auto e0 = new DependentAction(Transition::Type::UNKNOWN, 2u);
-      const auto e1 = new IndependentAction(Transition::Type::UNKNOWN, 1u);
-      const auto e2 = new DependentAction(Transition::Type::UNKNOWN, 3u);
-      const auto e3 = new IndependentAction(Transition::Type::UNKNOWN, 1u);
-      const auto e4 = new DependentAction(Transition::Type::UNKNOWN, 3u);
+      const auto e0 = new DependentAction(UNKNOWN, 2u);
+      const auto e1 = new IndependentAction(UNKNOWN, 1u);
+      const auto e2 = new DependentAction(UNKNOWN, 3u);
+      const auto e3 = new IndependentAction(UNKNOWN, 1u);
+      const auto e4 = new DependentAction(UNKNOWN, 3u);
 
       Execution execution;
       execution.push_partial_execution(PartialExecution{e0, e1, e2, e3, e4});
@@ -184,17 +185,17 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Happens-Before")
       // This test verifies that for each triple of events
       // in the execution, for a modestly intersting one,
       // that transitivity holds
-      const auto e0  = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-      const auto e1  = new DependentAction(Transition::Type::UNKNOWN, 1u);
-      const auto e2  = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-      const auto e3  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, -10);
-      const auto e4  = new IndependentAction(Transition::Type::UNKNOWN, 3u);
-      const auto e5  = new DependentAction(Transition::Type::UNKNOWN, 0u);
-      const auto e6  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, -5);
-      const auto e7  = new DependentAction(Transition::Type::UNKNOWN, 1u);
-      const auto e8  = new DependentAction(Transition::Type::UNKNOWN, 0u);
-      const auto e9  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, -10);
-      const auto e10 = new IndependentAction(Transition::Type::UNKNOWN, 3u);
+      const auto e0  = new IndependentAction(UNKNOWN, 2u);
+      const auto e1  = new DependentAction(UNKNOWN, 1u);
+      const auto e2  = new ConditionallyDependentAction(UNKNOWN, 1u);
+      const auto e3  = new DependentIfSameValueAction(UNKNOWN, 2u, -10);
+      const auto e4  = new IndependentAction(UNKNOWN, 3u);
+      const auto e5  = new DependentAction(UNKNOWN, 0u);
+      const auto e6  = new DependentIfSameValueAction(UNKNOWN, 2u, -5);
+      const auto e7  = new DependentAction(UNKNOWN, 1u);
+      const auto e8  = new DependentAction(UNKNOWN, 0u);
+      const auto e9  = new DependentIfSameValueAction(UNKNOWN, 2u, -10);
+      const auto e10 = new IndependentAction(UNKNOWN, 3u);
 
       Execution execution;
       execution.push_partial_execution(PartialExecution{e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10});
@@ -217,13 +218,14 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Happens-Before")
 
 TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
 {
+  using enum Transition::Type;
   SECTION("Example 1")
   {
-    const auto a1 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto a2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto a3 = new DependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto a4 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto a5 = new DependentAction(Transition::Type::UNKNOWN, 2u);
+    const auto a1 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto a2 = new ConditionallyDependentAction(UNKNOWN, 2u);
+    const auto a3 = new DependentAction(UNKNOWN, 1u);
+    const auto a4 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto a5 = new DependentAction(UNKNOWN, 2u);
 
     Execution execution;
     execution.push_transition(a1);
@@ -254,10 +256,10 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
 
   SECTION("Example 2: Events with multiple races")
   {
-    const auto a1 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto a2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto a3 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto a4 = new DependentAction(Transition::Type::UNKNOWN, 3u);
+    const auto a1 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto a2 = new ConditionallyDependentAction(UNKNOWN, 2u);
+    const auto a3 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto a4 = new DependentAction(UNKNOWN, 3u);
 
     Execution execution;
     execution.push_transition(a1);
@@ -301,11 +303,11 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
   {
     // In this example, `e0` and `e1` are lock actions that
     // are in a race. We assert that
-    const auto e0 = new DependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e1 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e2 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e3 = new IndependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e4 = new DependentAction(Transition::Type::UNKNOWN, 3u);
+    const auto e0 = new DependentAction(UNKNOWN, 2u);
+    const auto e1 = new IndependentAction(UNKNOWN, 2u);
+    const auto e2 = new IndependentAction(UNKNOWN, 2u);
+    const auto e3 = new IndependentAction(UNKNOWN, 1u);
+    const auto e4 = new DependentAction(UNKNOWN, 3u);
 
     Execution execution;
     execution.push_transition(e0);
@@ -318,16 +320,16 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
 
   SECTION("Example 4: Indirect Races")
   {
-    const auto e0 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e1 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e2 = new DependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e3 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e4 = new DependentAction(Transition::Type::UNKNOWN, 6u);
-    const auto e5 = new DependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e6 = new DependentAction(Transition::Type::UNKNOWN, 3u);
-    const auto e7 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 3u);
-    const auto e8 = new IndependentAction(Transition::Type::UNKNOWN, 4u);
-    const auto e9 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
+    const auto e0 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto e1 = new IndependentAction(UNKNOWN, 2u);
+    const auto e2 = new DependentAction(UNKNOWN, 1u);
+    const auto e3 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto e4 = new DependentAction(UNKNOWN, 6u);
+    const auto e5 = new DependentAction(UNKNOWN, 2u);
+    const auto e6 = new DependentAction(UNKNOWN, 3u);
+    const auto e7 = new ConditionallyDependentAction(UNKNOWN, 3u);
+    const auto e8 = new IndependentAction(UNKNOWN, 4u);
+    const auto e9 = new ConditionallyDependentAction(UNKNOWN, 2u);
 
     Execution execution(PartialExecution{e0, e1, e2, e3, e4, e5, e6, e7, e8, e9});
 
@@ -370,17 +372,17 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
 
   SECTION("Example 5: Stress testing race detection")
   {
-    const auto e0  = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e1  = new DependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e2  = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e3  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, -10);
-    const auto e4  = new IndependentAction(Transition::Type::UNKNOWN, 3u);
-    const auto e5  = new DependentAction(Transition::Type::UNKNOWN, 0u);
-    const auto e6  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, -5);
-    const auto e7  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 1u, -5);
-    const auto e8  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 0u, 4);
-    const auto e9  = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, -10);
-    const auto e10 = new IndependentAction(Transition::Type::UNKNOWN, 3u);
+    const auto e0  = new IndependentAction(UNKNOWN, 2u);
+    const auto e1  = new DependentAction(UNKNOWN, 1u);
+    const auto e2  = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto e3  = new DependentIfSameValueAction(UNKNOWN, 2u, -10);
+    const auto e4  = new IndependentAction(UNKNOWN, 3u);
+    const auto e5  = new DependentAction(UNKNOWN, 0u);
+    const auto e6  = new DependentIfSameValueAction(UNKNOWN, 2u, -5);
+    const auto e7  = new DependentIfSameValueAction(UNKNOWN, 1u, -5);
+    const auto e8  = new DependentIfSameValueAction(UNKNOWN, 0u, 4);
+    const auto e9  = new DependentIfSameValueAction(UNKNOWN, 2u, -10);
+    const auto e10 = new IndependentAction(UNKNOWN, 3u);
 
     Execution execution(PartialExecution{e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10});
 
@@ -423,13 +425,13 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
 
   SECTION("Example with many races for one event")
   {
-    const auto e0 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const auto e1 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
-    const auto e2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 3u);
-    const auto e3 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-    const auto e4 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 5u);
-    const auto e5 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 6u);
-    const auto e6 = new DependentAction(Transition::Type::UNKNOWN, 7u);
+    const auto e0 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const auto e1 = new ConditionallyDependentAction(UNKNOWN, 2u);
+    const auto e2 = new ConditionallyDependentAction(UNKNOWN, 3u);
+    const auto e3 = new ConditionallyDependentAction(UNKNOWN, 4u);
+    const auto e4 = new ConditionallyDependentAction(UNKNOWN, 5u);
+    const auto e5 = new ConditionallyDependentAction(UNKNOWN, 6u);
+    const auto e6 = new DependentAction(UNKNOWN, 7u);
 
     Execution execution(PartialExecution{e0, e1, e2, e3, e4, e5, e6});
     REQUIRE(execution.get_racing_events_of(6) == std::list<Execution::EventHandle>{5, 4, 3, 2, 1, 0});
@@ -438,23 +440,24 @@ TEST_CASE("simgrid::mc::odpor::Execution: Testing Racing Events and Initials")
 
 TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
 {
+  using enum Transition::Type;
   SECTION("Complete independence")
   {
     // Every transition is independent with every other and run by different actors. Hopefully
     // we say that the events are independent with each other...
-    const TransitionPtr a0 = new IndependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr a1 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const TransitionPtr a2 = new IndependentAction(Transition::Type::UNKNOWN, 3u);
-    const TransitionPtr a3 = new IndependentAction(Transition::Type::UNKNOWN, 4u);
-    const TransitionPtr a4 = new IndependentAction(Transition::Type::UNKNOWN, 5u);
-    const TransitionPtr a5 = new IndependentAction(Transition::Type::UNKNOWN, 6u);
-    const TransitionPtr a6 = new IndependentAction(Transition::Type::UNKNOWN, 7u);
-    const TransitionPtr a7 = new IndependentAction(Transition::Type::UNKNOWN, 7u);
+    const TransitionPtr a0 = new IndependentAction(UNKNOWN, 1u);
+    const TransitionPtr a1 = new IndependentAction(UNKNOWN, 2u);
+    const TransitionPtr a2 = new IndependentAction(UNKNOWN, 3u);
+    const TransitionPtr a3 = new IndependentAction(UNKNOWN, 4u);
+    const TransitionPtr a4 = new IndependentAction(UNKNOWN, 5u);
+    const TransitionPtr a5 = new IndependentAction(UNKNOWN, 6u);
+    const TransitionPtr a6 = new IndependentAction(UNKNOWN, 7u);
+    const TransitionPtr a7 = new IndependentAction(UNKNOWN, 7u);
     Execution execution(PartialExecution{a0, a1, a2, a3});
 
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a4, a5}, a6));
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a6, a5}, a1));
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a6, a1}, a0));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a4, a5}, a6));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a6, a5}, a1));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a6, a1}, a0));
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a7, a7, a1}, a3));
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a4, a0, a1}, a3));
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a0, a7, a1}, a2));
@@ -463,39 +466,38 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
     // Hence, a6 cannot be independent with extending the execution with a4.a5.a7.
     // Notice that we are treating *a6* as the next step of actor 7 (that is what we
     // supplied as an argument)
-    REQUIRE_FALSE(execution.is_independent_with_execution_of(PartialExecution{a4, a5, a7}, a6));
+    REQUIRE_FALSE(Execution::is_independent_with_execution_of(PartialExecution{a4, a5, a7}, a6));
   }
 
   SECTION("Independence is trivial with an empty extension")
   {
-    REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{},
-                                                         new DependentAction(Transition::Type::UNKNOWN, 1u)));
+    REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{}, new DependentAction(UNKNOWN, 1u)));
   }
 
   SECTION("Dependencies stopping independence from being possible")
   {
-    const TransitionPtr a0    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr a1    = new DependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr a2    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 3u);
-    const TransitionPtr a3    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-    const TransitionPtr a4    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-    const TransitionPtr a5    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
-    const TransitionPtr a6    = new DependentAction(Transition::Type::UNKNOWN, 3u);
-    const TransitionPtr a7    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr a8    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-    const TransitionPtr indep = new IndependentAction(Transition::Type::UNKNOWN, 2u);
+    const TransitionPtr a0    = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const TransitionPtr a1    = new DependentAction(UNKNOWN, 1u);
+    const TransitionPtr a2    = new ConditionallyDependentAction(UNKNOWN, 3u);
+    const TransitionPtr a3    = new ConditionallyDependentAction(UNKNOWN, 4u);
+    const TransitionPtr a4    = new ConditionallyDependentAction(UNKNOWN, 4u);
+    const TransitionPtr a5    = new ConditionallyDependentAction(UNKNOWN, 2u);
+    const TransitionPtr a6    = new DependentAction(UNKNOWN, 3u);
+    const TransitionPtr a7    = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const TransitionPtr a8    = new ConditionallyDependentAction(UNKNOWN, 4u);
+    const TransitionPtr indep = new IndependentAction(UNKNOWN, 2u);
     Execution execution(PartialExecution{a0, a1, a2, a3});
 
     // We see that although `a4` comes after `a1` with which it is dependent, it
     // would come before "a6" in the partial execution `w`, so it would not be independent
-    REQUIRE_FALSE(execution.is_independent_with_execution_of(PartialExecution{a5, a6, a7}, a4));
+    REQUIRE_FALSE(Execution::is_independent_with_execution_of(PartialExecution{a5, a6, a7}, a4));
 
     // Removing `a6` from the picture, though, gives us the independence we're looking for.
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a5, a7}, a4));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a5, a7}, a4));
 
     // BUT, we we ask about a transition which is run by the same actor, even if they would be
     // independent otherwise, we again lose independence
-    REQUIRE_FALSE(execution.is_independent_with_execution_of(PartialExecution{a5, a7, a8}, a4));
+    REQUIRE_FALSE(Execution::is_independent_with_execution_of(PartialExecution{a5, a7, a8}, a4));
 
     // This is a more interesting case:
     // `indep` clearly is independent with the rest of the series, even though
@@ -503,53 +505,54 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a1, a6, a7}, indep));
 
     // This ensures that independence is trivial with an empty partial execution
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{}, a1));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{}, a1));
   }
 
   SECTION("More interesting dependencies stopping independence")
   {
-    const TransitionPtr e0 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 1u, 5);
-    const TransitionPtr e1 = new DependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr e2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr e3 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
-    const TransitionPtr e4 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 3u, 5);
-    const TransitionPtr e5 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 4u, 4);
+    const TransitionPtr e0 = new DependentIfSameValueAction(UNKNOWN, 1u, 5);
+    const TransitionPtr e1 = new DependentAction(UNKNOWN, 1u);
+    const TransitionPtr e2 = new ConditionallyDependentAction(UNKNOWN, 1u);
+    const TransitionPtr e3 = new ConditionallyDependentAction(UNKNOWN, 2u);
+    const TransitionPtr e4 = new DependentIfSameValueAction(UNKNOWN, 3u, 5);
+    const TransitionPtr e5 = new DependentIfSameValueAction(UNKNOWN, 4u, 4);
     Execution execution(PartialExecution{e0, e1, e2, e3, e4, e5});
 
     SECTION("Action run by same actor disqualifies independence")
     {
-      const TransitionPtr w_1 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-      const TransitionPtr w_2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-      const TransitionPtr w_3 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-      const TransitionPtr w_4 = new IndependentAction(Transition::Type::UNKNOWN, 4u);
+      const TransitionPtr w_1 = new ConditionallyDependentAction(UNKNOWN, 1u);
+      const TransitionPtr w_2 = new ConditionallyDependentAction(UNKNOWN, 1u);
+      const TransitionPtr w_3 = new ConditionallyDependentAction(UNKNOWN, 1u);
+      const TransitionPtr w_4 = new IndependentAction(UNKNOWN, 4u);
       const auto w   = PartialExecution{w_1, w_2, w_3, w_4};
 
-      const TransitionPtr actor4_action  = new IndependentAction(Transition::Type::UNKNOWN, 4u);
-      const TransitionPtr actor4_action2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
+      const TransitionPtr actor4_action  = new IndependentAction(UNKNOWN, 4u);
+      const TransitionPtr actor4_action2 = new ConditionallyDependentAction(UNKNOWN, 4u);
 
       // Action `actor4_action` is independent with everything EXCEPT the last transition
       // which is executed by the same actor
-      execution.is_independent_with_execution_of(w, actor4_action);
+      Execution::is_independent_with_execution_of(w, actor4_action);
 
       // Action `actor4_action2` is independent with everything
       // EXCEPT the last transition which is executed by the same actor
-      execution.is_independent_with_execution_of(w, actor4_action2);
+      Execution::is_independent_with_execution_of(w, actor4_action2);
     }
   }
 }
 
 TEST_CASE("simgrid::mc::odpor::Execution: Initials Test")
 {
-  const TransitionPtr a0    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-  const TransitionPtr a1    = new DependentAction(Transition::Type::UNKNOWN, 1u);
-  const TransitionPtr a2    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 3u);
-  const TransitionPtr a3    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-  const TransitionPtr a4    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-  const TransitionPtr a5    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 2u);
-  const TransitionPtr a6    = new DependentAction(Transition::Type::UNKNOWN, 3u);
-  const TransitionPtr a7    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 1u);
-  const TransitionPtr a8    = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-  const TransitionPtr indep = new IndependentAction(Transition::Type::UNKNOWN, 2u);
+  using enum Transition::Type;
+  const TransitionPtr a0    = new ConditionallyDependentAction(UNKNOWN, 1u);
+  const TransitionPtr a1    = new DependentAction(UNKNOWN, 1u);
+  const TransitionPtr a2    = new ConditionallyDependentAction(UNKNOWN, 3u);
+  const TransitionPtr a3    = new ConditionallyDependentAction(UNKNOWN, 4u);
+  const TransitionPtr a4    = new ConditionallyDependentAction(UNKNOWN, 4u);
+  const TransitionPtr a5    = new ConditionallyDependentAction(UNKNOWN, 2u);
+  const TransitionPtr a6    = new DependentAction(UNKNOWN, 3u);
+  const TransitionPtr a7    = new ConditionallyDependentAction(UNKNOWN, 1u);
+  const TransitionPtr a8    = new ConditionallyDependentAction(UNKNOWN, 4u);
+  const TransitionPtr indep = new IndependentAction(UNKNOWN, 2u);
   Execution execution(PartialExecution{a0, a1, a2, a3});
 
   SECTION("Initials trivial with empty executions")
@@ -612,14 +615,14 @@ TEST_CASE("simgrid::mc::odpor::Execution: Initials Test")
 
   SECTION("Example: Stress tests for initials computation")
   {
-    const TransitionPtr v_1 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 1u, 3);
-    const TransitionPtr v_2 = new IndependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr v_3 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 2u, 3);
-    const TransitionPtr v_4 = new IndependentAction(Transition::Type::UNKNOWN, 3u);
-    const TransitionPtr v_5 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 3u, 8);
-    const TransitionPtr v_6 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const TransitionPtr v_7 = new DependentAction(Transition::Type::UNKNOWN, 3u);
-    const TransitionPtr v_8 = new DependentIfSameValueAction(Transition::Type::UNKNOWN, 4u, 3);
+    const TransitionPtr v_1 = new DependentIfSameValueAction(UNKNOWN, 1u, 3);
+    const TransitionPtr v_2 = new IndependentAction(UNKNOWN, 1u);
+    const TransitionPtr v_3 = new DependentIfSameValueAction(UNKNOWN, 2u, 3);
+    const TransitionPtr v_4 = new IndependentAction(UNKNOWN, 3u);
+    const TransitionPtr v_5 = new DependentIfSameValueAction(UNKNOWN, 3u, 8);
+    const TransitionPtr v_6 = new IndependentAction(UNKNOWN, 2u);
+    const TransitionPtr v_7 = new DependentAction(UNKNOWN, 3u);
+    const TransitionPtr v_8 = new DependentIfSameValueAction(UNKNOWN, 4u, 3);
     const auto v   = PartialExecution{v_1, v_2, v_3, v_4, v_5, v_6, v_7, v_8};
 
     // Actor 1 being the first actor in the expansion, it is clearly an initial
@@ -736,7 +739,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
       // TODO: Is this even a sensible question to ask if the two sequences
       // don't agree upon what each actor executed after `E`?
       const auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a2, a5});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a2, a5});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
     }
@@ -744,7 +747,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
     SECTION("Exact match yields empty set")
     {
       const auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a1, a2});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a1, a2});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
     }
@@ -755,11 +758,11 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
     SECTION("Empty `v` trivially yields `w`")
     {
       auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{a1, a5, a2});
 
-      insertion = execution.get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
+      insertion = Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{a1, a5, a2});
     }
@@ -767,11 +770,11 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
     SECTION("Empty `w` yields empty execution")
     {
       auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a4, a5}, PartialExecution{});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a4, a5}, PartialExecution{});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
 
-      insertion = execution.get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a5, a2}, PartialExecution{});
+      insertion = Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a5, a2}, PartialExecution{});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
     }

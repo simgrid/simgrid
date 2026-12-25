@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <format>
 #include <iterator>
 #include <limits>
 #include <memory>
@@ -68,8 +69,7 @@ std::optional<EventHandle> Execution::find_pre_event_of_aid(Aid actor)
     if (contents_[handle].get_transition()->type_ != Transition::Type::ACTOR_CREATE)
       continue;
 
-    auto t = static_cast<ActorCreateTransition*>(contents_[handle].get_transition());
-    if (t->get_child() != actor)
+    if (auto t = static_cast<ActorCreateTransition*>(contents_[handle].get_transition()); t->get_child() != actor)
       continue;
 
     return handle;
@@ -106,8 +106,8 @@ void Execution::push_transition(TransitionPtr t, bool are_we_restoring_execution
   max_clock_vector[t->aid_] = this->size();
   if (skip_list_.size() <= t->aid_.value())
     skip_list_.resize(t->aid_.value() + 1, {});
-  contents_.push_back(Event(t, std::move(max_clock_vector), find_pre_event_of_aid(t->aid_)));
-  skip_list_[t->aid_.value()].push_back(this->size() - 1);
+  contents_.emplace_back(t, std::move(max_clock_vector), find_pre_event_of_aid(t->aid_));
+  skip_list_[t->aid_.value()].emplace_back(static_cast<unsigned int>(this->size() - 1));
 
   if (are_we_restoring_execution)
     contents_.back().consider_races();
@@ -279,17 +279,17 @@ Execution::get_missing_source_set_actors_from(EventHandle e, const std::unordere
       v.push_back(e_prime_in_E_prime_v);
 
       const Aid q = E_prime_v.get_actor_with_handle(e_prime_in_E_prime_v);
-      if (disqualified_actors.count(q) > 0) { // Did we already note that `q` is not an initial?
+      if (disqualified_actors.contains(q)) { // Did we already note that `q` is not an initial?
         continue;
       }
-      const bool is_initial = std::none_of(v.begin(), v.end(), [&](const auto& e_star) {
+      const bool is_initial = std::ranges::none_of(v, [&](const auto& e_star) {
         return E_prime_v.happens_before(e_star, e_prime_in_E_prime_v);
       });
       if (is_initial) {
         // If the backtrack set already contains `q`, we're done:
         // they've made note to search for (or have already searched for)
         // this initial
-        if (backtrack_set.count(q) > 0) {
+        if (backtrack_set.contains(q)) {
           return std::unordered_set<Aid>{};
         } else {
           I_E_prime_v.insert(q);
@@ -342,7 +342,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
   XBT_DEBUG("... Sleepinging set at E_prime containing %s",
             std::accumulate(sleep_E_prime.begin(), sleep_E_prime.end(), std::string(), [](std::string a, Aid b) {
               xbt_assert(b != 0u, "How did we create an actor 0??");
-              return std::move(a) + ';' + std::to_string(b.c_val());
+              return std::format("{};{}", a, b.c_val());
             }).c_str());
 
   // For each event after e, find the first dependent on each actor. From this point,
@@ -350,7 +350,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
   // the construction of v.
   for (auto e_star = e + 1; e_star <= get_latest_event_handle().value(); ++e_star) {
 
-    if (disqualified_actors.count(get_actor_with_handle(e_star)) > 0)
+    if (disqualified_actors.contains(get_actor_with_handle(e_star)))
       continue;
 
     if (happens_before(e, e_star)) {
@@ -379,7 +379,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
       // If the sleep set already contains `q`, we're done:
       // we've found an initial contained in the sleep set and
       // so the intersection is non-empty
-      if (sleep_E_prime.count((*transition_it)->aid_) > 0) {
+      if (sleep_E_prime.contains((*transition_it)->aid_)) {
         XBT_DEBUG("Discarding this potential because an initial actor is already in the sleep set");
         return std::nullopt;
       }
@@ -388,7 +388,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
 
   for (const auto& aid : sleep_E_prime) {
     const auto next_transition_aid = std::find_if(this->begin() + e + 1, this->end(),
-                                                  [&](const auto& e) { return e.get_transition()->aid_ == aid; });
+                                                  [&](const auto& tr) { return tr.get_transition()->aid_ == aid; });
 
     // If we are cutting exploration at some arbitrary depth, we might not find what we are looking for
     // It's okay, we just don't cut any exploration opportunity in that case
@@ -438,11 +438,8 @@ bool Execution::is_initial_after_execution_of(const PartialExecution& w, Aid p)
 
 bool Execution::is_independent_with_execution_of(const PartialExecution& w, TransitionPtr next_E_p)
 {
-  for (const auto& transition : w)
-    if (transition->dispatch_depends(next_E_p.get()))
-      return false;
-
-  return true;
+  return std::ranges::none_of(
+      w, [&next_E_p](const auto& transition) { return transition->dispatch_depends(next_E_p.get()); });
 }
 
 std::optional<PartialExecution> Execution::get_shortest_odpor_sq_subset_insertion(const PartialExecution& v,
@@ -471,7 +468,7 @@ std::optional<PartialExecution> Execution::get_shortest_odpor_sq_subset_insertio
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(preallocated_partial_execution_.begin(), preallocated_partial_execution_.end(),
+          std::ranges::find_if(preallocated_partial_execution_,
                        [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != preallocated_partial_execution_.end(),
                  "Invariant violated: actor `p` "
@@ -496,7 +493,7 @@ std::optional<PartialExecution> Execution::get_shortest_odpor_sq_subset_insertio
       // We assert this is the case here
       if (_sg_mc_debug) {
         const auto action_by_p_in_w =
-            std::find_if(preallocated_partial_execution_.begin(), preallocated_partial_execution_.end(),
+            std::ranges::find_if(preallocated_partial_execution_,
                          [=](const auto& action) { return action->aid_ == p; });
         xbt_assert(action_by_p_in_w == preallocated_partial_execution_.end(),
                    "Invariant violated: We claimed that actor `%d` is not an initial "
@@ -615,7 +612,7 @@ void MazurkiewiczTraces::log_data()
 
   std::map<size_t, int> nb_traces_of_size;
   for (auto const& trace : classes_) {
-    if (nb_traces_of_size.count(trace.size()) > 0) {
+    if (nb_traces_of_size.contains(trace.size())) {
       nb_traces_of_size[trace.size()] += 1;
     } else {
       nb_traces_of_size[trace.size()] = 1;

@@ -117,9 +117,9 @@ void NetworkIBModel::compute_IB_factors(IBNode* root) const
 
     if (num_comm_out != 1) {
       if (comm->destination->nb_active_comms_down_ > 2) // number of comms sent to the receiving node
-        my_penalty_out = num_comm_out * Bs_ * ys_;
+        my_penalty_out = static_cast<double>(num_comm_out) * Bs_ * ys_;
       else
-        my_penalty_out = num_comm_out * Bs_;
+        my_penalty_out = static_cast<double>(num_comm_out) * Bs_;
     }
 
     max_penalty_out = std::max(max_penalty_out, my_penalty_out);
@@ -130,7 +130,9 @@ void NetworkIBModel::compute_IB_factors(IBNode* root) const
     double my_penalty_in = 1.0;
     if (comm->destination->nb_active_comms_down_ != 1)                      // total number of incoming comms
       my_penalty_in = (comm->destination->active_comms_down_)[root]         // number of comm sent to dest by root node
-                      * Be_ * comm->destination->active_comms_down_.size(); // number of different nodes sending to dest
+                      * Be_ *
+                      static_cast<double>(
+                          comm->destination->active_comms_down_.size()); // number of different nodes sending to dest
 
     double penalty = std::max(my_penalty_in, max_penalty_out);
 
@@ -182,7 +184,7 @@ void NetworkIBModel::update_IB_factors(NetworkAction* action, IBNode* from, IBNo
       to->active_comms_down_[from] -= 1;
 
     to->nb_active_comms_down_--;
-    if (auto it = std::find_if(begin(from->active_comms_up_), end(from->active_comms_up_),
+    if (auto it = std::ranges::find_if(from->active_comms_up_,
                                [action](const ActiveComm* comm) { return comm->action == action; });
         it != std::end(from->active_comms_up_)) {
       delete *it;

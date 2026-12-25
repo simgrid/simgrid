@@ -79,7 +79,7 @@ void SMPI_app_instance_join(const std::string& instance_id)
         return actor_instance != nullptr && strcmp(actor_instance, instance_id.c_str()) == 0;
       });
 
-  for (auto& act : actors)
+  for (const auto& act : actors)
     act->join();
 }
 
@@ -160,7 +160,7 @@ static std::vector<std::string> smpi_read_replay(const std::string& replayfile)
 static std::vector<std::string> smpi_deployment_get_args(int rank_id, const std::vector<std::string>& replay,
                                                          const std::vector<const char*>& run_args)
 {
-  std::vector<std::string> args{std::to_string(rank_id)};
+  std::vector args{std::to_string(rank_id)};
   // pass arguments to process only if not a replay execution
   if (replay.empty())
     args.insert(args.end(), begin(run_args), end(run_args));
@@ -217,10 +217,10 @@ void SMPI_executable_start(const std::string& executable, const std::vector<simg
 {
   SMPI_executable_init(executable);
 
-  int hosts_size = static_cast<int>(hosts.size());
+  auto hosts_size = static_cast<int>(hosts.size());
 
   for (int i = 0; i < hosts_size; i++) {
-    simgrid::s4u::Host* host = hosts[i];
+    auto host                = hosts[i];
     std::string rank_id      = std::to_string(i);
     std::vector<std::string> args{rank_id};
     args.insert(args.end(), run_args.begin(), run_args.end());
@@ -229,6 +229,6 @@ void SMPI_executable_start(const std::string& executable, const std::vector<simg
     actor->set_property("rank", rank_id);
   }
 
-  SMPI_app_instance_register("SMPI_app", nullptr, hosts.size());
+  SMPI_app_instance_register("SMPI_app", nullptr, static_cast<int>(hosts.size()));
   MPI_COMM_WORLD = *smpi_deployment_comm_world("SMPI_app");
 }

@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/Exception.hpp>
+#include <format>
 #include <simgrid/s4u/Host.hpp>
 
 #include "src/kernel/activity/SemaphoreImpl.hpp"
@@ -20,7 +21,7 @@ namespace simgrid::kernel::activity {
 /* -------- Acquisition -------- */
 SemAcquisitionImpl::SemAcquisitionImpl(actor::ActorImpl* issuer, SemaphoreImpl* sem) : issuer_(issuer), semaphore_(sem)
 {
-  set_name(std::string("on semaphore ") + std::to_string(sem->get_id()));
+  set_name(std::format("on semaphore {}", sem->get_id()));
 }
 
 void SemAcquisitionImpl::wait_for(actor::ActorImpl* issuer, double timeout)
@@ -70,8 +71,8 @@ void SemAcquisitionImpl::cancel()
 {
   /* Remove myself from the list of interested parties */
   const auto* issuer = get_issuer();
-  auto it     = std::find_if(semaphore_->ongoing_acquisitions_.begin(), semaphore_->ongoing_acquisitions_.end(),
-                             [issuer](SemAcquisitionImplPtr acqui) { return acqui->get_issuer() == issuer; });
+  auto it            = std::ranges::find_if(semaphore_->ongoing_acquisitions_,
+                                            [issuer](SemAcquisitionImplPtr acqui) { return acqui->get_issuer() == issuer; });
   xbt_assert(it != semaphore_->ongoing_acquisitions_.end(),
              "Cannot find myself in the waiting queue that I have to leave");
   semaphore_->ongoing_acquisitions_.erase(it);
@@ -108,7 +109,7 @@ void SemaphoreImpl::release()
 
     // Finish the acquisition if the owner is already blocked on its completion
     auto& synchros = acqui->get_issuer()->waiting_synchros_;
-    if (std::find(synchros.begin(), synchros.end(), acqui) != synchros.end())
+    if (std::ranges::find(synchros, acqui) != synchros.end())
       acqui->finish();
     // else, the issuer is not blocked on this acquisition so no need to release it
 

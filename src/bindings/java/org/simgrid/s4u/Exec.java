@@ -26,6 +26,7 @@ public class Exec extends Activity {
     return (cPtr == 0) ? null : new Exec(cPtr, true);
   }
   /** Start that execution. */
+  @Override
   public Exec start()
   {
     super.start();
@@ -36,6 +37,7 @@ public class Exec extends Activity {
    * On sequential executions, returns the amount of flops that remain to be done; This cannot be used on
    *  parallel executions.
    */
+  @Override
   public double get_remaining() { return simgridJNI.Exec_get_remaining(getCPtr(), this); }
 
   /** Returns the ratio of elements that are still to do, between 0 (completely done) and 1 (nothing done yet). */
@@ -162,6 +164,7 @@ public class Exec extends Activity {
    * Returns whether this execution is assigned to the host(s) that it needs to start. An unassigned execution
    *  cannot start.
    */
+  @Override
   public boolean is_assigned() { return simgridJNI.Exec_is_assigned(getCPtr(), this); }
 
   /**
@@ -220,6 +223,7 @@ public class Exec extends Activity {
   }
 
   /** Retrieve the name of this execution. */
+  @Override
   public String get_name() { return simgridJNI.Exec_get_name(getCPtr(), this); }
 
   /** Set a user-defined tracing category. Must be called before start(). */
@@ -251,6 +255,7 @@ public class Exec extends Activity {
   }
 
   /** Cancel that execution. */
+  @Override
   public Exec cancel() {
     simgridJNI.Exec_cancel(getCPtr(), this);
     return this;
@@ -260,6 +265,7 @@ public class Exec extends Activity {
    * Blocks the current actor until the execution is terminated, or until the timeout is elapsed. Raises a
    *  TimeoutException or HostFailureException on failure.
    */
+  @Override
   public Exec await_for(double timeout) throws TimeoutException, HostFailureException
   {
     simgridJNI.Exec_await_for(getCPtr(), this, timeout);

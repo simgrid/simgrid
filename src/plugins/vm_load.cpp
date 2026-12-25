@@ -213,7 +213,7 @@ It attaches an extension to each VM to store some data, and places callbacks in 
 
    simgrid::s4u::Exec::on_start_cb([](simgrid::s4u::Exec const& activity) {
      if (activity.get_host_number() == 1) { // We only run on one host
-       simgrid::s4u::Host* host         = activity.get_host();
+       const simgrid::s4u::Host* host = activity.get_host();
        if (!dynamic_cast<simgrid::s4u::VirtualMachine const*>(host)) // Ignore Hosts
         return;
        xbt_assert(host != nullptr);
@@ -228,7 +228,7 @@ It attaches an extension to each VM to store some data, and places callbacks in 
    });
    simgrid::s4u::Exec::on_completion_cb([](simgrid::s4u::Exec const& exec) {
      if (exec.get_host_number() == 1) { // We only run on one host
-       simgrid::s4u::Host* host = exec.get_host();
+       const simgrid::s4u::Host* host = exec.get_host();
        if (!dynamic_cast<simgrid::s4u::VirtualMachine const*>(host)) // Ignore Hosts
         return;
        xbt_assert(host != nullptr);

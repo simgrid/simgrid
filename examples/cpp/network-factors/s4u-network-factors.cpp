@@ -13,6 +13,7 @@
  * according to the calibration of your enviroment.
  */
 
+#include <format>
 #include <map>
 #include <simgrid/s4u.hpp>
 namespace sg4 = simgrid::s4u;
@@ -68,7 +69,7 @@ static void load_platform(sg4::Engine& e)
   std::string suffix = ".grid5000.fr";
 
   for (int id = 0; id < 32; id++) {
-    std::string hostname = prefix + std::to_string(id) + suffix;
+    std::string hostname = std::format("{}{}{}", prefix, id, suffix);
     /* create host */
     const sg4::Host* host = root->add_host(hostname, 1)->set_core_count(32);
     /* create UP/DOWN link */
@@ -156,7 +157,7 @@ public:
   }
   void operator()() const
   {
-    const std::vector<double> msg_sizes = {64e3, 64e6, 64e9}; // 64KB, 64MB, 64GB
+    const std::vector msg_sizes = {64e3, 64e6, 64e9}; // 64KB, 64MB, 64GB
 
     for (double size : msg_sizes) {
       for (const auto* host : hosts_) {

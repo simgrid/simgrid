@@ -31,7 +31,7 @@ public:
     {
       state_and_choices_.emplace_back(state, choices);
     }
-    std::vector<std::pair<StatePtr, std::unordered_set<Aid>>> get_value() { return state_and_choices_; }
+    std::vector<std::pair<StatePtr, std::unordered_set<Aid>>> get_value() const { return state_and_choices_; }
   };
 
   RaceUpdate* empty_race_update() override { return new RaceUpdate(); }
@@ -42,7 +42,7 @@ public:
                                            std::vector<StatePtr>* opened_states) override
   {
 
-    State* s = S->back().get();
+    const State* s = S->back().get();
     // let's look for race only on the maximal executions
     if (s->has_enabled_actors())
       return new RaceUpdate();
@@ -55,7 +55,7 @@ public:
       auto E_prime = E.get_prefix_before(e_prime + 1);
       for (const auto e_race : E_prime.get_reversible_races_of(e_prime)) {
 
-        State* prev_state  = (*S)[e_race].get();
+        const State* prev_state = (*S)[e_race].get();
         const auto choices = E_prime.get_missing_source_set_actors_from(e_race, prev_state->get_backtrack_set());
         if (not choices.empty())
           updates->add_element((*S)[e_race], choices);
@@ -72,13 +72,11 @@ public:
     unsigned long nb_updates = 0;
 
     for (auto& [state, choices] : sdpor_updates->get_value()) {
-      Aid considered   = Exploration::get_strategy()->ensure_one_considered_among_set_in(state.get(), choices);
-      auto s           = StatePtr(
-          new SleepSetState(remote_app, state,
-                                      TransitionPtr(new Transition(Transition::Type::UNKNOWN, considered,
-                                                                   state->get_actor_at(considered).get_times_considered()),
-                                                    false)),
-          true);
+      Aid considered = Exploration::get_strategy()->ensure_one_considered_among_set_in(state.get(), choices);
+      TransitionPtr transition(
+          new Transition(Transition::Type::UNKNOWN, considered, state->get_actor_at(considered).get_times_considered()),
+          false);
+      auto s = StatePtr(new SleepSetState(remote_app, state, transition), true);
       if (opened_states != nullptr) {
         opened_states->emplace_back(state);
         nb_updates++;
@@ -89,10 +87,10 @@ public:
 
   StatePtr state_create(RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition) override
   {
-    auto res             = Reduction::state_create(remote_app, parent_state, incoming_transition);
-    auto sleep_set_state = static_cast<SleepSetState*>(res.get());
+    auto res = Reduction::state_create(remote_app, parent_state, incoming_transition);
 
-    if (not sleep_set_state->get_enabled_minus_sleep().empty()) {
+    if (auto sleep_set_state = static_cast<SleepSetState*>(res.get());
+        not sleep_set_state->get_enabled_minus_sleep().empty()) {
       Exploration::get_strategy()->consider_best_in(sleep_set_state);
     }
 

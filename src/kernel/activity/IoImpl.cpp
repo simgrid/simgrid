@@ -94,7 +94,7 @@ IoImpl* IoImpl::start()
   } else {
     XBT_DEBUG("Starting streaming I/O");
     auto host_model = dst_host_->get_netpoint()->get_englobing_zone()->get_host_model();
-    model_action_   = host_model->io_stream(host_, disk_, dst_host_, dst_disk_, size_);
+    model_action_   = host_model->io_stream(host_, disk_, dst_host_, dst_disk_, static_cast<double>(size_));
   }
 
   model_action_->set_activity(this);
@@ -109,7 +109,7 @@ void IoImpl::finish()
 {
   XBT_DEBUG("IoImpl::finish() in state %s", get_state_str());
   if (model_action_ != nullptr) {
-    performed_ioops_ = model_action_->get_cost();
+    performed_ioops_ = static_cast<unsigned long long>(model_action_->get_cost());
     if (model_action_->get_state() == resource::Action::State::FAILED) {
       if (host_ && dst_host_) { // this is an I/O stream
         if (not host_->is_on())

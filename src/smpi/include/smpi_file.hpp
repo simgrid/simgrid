@@ -110,8 +110,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
              max);
   // Detect overlapping regions: if the sum of per-rank spans exceeds the global span,
   // ranks read overlapping data, so fall back to independent per-rank reads.
-  int overlap = (empty == 0) && (tot > (max - min));
-  if (overlap) {
+  if (int overlap = (empty == 0) && (tot > (max - min)); overlap) {
     int ret = T(this, buf, count, datatype, status);
     simgrid::smpi::colls::barrier(comm_);
     return ret;
@@ -125,7 +124,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
   if ( size==1 || (max - min == tot && (datatype->flags() & DT_FLAG_CONTIGUOUS))) {
     // contiguous. Just have each proc perform its read
     if (status != MPI_STATUS_IGNORE)
-      status->count = count * datatype->size();
+      status->count = static_cast<int>(count * datatype->size());
     int ret = T(this, buf, count, datatype, status);
     seek(max_offset, MPI_SEEK_SET);
     return ret;
@@ -145,9 +144,10 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
     send_disps[i] = 0; // cheat to avoid issues when send>recv as we use recv buffer
     if ((my_chunk_start >= min_offsets[i] && my_chunk_start < max_offsets[i]) ||
         ((my_chunk_end <= max_offsets[i]) && my_chunk_end > min_offsets[i])) {
-      send_sizes[i] = (std::min(max_offsets[i], my_chunk_end) - std::max(min_offsets[i], my_chunk_start));
+      send_sizes[i] =
+          (static_cast<int>(std::min(max_offsets[i], my_chunk_end) - std::max(min_offsets[i], my_chunk_start)));
       //we want to send only useful data, so let's pretend we pack it
-      send_sizes[i]=send_sizes[i]/datatype->get_extent()*datatype->size();
+      send_sizes[i] = static_cast<int>(send_sizes[i] / datatype->get_extent() * datatype->size());
       // store min and max offset to actually read
   
       min_offset = std::min(min_offset, min_offsets[i]);
@@ -161,7 +161,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
   std::vector<std::pair<MPI_Offset, MPI_Offset>> ranges;
   for (int i = 0; i < size; ++i)
     ranges.emplace_back(min_offsets[i], max_offsets[i]);
-  std::sort(ranges.begin(), ranges.end());
+  std::ranges::sort(ranges);
   std::vector<std::pair<MPI_Offset, MPI_Offset>> chunks;
   chunks.push_back(ranges[0]);
 
@@ -195,7 +195,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
 
   if (totreads > 0) {
     seek(min_offset, MPI_SEEK_SET);
-    T(this, sendbuf, totreads / datatype->get_extent(), datatype, status);
+    T(this, sendbuf, static_cast<int>(totreads / datatype->get_extent()), datatype, status);
     seek(max_offset, MPI_SEEK_SET);
   }
   simgrid::smpi::colls::alltoall(send_sizes.data(), 1, MPI_INT, recv_sizes.data(), 1, MPI_INT, comm_);
@@ -208,7 +208,7 @@ int File::op_all(void* buf, int count, const Datatype* datatype, MPI_Status* sta
   simgrid::smpi::colls::alltoallv(sendbuf, send_sizes.data(), send_disps.data(), MPI_BYTE, buf, recv_sizes.data(),
                                   recv_disps.data(), MPI_BYTE, comm_);
   if (status != MPI_STATUS_IGNORE)
-    status->count = count * datatype->size();
+    status->count = static_cast<int>(count * datatype->size());
   smpi_free_tmp_buffer(sendbuf);
   return MPI_SUCCESS;
 }

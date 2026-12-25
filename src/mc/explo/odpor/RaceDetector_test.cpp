@@ -38,14 +38,15 @@ static TransitionPtr action(unsigned actor, MemOpType type = MemOpType::Read, ui
 
 TEST_CASE("simgrid::mc::odpor::RaceDetector: verdicts", "[mc][RaceDetector]")
 {
+  using enum MemOpType;
   Execution exec;
   RaceDetector detector;
 
   SECTION("Unsynchronized writes race")
   {
-    exec.push_transition(action<IndependentAction>(1, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(1, Write, page0 + 8, 4));
     detector.check(exec);
-    exec.push_transition(action<IndependentAction>(2, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(2, Write, page0 + 8, 4));
     try {
       detector.check(exec);
       FAIL("The race was not detected");
@@ -58,75 +59,76 @@ TEST_CASE("simgrid::mc::odpor::RaceDetector: verdicts", "[mc][RaceDetector]")
 
   SECTION("Read then write race")
   {
-    exec.push_transition(action<IndependentAction>(1, MemOpType::Read, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(1, Read, page0 + 8, 4));
     detector.check(exec);
-    exec.push_transition(action<IndependentAction>(2, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(2, Write, page0 + 8, 4));
     try {
       detector.check(exec);
       FAIL("The race was not detected");
     } catch (const McDataRace& race) {
-      REQUIRE(race.first_mem_type_ == MemOpType::Read);
-      REQUIRE(race.second_mem_type_ == MemOpType::Write);
+      REQUIRE(race.first_mem_type_ == Read);
+      REQUIRE(race.second_mem_type_ == Write);
     }
   }
 
   SECTION("Same offset on two pages does not race")
   {
-    exec.push_transition(action<IndependentAction>(1, MemOpType::Write, page0 + 8, 4));
-    exec.push_transition(action<IndependentAction>(2, MemOpType::Write, page1 + 8, 4));
+    exec.push_transition(action<IndependentAction>(1, Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(2, Write, page1 + 8, 4));
     REQUIRE_NOTHROW(detector.check(exec));
   }
 
   SECTION("A synchronization orders the accesses that come after it")
   {
     // Actor 1 writes then synchronizes. Actor 2 synchronizes, then writes: its write is carried by its next event.
-    exec.push_transition(action<DependentAction>(1, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<DependentAction>(1, Write, page0 + 8, 4));
     exec.push_transition(action<DependentAction>(2));
-    exec.push_transition(action<IndependentAction>(2, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(2, Write, page0 + 8, 4));
     REQUIRE_NOTHROW(detector.check(exec));
   }
 
   SECTION("The accesses before a synchronization are not ordered by it")
   {
     // Actor 2 writes before synchronizing: its write is carried by the synchronization event itself
-    exec.push_transition(action<DependentAction>(1, MemOpType::Write, page0 + 8, 4));
-    exec.push_transition(action<DependentAction>(2, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<DependentAction>(1, Write, page0 + 8, 4));
+    exec.push_transition(action<DependentAction>(2, Write, page0 + 8, 4));
     REQUIRE_THROWS_AS(detector.check(exec), McDataRace);
   }
 }
 
 TEST_CASE("simgrid::mc::odpor::RaceDetector: backtracking", "[mc][RaceDetector]")
 {
+  using enum MemOpType;
   Execution exec;
   RaceDetector detector;
 
   SECTION("The accesses of a removed event are forgotten")
   {
-    exec.push_transition(action<IndependentAction>(1, MemOpType::Write, page0 + 8, 4));
-    exec.push_transition(action<IndependentAction>(1, MemOpType::Write, page0 + 64, 4));
+    exec.push_transition(action<IndependentAction>(1, Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(1, Write, page0 + 64, 4));
     detector.check(exec);
 
     // Backtrack: actor 2 writes where actor 1 wrote in the removed event, which does not race anymore
     exec.remove_last_event();
-    exec.push_transition(action<IndependentAction>(2, MemOpType::Write, page0 + 64, 4));
+    exec.push_transition(action<IndependentAction>(2, Write, page0 + 64, 4));
     REQUIRE_NOTHROW(detector.check(exec));
     REQUIRE(detector.get_rebuild_count() == 1);
 
     // The accesses of the event that was kept are still known
-    exec.push_transition(action<IndependentAction>(3, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(3, Write, page0 + 8, 4));
     REQUIRE_THROWS_AS(detector.check(exec), McDataRace);
   }
 
   SECTION("Removing events without accesses does not rebuild")
   {
-    exec.push_transition(action<IndependentAction>(1, MemOpType::Write, page0 + 8, 4));
+    exec.push_transition(action<IndependentAction>(1, Write, page0 + 8, 4));
     exec.push_transition(action<IndependentAction>(2));
     detector.check(exec);
     REQUIRE(detector.get_applied_count() == 1);
 
     exec.remove_last_event();
     exec.push_transition(action<IndependentAction>(3));
-    exec.push_transition(action<IndependentAction>(3, MemOpType::Write, page0 + 64, 4));
+    exec.push_transition(action<IndependentAction>(3, Write, page0 + 64, 4));
     REQUIRE_NOTHROW(detector.check(exec));
     REQUIRE(detector.get_rebuild_count() == 0);
     REQUIRE(detector.get_applied_count() == 2);

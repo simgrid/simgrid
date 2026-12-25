@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/kernel/routing/FatTreeZone.hpp>
+#include <format>
 #include <simgrid/kernel/routing/NetPoint.hpp>
 
 #include "src/kernel/resource/NetworkModel.hpp"
@@ -240,10 +241,10 @@ void FatTreeZone::generate_switches()
     this->nodes_by_level_[0] *= this->num_children_per_node_[i];
 
   if (this->nodes_by_level_[0] != this->nodes_.size()) {
-    simgrid_parse_error("The number of provided nodes does not fit with the wanted topology."
-                        " Please check your platform description (We need " +
-                        std::to_string(this->nodes_by_level_[0]) + "nodes, we got " +
-                        std::to_string(this->nodes_.size()));
+    simgrid_parse_error(std::format(
+        "The number of provided nodes does not fit with the wanted topology. Please check your platform description "
+        "(We need {}nodes, we got {}",
+        this->nodes_by_level_[0], this->nodes_.size()));
   }
 
   for (unsigned int i = 0; i < this->levels_; i++) {
@@ -362,7 +363,7 @@ void FatTreeZone::add_internal_link(FatTreeNode* parent, unsigned int parentPort
   const s4u::Link* linkup;
   const s4u::Link* linkdown;
   std::string id =
-      "link_from_" + std::to_string(child->id) + "_" + std::to_string(parent->id) + "_" + std::to_string(uniqueId);
+      std::format("link_from_{}_{}_{}", child->id, parent->id, uniqueId);
 
   if (get_link_sharing_policy() == s4u::Link::SharingPolicy::SPLITDUPLEX) {
     linkup   = add_link(id + "_UP", {get_link_bandwidth()})->set_latency(get_link_latency())->seal();
@@ -392,11 +393,11 @@ void FatTreeZone::check_topology(unsigned int n_levels, const std::vector<unsign
 
   auto check_vector = [&n_levels](const std::vector<unsigned int>& vector, const std::string& var_name) {
     if (vector.size() != n_levels)
-      throw std::invalid_argument("FatTreeZone: invalid " + var_name + " parameter, vector has " +
-                                  std::to_string(vector.size()) + " elements, must have " + std::to_string(n_levels));
+      throw std::invalid_argument(std::format("FatTreeZone: invalid {} parameter, vector has {} elements, must have {}",
+                                              var_name, vector.size(), n_levels));
 
     auto check_zero = [](unsigned int i) { return i == 0; };
-    if (std::any_of(vector.begin(), vector.end(), check_zero))
+    if (std::ranges::any_of(vector, check_zero))
       throw std::invalid_argument("FatTreeZone: invalid " + var_name + " parameter, all values must be greater than 0");
   };
 
@@ -477,11 +478,11 @@ NetZone* NetZone::add_netzone_fatTree(const std::string& name, unsigned int n_le
 {
   /* initial checks */
   if (bandwidth <= 0)
-    throw std::invalid_argument("FatTreeZone: incorrect bandwidth for internode communication, bw=" +
-                                std::to_string(bandwidth));
+    throw std::invalid_argument(
+        std::format("FatTreeZone: incorrect bandwidth for internode communication, bw={:f}", bandwidth));
   if (latency < 0)
-    throw std::invalid_argument("FatTreeZone: incorrect latency for internode communication, lat=" +
-                                std::to_string(latency));
+    throw std::invalid_argument(
+        std::format("FatTreeZone: incorrect latency for internode communication, lat={:f}", latency));
 
   kernel::routing::FatTreeZone::check_topology(n_levels, down_links, up_links, link_counts);
 

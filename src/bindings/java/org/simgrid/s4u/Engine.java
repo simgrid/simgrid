@@ -8,8 +8,8 @@ package org.simgrid.s4u;
 import java.lang.ref.WeakReference;
 
 public class Engine {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected Engine(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;
@@ -24,7 +24,7 @@ public class Engine {
     long ptr = 0;
     if (obj != null) {
       if (!obj.swigCMemOwn)
-        throw new RuntimeException("Cannot release ownership as memory is not owned");
+        throw new IllegalStateException("Cannot release ownership as memory is not owned");
       ptr = obj.swigCPtr;
       obj.swigCMemOwn = false;
       obj.delete();
@@ -196,7 +196,7 @@ public class Engine {
     if (cPtr == 0)
       throw new IllegalArgumentException("NetZone '" + name + "' does not exist. Did you spell its name correctly?");
 
-    return (cPtr == 0) ? null : new NetZone(cPtr);
+    return new NetZone(cPtr);
   }
 
   /**

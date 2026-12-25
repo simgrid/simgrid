@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/Exception.hpp>
+#include <format>
 #include <simgrid/kernel/routing/NetPoint.hpp>
 #include <simgrid/s4u/Disk.hpp>
 #include <simgrid/s4u/Engine.hpp>
@@ -55,7 +56,7 @@ void simgrid_parse_assert_netpoint(const std::string& hostname, const std::strin
 
   std::vector<simgrid::kernel::routing::NetPoint*> netpoints =
       simgrid::s4u::Engine::get_instance()->get_all_netpoints();
-  std::sort(netpoints.begin(), netpoints.end(),
+  std::ranges::sort(netpoints,
             [](const simgrid::kernel::routing::NetPoint* a, const simgrid::kernel::routing::NetPoint* b) {
               return a->get_name() < b->get_name();
             });
@@ -133,7 +134,7 @@ static std::unordered_map<std::string, std::string> trace_connect_list_link_lat;
 
 static void sg_platf_trace_connect(simgrid::kernel::routing::TraceConnectCreationArgs* trace_connect)
 {
-  simgrid_parse_assert(traces_set_list.find(trace_connect->trace) != traces_set_list.end(),
+  simgrid_parse_assert(traces_set_list.contains(trace_connect->trace),
                        "Cannot connect trace " + trace_connect->trace + " to " + trace_connect->element +
                            ": trace unknown");
 
@@ -215,7 +216,7 @@ void STag_simgrid_parse_platform()
   /* Use fixed point arithmetic to avoid rounding errors ("4.1" for example cannot be represented exactly as a floating
    * point number) */
   const long int version           = lround(100.0 * simgrid_parse_get_double(A_simgrid_parse_platform_version));
-  const std::string version_string = std::to_string(version / 100) + "." + std::to_string(version % 100);
+  const std::string version_string = std::format("{}.{}", version / 100, version % 100);
 
   simgrid_parse_assert(version >= 100L, "******* BIG FAT WARNING *********\n "
                                         "You're using an ancient XML file.\n"
@@ -852,7 +853,7 @@ void ETag_simgrid_parse_config()
   for (auto const& [key, _] : current_property_set) {
     keys.push_back(key);
   }
-  std::sort(keys.begin(), keys.end());
+  std::ranges::sort(keys);
   for (const std::string& key : keys) {
     if (simgrid::config::is_default(key.c_str())) {
       std::string cfg = key + ":" + current_property_set.at(key);
@@ -1007,7 +1008,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   const auto* engine = simgrid::s4u::Engine::get_instance();
 
   for (auto const& [trace, name] : trace_connect_list_host_avail) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"HOST_AVAIL\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1018,7 +1019,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_host_avail.clear();
 
   for (auto const& [trace, name] : trace_connect_list_host_speed) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"SPEED\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1029,7 +1030,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_host_speed.clear();
 
   for (auto const& [trace, name] : trace_connect_list_link_avail) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"LINK_AVAIL\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1040,7 +1041,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_link_avail.clear();
 
   for (auto const& [trace, name] : trace_connect_list_link_bw) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"BANDWIDTH\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 
@@ -1051,7 +1052,7 @@ void simgrid_parse(bool fire_on_platform_created_callback_param)
   trace_connect_list_link_bw.clear();
 
   for (auto const& [trace, name] : trace_connect_list_link_lat) {
-    simgrid_parse_assert(traces_set_list.find(trace) != traces_set_list.end(),
+    simgrid_parse_assert(traces_set_list.contains(trace),
                          "<trace_connect kind=\"LATENCY\">: Trace " + trace + " undefined.");
     auto* profile = traces_set_list.at(trace);
 

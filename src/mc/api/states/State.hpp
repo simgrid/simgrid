@@ -52,7 +52,7 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
   public:
     // Construct a traversal information corresponding to the child of parameter state
     // in particular, the new traversal is just at the left of state traversal (in the list)
-    PostFixTraversal(StatePtr state);
+    explicit PostFixTraversal(StatePtr state);
     static unsigned long get_first_num();
     static void remove_first();
     static std::string get_traversal_as_ids();
@@ -119,7 +119,7 @@ protected:
 
   size_t get_opened_size()
   {
-    return std::count_if(opened_.begin(), opened_.end(), [](auto const& ptr_t) { return ptr_t != nullptr; });
+    return std::ranges::count_if(opened_, [](auto const& ptr_t) { return ptr_t != nullptr; });
   }
 
   /** Store the (aid,times considered) that have been closed. This is usefull to determine wether a given state is
@@ -234,7 +234,7 @@ public:
    */
   void register_as_correct();
 
-  bool has_correct_execution() { return has_correct_descendent_; }
+  bool has_correct_execution() const { return has_correct_descendent_; }
   /**
    * @brief To be called when this state is backtracked in the exploration.
    */

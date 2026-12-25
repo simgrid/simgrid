@@ -22,11 +22,7 @@ namespace simgrid::mc {
 
 std::set<unsigned long> WutState::state_with_remaining_work = {};
 
-WutState::~WutState()
-{
-  // xbt_assert(not owned_by_the_explorers_);
-  // xbt_assert(state_with_remaining_work.find(get_num()) == state_with_remaining_work.end());
-}
+WutState::~WutState() {}
 
 StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app)
 {
@@ -54,7 +50,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
     return nullptr;
   }
 
-  for (auto& t : this->opened_) {
+  for (const auto& t : this->opened_) {
     auto aid              = t->aid_;
     auto times_considered = t->times_considered_;
     StatePtr state        = this->children_states_[aid.value()][times_considered];
@@ -77,7 +73,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
                                               "is claimed to be an initial after `w` but is "
                                               "not actually contained in `w`. This indicates that there "
@@ -103,7 +99,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       // if it really does occur we know it must then be an initial).
       // We assert this is the case here
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w == w.end(),
                  "Invariant violated: We claimed that actor `%d` is not an initial "
                  "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
@@ -148,8 +144,7 @@ std::unordered_set<Aid> WutState::get_sleeping_actors(Aid after_actor) const
     actors.insert(aid);
   }
   // Access them directly to ensure the order of traversal
-  for (size_t i = 0; i < opened_.size(); i++) {
-    const auto& t = opened_[i];
+  for (const auto& t : opened_) {
     if (t->aid_ == after_actor)
       break;
     xbt_assert(t->aid_.c_val() != 0);

@@ -437,8 +437,8 @@ sg_netzone_t* sg_zone_get_childs(const_sg_netzone_t netzone, int* size)
 {
   auto children     = netzone->get_children();
   if (size)
-    *size = children.size();
-  sg_netzone_t* res = (sg_netzone_t*)xbt_malloc(sizeof(char*) * (children.size() + 1));
+    *size = static_cast<int>(children.size());
+  auto res = (sg_netzone_t*)xbt_malloc(sizeof(char*) * (children.size() + 1));
   int i             = 0;
   for (auto child : children)
     res[i++] = child;
@@ -453,7 +453,7 @@ const char** sg_zone_get_property_names(const_sg_netzone_t zone)
   if (props == nullptr)
     return nullptr;
 
-  const char** res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
+  auto res         = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
   int i            = 0;
   for (auto const& [key, _] : *props)
     res[i++] = key.c_str();
@@ -480,11 +480,11 @@ void sg_zone_get_hosts(const_sg_netzone_t netzone, xbt_dynar_t whereto) // depre
 }
 const_sg_host_t* sg_zone_get_all_hosts(const_sg_netzone_t zone, int* size)
 {
-  std::vector<simgrid::s4u::Host*> hosts = zone->get_all_hosts();
+  auto hosts = zone->get_all_hosts();
 
-  const_sg_host_t* res = (const_sg_host_t*)xbt_malloc(sizeof(const_sg_link_t) * (hosts.size() + 1));
+  auto res = (const_sg_host_t*)xbt_malloc(sizeof(const_sg_link_t) * (hosts.size() + 1));
   if (size)
-    *size = hosts.size();
+    *size = static_cast<int>(hosts.size());
   int i = 0;
   for (auto host : hosts)
     res[i++] = host;

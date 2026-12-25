@@ -52,7 +52,7 @@ static void commRX()
 
 static void test_launcher(int test_number)
 {
-  simgrid::s4u::Engine& e     = *simgrid::s4u::this_actor::get_engine();
+  const simgrid::s4u::Engine& e = *simgrid::s4u::this_actor::get_engine();
   simgrid::s4u::Host* jupiter = simgrid::s4u::Host::by_name("Jupiter");
   simgrid::s4u::ActorPtr daemon;
   simgrid::s4u::VirtualMachine* vm0 = nullptr;

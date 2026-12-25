@@ -31,7 +31,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     });
 
     sg4::this_actor::sleep_for(1);
-    INFO("Sender or receiver killed somehow. It shouldn't");
+    INFO("Sender or receiver killed somehow. It shouldn't")
     REQUIRE(send_done);
     REQUIRE(recv_done);
 
@@ -56,7 +56,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     sg4::this_actor::sleep_for(1);
     mess->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The receiver was not released by the cancellation");
+    INFO("The receiver was not released by the cancellation")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -79,7 +79,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     sg4::this_actor::sleep_for(1);
     mess->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The receiver was not released by the cancellation");
+    INFO("The receiver was not released by the cancellation")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -101,7 +101,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     sg4::this_actor::sleep_for(1);
     mess->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The sender was not released by the cancellation");
+    INFO("The sender was not released by the cancellation")
     REQUIRE(send_done);
 
     END_SECTION;
@@ -124,7 +124,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     sg4::this_actor::sleep_for(1);
     mess->cancel();
     sg4::this_actor::sleep_for(2);
-    INFO("The receiver did not get a CancelException");
+    INFO("The receiver did not get a CancelException")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -153,7 +153,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     sg4::this_actor::sleep_for(1);
     mess->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The receiver could not use the ActivitySet after the cancellation");
+    INFO("The receiver could not use the ActivitySet after the cancellation")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -186,7 +186,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     });
 
     sg4::this_actor::sleep_for(4);
-    INFO("The message was not delivered to the second get()");
+    INFO("The message was not delivered to the second get()")
     REQUIRE(send_done);
     REQUIRE(recv_done);
 
@@ -213,7 +213,7 @@ TEST_CASE("Activity lifecycle: mess activities")
       assert_exit(true, 3);
       sg4::this_actor::sleep_for(2);
       const int* data = sg4::MessageQueue::by_name("mq")->get<int>();
-      INFO("The message of the put() that timeouted was delivered");
+      INFO("The message of the put() that timeouted was delivered")
       REQUIRE(*data == 2);
       recv_done = true;
     });
@@ -242,7 +242,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     });
 
     sg4::this_actor::sleep_for(2);
-    INFO("The receiver could not cancel the message after the timeout");
+    INFO("The receiver could not cancel the message after the timeout")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -272,7 +272,7 @@ TEST_CASE("Activity lifecycle: mess activities")
     });
 
     sg4::this_actor::sleep_for(3);
-    INFO("The payload was written twice in the receiver buffer");
+    INFO("The payload was written twice in the receiver buffer")
     REQUIRE(recv_done);
 
     END_SECTION;

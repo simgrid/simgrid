@@ -15,6 +15,7 @@
 #include "xbt/string.hpp"
 
 #include <cinttypes>
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_observer, mc, "Logging specific to MC simcall observation");
 
@@ -28,7 +29,7 @@ void RandomSimcall::serialize(mc::Channel& channel) const
 }
 std::string RandomSimcall::to_string() const
 {
-  return "Random(min:" + std::to_string(min_) + " max:" + std::to_string(max_) + ")";
+  return std::format("Random(min:{} max:{})", min_, max_);
 }
 
 void RandomSimcall::prepare(int times_considered)
@@ -72,7 +73,7 @@ void ActorJoinSimcall::serialize(mc::Channel& channel) const
 }
 std::string ActorJoinSimcall::to_string() const
 {
-  return "ActorJoin(pid:" + std::to_string(other_->get_pid()) + ")";
+  return std::format("ActorJoin(pid:{})", other_->get_pid());
 }
 ActorExitSimcall::ActorExitSimcall(ActorImpl* actor) : SimcallObserver(actor) {}
 void ActorExitSimcall::serialize(mc::Channel& channel) const
@@ -101,7 +102,7 @@ void ActorCreateSimcall::serialize(mc::Channel& channel) const
 
 std::string ActorCreateSimcall::to_string() const
 {
-  return "ActorCreate(" + std::to_string(child_) + ")";
+  return std::format("ActorCreate({})", child_);
 }
 
 } // namespace simgrid::kernel::actor

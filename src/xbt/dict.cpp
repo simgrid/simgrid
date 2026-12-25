@@ -203,7 +203,7 @@ void xbt_dict_set_ext(xbt_dict_t dict, const char* key, int key_len, void* data)
  */
 void xbt_dict_set(xbt_dict_t dict, const char* key, void* data)
 {
-  xbt_dict_set_ext(dict, key, strlen(key), data);
+  xbt_dict_set_ext(dict, key, static_cast<int>(strlen(key)), data);
 }
 
 /**

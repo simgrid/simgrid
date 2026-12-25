@@ -23,7 +23,7 @@ static void receiver(const std::string& mailbox)
   mbox->get<int>();
 }
 
-static void run_transfer(sg4::Engine& e, sg4::Host* src_host, sg4::Host* dst_host, const std::string& mailbox,
+static void run_transfer(sg4::Engine&, sg4::Host* src_host, sg4::Host* dst_host, const std::string& mailbox,
                          unsigned long msg_size)
 {
   XBT_INFO("Launching the transfer of %lu bytes", msg_size);

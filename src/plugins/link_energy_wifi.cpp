@@ -167,7 +167,7 @@ void LinkEnergyWifi::update()
         durUsage = du;
 
       // update the amount of data already sent by the flow
-      it->second.first += du * action->get_rate();
+      it->second.first += static_cast<int>(du * action->get_rate());
       it->second.second = simgrid::s4u::Engine::get_clock();
 
       // important: if the transmission finished, remove it (needed for performance and multi-message flows)

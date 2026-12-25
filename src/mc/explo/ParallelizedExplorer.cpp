@@ -69,7 +69,7 @@ void ParallelizedExplorer::TreeHandler(StatePtr initial_state)
 
     XBT_DEBUG("[tid:TreeHandler] New round of tree handling! There are currently %d remaining todo", remaining_todo);
 
-    Reduction::RaceUpdate* to_apply; // = races_list_.pop();
+    Reduction::RaceUpdate* to_apply;
 
     unsigned long best_state_num = State::get_leftest_state_num();
 
@@ -156,12 +156,6 @@ void ThreadLocalExplorer::check_deadlock()
 void ExplorerHandler(ThreadLocalExplorer* local_explorer, ExitStatus* exploration_result)
 {
   XBT_DEBUG("Lauching Explorer %d", local_explorer->get_explorer_id());
-
-  // Local explorer containing the remote app for this thread
-  // ThreadLocalExplorer local_explorer(args);
-  // local_explorer.reduction_algo = reduction_algo_;
-  // local_explorer.opened_heads   = opened_heads_;
-  // local_explorer.races_list     = races_list_;
 
   XBT_DEBUG("[tid:Explorer %d] RemoteApp created", local_explorer->get_explorer_id());
 
@@ -345,8 +339,6 @@ void ParallelizedExplorer::run()
   // Create the explorers
   for (int i = 0; i < number_of_threads; i++) {
     thread_pool_.emplace_back(ExplorerHandler, local_explorers_[i].get(), &thread_results_[i]);
-    // ExplorerHandler, std::ref(args_), reduction_algo_.get(), &opened_heads_,
-    //	     &races_list_, &thread_results_[i]);
   }
 
   TreeHandler(initial_state);
@@ -367,7 +359,7 @@ void ParallelizedExplorer::run()
   for (const auto& explo : local_explorers_)
     total_traces += explo->explored_traces;
 
-  if (WutState::state_with_remaining_work.size() != 0) {
+  if (not WutState::state_with_remaining_work.empty()) {
     XBT_CRITICAL("There are still states with things to be inserted later, the algorithm shouldn't be exiting yet!!");
     for (auto s : WutState::state_with_remaining_work)
       XBT_CRITICAL("\t%lu", s);

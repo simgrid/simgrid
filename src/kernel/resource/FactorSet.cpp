@@ -13,6 +13,7 @@
 
 #include <algorithm>
 #include <boost/tokenizer.hpp>
+#include <format>
 
 XBT_LOG_EXTERNAL_DEFAULT_CATEGORY(ker_resource);
 
@@ -57,15 +58,15 @@ void FactorSet::parse(const std::string& values)
         try {
           fact.factor = std::stoi(*factor_iter);
         } catch (const std::invalid_argument&) {
-          throw std::invalid_argument("Invalid factor in chunk " + std::to_string(factors_.size() + 1) + ": " +
-                                      *factor_iter + " for " + name_);
+          throw std::invalid_argument(
+              std::format("Invalid factor in chunk {}: {} for {}", factors_.size() + 1, *factor_iter, name_));
         }
       } else {
         try {
           fact.values.push_back(xbt_parse_get_time(simgrid_parsed_filename, simgrid_parse_lineno, *factor_iter, ""));
         } catch (const std::invalid_argument&) {
-          throw std::invalid_argument("Invalid factor value " + std::to_string(iteration) + " in chunk " +
-                                      std::to_string(factors_.size() + 1) + ": " + *factor_iter + " for " + name_);
+          throw std::invalid_argument(std::format("Invalid factor value {} in chunk {}: {} for {}", iteration,
+                                                  factors_.size() + 1, *factor_iter, name_));
         }
       }
     }
@@ -73,7 +74,7 @@ void FactorSet::parse(const std::string& values)
     factors_.push_back(fact);
     XBT_DEBUG("smpi_factor:\t%zu: %zu values, first: %f", fact.factor, factors_.size(), fact.values[0]);
   }
-  std::sort(factors_.begin(), factors_.end(),
+  std::ranges::sort(factors_,
             [](const s_smpi_factor_t& pa, const s_smpi_factor_t& pb) { return (pa.factor < pb.factor); });
   for (auto const& fact : factors_) {
     XBT_DEBUG("smpi_factor:\t%zu: %zu values, first: %f", fact.factor, factors_.size(), fact.values[0]);
@@ -100,7 +101,7 @@ double FactorSet::operator()(double size) const
   for (long unsigned i = 0; i < factors_.size(); i++) {
     auto const& fact = factors_[i];
 
-    if (size <= fact.factor) { // Too large already, use the previous value
+    if (size <= static_cast<double>(fact.factor)) { // Too large already, use the previous value
       if (i == 0) { // Before the first boundary: use the default value
         XBT_DEBUG("%s: %f <= %zu return default %f", name_.c_str(), size, fact.factor, default_value_);
         return default_value_;

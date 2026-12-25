@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2019-2025. The SimGrid Team. All rights reserved.          */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -77,7 +78,7 @@ void run_ping_test(const std::vector<std::pair<std::string,std::string>>& mboxes
                 [mailbox]() { mailbox->get<std::string>(); });
     auto* l = (simgrid::kernel::resource::WifiLinkImpl*)simgrid::s4u::Link::by_name("AP1")->get_impl();
     for(auto i=1; i<=22; i++) {
-      l->set_host_rate(simgrid::s4u::Host::by_name("Station "+std::to_string(i)), 0);
+      l->set_host_rate(simgrid::s4u::Host::by_name(std::format("Station {}", i)), 0);
     }
   }
   simgrid::s4u::this_actor::sleep_for(10);

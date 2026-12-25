@@ -22,6 +22,7 @@
 #include <condition_variable>
 #include <cstddef>
 #include <deque>
+#include <format>
 #include <list>
 #include <memory>
 #include <mutex>
@@ -30,8 +31,6 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
-
-// template <typename T> using parallel_channel = boost::lockfree::queue<T, boost::lockfree::capacity<65534>>;
 
 namespace simgrid::mc {
 
@@ -77,7 +76,7 @@ public:
   mutex_channel() = default;
   T pop() override
   {
-    std::unique_lock<std::mutex> lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
+    std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
     cv_.wait(lock, [&] { return !queue_.empty(); });
 
     T element = queue_.front();
@@ -94,12 +93,11 @@ public:
   }
   T pop_best(std::function<bool(T)> is_best)
   {
-    std::unique_lock<std::mutex> lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
+    std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
     cv_.wait(lock, [&] { return !queue_.empty(); });
 
     T element;
-    auto best_option = std::find_if(queue_.begin(), queue_.end(), is_best);
-    if (best_option == queue_.end()) {
+    if (auto best_option = std::find_if(queue_.begin(), queue_.end(), is_best); best_option == queue_.end()) {
       element = queue_.front();
       queue_.pop_front();
     } else {
@@ -127,9 +125,9 @@ class ThreadLocalExplorer {
   static int explorer_count;
 
 public:
-  ThreadLocalExplorer(const std::vector<char*>& args)
+  explicit ThreadLocalExplorer(const std::vector<char*>& args)
       : explorer_id(explorer_count++)
-      , remote_app_(std::make_unique<RemoteApp>(args, "thread" + std::to_string(explorer_id)))
+      , remote_app_(std::make_unique<RemoteApp>(args, std::format("thread{}", explorer_id)))
   {
   }
 
@@ -173,9 +171,7 @@ public:
 };
 
 // Wrapper function around explorer that helps handling the different termination cases of the explorer
-void ExplorerHandler( // const std::vector<char*>& args, Reduction* reduction_algo_,
-                      // parallel_channel<State*>* opened_heads_, parallel_channel<Reduction::RaceUpdate*>* races_list_,
-    ThreadLocalExplorer* local_explorer, ExitStatus* exploration_result);
+void ExplorerHandler(ThreadLocalExplorer* local_explorer, ExitStatus* exploration_result);
 
 void Explorer(ThreadLocalExplorer&);
 RecordTrace get_record_trace_from_stack(stack_t& stack);

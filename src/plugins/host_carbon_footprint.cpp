@@ -143,7 +143,7 @@ void HostCarbonFootprint::update()
         }
 
         // Sort by time
-        std::sort(intensity_changes.begin(), intensity_changes.end());
+        std::ranges::sort(intensity_changes);
 
         XBT_DEBUG("[%s] Found %zu carbon_intensity changes in period [%.8f-%.8f] s", host_name.c_str(),
                   intensity_changes.size(), start_time, finish_time);
@@ -177,9 +177,7 @@ void HostCarbonFootprint::update()
 
         for (const auto& change : intensity_changes) {
           double segment_end_time = change.first;
-          double segment_duration = segment_end_time - current_time;
-
-          if (segment_duration > 0) {
+          if (double segment_duration = segment_end_time - current_time; segment_duration > 0) {
             double instantaneous_power_consumption = sg_host_get_current_consumption(host_);
             double energy_this_segment             = instantaneous_power_consumption * segment_duration;
             double energy_this_segment_kwh         = energy_this_segment / 3.6e6;
@@ -246,8 +244,7 @@ HostCarbonFootprint::HostCarbonFootprint(simgrid::s4u::Host* ptr) : host_(ptr)
 {
   this->last_energy = sg_host_get_consumed_energy(host_);
 
-  const char* carbon_intensity_str = host_->get_property("carbon_intensity");
-  if (carbon_intensity_str != nullptr) {
+  if (const char* carbon_intensity_str = host_->get_property("carbon_intensity"); carbon_intensity_str != nullptr) {
     try {
       this->carbon_intensity = std::stod(carbon_intensity_str);
     } catch (const std::invalid_argument&) {
@@ -279,12 +276,12 @@ double HostCarbonFootprint::getHostCarbonIntensity()
   return carbon_intensity;
 }
 
-void HostCarbonFootprint::setHostCarbonIntensity(double carbon_intensity)
+void HostCarbonFootprint::setHostCarbonIntensity(double intensity)
 {
   if (last_updated < simgrid::s4u::Engine::get_clock()) // We need to simcall this as it modifies the environment
     simgrid::kernel::actor::simcall_answered(std::bind(&HostCarbonFootprint::update, this));
 
-  this->carbon_intensity = carbon_intensity;
+  this->carbon_intensity = intensity;
 }
 
 HostCarbonFootprint::~HostCarbonFootprint() = default;

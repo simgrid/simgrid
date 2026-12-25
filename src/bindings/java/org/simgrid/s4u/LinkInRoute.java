@@ -6,8 +6,8 @@
 package org.simgrid.s4u;
 
 public class LinkInRoute {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected LinkInRoute(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;
@@ -22,7 +22,7 @@ public class LinkInRoute {
     long ptr = 0;
     if (obj != null) {
       if (!obj.swigCMemOwn)
-        throw new RuntimeException("Cannot release ownership as memory is not owned");
+        throw new IllegalStateException("Cannot release ownership as memory is not owned");
       ptr = obj.swigCPtr;
       obj.swigCMemOwn = false;
       obj.delete();
@@ -62,10 +62,10 @@ public class LinkInRoute {
     return (cPtr == 0) ? null : new Link(cPtr, false);
   }
 
-  public final static class Direction {
-    public final static LinkInRoute.Direction UP = new LinkInRoute.Direction("UP", simgridJNI.LinkInRoute_Direction_UP_get());
-    public final static LinkInRoute.Direction DOWN = new LinkInRoute.Direction("DOWN", simgridJNI.LinkInRoute_Direction_DOWN_get());
-    public final static LinkInRoute.Direction NONE = new LinkInRoute.Direction("NONE", simgridJNI.LinkInRoute_Direction_NONE_get());
+  public static final class Direction {
+    public static final LinkInRoute.Direction UP = new LinkInRoute.Direction("UP", simgridJNI.LinkInRoute_Direction_UP_get());
+    public static final LinkInRoute.Direction DOWN = new LinkInRoute.Direction("DOWN", simgridJNI.LinkInRoute_Direction_DOWN_get());
+    public static final LinkInRoute.Direction NONE = new LinkInRoute.Direction("NONE", simgridJNI.LinkInRoute_Direction_NONE_get());
 
     public final int swigValue() {
       return swigValue;

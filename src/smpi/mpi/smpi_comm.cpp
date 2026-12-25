@@ -14,6 +14,7 @@
 #include "src/smpi/include/smpi_actor.hpp"
 
 #include <limits>
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_comm, smpi, "Logging specific to SMPI (comm)");
 
@@ -292,8 +293,8 @@ MPI_Comm Comm::split(int color, int key)
         /* Add self in the group */
         recvbuf[2 * i] = MPI_UNDEFINED;
         rankmap.emplace_back(recvbuf[2 * i + 1], i);
-        std::sort(begin(rankmap), end(rankmap));
-        group_out = new Group(rankmap.size());
+        std::ranges::sort(rankmap);
+        group_out = new Group(static_cast<int>(rankmap.size()));
         if (i == 0) {
           group_root = group_out; /* Save root's group */
         }
@@ -391,7 +392,7 @@ MPI_Comm Comm::find_intra_comm(int * leader){
       i++;
     }
   });
-  *leader=min_index;
+  *leader = static_cast<int>(min_index);
   return new Comm(group_intra, nullptr, true);
 }
 
@@ -626,7 +627,7 @@ MPI_Comm Comm::split_type(int type, int /*key*/, const Info*)
 }
 
 static inline std::string hash_message(int src, int dst, int tag){
-  return std::to_string(tag) + '_' + std::to_string(src) + '_' + std::to_string(dst);
+  return std::format("{}_{}_{}", tag, src, dst);
 }
 
 unsigned int Comm::get_sent_messages_count(int src, int dst, int tag)

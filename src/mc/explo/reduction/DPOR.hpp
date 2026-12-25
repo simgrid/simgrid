@@ -26,7 +26,7 @@ class DPOR : public Reduction {
   std::optional<EventHandle> max_dependent_dpor(const odpor::Execution& S, EventHandle limit, const State* s, Aid p);
 
   std::unordered_set<Aid> compute_ancestors(const odpor::Execution& S, EventHandle limit, stack_t* state_stack, Aid p,
-                                            EventHandle i);
+                                            EventHandle i) const;
 
 public:
   DPOR()           = default;

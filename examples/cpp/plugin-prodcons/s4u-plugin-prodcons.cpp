@@ -3,6 +3,7 @@
 /* This program is free software; you can redistribute it and/or modify it
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
+#include <format>
 #include <simgrid/plugins/ProducerConsumer.hpp>
 #include <simgrid/s4u/ActivitySet.hpp>
 #include <simgrid/s4u/Actor.hpp>
@@ -61,11 +62,11 @@ int main(int argc, char* argv[])
   // Platform creation
   auto* cluster = e.get_netzone_root()->add_netzone_star("cluster");
   for (int i = 0; i < 8; i++) {
-    std::string hostname = "node-" + std::to_string(i) + ".simgrid.org";
+    std::string hostname = std::format("node-{}.simgrid.org", i);
 
     const auto* host = cluster->add_host(hostname, "1Gf");
 
-    std::string linkname = "cluster_link_" + std::to_string(i);
+    std::string linkname = std::format("cluster_link_{}", i);
     const auto* link     = cluster->add_split_duplex_link(linkname, "1Gbps");
 
     cluster->add_route(host, nullptr,  {{link, sg4::LinkInRoute::Direction::UP}}, true);
@@ -78,11 +79,11 @@ int main(int argc, char* argv[])
   XBT_INFO("Transfers are done in %s mode", pc->get_transfer_mode().c_str());
 
   for (int i = 0; i < 3; i++) {
-    std::string hostname = "node-" + std::to_string(i) + ".simgrid.org";
-    e.host_by_name(hostname)->add_actor("ingester-" + std::to_string(i), &ingester, i, pc);
+    std::string hostname = std::format("node-{}.simgrid.org", i);
+    e.host_by_name(hostname)->add_actor(std::format("ingester-{}", i), &ingester, i, pc);
 
-    hostname = "node-" + std::to_string(i + 3) + ".simgrid.org";
-    e.host_by_name(hostname)->add_actor("retriever-" + std::to_string(i), &retriever, pc);
+    hostname = std::format("node-{}.simgrid.org", i + 3);
+    e.host_by_name(hostname)->add_actor(std::format("retriever-{}", i), &retriever, pc);
   }
 
   e.run();

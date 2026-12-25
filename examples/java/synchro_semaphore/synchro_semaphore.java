@@ -50,14 +50,14 @@ class consumer extends Actor {
       str = synchro_semaphore.buffer;
       Engine.info("Receiving '%s'", str);
       sem_empty.release();
-    } while (str != "");
+    } while (!str.isEmpty());
 
     Engine.info("Bye!");
   }
 }
 
 public class synchro_semaphore {
-  static public String buffer; /* Where the data is exchanged */
+  public static String buffer; /* Where the data is exchanged */
 
   public static void main(String[] args)
   {

@@ -123,7 +123,7 @@ std::vector<double> xbt_parse_get_bandwidths(const std::string& filename, int li
   boost::split(tokens, string, boost::is_any_of(";,"));
   for (auto const& token : tokens) {
     bandwidths.push_back(xbt_parse_get_value_with_unit(
-        filename, lineno, token.c_str(), units, entity_kind,
+        filename, lineno, token, units, entity_kind,
         "Append 'Bps' to get bytes per second (or 'bps' for bits but 1Bps = 8bps)", "Bps"));
   }
 

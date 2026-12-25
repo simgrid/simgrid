@@ -146,6 +146,7 @@ public class Comm extends Activity {
    * Returns whether this communication is assigned to a mailbox, or to a source and destination host (for
    *  direct host-to-host communications). An unassigned communication cannot start.
    */
+  @Override
   public boolean is_assigned() { return simgridJNI.Comm_is_assigned(getCPtr(), this); }
 
   /**
@@ -206,6 +207,7 @@ public class Comm extends Activity {
   }
 
   /** Retrieve the name of this communication. */
+  @Override
   public String get_name() { return simgridJNI.Comm_get_name(getCPtr(), this); }
 
   /** Set a user-defined tracing category. Must be called before start(). */
@@ -234,6 +236,7 @@ public class Comm extends Activity {
   }
 
   /** Cancel that communication. */
+  @Override
   public Comm cancel() {
     simgridJNI.Comm_cancel(getCPtr(), this);
     return this;
@@ -243,6 +246,7 @@ public class Comm extends Activity {
    * Blocks the current actor until the communication is terminated, or until the timeout is elapsed. Raises a
    *  NetworkFailureException or TimeoutException on failure.
    */
+  @Override
   public Comm await_for(double timeout) throws NetworkFailureException, TimeoutException
   {
     simgridJNI.Comm_await_for(getCPtr(), this, timeout);

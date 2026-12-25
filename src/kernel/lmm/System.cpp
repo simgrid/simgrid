@@ -14,6 +14,7 @@
 #endif
 
 #include <boost/core/demangle.hpp>
+#include <format>
 #include <typeinfo>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(ker_lmm, kernel, "Kernel Linear Max-Min solver");
@@ -95,7 +96,7 @@ void System::validate_solver(const std::string& solver_name)
     xbt_die("Cannot use the BMF solver without installing Eigen3.");
 #endif
   }
-  if (std::find(opts.begin(), opts.end(), solver_name) == std::end(opts)) {
+  if (std::ranges::find(opts, solver_name) == std::end(opts)) {
     xbt_die("Invalid system solver, it should be one of: \"maxmin\", \"fairbottleneck\" or \"bmf\"");
   }
 }
@@ -303,7 +304,7 @@ static Element* find_elem(Constraint* cnst, Variable* var)
   // Search var's side if it is not longer than cnst's, whose elements are the enabled ones plus the disabled ones
   if (var->cnsts_.size() <= cnst->enabled_element_set_.size() + cnst->disabled_element_set_.size()) {
     auto it =
-        std::find_if(begin(var->cnsts_), end(var->cnsts_), [cnst](Element const& x) { return x.constraint == cnst; });
+        std::ranges::find_if(var->cnsts_, [cnst](Element const& x) { return x.constraint == cnst; });
     return it == end(var->cnsts_) ? nullptr : &*it;
   }
 
@@ -432,9 +433,8 @@ static void format_element_list(const ElemList& elem_list, Constraint::SharingPo
                                 std::string& buf)
 {
   for (Element const& elem : elem_list) {
-    buf += std::to_string(elem.consumption_weight) + ".'" + std::to_string(elem.variable->rank_) + "'(" +
-           std::to_string(elem.variable->value_) + ")" +
-           (sharing_policy != Constraint::SharingPolicy::FATPIPE ? " + " : " , ");
+    buf += std::format("{:f}.'{}'({:f}){}", elem.consumption_weight, elem.variable->rank_, elem.variable->value_,
+                       sharing_policy != Constraint::SharingPolicy::FATPIPE ? " + " : " , ");
     if (sharing_policy != Constraint::SharingPolicy::FATPIPE)
       sum += elem.consumption_weight * elem.variable->value_;
     else
@@ -448,7 +448,7 @@ void System::print() const
 
   /* Printing Objective */
   for (Variable const& var : variable_set)
-    buf += "'" + std::to_string(var.rank_) + "'(" + std::to_string(var.sharing_penalty_) + ") ";
+    buf += std::format("'{}'({:f}) ", var.rank_, var.sharing_penalty_);
   buf += ")";
   XBT_DEBUG("%20s", buf.c_str());
   buf.clear();
@@ -464,7 +464,7 @@ void System::print() const
     // TODO: Adding disabled elements only for test compatibility, but do we really want them to be printed?
     format_element_list(cnst.disabled_element_set_, cnst.sharing_policy_, sum, buf);
 
-    buf += "0) <= " + std::to_string(cnst.bound_) + " ('" + std::to_string(cnst.rank_) + "')";
+    buf += std::format("0) <= {:f} ('{}')", cnst.bound_, cnst.rank_);
 
     if (cnst.sharing_policy_ == Constraint::SharingPolicy::FATPIPE) {
       buf += " [MAX-Constraint]";

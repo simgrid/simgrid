@@ -38,7 +38,7 @@ public:
   {
     std::vector<std::string> args = *args_;
     std::vector<char*> argv(args.size() + 1); // argv[argc] is nullptr
-    std::transform(begin(args), end(args), begin(argv), [](std::string& s) { return &s.front(); });
+    std::ranges::transform(args, begin(argv), [](std::string& s) { return &s.front(); });
     code_(static_cast<int>(args.size()), argv.data());
   }
 };
@@ -167,7 +167,9 @@ public:
   }
 
 private:
-  template <class F> typename std::enable_if_t<canSBO<F>()> init(F task_code)
+  template <class F>
+    requires(canSBO<F>())
+  void init(F task_code)
   {
     const static TaskVtable vtable {
       // Call:
@@ -197,7 +199,9 @@ private:
     vtable_ = &vtable;
   }
 
-  template <class F> typename std::enable_if_t<not canSBO<F>()> init(F task_code)
+  template <class F>
+    requires(not canSBO<F>())
+  void init(F task_code)
   {
     const static TaskVtable vtable {
       // Call:

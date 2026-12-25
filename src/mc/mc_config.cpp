@@ -45,16 +45,16 @@ static void _mc_cfg_cb_check(const char* spec, bool more_check = true)
 simgrid::config::Flag<std::string> _sg_mc_record_path{
     "model-check/replay", "Model-check path to replay (as reported by SimGrid when a violation is reported)", "",
     [](std::string_view value) {
+      using enum simgrid::mc::ModelCheckingMode;
       if (value.empty()) // Ignore default value
         return;
-      if (simgrid::mc::get_model_checking_mode() != simgrid::mc::ModelCheckingMode::NONE &&
-          simgrid::mc::get_model_checking_mode() != simgrid::mc::ModelCheckingMode::REPLAY &&
+      if (simgrid::mc::get_model_checking_mode() != NONE && simgrid::mc::get_model_checking_mode() != REPLAY &&
           /* simgrid-mc will execve the binary to remove itself when this parameter is set */
-          simgrid::mc::get_model_checking_mode() != simgrid::mc::ModelCheckingMode::CHECKER_SIDE)
+          simgrid::mc::get_model_checking_mode() != CHECKER_SIDE)
         xbt_die("ERROR: Specifying a MC replay path is not allowed when running the model-checker in mode %s. "
                 "Either remove the model-check/replay parameter, or execute your code out of simgrid-mc.",
                 to_c_str(simgrid::mc::get_model_checking_mode()));
-      simgrid::mc::set_model_checking_mode(simgrid::mc::ModelCheckingMode::REPLAY);
+      simgrid::mc::set_model_checking_mode(REPLAY);
       MC_record_path() = value;
     }};
 simgrid::config::Flag<bool> _sg_mc_autoreplay{
@@ -69,16 +69,17 @@ static simgrid::mc::ReductionMode cfg_mc_reduction_value;
 static simgrid::config::Flag<std::string> cfg_mc_reduction{
     "model-check/reduction", "Specify the kind of exploration reduction (none, DPOR, ODPOR or UDPOR)", "dpor",
     [](std::string_view value) {
+      using enum simgrid::mc::ReductionMode;
       if (value == "none") {
-        cfg_mc_reduction_value = simgrid::mc::ReductionMode::none;
+        cfg_mc_reduction_value = none;
       } else if (value == "dpor") {
-        cfg_mc_reduction_value = simgrid::mc::ReductionMode::dpor;
+        cfg_mc_reduction_value = dpor;
       } else if (value == "sdpor") {
-        cfg_mc_reduction_value = simgrid::mc::ReductionMode::sdpor;
+        cfg_mc_reduction_value = sdpor;
       } else if (value == "odpor") {
-        cfg_mc_reduction_value = simgrid::mc::ReductionMode::odpor;
+        cfg_mc_reduction_value = odpor;
       } else if (value == "udpor") {
-        cfg_mc_reduction_value = simgrid::mc::ReductionMode::udpor;
+        cfg_mc_reduction_value = udpor;
       } else {
         xbt_die("configuration option 'model-check/reduction' must be one of the following: "
                 " 'dpor', 'sdpor', 'odpor', or 'udpor'");

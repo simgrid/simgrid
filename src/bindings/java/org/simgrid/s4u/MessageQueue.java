@@ -6,8 +6,8 @@
 package org.simgrid.s4u;
 
 public class MessageQueue {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected MessageQueue(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;
@@ -22,7 +22,7 @@ public class MessageQueue {
     long ptr = 0;
     if (obj != null) {
       if (!obj.swigCMemOwn)
-        throw new RuntimeException("Cannot release ownership as memory is not owned");
+        throw new IllegalStateException("Cannot release ownership as memory is not owned");
       ptr = obj.swigCPtr;
       obj.swigCMemOwn = false;
       obj.delete();

@@ -233,7 +233,7 @@ int File::write(MPI_File fh, void* /*buf*/, int count, const Datatype* datatype,
   }
   XBT_VERB("Position after write in MPI_File %s : %llu", fh->file_->get_path(), fh->file_->tell());
   if (status != MPI_STATUS_IGNORE)
-    status->count = count * datatype->size();
+    status->count = static_cast<int>(count * datatype->size());
   return MPI_SUCCESS;
 }
 
@@ -301,7 +301,7 @@ int File::get_view(MPI_Offset* disp, MPI_Datatype* etype, MPI_Datatype* filetype
 
 int File::size() const
 {
-  return file_->size();
+  return static_cast<int>(file_->size());
 }
 
 void File::set_size(int size)

@@ -328,7 +328,7 @@ TEST_CASE("simgrid::mc::udpor::Configuration: Topological Sort Order Very Compli
     EventSet events_seen;
     const auto ordered_events = C.get_topologically_sorted_events();
 
-    std::for_each(ordered_events.begin(), ordered_events.end(), [&events_seen](const UnfoldingEvent* e) {
+    std::ranges::for_each(ordered_events, [&events_seen](const UnfoldingEvent* e) {
       History history(e);
       for (const auto* e_hist : history) {
         // In this demo, we want to make sure that
@@ -355,7 +355,7 @@ TEST_CASE("simgrid::mc::udpor::Configuration: Topological Sort Order Very Compli
     EventSet events_seen;
     const auto ordered_events = C.get_topologically_sorted_events_of_reverse_graph();
 
-    std::for_each(ordered_events.begin(), ordered_events.end(), [&events_seen](const UnfoldingEvent* e) {
+    std::ranges::for_each(ordered_events, [&events_seen](const UnfoldingEvent* e) {
       History history(e);
 
       for (const auto* e_hist : history) {
@@ -435,7 +435,7 @@ TEST_CASE("simgrid::mc::udpor::maximal_subsets_iterator: Basic Testing of Maxima
     maximal_subsets_iterator last;
 
     for (; first != last; ++first) {
-      maximal_subset_counts[(*first).size()]++;
+      maximal_subset_counts[static_cast<int>((*first).size())]++;
     }
 
     // First, ensure that there are only sets of size 0, 1, 2, and 3
@@ -474,7 +474,7 @@ TEST_CASE("simgrid::mc::udpor::maximal_subsets_iterator: Basic Testing of Maxima
         // should include anything else other than `interesting_bunch`
         REQUIRE(event_set.is_subset_of(interesting_bunch));
         REQUIRE(event_set.is_maximal());
-        maximal_subset_counts[event_set.size()]++;
+        maximal_subset_counts[static_cast<int>(event_set.size())]++;
       }
 
       // The empty set should (still) appear only once
@@ -508,7 +508,7 @@ TEST_CASE("simgrid::mc::udpor::maximal_subsets_iterator: Basic Testing of Maxima
         // should include anything else other than `interesting_bunch`
         REQUIRE(event_set.is_subset_of(interesting_bunch));
         REQUIRE(event_set.is_maximal());
-        maximal_subset_counts[event_set.size()]++;
+        maximal_subset_counts[static_cast<int>(event_set.size())]++;
       }
 
       // The empty set should (still) appear only once

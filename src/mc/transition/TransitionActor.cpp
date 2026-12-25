@@ -60,7 +60,7 @@ bool ActorJoinTransition::reversible_race(const Transition* other, const odpor::
    the vector of memaccesses is sent with the following simcall. If this action were omited, the last mem accesses of
    the actors would not get observed by the checker. See this as a placeholder intended to carry the trailing memory
    accesses */
-ActorExitTransition::ActorExitTransition(Aid issuer, int times_considered, mc::Channel& channel)
+ActorExitTransition::ActorExitTransition(Aid issuer, int times_considered, mc::Channel&)
     : Transition(Type::ACTOR_EXIT, issuer, times_considered)
 {
   XBT_DEBUG("ActorExitTransition ");

@@ -49,8 +49,7 @@ VectorClockPool::VectorClockPool()
 
 index_t VectorClockPool::get_or_insert(const VectorClock& vc)
 {
-  auto it = lookup_.find(&vc);
-  if (it != lookup_.end())
+  if (auto it = lookup_.find(&vc); it != lookup_.end())
     return it->second;
 
   // Insert the new entry in the contents vector and the lookup map

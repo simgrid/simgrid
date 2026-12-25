@@ -19,13 +19,13 @@ int main(int argc, char* argv[])
   }
 
   const auto* properties = simgrid::s4u::Actor::self()->get_properties();
-  if (properties->find("smpi_replay") == properties->end()) {
+  if (not properties->contains("smpi_replay")) {
     XBT_ERROR("invalid smpireplaymain execution. Please use smpirun -replay instead.");
     return 1;
   }
 
   const char* instance_id = properties->at("instance_id").c_str();
-  const int rank          = xbt_str_parse_int(properties->at("rank").c_str(), "Cannot parse rank");
+  const int rank          = static_cast<int>(xbt_str_parse_int(properties->at("rank").c_str(), "Cannot parse rank"));
   const char* shared_trace =
       simgrid::s4u::Actor::self()->get_property("tracefile"); // Cannot use properties because this can be nullptr
   const char* private_trace = argv[1];

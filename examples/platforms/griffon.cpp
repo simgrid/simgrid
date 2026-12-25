@@ -3,6 +3,7 @@
 /* This program is free software; you can redistribute it and/or modify it
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
+#include <format>
 #include <numeric>
 #include <simgrid/s4u.hpp>
 namespace sg4 = simgrid::s4u;
@@ -30,7 +31,7 @@ static sg4::NetZone* create_cabinet(sg4::NetZone* root, const std::string& name,
 
   /* create all hosts and connect them to outside world */
   for (const auto& id : radicals) {
-    std::string hostname = prefix + std::to_string(id) + suffix;
+    std::string hostname = std::format("{}{}{}", prefix, id, suffix);
     /* create host */
     const sg4::Host* host = cluster->add_host(hostname, "286.087kf");
     /* create UP/DOWN link */

@@ -15,27 +15,28 @@ class sleeper extends Actor {
 }
 
 class master extends Actor {
+  private static final String SLEEPER_FROM_MASTER = "sleeper from master";
   public void run()
   {
     Actor actor;
 
     Engine.info("Start sleeper");
-    actor = Host.current().add_actor("sleeper from master", new sleeper());
+    actor = Host.current().add_actor(SLEEPER_FROM_MASTER, new sleeper());
     Engine.info("Join the sleeper (timeout 2)");
     actor.join(2);
 
     Engine.info("Start sleeper");
-    actor = Host.current().add_actor("sleeper from master", new sleeper());
+    actor = Host.current().add_actor(SLEEPER_FROM_MASTER, new sleeper());
     Engine.info("Join the sleeper (timeout 4)");
     actor.join(4);
 
     Engine.info("Start sleeper");
-    actor = Host.current().add_actor("sleeper from master", new sleeper());
+    actor = Host.current().add_actor(SLEEPER_FROM_MASTER, new sleeper());
     Engine.info("Join the sleeper (timeout 2)");
     actor.join(2);
 
     Engine.info("Start sleeper");
-    actor = Host.current().add_actor("sleeper from master", new sleeper());
+    actor = Host.current().add_actor(SLEEPER_FROM_MASTER, new sleeper());
     Engine.info("Waiting 4");
     sleep_for(4);
     Engine.info("Join the sleeper after its end (timeout 1)");

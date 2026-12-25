@@ -37,7 +37,7 @@ void MailboxImpl::set_receiver(s4u::ActorPtr actor)
 {
   if (this->permanent_receiver_) {
     std::vector<MailboxImpl*>& mboxes = this->permanent_receiver_->mailboxes_;
-    mboxes.erase(std::remove(mboxes.begin(), mboxes.end(), this), mboxes.end());
+    std::erase(mboxes, this);
   }
 
   if (actor != nullptr)
@@ -76,7 +76,7 @@ void MailboxImpl::remove(const CommImplPtr& comm)
              (comm->get_mailbox() ? comm->get_mailbox()->get_cname() : "(null)"), this->get_cname());
 
   comm->set_mailbox(nullptr);
-  auto it = std::find(this->comm_queue_.begin(), this->comm_queue_.end(), comm);
+  auto it = std::ranges::find(this->comm_queue_, comm);
   if (it != this->comm_queue_.end())
     this->comm_queue_.erase(it);
   else

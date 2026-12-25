@@ -71,7 +71,7 @@ static void test_dynamic_change()
   vm1->destroy();
 }
 
-static void test_one_activity(sg4::Engine& e, sg4::Host* host)
+static void test_one_activity(sg4::Engine&, sg4::Host* host)
 {
   const double cpu_speed          = host->get_speed();
   const double computation_amount = cpu_speed * 10;
@@ -104,7 +104,7 @@ static void test_one_activity(sg4::Engine& e, sg4::Host* host)
   sg4::this_actor::sleep_for(1000);
 }
 
-static void test_two_activities(sg4::Engine& e, sg4::Host* hostA, sg4::Host* hostB)
+static void test_two_activities(sg4::Engine&, sg4::Host* hostA, sg4::Host* hostB)
 {
   const double cpu_speed = hostA->get_speed();
   xbt_assert(cpu_speed == hostB->get_speed());

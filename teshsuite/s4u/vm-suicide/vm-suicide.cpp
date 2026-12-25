@@ -6,6 +6,7 @@
 #include "simgrid/s4u.hpp"
 #include "simgrid/s4u/VirtualMachine.hpp"
 
+#include <format>
 #include <limits>
 
 XBT_LOG_NEW_DEFAULT_CATEGORY(example, "Messages specific to this example");
@@ -68,7 +69,7 @@ static void master(const std::vector<simgrid::s4u::Host*>& hosts)
   for (int i = 1; i <= 2; i++) {
     auto* vm = hosts.at(i)->create_vm("test_vm", 4);
     vm->start();
-    vm->add_actor("life_cycle_manager-" + std::to_string(i), life_cycle_manager);
+    vm->add_actor(std::format("life_cycle_manager-{}", i), life_cycle_manager);
 
     simgrid::s4u::this_actor::sleep_for(10);
     print_status(hosts);

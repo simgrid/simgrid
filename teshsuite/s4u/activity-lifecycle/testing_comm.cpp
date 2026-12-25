@@ -21,7 +21,7 @@ static void test_link_off_helper(double delay)
         for (int i = 0; i < 4; i++) {
           sg4::this_actor::sleep_until(milestone[i]);
           REQUIRE_NETWORK_FAILURE({
-            INFO("get(" << ('A' + i) << ")");
+            INFO("get(" << ('A' + i) << ")")
             sg4::Mailbox::by_name("mb")->get<int>();
           });
         }
@@ -42,7 +42,7 @@ static void test_link_off_helper(double delay)
     for (int i = 2; i < 4; i++) {
       sg4::this_actor::sleep_until(milestone[i]);
       REQUIRE_NETWORK_FAILURE({
-        INFO("put(" << ('A' + i) << ")");
+        INFO("put(" << ('A' + i) << ")")
         sg4::Mailbox::by_name("mb")->put(&data, 100000);
       });
     }
@@ -127,7 +127,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     receiver_basic(recv_done, true, 5);
 
     sg4::this_actor::sleep_for(9);
-    INFO("Sender or receiver killed somehow. It shouldn't");
+    INFO("Sender or receiver killed somehow. It shouldn't")
     REQUIRE(send_done);
     REQUIRE(recv_done);
 
@@ -144,7 +144,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     receiver_basic(recv_done, true, 6);
 
     sg4::this_actor::sleep_for(9);
-    INFO("Sender or receiver killed somehow. It shouldn't");
+    INFO("Sender or receiver killed somehow. It shouldn't")
     REQUIRE(send_done);
     REQUIRE(recv_done);
 
@@ -161,7 +161,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     receiver_basic(recv_done, true, 6, 1); // cover Comm::recv
 
     sg4::this_actor::sleep_for(9);
-    INFO("Sender or receiver killed somehow. It shouldn't");
+    INFO("Sender or receiver killed somehow. It shouldn't")
     REQUIRE(send_done);
     REQUIRE(recv_done);
 
@@ -180,7 +180,7 @@ TEST_CASE("Activity lifecycle: comm activities")
 
     // Sleep long enough to let the test ends by itself. 1 + precision_timing should be enough.
     sg4::this_actor::sleep_for(4);
-    INFO("Sender or receiver killed somehow. It shouldn't");
+    INFO("Sender or receiver killed somehow. It shouldn't")
     REQUIRE(dsend_done);
     REQUIRE(recv_done);
 
@@ -199,7 +199,7 @@ TEST_CASE("Activity lifecycle: comm activities")
 
     // Sleep long enough to let the test ends by itself. 3 + precision_timing should be enough.
     sg4::this_actor::sleep_for(4);
-    INFO("Sender or receiver killed somehow. It shouldn't");
+    INFO("Sender or receiver killed somehow. It shouldn't")
     REQUIRE(dsend_done);
     REQUIRE(recv_done);
 
@@ -228,7 +228,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     // let the test ends by itself. waiting for precision_timing should be enough.
     sg4::this_actor::sleep_for(0.00001);
 
-    INFO("Sender was not killed properly or receiver killed somehow. It shouldn't");
+    INFO("Sender was not killed properly or receiver killed somehow. It shouldn't")
     REQUIRE(not send_done);
     REQUIRE(recv_done);
 
@@ -274,15 +274,15 @@ TEST_CASE("Activity lifecycle: comm activities")
     // Note: If we don't sleep here, we don't "see" the bug
     sg4::this_actor::sleep_for(1);
 
-    INFO("Receiver's on_exit function was never called");
+    INFO("Receiver's on_exit function was never called")
     REQUIRE(in_on_exit);
-    INFO("or receiver mistakenly went to catch clause (before the on_exit function was called)");
+    INFO("or receiver mistakenly went to catch clause (before the on_exit function was called)")
     REQUIRE(not in_catch_before_on_exit);
-    INFO("or receiver mistakenly went to catch clause (after the on_exit function was called)");
+    INFO("or receiver mistakenly went to catch clause (after the on_exit function was called)")
     REQUIRE(not in_catch_after_on_exit);
-    INFO("or receiver returned from main normally even though its host was killed");
+    INFO("or receiver returned from main normally even though its host was killed")
     REQUIRE(not returned_from_main);
-    INFO("or sender killed somehow, and it shouldn't");
+    INFO("or sender killed somehow, and it shouldn't")
     REQUIRE(send_done);
     receiver->get_host()->turn_on();
 
@@ -358,7 +358,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     sg4::this_actor::sleep_for(1);
     comm->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The receiver was not released by the cancellation");
+    INFO("The receiver was not released by the cancellation")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -381,7 +381,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     sg4::this_actor::sleep_for(1);
     comm->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The receiver was not released by the cancellation");
+    INFO("The receiver was not released by the cancellation")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -403,7 +403,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     sg4::this_actor::sleep_for(1);
     comm->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The sender was not released by the cancellation");
+    INFO("The sender was not released by the cancellation")
     REQUIRE(send_done);
 
     END_SECTION;
@@ -426,7 +426,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     sg4::this_actor::sleep_for(1);
     comm->cancel();
     sg4::this_actor::sleep_for(2);
-    INFO("The receiver did not get a CancelException");
+    INFO("The receiver did not get a CancelException")
     REQUIRE(recv_done);
 
     END_SECTION;
@@ -455,7 +455,7 @@ TEST_CASE("Activity lifecycle: comm activities")
     sg4::this_actor::sleep_for(1);
     comm->cancel();
     sg4::this_actor::sleep_for(1);
-    INFO("The receiver could not use the ActivitySet after the cancellation");
+    INFO("The receiver could not use the ActivitySet after the cancellation")
     REQUIRE(recv_done);
 
     END_SECTION;

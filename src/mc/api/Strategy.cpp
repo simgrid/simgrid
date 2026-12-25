@@ -26,12 +26,12 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
     // Those are states created by the reduction that HAVE to be explored, but
     // do not yet contain informations about the application, so impossible to
     // add any form of TODO
-    if (opened_transitions.size() == 0)
+    if (opened_transitions.empty())
       return std::make_pair(0u, state->get_depth()); // we return an arbitrary actor != INVALID_AID
     if (_sg_mc_strategy == "none") {
       return std::make_pair(opened_transitions[0]->aid_, state->get_depth());
     } else {
-      int chosen = xbt::random::uniform_int(0, opened_transitions.size() - 1);
+      int chosen = xbt::random::uniform_int(0, static_cast<int>(opened_transitions.size() - 1));
       return std::make_pair(opened_transitions[chosen]->aid_, 0);
     }
   }
@@ -43,8 +43,8 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
 
   if (_sg_mc_strategy == "none") {
     // The initial case
-    if (state->get_opened_transitions().size() == 0 and not must_be_todo) {
-      auto actor_opt = std::find_if(actors.begin(), actors.end(), [](auto& actor) {
+    if (state->get_opened_transitions().empty() and not must_be_todo) {
+      auto actor_opt = std::ranges::find_if(actors, [](auto& actor) {
         return actor.has_value() and actor->is_enabled() and not actor->is_done();
       });
       if (actor_opt == actors.end())
@@ -102,19 +102,19 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
 }
 
 /** Return the associated value of the actor. For now it's not important, so we just return the depth. */
-int ExplorationStrategy::get_actor_valuation_in(const State* state, Aid aid) const
+int ExplorationStrategy::get_actor_valuation_in(const State* state, Aid) const
 {
-  return state->get_depth();
+  return static_cast<int>(state->get_depth());
 }
 
 /** Ensure at least one transition is marked as todo among the enabled ones not done in E.
  *  If required, it marks as todo the best transition according to the StratLocalInfo. */
-Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered_set<Aid> E)
+Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered_set<Aid> E) const
 {
 
   auto actors = state->get_actors_list();
 
-  if (std::any_of(begin(E), end(E), [=](const auto& aid) {
+  if (std::ranges::any_of(E, [=](const auto& aid) {
         return actors.size() > aid.value() && actors[aid.value()].has_value() && actors[aid.value()]->is_todo();
       }))
     return Aid::INVALID;
@@ -124,7 +124,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
       if (not actor.has_value())
         continue;
       Aid aid = actor->get_aid();
-      if (E.count(aid) > 0) {
+      if (E.contains(aid)) {
         xbt_assert(actor->is_enabled(), "Asked to consider one among a set containing the disabled actor %d",
                    aid.c_val());
         state->consider_one(aid);
@@ -132,7 +132,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
       }
     }
   } else {
-    int chosen = xbt::random::uniform_int(0, E.size() - 1);
+    int chosen = xbt::random::uniform_int(0, static_cast<int>(E.size() - 1));
     for (Aid aid : E) {
       if (chosen > 0) {
         chosen--;
@@ -153,7 +153,7 @@ Aid ExplorationStrategy::ensure_one_considered_among_set_in(State* state, std::u
     if (not actor.has_value())
       continue;
     // If we find an actor already satisfying condition E, we return
-    if (E.count(actor->get_aid()) > 0 && (actor->is_done() or actor->is_todo()))
+    if (E.contains(actor->get_aid()) && (actor->is_done() or actor->is_todo()))
       return Aid::INVALID;
   }
 

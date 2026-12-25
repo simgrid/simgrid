@@ -239,7 +239,7 @@ void DFSExplorer::run()
   state_stack.emplace_back(std::move(initial_state));
   stack_ = &state_stack;
 
-  odpor::Execution empty_seq = odpor::Execution();
+  auto empty_seq = odpor::Execution();
 
   on_exploration_start_signal(get_remote_app());
 

@@ -8,6 +8,7 @@
 #include "src/mc/explo/udpor/History.hpp"
 
 #include <xbt/asserts.h>
+#include <format>
 #include <xbt/log.h>
 #include <xbt/string.hpp>
 
@@ -69,10 +70,10 @@ std::string UnfoldingEvent::to_string() const
 std::string UnfoldingEvent::to_dot_string() const
 {
   if (immediate_causes.empty())
-    return "\"Bot\" -> \"" + std::to_string(id) + "\"\n";
+    return std::format("\"Bot\" -> \"{}\"\n", id);
   std::string output = "";
   for (const auto* e : immediate_causes) {
-    output += "\"" + std::to_string(e->id) + "\" -> \"" + std::to_string(id) + "\"\n";
+    output += std::format("\"{}\" -> \"{}\"\n", e->id, id);
   }
   return output;
 }
@@ -113,16 +114,16 @@ bool UnfoldingEvent::conflicts_with(const UnfoldingEvent* other) const
   const EventSet unique_to_me    = my_history.subtracting(other_history);
   const EventSet unique_to_other = other_history.subtracting(my_history);
 
-  const bool conflicts_with_me    = std::any_of(unique_to_me.begin(), unique_to_me.end(),
+  const bool conflicts_with_me    = std::ranges::any_of(unique_to_me,
                                                 [&](const UnfoldingEvent* e) { return e->is_dependent_with(other); });
-  const bool conflicts_with_other = std::any_of(unique_to_other.begin(), unique_to_other.end(),
+  const bool conflicts_with_other = std::ranges::any_of(unique_to_other,
                                                 [&](const UnfoldingEvent* e) { return e->is_dependent_with(this); });
   return conflicts_with_me || conflicts_with_other;
 }
 
 bool UnfoldingEvent::conflicts_with_any(const EventSet& events) const
 {
-  return std::any_of(events.begin(), events.end(), [&](const auto e) { return e->conflicts_with(this); });
+  return std::ranges::any_of(events, [&](const auto e) { return e->conflicts_with(this); });
 }
 
 bool UnfoldingEvent::immediately_conflicts_with(const UnfoldingEvent* other) const

@@ -20,6 +20,7 @@
 import org.simgrid.s4u.*;
 
 class peer extends Actor {
+  private static final String PEER = "peer-";
   int myId;
   int messagesCount;
   int payloadSize;
@@ -36,7 +37,7 @@ class peer extends Actor {
     Engine e = this.get_engine();
     /* Set myself as the persistent receiver of my mailbox so that messages start flowing to me as soon as they are put
      * into it */
-    Mailbox myMbox = e.mailbox_by_name("peer-" + myId);
+    Mailbox myMbox = e.mailbox_by_name(PEER + myId);
     myMbox.set_receiver(Actor.self());
 
     ActivitySet pending_comms = new ActivitySet();
@@ -45,7 +46,7 @@ class peer extends Actor {
     for (int i = 0; i < messagesCount; i++) {
       for (int peer_id = 0; peer_id < peersCount; peer_id++) {
         if (peer_id != myId) {
-          Mailbox mbox   = e.mailbox_by_name("peer-" + peer_id);
+          Mailbox mbox   = e.mailbox_by_name(PEER + peer_id);
           String payload = "Message " + i + " from peer " + myId;
           Engine.info("Send '" + payload + "' to '" + mbox.get_name() + "'");
           /* Create a communication representing the ongoing communication */
@@ -57,7 +58,7 @@ class peer extends Actor {
     /* Start sending messages to let peers know that they should stop */
     for (int peer_id = 0; peer_id < peersCount; peer_id++) {
       if (peer_id != myId) {
-        Mailbox mbox   = e.mailbox_by_name("peer-" + peer_id);
+        Mailbox mbox   = e.mailbox_by_name(PEER + peer_id);
         String payload = "finalize";
         pending_comms.push(mbox.put_async(payload, payloadSize));
         Engine.info("Send 'finalize' to 'peer-" + peer_id + "'");
@@ -67,7 +68,7 @@ class peer extends Actor {
 
     /* Retrieve all the messages other peers have been sending to me until I receive all the corresponding "Finalize"
      * messages */
-    long pendingFinalizeMessages = peersCount - 1;
+    long pendingFinalizeMessages = (long) peersCount - 1;
     while (pendingFinalizeMessages > 0) {
       if (myMbox.ready()) {
         double start        = Engine.get_clock();

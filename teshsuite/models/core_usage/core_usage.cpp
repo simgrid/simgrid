@@ -19,15 +19,16 @@ XBT_LOG_NEW_DEFAULT_CATEGORY(core_usage, "Messages specific to this test case");
 static const char* string_action(simgrid::kernel::resource::Action::State state)
 {
   switch (state) {
-    case simgrid::kernel::resource::Action::State::INITED:
+    using enum simgrid::kernel::resource::Action::State;
+    case INITED:
       return "ACTION_INITED";
-    case simgrid::kernel::resource::Action::State::STARTED:
+    case STARTED:
       return "ACTION_RUNNING";
-    case simgrid::kernel::resource::Action::State::FAILED:
+    case FAILED:
       return "ACTION_FAILED";
-    case simgrid::kernel::resource::Action::State::FINISHED:
+    case FINISHED:
       return "ACTION_DONE";
-    case simgrid::kernel::resource::Action::State::IGNORED:
+    case IGNORED:
       return "ACTION_IGNORED";
     default:
       return "INVALID STATE";

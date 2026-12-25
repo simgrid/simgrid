@@ -4,6 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include <simgrid/plugins/jbod.hpp>
+#include <format>
 #include <simgrid/s4u/Comm.hpp>
 #include <simgrid/s4u/Disk.hpp>
 #include <simgrid/s4u/Exec.hpp>
@@ -28,7 +29,7 @@ JbodPtr Jbod::create_jbod(s4u::NetZone* zone, const std::string& name, double sp
   jbod->set_read_disk_idx(-1);
   jbod->set_raid_level(raid_level);
   for (unsigned int i = 0; i < num_disks; i++)
-    jbod->get_controller()->add_disk(name + "_disk_" + std::to_string(i), read_bandwidth, write_bandwidth);
+    jbod->get_controller()->add_disk(std::format("{}_disk_{}", name, i), read_bandwidth, write_bandwidth);
 
   auto res = JbodPtr(jbod, false);
   all_jbods_.insert({name,res});
@@ -152,9 +153,9 @@ JbodIoPtr Jbod::write_init(sg_size_t size)
     // Assume 1 flop per byte to write per parity block and two for RAID6.
     // Do not assign the Exec yet, will be done after the completion of the CommPtr
     if (raid_level_ == RAID::RAID6)
-      parity_block_comp = s4u::Exec::init()->set_flops_amount(2 * write_size);
+      parity_block_comp = s4u::Exec::init()->set_flops_amount(static_cast<double>(2 * write_size));
     else
-      parity_block_comp = s4u::Exec::init()->set_flops_amount(write_size);
+      parity_block_comp = s4u::Exec::init()->set_flops_amount(static_cast<double>(write_size));
   }
   comm->set_payload_size(size);
   return JbodIoPtr(new JbodIo(this, comm, parity_block_comp, pending_ios, s4u::Io::OpType::WRITE));
@@ -177,7 +178,7 @@ sg_size_t Jbod::write(sg_size_t size)
 JbodIo* JbodIo::start()
 {
   if (type_ == s4u::Io::OpType::READ) {
-    for (auto& io : pending_ios_)
+    for (const auto& io : pending_ios_)
       io->start();
   } else if (type_ == s4u::Io::OpType::WRITE) {
     transfer_->start();

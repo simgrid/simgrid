@@ -5,12 +5,13 @@
 
 #include "src/internal_config.h"
 #include <algorithm>
-#include <map>
+#include <format>
 #include <fstream>
-#include <simgrid/s4u/Host.hpp>
+#include <map>
 #include <simgrid/s4u/Comm.hpp>
 #include <simgrid/s4u/Engine.hpp>
 #include <simgrid/s4u/Exec.hpp>
+#include <simgrid/s4u/Host.hpp>
 #include <stdexcept>
 #include <xbt/asserts.h>
 #include <xbt/file.hpp>
@@ -51,7 +52,7 @@ static bool check_for_cycle(const std::vector<simgrid::s4u::ActivityPtr>& dag)
 {
   std::vector<simgrid::s4u::ActivityPtr> current;
 
-  std::copy_if(begin(dag), end(dag), back_inserter(current), [](const auto& a) {
+  std::ranges::copy_if(dag, back_inserter(current), [](const auto& a) {
     return dynamic_cast<simgrid::s4u::Exec*>(a.get()) != nullptr && a->has_no_successor();
   });
 
@@ -78,7 +79,7 @@ static bool check_for_cycle(const std::vector<simgrid::s4u::ActivityPtr>& dag)
     current = next;
   }
 
-  return not std::any_of(dag.begin(), dag.end(), [](const simgrid::s4u::ActivityPtr& a) { return not a->is_marked(); });
+  return not std::ranges::any_of(dag, [](const simgrid::s4u::ActivityPtr& a) { return not a->is_marked(); });
 }
 
 static YY_BUFFER_STATE input_buffer;
@@ -115,7 +116,7 @@ std::vector<ActivityPtr> create_DAG_from_json(const std::string& filename)
     else if (task["type"] == "transfer"){
       current = Comm::sendto_init()
                     ->set_name(task["name"].get<std::string>())
-                    ->set_payload_size(task["writtenBytes"].get<double>());
+                    ->set_payload_size(static_cast<unsigned long>(task["writtenBytes"].get<double>()));
       if (task.contains("machine"))
         comms_destinations[current] =
             simgrid::s4u::Engine::get_instance()->host_by_name(task["machine"].get<std::string>());
@@ -200,7 +201,9 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
     CommPtr newfile;
     if (file->dependencies_solved()) {
       for (auto const& it : file->get_successors()) {
-        newfile = Comm::sendto_init()->set_name(file->get_name())->set_payload_size(file->get_remaining());
+        newfile = Comm::sendto_init()
+                      ->set_name(file->get_name())
+                      ->set_payload_size(static_cast<unsigned long>(file->get_remaining()));
         root_task->add_successor(newfile);
         newfile->add_successor(it);
         result.push_back(newfile);
@@ -208,7 +211,9 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
     }
     if (file->has_no_successor()) {
       for (auto const& it : file->get_dependencies()) {
-        newfile = Comm::sendto_init()->set_name(file->get_name())->set_payload_size(file->get_remaining());
+        newfile = Comm::sendto_init()
+                      ->set_name(file->get_name())
+                      ->set_payload_size(static_cast<unsigned long>(file->get_remaining()));
         it->add_successor(newfile);
         newfile->add_successor(end_task);
         result.push_back(newfile);
@@ -221,7 +226,9 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
                    "This loop dependency will prevent the execution of the task.",
                    file->get_cname(), it->get_cname());
         }
-        newfile = Comm::sendto_init()->set_name(file->get_name())->set_payload_size(file->get_remaining());
+        newfile = Comm::sendto_init()
+                      ->set_name(file->get_name())
+                      ->set_payload_size(static_cast<unsigned long>(file->get_remaining()));
         it->add_successor(newfile);
         newfile->add_successor(it2);
         result.push_back(newfile);
@@ -282,7 +289,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
     const std::string name = agnameof(node);
     double amount = atof(agget(node, (char*)"size"));
 
-    if (activities.find(name) == activities.end()) {
+    if (not activities.contains(name)) {
       XBT_DEBUG("See <Exec id = %s amount = %.0f>", name.c_str(), amount);
       act = Exec::init()->set_name(name)->set_flops_amount(amount)->start();
       activities.try_emplace(name, act);
@@ -293,12 +300,12 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
     }
   }
   /*Check if 'root' and 'end' nodes have been explicitly declared.  If not, create them. */
-  if (activities.find("root") == activities.end())
+  if (not activities.contains("root"))
     root = Exec::init()->set_name("root")->set_flops_amount(0)->start();
   else
     root = activities.at("root");
 
-  if (activities.find("end") == activities.end())
+  if (not activities.contains("end"))
     end = Exec::init()->set_name("end")->set_flops_amount(0)->start();
   else
     end = activities.at("end");
@@ -311,7 +318,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
       edges.push_back(edge);
 
     /* Be sure edges are sorted */
-    std::sort(edges.begin(), edges.end(), [](const Agedge_t* a, const Agedge_t* b) { return AGSEQ(a) < AGSEQ(b); });
+    std::ranges::sort(edges, [](const Agedge_t* a, const Agedge_t* b) { return AGSEQ(a) < AGSEQ(b); });
 
     for (Agedge_t* edge : edges) {
       const char* src_name = agnameof(agtail(edge));
@@ -323,8 +330,8 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
       if (size > 0) {
         std::string name = std::string(src_name) + "->" + dst_name;
         XBT_DEBUG("See <Comm id=%s amount = %.0f>", name.c_str(), size);
-        if (activities.find(name) == activities.end()) {
-          act = Comm::sendto_init()->set_name(name)->set_payload_size(size)->start();
+        if (not activities.contains(name)) {
+          act = Comm::sendto_init()->set_name(name)->set_payload_size(static_cast<unsigned long>(size))->start();
           src->add_successor(act);
           act->add_successor(dst);
           activities.try_emplace(name, act);
@@ -418,7 +425,9 @@ void STag_dax__uses()
   auto it = simgrid::s4u::files.find(A_dax__uses_file);
   simgrid::s4u::CommPtr file;
   if (it == simgrid::s4u::files.end()) {
-    file = simgrid::s4u::Comm::sendto_init()->set_name(A_dax__uses_file)->set_payload_size(size);
+    file = simgrid::s4u::Comm::sendto_init()
+               ->set_name(A_dax__uses_file)
+               ->set_payload_size(static_cast<unsigned long>(size));
     simgrid::s4u::files[A_dax__uses_file] = file.get();
   } else {
     file = it->second;
@@ -443,8 +452,8 @@ void STag_dax__child()
   if (job != simgrid::s4u::jobs.end()) {
     current_child = job->second;
   } else {
-    throw std::out_of_range("Parse error on line " + std::to_string(dax_lineno) +
-                            ": Asked to add dependencies to the non-existent " + A_dax__child_ref + "task");
+    throw std::out_of_range(std::format("Parse error on line {}: Asked to add dependencies to the non-existent {}task",
+                                        dax_lineno, A_dax__child_ref));
   }
 }
 
@@ -461,9 +470,9 @@ void STag_dax__parent()
     parent->add_successor(current_child);
     XBT_DEBUG("Control-flow dependency from %s to %s", current_child->get_cname(), parent->get_cname());
   } else {
-    throw std::out_of_range("Parse error on line " + std::to_string(dax_lineno) + ": Asked to add a dependency from " +
-                            current_child->get_name() + " to " + A_dax__parent_ref + ", but " + A_dax__parent_ref +
-                            " does not exist");
+    throw std::out_of_range(
+        std::format("Parse error on line {}: Asked to add a dependency from {} to {}, but {} does not exist",
+                    dax_lineno, current_child->get_name(), A_dax__parent_ref, A_dax__parent_ref));
   }
 }
 

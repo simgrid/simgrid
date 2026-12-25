@@ -110,6 +110,9 @@ void UdporChecker::explore(const Configuration& C, EventSet D, EventSet A, Event
   state_stack.push_back(record_current_state());
   current_configuration_ = Ce;
 
+  // Keep a description of A for the debug log below: A is consumed by the recursive explore()
+  const std::string a_str = A.to_string();
+
   explore(Ce, D, std::move(A), std::move(exC));
 
   // Prepare to move the application back one state.
@@ -148,7 +151,7 @@ void UdporChecker::explore(const Configuration& C, EventSet D, EventSet A, Event
               "C\t := %s \n"
               "D\t := %s \n"
               "A\t := %s \n",
-              C.to_string().c_str(), D.to_string().c_str(), A.to_string().c_str());
+              C.to_string().c_str(), D.to_string().c_str(), a_str.c_str());
   }
 
   // D <-- D - {e}
@@ -287,7 +290,7 @@ UnfoldingEvent* UdporChecker::select_next_unfolding_event(const EventSet& A, con
   // behavior on all platforms, we always pick events with lower id's
   // to ensure we explore the unfolding deterministically.
   if (A.empty()) {
-    const auto min_event = std::min_element(enC.begin(), enC.end(),
+    const auto min_event = std::ranges::min_element(enC,
                                             [](const auto e1, const auto e2) { return e1->get_id() < e2->get_id(); });
     return const_cast<UnfoldingEvent*>(*min_event);
   } else {
@@ -300,7 +303,7 @@ UnfoldingEvent* UdporChecker::select_next_unfolding_event(const EventSet& A, con
               "trace: %s",
               get_record_trace().to_string().c_str());
     }
-    const auto min_event = std::min_element(intersection.begin(), intersection.end(),
+    const auto min_event = std::ranges::min_element(intersection,
                                             [](const auto e1, const auto e2) { return e1->get_id() < e2->get_id(); });
     return const_cast<UnfoldingEvent*>(*min_event);
   }
@@ -383,7 +386,7 @@ RecordTrace UdporChecker::get_record_trace()
   return res;
 }
 
-std::vector<std::string> UdporChecker::get_textual_trace(int max_elements)
+std::vector<std::string> UdporChecker::get_textual_trace(int max_elements) const
 {
   std::vector<std::string> trace;
   for (auto const& event : current_configuration_.get_topologically_sorted_events()) {

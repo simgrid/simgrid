@@ -15,6 +15,7 @@
 #include "xbt/system_error.hpp"
 
 #include <algorithm>
+#include <format>
 #include <array>
 #include <cstring>
 #include <fcntl.h>
@@ -48,7 +49,7 @@ RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string additionn
   xbt_assert(fcntl(master_socket_, F_SETFD, FD_CLOEXEC) != -1, "Cannot set close-on-exec on the master socket: %s",
              strerror(errno));
 
-  master_socket_name = "/tmp/simgrid-mc-" + std::to_string(getpid()) + '-' + additionnal_name;
+  master_socket_name = std::format("/tmp/simgrid-mc-{}-{}", getpid(), additionnal_name);
   xbt_assert(master_socket_name.length() < MC_SOCKET_NAME_LEN,
              "The socket name is too long for the affected size, probably because of the tid. Fix Me");
 
@@ -144,7 +145,7 @@ unsigned long RemoteApp::get_maxpid() const
 
   checker_side_->get_channel().send(MessageType::ACTORS_MAXPID);
 
-  auto* answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
+  const auto* answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
       sizeof(s_mc_message_int_t), MessageType::ACTORS_MAXPID_REPLY, "Could not receive message");
 
   return answer->value;
@@ -172,7 +173,7 @@ void RemoteApp::get_actors_status(std::vector<std::optional<ActorState>>& wheret
 
   checker_side_->peek_assertion_failure();
 
-  auto* answer = (s_mc_message_actors_status_answer_t*)checker_side_->get_channel().expect_message(
+  const auto* answer = (s_mc_message_actors_status_answer_t*)checker_side_->get_channel().expect_message(
       sizeof(s_mc_message_actors_status_answer_t), MessageType::ACTORS_STATUS_REPLY_COUNT, "Could not receive message");
   const int actor_count = answer->count; // The value is not stable in the buffer because if the buffer gets empty,
                                          // buffer_in_next_ is set to 0 to avoid memcpy() when reaching the buffer end

@@ -146,7 +146,7 @@ public:
 
   const s4u::NetZone* get_iface() const { return &piface_; }
   s4u::NetZone* get_iface() { return &piface_; }
-  unsigned int get_table_size() const { return vertices_.size(); }
+  unsigned int get_table_size() const { return static_cast<unsigned int>(vertices_.size()); }
   std::vector<NetPoint*> get_vertices() const { return vertices_; }
   NetZoneImpl* get_parent() const { return parent_; }
   /** @brief Returns the list of direct children (no grand-children). This returns the internal data, no copy.

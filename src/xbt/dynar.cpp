@@ -269,14 +269,14 @@ int xbt_dynar_member(const_xbt_dynar_t dynar, const void* elem)
  */
 void* xbt_dynar_push_ptr(xbt_dynar_t dynar)
 {
-  return xbt_dynar_insert_at_ptr(dynar, dynar->used);
+  return xbt_dynar_insert_at_ptr(dynar, static_cast<int>(dynar->used));
 }
 
 /** @brief Add an element at the end of the dynar */
 void xbt_dynar_push(xbt_dynar_t dynar, const void* src)
 {
   /* checks done in xbt_dynar_insert_at_ptr */
-  memcpy(xbt_dynar_insert_at_ptr(dynar, dynar->used), src, dynar->elmsize);
+  memcpy(xbt_dynar_insert_at_ptr(dynar, static_cast<int>(dynar->used)), src, dynar->elmsize);
 }
 
 /** @brief Mark the last dynar's element as unused and return a pointer to it.
@@ -297,7 +297,7 @@ void xbt_dynar_pop(xbt_dynar_t dynar, void* dst)
 {
   /* sanity checks done by remove_at */
   XBT_CDEBUG(xbt_dyn, "Pop %p", (void *) dynar);
-  xbt_dynar_remove_at(dynar, dynar->used - 1, dst);
+  xbt_dynar_remove_at(dynar, static_cast<int>(dynar->used - 1), dst);
 }
 
 /** @brief Add an element at the beginning of the dynar.

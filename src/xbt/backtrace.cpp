@@ -360,8 +360,8 @@ public:
 
 #if HAVE_EXECINFO_H
     if (cfg_stacktrace_kind == "gcc") {
-      char** strings = backtrace_symbols(buffer, nptrs);
-      xbt_assert(strings != NULL, "backtrace_symbols failed");
+      char** strings = backtrace_symbols(buffer, static_cast<int>(nptrs));
+      xbt_assert(strings != nullptr, "backtrace_symbols failed");
 
       bool problem = false;
       for (size_t j = 0; j < nptrs; j++) {
@@ -385,8 +385,8 @@ public:
     }
 
     if (cfg_stacktrace_kind == "addr2line") {
-      char** strings = backtrace_symbols(buffer, nptrs);
-      xbt_assert(strings != NULL, "backtrace_symbols failed");
+      char** strings = backtrace_symbols(buffer, static_cast<int>(nptrs));
+      xbt_assert(strings != nullptr, "backtrace_symbols failed");
 
 #define ERRMSG                                                                                                         \
   "The 'addr2line' stacktrace backed is unusable. Try the raw gcc stacktraces with --cfg=debug/stacktrace:gcc"
@@ -415,8 +415,7 @@ public:
         // "pthread_mutex_lock+0x24"
         char buffer[256] = {0};
         try {
-          // fprintf(stderr, "%s | %s\n", strings[j], pre+1);
-          long addr = std::stol(pre + 1, 0, 16);
+          long addr = std::stol(pre + 1, nullptr, 16);
           if (addr > 0)
             addr--;
           snprintf(buffer, 256, "%p", (void*)addr);
@@ -445,7 +444,7 @@ public:
           char buffer[2048];
           int res;
           bool first = true;
-          while ((res = read(pipes[0], &buffer, 2047)) > 0) {
+          while ((res = static_cast<int>(read(pipes[0], &buffer, 2047))) > 0) {
             buffer[res] = '\0';
             if (strcmp(buffer, "?? ??:0\n") == 0) {
               problem = true;

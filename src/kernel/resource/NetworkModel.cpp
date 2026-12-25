@@ -70,7 +70,7 @@ void NetworkAction::set_state(Action::State state)
 std::list<StandardLinkImpl*> NetworkAction::get_links() const
 {
   std::list<StandardLinkImpl*> retlist;
-  int llen = get_variable()->get_number_of_constraint();
+  int llen = static_cast<int>(get_variable()->get_number_of_constraint());
 
   for (int i = 0; i < llen; i++) {
     /* Beware of composite actions: ptasks put links and cpus together */

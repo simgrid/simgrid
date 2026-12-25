@@ -16,6 +16,7 @@
 #include "xbt/str.h"
 #include "xbt/sysdep.h"
 #include <algorithm>
+#include <format>
 #include <boost/tokenizer.hpp>
 #include <map>
 
@@ -180,7 +181,7 @@ static void print_leaked_buffers()
   for (const auto& [_, elem] : allocs) {
     std::string key = "leaked allocations";
     if (not xbt_log_no_loc)
-      key = elem.file + ":" + std::to_string(elem.line) + ": " + key;
+      key = std::format("{}:{}: {}", elem.file, elem.line, key);
     auto& result = leaks_aggreg.try_emplace(key, buff_leak{0, 0, elem.size, elem.size}).first->second;
     result.count++;
     result.total_size += elem.size;
@@ -191,7 +192,7 @@ static void print_leaked_buffers()
   }
   // now we can order by total size.
   std::vector<std::pair<std::string, buff_leak>> leaks(leaks_aggreg.begin(), leaks_aggreg.end());
-  std::sort(leaks.begin(), leaks.end(),
+  std::ranges::sort(leaks,
             [](auto const& a, auto const& b) { return a.second.total_size > b.second.total_size; });
 
   unsigned int i = 0;
@@ -354,7 +355,7 @@ std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* disp
   for (int i = 0; i < n; i++)
     if (counts[i] > 0)
       order.push_back(i);
-  std::sort(order.begin(), order.end(), [displs](int a, int b) { return displs[a] < displs[b]; });
+  std::ranges::sort(order, [displs](int a, int b) { return displs[a] < displs[b]; });
   int farthest = -1; // block reaching the farthest among the previous ones
   for (int i : order) {
     if (farthest != -1 && displs[i] < displs[farthest] + counts[farthest])

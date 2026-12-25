@@ -101,6 +101,7 @@ class test_monitor extends Actor {
 }
 
 public class io_async {
+  private static final String ALICE = "alice";
   public static void main(String[] args)
   {
     Engine e = new Engine(args);
@@ -108,9 +109,9 @@ public class io_async {
     e.load_platform(args[0]);
     e.host_by_name("bob").add_actor("test", new test(2e7));
     e.host_by_name("bob").add_actor("test_detach", new test_detach(2e7));
-    e.host_by_name("alice").add_actor("test_waitfor", new test_waitfor(5e7));
-    e.host_by_name("alice").add_actor("test_cancel", new test_cancel(5e7));
-    e.host_by_name("alice").add_actor("test_monitor", new test_monitor(5e7));
+    e.host_by_name(ALICE).add_actor("test_waitfor", new test_waitfor(5e7));
+    e.host_by_name(ALICE).add_actor("test_cancel", new test_cancel(5e7));
+    e.host_by_name(ALICE).add_actor("test_monitor", new test_monitor(5e7));
 
     e.run();
     Engine.info("Simulation ends.");

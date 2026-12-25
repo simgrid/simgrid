@@ -150,7 +150,7 @@ ssize_t Io::deprecated_wait_any_for(const std::vector<IoPtr>& ios, double timeou
   for (const auto& io : ios)
     set.push(io);
 
-  auto* ret = set.wait_any_for(timeout).get();
+  const auto* ret = set.wait_any_for(timeout).get();
   for (size_t i = 0; i < ios.size(); i++)
     if (ios[i].get() == ret)
       return i;
@@ -184,7 +184,7 @@ IoPtr Io::set_size(sg_size_t size)
 {
   xbt_assert(state_ == State::INITED || state_ == State::STARTING, "Cannot set size once the Io is started");
   boost::static_pointer_cast<kernel::activity::IoImpl>(pimpl_)->set_size(size);
-  set_remaining(size);
+  set_remaining(static_cast<double>(size));
   return this;
 }
 

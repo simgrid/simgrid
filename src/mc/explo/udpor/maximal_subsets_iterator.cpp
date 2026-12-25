@@ -13,8 +13,8 @@ namespace simgrid::mc::udpor {
 
 maximal_subsets_iterator::maximal_subsets_iterator(const EventSet& events,
                                                    const std::optional<node_filter_function>& filter,
-                                                   std::optional<size_t> maximum_subset_size)
-    : maximum_subset_size(maximum_subset_size), current_maximal_set({EventSet()})
+                                                   std::optional<size_t> max_subset_size)
+    : maximum_subset_size(max_subset_size), current_maximal_set({EventSet()})
 {
   auto candidate_ordering = events.get_topological_ordering_of_reverse_graph();
   if (filter.has_value()) {
@@ -177,7 +177,7 @@ void maximal_subsets_iterator::Bookkeeper::mark_removed_from_maximal_set(const U
 {
   const auto e_local_config = e->get_local_config();
   for (const auto* e_hist : e_local_config) {
-    xbt_assert(event_counts.find(e_hist) != event_counts.end(),
+    xbt_assert(event_counts.contains(e_hist),
                "Invariant Violation: Attempted to remove an event which was not previously added");
     xbt_assert(event_counts[e_hist] > 0, "Invariant Violation: An event `e` had a count of `0` at this point "
                                          "of the bookkeeping, which means that it is a candidate maximal event. "

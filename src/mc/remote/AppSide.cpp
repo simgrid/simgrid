@@ -77,7 +77,7 @@ AppSide* AppSide::get()
 
   // Fetch socket from MC_ENV_SOCKET_FD:
   const char* fd_env = std::getenv(MC_ENV_SOCKET_FD);
-  int fd             = xbt_str_parse_int(fd_env, "Not a number in variable '" MC_ENV_SOCKET_FD "'");
+  int fd             = static_cast<int>(xbt_str_parse_int(fd_env, "Not a number in variable '" MC_ENV_SOCKET_FD "'"));
   XBT_DEBUG("Model-checked application found socket FD %i", fd);
   if (const char* timeout = std::getenv(MC_ENV_TRANSITION_TIMEOUT))
     simgrid::config::set_value(
@@ -118,7 +118,7 @@ void AppSide::send_executed_transition(kernel::actor::ActorImpl* actor, bool wan
   s_mc_message_simcall_execute_answer_t answer;
   memset(&answer, 0, sizeof(s_mc_message_simcall_execute_answer_t));
   answer.type = MessageType::SIMCALL_EXECUTE_REPLY;
-  answer.aid  = actor->get_pid();
+  answer.aid  = static_cast<unsigned char>(actor->get_pid());
   channel_.pack(answer);
 
   if (want_transition) {
@@ -137,10 +137,11 @@ void AppSide::handle_simcall_execute(const s_mc_message_simcall_execute_t* messa
 {
   kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(message->aid_);
   xbt_assert(actor != nullptr, "Invalid pid %d", message->aid_);
-  xbt_assert((actor->simcall_.observer_ == nullptr && actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE) ||
-                 actor->simcall_.observer_->is_enabled(),
+  xbt_assert(actor->simcall_.observer_ == nullptr
+                 ? actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE
+                 : actor->simcall_.observer_->is_enabled(),
              "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-             actor->simcall_.observer_->to_string().c_str());
+             actor->simcall_.observer_ == nullptr ? "no observer" : actor->simcall_.observer_->to_string().c_str());
 
   actor->simcall_handle(message->times_considered_);
   // Return a serialized observer, to build a Transition on Checker side. It must be sent before running the
@@ -155,7 +156,7 @@ void AppSide::handle_simcall_execute(const s_mc_message_simcall_execute_t* messa
 void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 {
   XBT_DEBUG("Starting to handle the replay");
-  const unsigned replay_size           = msg->length;
+  const unsigned replay_size           = static_cast<unsigned int>(msg->length);
   const bool then_one_way              = msg->then_one_way;
   const s_mc_message_one_way_t one_way = msg->one_way; // msg does not survive the reception of other data
   if (msg->debug)
@@ -200,10 +201,12 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     XBT_VERB("MC asked to replay %d(nb_times=%d)", aid, times_considered);
     kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(aid);
     xbt_assert(actor != nullptr, "Invalid pid %d at depth %u of replay", aid, i);
-    xbt_assert((actor->simcall_.observer_ == nullptr && actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE) ||
-                   actor->simcall_.observer_->is_enabled(),
+    xbt_assert(actor->simcall_.observer_ == nullptr
+                   ? actor->simcall_.call_ != kernel::actor::Simcall::Type::NONE
+                   : actor->simcall_.observer_->is_enabled(),
                "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-               actor->simcall_.observer_->to_string().c_str());
+               actor->simcall_.observer_ == nullptr ? "no observer"
+                                                    : actor->simcall_.observer_->to_string().c_str());
 
     if (msg->debug) {
       XBT_INFO("***********************************************************************************");
@@ -247,11 +250,12 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
       xbt_assert(channel_.send() == 0, "Could not send the end of the replay to model-checker: %s", strerror(errno));
       return;
     }
-    xbt_assert((actor->simcall_.observer_ == nullptr &&
-                actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE) ||
-                   actor->simcall_.observer_->is_enabled(),
+    xbt_assert(actor->simcall_.observer_ == nullptr
+                   ? actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE
+                   : actor->simcall_.observer_->is_enabled(),
                "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-               actor->simcall_.observer_->to_string().c_str());
+               actor->simcall_.observer_ == nullptr ? "no observer"
+                                                    : actor->simcall_.observer_->to_string().c_str());
 
     actor->simcall_handle(times_considered);
     // The checker is asking for this message specifically to update the incoming
@@ -283,23 +287,24 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
     if (mc::actor_is_enabled(actor))
       fireables.emplace_back(aid);
   if (not is_random)
-    std::sort(fireables.begin(), fireables.end());
-  while (fireables.size() > 0) {
+    std::ranges::sort(fireables);
+  while (not fireables.empty()) {
     XBT_DEBUG("App<%d> is now going one way! There are %zu actors to run here", getpid(), fireables.size());
 
-    unsigned long chosen =
-        is_random ? xbt::random::uniform_int(0, fireables.size() - 1) : 0; // The first aid since fireables is sorted
+    unsigned long chosen = is_random ? xbt::random::uniform_int(0, static_cast<int>(fireables.size() - 1))
+                                     : 0; // The first aid since fireables is sorted
 
     XBT_DEBUG("Picked actor %ld to run", fireables[chosen]);
     aid_t chosen_aid = engine->get_actor_by_pid(fireables[chosen])->get_pid();
 
     kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(chosen_aid);
     xbt_assert(actor != nullptr, "Invalid pid %ld", chosen_aid);
-    xbt_assert((actor->simcall_.observer_ == nullptr &&
-                actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE) ||
-                   actor->simcall_.observer_->is_enabled(),
+    xbt_assert(actor->simcall_.observer_ == nullptr
+                   ? actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE
+                   : actor->simcall_.observer_->is_enabled(),
                "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
-               actor->simcall_.observer_->to_string().c_str());
+               actor->simcall_.observer_ == nullptr ? "no observer"
+                                                    : actor->simcall_.observer_->to_string().c_str());
 
     // Since the AppSide is allowed to decide what to pick, this means this is the first time we come here
     // hence, let's play the transition with considered_times = 0
@@ -320,7 +325,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
       if (mc::actor_is_enabled(actor))
         fireables.emplace_back(aid);
     if (not is_random)
-      std::sort(fireables.begin(), fireables.end());
+      std::ranges::sort(fireables);
   }
   XBT_DEBUG("I've finished guys! What do I do now ?");
 
@@ -397,11 +402,11 @@ void AppSide::handle_wait_child(const s_mc_message_int_t* msg)
 {
   int status;
   errno = 0;
-  if (auto search = child_statuses_.find(msg->value); search != child_statuses_.end()) {
+  if (auto search = child_statuses_.find(static_cast<int>(msg->value)); search != child_statuses_.end()) {
     status = search->second;
     child_statuses_.erase(search); // We only need this info once
   } else {
-    waitpid(msg->value, &status, 0);
+    waitpid(static_cast<int>(msg->value), &status, 0);
   }
   xbt_assert(errno == 0, "Cannot wait on behalf of the checker: %s.", strerror(errno));
 
@@ -439,7 +444,7 @@ void AppSide::pack_actor_status(bool want_transitions)
       xbt_assert(actor->simcall_.observer_, "simcall %s in actor %s has no observer.", actor->simcall_.get_cname(),
                  actor->get_cname());
       status[i].type           = MessageType::ACTORS_STATUS_REPLY_TRANSITION;
-      status[i].aid            = aid;
+      status[i].aid            = static_cast<unsigned char>(aid);
       status[i].enabled        = mc::actor_is_enabled(actor);
       status[i].max_considered = actor->simcall_.observer_->get_max_consider();
       i++;

@@ -49,16 +49,17 @@ void Action::finish(Action::State state)
 
 Action::State Action::get_state() const
 {
+  using enum Action::State;
   if (state_set_ == model_->get_inited_action_set())
-    return Action::State::INITED;
+    return INITED;
   if (state_set_ == model_->get_started_action_set())
-    return Action::State::STARTED;
+    return STARTED;
   if (state_set_ == model_->get_failed_action_set())
-    return Action::State::FAILED;
+    return FAILED;
   if (state_set_ == model_->get_finished_action_set())
-    return Action::State::FINISHED;
+    return FINISHED;
   if (state_set_ == model_->get_ignored_action_set())
-    return Action::State::IGNORED;
+    return IGNORED;
   THROW_IMPOSSIBLE;
 }
 
@@ -66,19 +67,20 @@ void Action::set_state(Action::State state)
 {
   xbt::intrusive_erase(*state_set_, *this);
   switch (state) {
-    case Action::State::INITED:
+    using enum Action::State;
+    case INITED:
       state_set_ = model_->get_inited_action_set();
       break;
-    case Action::State::STARTED:
+    case STARTED:
       state_set_ = model_->get_started_action_set();
       break;
-    case Action::State::FAILED:
+    case FAILED:
       state_set_ = model_->get_failed_action_set();
       break;
-    case Action::State::FINISHED:
+    case FINISHED:
       state_set_ = model_->get_finished_action_set();
       break;
-    case Action::State::IGNORED:
+    case IGNORED:
       state_set_ = model_->get_ignored_action_set();
       break;
     default:

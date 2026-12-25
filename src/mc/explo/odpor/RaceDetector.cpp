@@ -63,8 +63,9 @@ void RaceDetector::check(const Execution& exec,
   };
   // Find the prefix of the execution that did not change since the previous call (see the top of RaceDetector.hpp)
   size_t common = std::min(known_.size(), exec.size());
-  while (common > 0 && (known_[common - 1].first.get() != exec.get_transition_for_handle(common - 1) ||
-                        known_[common - 1].second != replayed(common - 1)))
+  while (common > 0 &&
+         (known_[common - 1].first.get() != exec.get_transition_for_handle(static_cast<unsigned int>(common - 1)) ||
+          known_[common - 1].second != replayed(common - 1)))
     common--;
   known_.resize(common);
 

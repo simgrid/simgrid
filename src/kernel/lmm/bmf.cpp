@@ -7,6 +7,7 @@
 #include "src/simgrid/math_utils.h"
 
 #include <Eigen/LU>
+#include <format>
 #include <iostream>
 #include <numeric>
 #include <sstream>
@@ -84,7 +85,7 @@ template <typename T> std::string BmfSolver::debug_eigen(const T& obj) const
 template <typename C> std::string BmfSolver::debug_vector(const C& container) const
 {
   std::stringstream debug;
-  std::copy(container.begin(), container.end(),
+  std::ranges::copy(container,
             std::ostream_iterator<typename std::remove_reference_t<decltype(container)>::value_type>(debug, " "));
   return debug.str();
 }
@@ -93,7 +94,7 @@ std::string BmfSolver::debug_alloc(const allocation_map_t& alloc) const
 {
   std::stringstream debug;
   for (const auto& [resource, players] : alloc) {
-    debug << "{" + std::to_string(resource) + ": [" + debug_vector(players) + "]}, ";
+    debug << std::format("{{{}: [{}]}}, ", resource, debug_vector(players));
   }
   return debug.str();
 }
@@ -115,13 +116,13 @@ double BmfSolver::get_maxmin_share(int resource, const std::vector<int>& bounded
   auto n_players  = (A_.row(resource).array() > 0).count() - bounded_players.size();
   double capacity = get_resource_capacity(resource, bounded_players);
   if (n_players > 0)
-    capacity /= n_players;
+    capacity /= static_cast<double>(n_players);
   return capacity;
 }
 
 std::vector<int> BmfSolver::alloc_map_to_vector(const allocation_map_t& alloc) const
 {
-  std::vector<int> alloc_by_player(A_.cols(), -1);
+  std::vector alloc_by_player(A_.cols(), -1);
   for (const auto& [resource, players] : alloc) {
     for (auto p : players) {
       alloc_by_player[p] = resource;
@@ -216,12 +217,12 @@ Eigen::VectorXd BmfSolver::equilibrium(const allocation_map_t& alloc) const
 bool BmfSolver::disturb_allocation(allocation_map_t& alloc, std::vector<int>& alloc_by_player)
 {
   while (gen_.next(alloc_by_player)) {
-    if (allocations_.find(alloc_by_player) == allocations_.end()) {
+    if (not allocations_.contains(alloc_by_player)) {
       allocations_.clear();
       allocations_.insert(alloc_by_player);
       alloc.clear();
       for (size_t p = 0; p < alloc_by_player.size(); p++) {
-        alloc[alloc_by_player[p]].insert(p);
+        alloc[alloc_by_player[p]].insert(static_cast<int>(p));
       }
       return false;
     }

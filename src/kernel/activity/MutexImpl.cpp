@@ -140,7 +140,7 @@ void MutexImpl::unlock(actor::ActorImpl* issuer)
 
     // Finish the acquisition if the owner is already blocked on its completion
     auto& synchros = owner_->waiting_synchros_;
-    if (std::find(synchros.begin(), synchros.end(), acq) != synchros.end())
+    if (std::ranges::find(synchros, acq) != synchros.end())
       acq->finish();
     // else, the issuer is not blocked on this acquisition so no need to release it
 

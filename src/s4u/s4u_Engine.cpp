@@ -293,7 +293,7 @@ static void flatify_hosts(Engine const& engine, std::stringstream& ss)
       keys.push_back(key);
     if (not keys.empty()) {
       ss << ">\n";
-      std::sort(keys.begin(), keys.end());
+      std::ranges::sort(keys);
       for (const std::string& key : keys)
         ss << "    <prop id=\"" << key << "\" value=\"" << props->at(key) << "\"/>\n";
       ss << "  </host>\n";
@@ -304,7 +304,7 @@ static void flatify_hosts(Engine const& engine, std::stringstream& ss)
 
   // Routers
   std::vector<simgrid::kernel::routing::NetPoint*> netpoints = engine.get_all_netpoints();
-  std::sort(netpoints.begin(), netpoints.end(),
+  std::ranges::sort(netpoints,
             [](const simgrid::kernel::routing::NetPoint* a, const simgrid::kernel::routing::NetPoint* b) {
               return a->get_name() < b->get_name();
             });
@@ -318,7 +318,7 @@ static void flatify_links(Engine const& engine, std::stringstream& ss)
 {
   std::vector<Link*> links = engine.get_all_links();
 
-  std::sort(links.begin(), links.end(), [](const Link* a, const Link* b) { return a->get_name() < b->get_name(); });
+  std::ranges::sort(links, [](const Link* a, const Link* b) { return a->get_name() < b->get_name(); });
 
   for (auto const* link : links) {
     ss << "  <link id=\"" << link->get_name() << "\"";
@@ -338,7 +338,7 @@ static void flatify_routes(Engine const& engine, std::stringstream& ss)
 {
   auto hosts     = engine.get_all_hosts();
   auto netpoints = engine.get_all_netpoints();
-  std::sort(netpoints.begin(), netpoints.end(),
+  std::ranges::sort(netpoints,
             [](const simgrid::kernel::routing::NetPoint* a, const simgrid::kernel::routing::NetPoint* b) {
               return a->get_name() < b->get_name();
             });
@@ -481,7 +481,7 @@ std::vector<Host*> Engine::get_filtered_hosts(const std::function<bool(Host*)>& 
   }
   /* Sort hosts in lexicographical order: keep same behavior when the hosts were saved on Engine
    * Some tests do a get_all_hosts() and selects hosts in this order */
-  std::sort(hosts.begin(), hosts.end(), [](const auto* h1, const auto* h2) { return h1->get_name() < h2->get_name(); });
+  std::ranges::sort(hosts, [](const auto* h1, const auto* h2) { return h1->get_name() < h2->get_name(); });
 
   return hosts;
 }
@@ -506,7 +506,7 @@ std::vector<Host*> Engine::get_hosts_from_MPI_hostfile(const std::string& hostfi
     }
   }
   xbt_assert(not hosts.empty(), "The hostfile '%s' is empty", hostfile.c_str());
-  std::sort(hosts.begin(), hosts.end(), [](const auto* h1, const auto* h2) { return h1->get_name() < h2->get_name(); });
+  std::ranges::sort(hosts, [](const auto* h1, const auto* h2) { return h1->get_name() < h2->get_name(); });
 
   return hosts;
 }
@@ -727,7 +727,7 @@ void Engine::set_netzone_root(const s4u::NetZone* netzone)
 
 std::vector<NetZone*> Engine::get_all_netzones() const
 {
-  std::vector<kernel::routing::NetZoneImpl*> netzone_pimpl_list = {pimpl_->netzone_root_};
+  std::vector netzone_pimpl_list = {pimpl_->netzone_root_};
   std::vector<NetZone*> netzone_list;
   get_filtered_netzones_recursive(pimpl_->netzone_root_->get_iface(), &netzone_pimpl_list);
   for (auto const& n : netzone_pimpl_list) {

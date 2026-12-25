@@ -10,8 +10,8 @@ package org.simgrid.s4u;
  * the simulation world instead of blocking real threads.
  */
 public class ConditionVariable {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   protected ConditionVariable(long cPtr, boolean cMemoryOwn) {
     swigCMemOwnBase = cMemoryOwn;
@@ -47,7 +47,7 @@ public class ConditionVariable {
     try {
       simgridJNI.ConditionVariable_await_for(swigCPtr, this, Mutex.getCPtr(lock), lock, -1);
     } catch (TimeoutException ex) {
-      throw new RuntimeException(
+      throw new IllegalStateException(
           "ConditionVariable.await() is not supposed to timeout, but it just did. Please report that bug.");
     }
   }

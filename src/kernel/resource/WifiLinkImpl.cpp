@@ -38,7 +38,7 @@ WifiLinkImpl::WifiLinkImpl(const std::string& name, const std::vector<double>& b
 {
   this->set_constraint(system->constraint_new(this, 1));
   for (auto bandwidth : bandwidths)
-    bandwidths_.push_back({bandwidth, 1.0, nullptr});
+    bandwidths_.emplace_back(bandwidth, 1.0, nullptr);
   s4u::Comm::on_start_cb(&update_bw_comm_start);
   s4u::Link::on_communication_state_change_cb(&update_bw_comm_end);
 }

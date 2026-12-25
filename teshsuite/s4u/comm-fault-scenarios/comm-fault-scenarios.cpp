@@ -120,24 +120,25 @@ class SendAgent {
   sg4::CommPtr do_put(CommType type, double& send_value) const
   {
     switch (type) {
-      case CommType::EAGER_SYNC:
+      using enum CommType;
+      case EAGER_SYNC:
         mbox_.eager->put(&send_value, MsgSize);
         return nullptr;
-      case CommType::EAGER_ASYNC:
+      case EAGER_ASYNC:
         return mbox_.eager->put_async(&send_value, MsgSize);
-      case CommType::EAGER_INIT:
+      case EAGER_INIT:
         return mbox_.eager->put_init(&send_value, MsgSize);
-      case CommType::RDV_SYNC:
+      case RDV_SYNC:
         mbox_.rdv->put(&send_value, MsgSize);
         return nullptr;
-      case CommType::RDV_ASYNC:
+      case RDV_ASYNC:
         return mbox_.rdv->put_async(&send_value, MsgSize);
-      case CommType::RDV_INIT:
+      case RDV_INIT:
         return mbox_.rdv->put_init(&send_value, MsgSize);
-      case CommType::ONESIDE_SYNC:
+      case ONESIDE_SYNC:
         sg4::Comm::sendto(sg4::this_actor::get_host(), other_host_, MsgSize);
         return nullptr;
-      case CommType::ONESIDE_ASYNC:
+      case ONESIDE_ASYNC:
         return sg4::Comm::sendto_async(sg4::this_actor::get_host(), other_host_, MsgSize);
       default:
         break;
@@ -177,13 +178,14 @@ class SendAgent {
         // Perform the action
         current_action = step.action_type;
         switch (step.action_type) {
-          case Action::PUT:
+          using enum Action;
+          case PUT:
             comm = do_put(s.type, send_value);
             break;
-          case Action::START:
+          case START:
             comm->start();
             break;
-          case Action::WAIT:
+          case WAIT:
             comm->wait();
             break;
           default:
@@ -249,22 +251,23 @@ class ReceiveAgent {
   sg4::CommPtr do_get(CommType type, double*& receive_ptr) const
   {
     switch (type) {
-      case CommType::EAGER_SYNC:
+      using enum CommType;
+      case EAGER_SYNC:
         receive_ptr = mbox_.eager->get<double>();
         return nullptr;
-      case CommType::EAGER_ASYNC:
+      case EAGER_ASYNC:
         return mbox_.eager->get_async(&receive_ptr);
-      case CommType::EAGER_INIT:
+      case EAGER_INIT:
         return mbox_.eager->get_init()->set_dst_data((void**)(&receive_ptr));
-      case CommType::RDV_SYNC:
+      case RDV_SYNC:
         receive_ptr = mbox_.rdv->get<double>();
         return nullptr;
-      case CommType::RDV_ASYNC:
+      case RDV_ASYNC:
         return mbox_.rdv->get_async(&receive_ptr);
-      case CommType::RDV_INIT:
+      case RDV_INIT:
         return mbox_.rdv->get_init()->set_dst_data((void**)(&receive_ptr));
-      case CommType::ONESIDE_SYNC:
-      case CommType::ONESIDE_ASYNC:
+      case ONESIDE_SYNC:
+      case ONESIDE_ASYNC:
         xbt_die("No get in One Sided comunications!");
       default:
         break;
@@ -300,13 +303,14 @@ class ReceiveAgent {
           break;
         // Perform the action
         switch (step.action_type) {
-          case Action::GET:
+          using enum Action;
+          case GET:
             comm = do_get(type, receive_ptr);
             break;
-          case Action::START:
+          case START:
             comm->start();
             break;
-          case Action::WAIT:
+          case WAIT:
             comm->wait();
             break;
           default:
@@ -443,13 +447,14 @@ static void prepareScenario(ScenarioContext& ctx, CommType type, double duration
         continue;
       int val = step.new_state ? 1 : 0;
       switch (step.entity) {
-        case Step::Entity::SND:
+        using enum Step::Entity;
+        case SND:
           ctx.sender_profile << ctx.start_time + step.rel_time << " " << val << std::endl;
           break;
-        case Step::Entity::RCV:
+        case RCV:
           ctx.receiver_profile << ctx.start_time + step.rel_time << " " << val << std::endl;
           break;
-        case Step::Entity::LNK:
+        case LNK:
           ctx.link_profile << ctx.start_time + step.rel_time << " " << val << std::endl;
           break;
         default:

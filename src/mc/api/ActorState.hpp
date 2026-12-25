@@ -92,7 +92,10 @@ public:
   ActorState(Aid aid, bool enabled, unsigned int max_consider) : ActorState(aid, enabled, max_consider, {}) {}
 
   ActorState(Aid aid, bool enabled, unsigned int max_consider, std::vector<TransitionPtr> transitions)
-      : pending_transitions_(std::move(transitions)), aid_(aid), enabled_(enabled), max_consider_(max_consider)
+      : pending_transitions_(std::move(transitions))
+      , aid_(aid)
+      , enabled_(enabled)
+      , max_consider_(static_cast<unsigned char>(max_consider))
   {
     pending_transitions_.shrink_to_fit();
   }

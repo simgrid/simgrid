@@ -33,7 +33,7 @@ void CriticalTransitionExplorer::log_end_exploration()
   log_stack();
 }
 
-void CriticalTransitionExplorer::log_stack()
+void CriticalTransitionExplorer::log_stack() const
 {
   XBT_INFO("Current knowledge of explored stack:");
   unsigned depth = 0;
@@ -63,7 +63,7 @@ void CriticalTransitionExplorer::run()
     return;
   }
 
-  odpor::Execution execution_seq_ = odpor::Execution();
+  auto execution_seq_ = odpor::Execution();
   for (auto iter = std::next(stack_->begin()); iter != stack_->end(); ++iter) {
     execution_seq_.push_transition((*iter)->get_transition_in());
   }

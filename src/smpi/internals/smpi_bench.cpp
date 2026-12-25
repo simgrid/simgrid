@@ -17,6 +17,7 @@
 #include "xbt/config.hpp"
 #include "xbt/file.hpp"
 #include <getopt.h>
+#include <format>
 
 #include "src/smpi/include/smpi_actor.hpp"
 #include "xbt/log.h"
@@ -144,7 +145,7 @@ void smpi_bench_end()
 #if HAVE_PAPI
   if (not smpi_cfg_papi_events_file().empty() && TRACE_smpi_is_enabled()) {
     simgrid::instr::Container* container =
-        simgrid::instr::Container::by_name(std::string("rank-") + std::to_string(simgrid::s4u::this_actor::get_pid()));
+        simgrid::instr::Container::by_name(std::format("rank-{}", simgrid::s4u::this_actor::get_pid()));
     const papi_counter_t& counter_data = smpi_process()->papi_counters();
 
     for (auto const& [counter, value] : counter_data) {
@@ -268,7 +269,7 @@ public:
   SampleLocation(bool global, const char* file, const char* tag) : std::string(std::string(file) + ":" + std::string(tag))
   {
     if (not global)
-      this->append(":" + std::to_string(simgrid::s4u::this_actor::get_pid()));
+      this->append(std::format(":{}", simgrid::s4u::this_actor::get_pid()));
   }
 };
 
@@ -491,9 +492,9 @@ double smpi_autobench()
   XBT_INFO("You requested an automatic benchmark of this machine. This may take some time.");
 
   // Allocate matrices
-  double* A = (double*)malloc(SIZE * SIZE * sizeof(double));
-  double* B = (double*)malloc(SIZE * SIZE * sizeof(double));
-  double* C = (double*)malloc(SIZE * SIZE * sizeof(double));
+  auto A = (double*)malloc(SIZE * SIZE * sizeof(double));
+  auto B = (double*)malloc(SIZE * SIZE * sizeof(double));
+  auto C = (double*)malloc(SIZE * SIZE * sizeof(double));
 
   // Fill in matrix values
   for (int i = 0; i < SIZE * SIZE; i++) {

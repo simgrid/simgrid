@@ -281,7 +281,7 @@ sg_link_t* sg_link_list()
   std::vector<simgrid::s4u::Link*> links = simgrid::s4u::Engine::get_instance()->get_all_links();
 
   auto* res = xbt_new(sg_link_t, links.size());
-  std::copy(begin(links), end(links), res);
+  std::ranges::copy(links, res);
 
   return res;
 }

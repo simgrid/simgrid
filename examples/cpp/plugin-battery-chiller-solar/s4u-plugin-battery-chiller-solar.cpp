@@ -62,7 +62,7 @@ static void host_job_manager(double start, double duration)
 static void end_manager(sp::BatteryPtr b)
 {
   sg4::this_actor::sleep_until(86400 * 2);
-  for (auto& handler : b->get_handlers())
+  for (const auto& handler : b->get_handlers())
     b->delete_handler(handler);
 }
 

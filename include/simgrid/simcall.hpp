@@ -168,7 +168,8 @@ template <class F> typename std::invoke_result_t<F> simcall_object_access(Object
  * The return value is obtained from observer->get_result(), so your code should call observer->set_value() before
  * simcall_answer(), unless this is a synchronization-only simcall with no return value (i.e if ReturnType=void)
  */
-template <typename ReturnType, class F, typename = std::enable_if_t<std::is_void_v<std::invoke_result_t<F>>>>
+template <typename ReturnType, class F>
+  requires std::is_void_v<std::invoke_result_t<F>>
 ReturnType simcall_blocking(F&& code, DelayedSimcallObserver<ReturnType>* observer)
 {
   xbt_assert(not s4u::Actor::is_maestro(), "Cannot execute blocking call in kernel mode");

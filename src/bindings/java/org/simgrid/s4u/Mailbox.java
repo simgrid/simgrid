@@ -7,7 +7,7 @@ package org.simgrid.s4u;
 
 /** Mailboxes: Network rendez-vous points. */
 public class Mailbox {
-  private transient long swigCPtr;
+  private final long swigCPtr;
 
   protected Mailbox(long cPtr) { swigCPtr = cPtr; }
 
@@ -131,9 +131,9 @@ public class Mailbox {
   /** Blocking data reception */
   public java.lang.Object get() throws NetworkFailureException { return simgridJNI.Mailbox_get(swigCPtr, this); }
 
-  public final static class IprobeKind {
-    public final static Mailbox.IprobeKind SEND = new Mailbox.IprobeKind("SEND");
-    public final static Mailbox.IprobeKind RECV = new Mailbox.IprobeKind("RECV");
+  public static final class IprobeKind {
+    public static final Mailbox.IprobeKind SEND = new Mailbox.IprobeKind("SEND");
+    public static final Mailbox.IprobeKind RECV = new Mailbox.IprobeKind("RECV");
 
     public final int swigValue() {
       return swigValue;

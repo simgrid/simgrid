@@ -59,7 +59,7 @@ class Peer extends Actor {
         comm               = (Comm)completed_one;
         FilePiece received = (FilePiece)comm.get_payload();
         if (next != null) {
-          Comm send = next.put_async(received, MESSAGE_SEND_DATA_HEADER_SIZE + PIECE_SIZE);
+          Comm send = next.put_async(received, (long) MESSAGE_SEND_DATA_HEADER_SIZE + PIECE_SIZE);
           pending_sends.push(send);
         }
 
@@ -124,7 +124,7 @@ class Broadcaster extends Actor {
   {
     ActivitySet pending_sends = new ActivitySet();
     for (int current_piece = 0; current_piece < piece_count; current_piece++) {
-      Comm comm = first.put_async(new FilePiece(), MESSAGE_SEND_DATA_HEADER_SIZE + PIECE_SIZE);
+      Comm comm = first.put_async(new FilePiece(), (long) MESSAGE_SEND_DATA_HEADER_SIZE + PIECE_SIZE);
       pending_sends.push(comm);
     }
     pending_sends.await_all();

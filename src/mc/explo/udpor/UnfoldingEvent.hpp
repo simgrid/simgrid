@@ -19,7 +19,7 @@ namespace simgrid::mc::udpor {
 class UnfoldingEvent {
 public:
   explicit UnfoldingEvent(std::initializer_list<const UnfoldingEvent*> init_list);
-  UnfoldingEvent(EventSet immediate_causes = EventSet(), TransitionPtr transition = TransitionPtr(new Transition()));
+  explicit UnfoldingEvent(EventSet immediate_causes = EventSet(), TransitionPtr transition = TransitionPtr(new Transition()));
 
   UnfoldingEvent(const UnfoldingEvent&)            = default;
   UnfoldingEvent& operator=(UnfoldingEvent const&) = default;
@@ -48,7 +48,7 @@ public:
   bool is_dependent_with(const Transition*) const;
   bool is_dependent_with(const UnfoldingEvent* other) const;
 
-  unsigned get_id() const { return this->id; }
+  unsigned get_id() const { return static_cast<unsigned int>(this->id); }
   Aid get_actor() const { return get_transition()->aid_; }
   const EventSet& get_immediate_causes() const { return this->immediate_causes; }
   Transition* get_transition() const { return this->associated_transition.get(); }

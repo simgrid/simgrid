@@ -53,7 +53,7 @@ public:
   Channel(Channel const&) = delete;
   Channel& operator=(Channel const&) = delete;
 
-  size_t get_out_free_size() { return MC_MESSAGE_LENGTH - buffer_out_size_; }
+  size_t get_out_free_size() const { return MC_MESSAGE_LENGTH - buffer_out_size_; }
   // Send
   int send(const void* message, size_t size);
   int send(MessageType type)
@@ -62,7 +62,9 @@ public:
     return this->send(&message, sizeof(message));
   }
   /** @brief Send a message; returns 0 on success or errno on failure */
-  template <class M> typename std::enable_if_t<messageType<M>(), int> send(M const& m)
+  template <class M>
+    requires(messageType<M>())
+  int send(M const& m)
   {
     return this->send(&m, sizeof(M));
   }

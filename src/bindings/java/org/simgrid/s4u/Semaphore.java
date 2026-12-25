@@ -11,8 +11,8 @@ package org.simgrid.s4u;
  * interface.
  */
 public class Semaphore {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   protected Semaphore(long cPtr, boolean cMemoryOwn) {
     swigCMemOwnBase = cMemoryOwn;

@@ -11,8 +11,8 @@ package org.simgrid.s4u;
  * activities.
  */
 public class ActivitySet {
-  private transient long swigCPtr;
-  private transient boolean swigCMemOwnBase;
+  private long swigCPtr;
+  private boolean swigCMemOwnBase;
 
   /** Create an empty ActivitySet */
   public ActivitySet()

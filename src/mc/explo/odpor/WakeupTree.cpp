@@ -12,6 +12,7 @@
 #include "xbt/string.hpp"
 
 #include <algorithm>
+#include <format>
 #include <memory>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_wut, mc, "Logging specific to ODPOR WakeupTrees");
@@ -30,10 +31,9 @@ void WakeupTreeNode::add_child(std::unique_ptr<WakeupTreeNode> node)
 std::string WakeupTreeNode::string_of_whole_tree(const std::string& prefix, bool is_first, bool is_last) const
 {
 
-  std::string final_string = action_ == nullptr
-                                 ? "<>\n"
-                                 : prefix + (is_last ? "└──" : "├──") + "Actor " +
-                                       std::to_string(action_->aid_.c_val()) + ": " + action_->to_string(true) + "\n";
+  std::string final_string = action_ == nullptr ? "<>\n"
+                                                : std::format("{}{}Actor {}: {}\n", prefix, is_last ? "└──" : "├──",
+                                                              action_->aid_.c_val(), action_->to_string(true));
   bool is_next_first       = true;
   for (auto node_it = children_.begin(); node_it != children_.end(); node_it++) {
     auto node                    = node_it;
@@ -109,21 +109,20 @@ WakeupTree WakeupTree::get_first_subtree()
 
 void WakeupTree::remove_subtree_at_aid(Aid proc)
 {
-  auto child = std::find_if(root_->children_.begin(), root_->children_.end(),
-                            [&](const auto& node) { return node->get_actor() == proc; });
+  auto child = std::ranges::find_if(root_->children_, [&](const auto& node) { return node->get_actor() == proc; });
   if (child != root_->children_.end())
     root_->children_.erase(child);
 }
 
 bool WakeupTree::contains(const WakeupTreeNode* node) const
 {
-  return std::find_if(this->root_->children_.begin(), this->root_->children_.end(),
-                      [=](const auto& pair) { return pair.get() == node; }) != this->root_->children_.end();
+  return std::ranges::find_if(this->root_->children_, [=](const auto& pair) { return pair.get() == node; }) !=
+         this->root_->children_.end();
 }
 
 void WakeupTree::insert_at_root(TransitionPtr u)
 {
-  std::unique_ptr<WakeupTreeNode> new_node = std::make_unique<WakeupTreeNode>(std::move(u));
+  auto new_node = std::make_unique<WakeupTreeNode>(std::move(u));
   this->root_->add_child(std::move(new_node));
 }
 
@@ -147,7 +146,7 @@ InsertionResult WakeupTreeNode::recursive_insert(WakeupTree& father, PartialExec
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
                                               "is claimed to be an initial after `w` but is "
                                               "not actually contained in `w`. This indicates that there "
@@ -174,7 +173,7 @@ InsertionResult WakeupTreeNode::recursive_insert(WakeupTree& father, PartialExec
       // if it really does occur we know it must then be an initial).
       // We assert this is the case here
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w == w.end(),
                  "Invariant violated: We claimed that actor `%d` is not an initial "
                  "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
@@ -214,7 +213,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
       // they should always refer to the same value; but as a sanity check,
       // we have an assert that tests that at least the types are the same.
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
                                               "is claimed to be an initial after `w` but is "
                                               "not actually contained in `w`. This indicates that there "
@@ -239,7 +238,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
       // if it really does occur we know it must then be an initial).
       // We assert this is the case here
       const auto action_by_p_in_w =
-          std::find_if(w.begin(), w.end(), [=](const auto& action) { return action->aid_ == p; });
+          std::ranges::find_if(w, [=](const auto& action) { return action->aid_ == p; });
       xbt_assert(action_by_p_in_w == w.end(),
                  "Invariant violated: We claimed that actor `%d` is not an initial "
                  "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
@@ -261,9 +260,9 @@ const PartialExecution WakeupTree::insert_and_get_inserted_seq(const PartialExec
 
 WakeupTreeNode* WakeupTree::insert_sequence_after(WakeupTreeNode* node, const PartialExecution& w)
 {
-  WakeupTreeNode* cur_node = node;
+  auto cur_node = node;
   for (const auto& w_i : w) {
-    std::unique_ptr<WakeupTreeNode> new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto new_node                            = std::make_unique<WakeupTreeNode>(std::move(w_i));
     auto tmp                                 = new_node.get();
     cur_node->add_child(std::move(new_node));
     cur_node = tmp;
@@ -292,7 +291,7 @@ bool WakeupTreeNode::is_contained_in(WakeupTreeNode& other_tree) const
     return false;
 
   for (auto& child : children_) {
-    auto other_candidate = std::find_if(other_tree.children_.begin(), other_tree.children_.end(),
+    auto other_candidate = std::ranges::find_if(other_tree.children_,
                                         [&](const auto& node) { return child->have_same_content(*node); });
     if (other_candidate == other_tree.children_.end())
       return false;
@@ -312,7 +311,7 @@ bool WakeupTree::is_contained_in(WakeupTree& other_tree) const
   return this->root_->is_contained_in(*other_tree.root_);
 }
 
-void WakeupTree::force_insert(const PartialExecution& seq)
+void WakeupTree::force_insert(const PartialExecution& seq) const
 {
   WakeupTreeNode* cur_node = root_.get();
   for (const auto& w_i : seq) {
@@ -321,9 +320,10 @@ void WakeupTree::force_insert(const PartialExecution& seq)
       continue;
     }
 
-    std::unique_ptr<WakeupTreeNode> new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto child    = new_node.get();
     cur_node->add_child(std::move(new_node));
-    cur_node = new_node.get();
+    cur_node = child;
   }
 }
 

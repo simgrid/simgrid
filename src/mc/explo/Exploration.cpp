@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <format>
 #include <memory>
 #include <signal.h>
 #include <string_view>
@@ -162,11 +163,11 @@ std::vector<std::string> Exploration::get_textual_trace(const RecordTrace& recor
 void Exploration::run_critical_exploration_on_need(ExitStatus error)
 {
   if (_sg_mc_max_errors == 0 && _sg_mc_search_critical_transition && not is_looking_for_critical) {
-    ReductedExplorer* re_this = dynamic_cast<ReductedExplorer*>(this);
+    auto re_this = dynamic_cast<ReductedExplorer*>(this);
     xbt_assert(re_this != nullptr,
                "Cannot start the critical exploration on a reduction-less exploration (ie, on UDPOR)");
     is_looking_for_critical = true;
-    stack_t stack           = get_stack();
+    auto stack              = get_stack();
     CriticalTransitionExplorer explorer(std::move(remote_app_), std::move(re_this->reduction_), &stack);
 
     // This will be executed after the first (and only) critical exploration:
@@ -289,7 +290,7 @@ void Exploration::debug_replay(uintptr_t location)
 
   XBT_DEBUG("Sending sequence for a replay (without actor_status): %s",
             std::accumulate(recipe.begin(), recipe.end(), std::string(), [](std::string a, auto b) {
-              return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' + std::to_string(b.second) + '>';
+              return std::format("{};<{}/{}>", a, b.first.c_val(), b.second);
             }).c_str());
 
   get_remote_app().replay_sequence(recipe, recipe_needing_actor_status, 0, false, true, location);
@@ -323,7 +324,7 @@ void Exploration::check_deadlock(const State& state)
   }
 }
 
-void Exploration::report_correct_execution(State* last_state)
+void Exploration::report_correct_execution(State* last_state) const
 {
   XBT_DEBUG("A correct execution has been reported !");
   last_state->register_as_correct();
@@ -390,7 +391,7 @@ bool Exploration::empty()
 {
   std::vector<std::optional<simgrid::mc::ActorState>> actors;
   get_remote_app().get_actors_status(actors);
-  return std::none_of(actors.begin(), actors.end(),
+  return std::ranges::none_of(actors,
                       [](const std::optional<simgrid::mc::ActorState>& kv) { return kv.has_value(); });
 }
 
@@ -468,15 +469,13 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
 
   XBT_DEBUG("Sending sequence for a replay (without actor_status): %s",
             std::accumulate(recipe.begin(), recipe.end(), std::string(), [](std::string a, auto b) {
-              return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' + std::to_string(b.second) + '>';
+              return std::format("{};<{}/{}>", a, b.first.c_val(), b.second);
             }).c_str());
-  XBT_DEBUG("... (with actor_status): %s",
-            std::accumulate(recipe_needing_actor_status.begin(), recipe_needing_actor_status.end(), std::string(),
-                            [](std::string a, auto b) {
-                              return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' +
-                                     std::to_string(b.second) + '>';
-                            })
-                .c_str());
+  XBT_DEBUG(
+      "... (with actor_status): %s",
+      std::accumulate(recipe_needing_actor_status.begin(), recipe_needing_actor_status.end(), std::string(),
+                      [](std::string a, auto b) { return std::format("{};<{}/{}>", a, b.first.c_val(), b.second); })
+          .c_str());
 
   bool then_one_way = next_steps.then_one_way;
   if (not state_needing_actor_status.empty()) {
@@ -508,10 +507,10 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
   // The Application is sending informations to update:
   //  - the incoming transition for all the state not yet visited
   //  - the actor status of the same states
-  for (auto& state : state_needing_actor_status) {
-    state->update_incoming_transition_with_remote_app(remote_app, state->get_transition_in()->aid_,
-                                                      state->get_transition_in()->times_considered_);
-    state->initialize(remote_app);
+  for (auto& s : state_needing_actor_status) {
+    s->update_incoming_transition_with_remote_app(remote_app, s->get_transition_in()->aid_,
+                                                  s->get_transition_in()->times_considered_);
+    s->initialize(remote_app);
   }
 
   // not thread-safe counts
@@ -524,7 +523,7 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
 
   // If we initialized something and it has not yet been given a possible thing to explore, pick something. The
   // application was already asked to go one way if possible.
-  if (state_needing_actor_status.size() != 0 and not target_state->next_transition().has_value())
+  if (not state_needing_actor_status.empty() and not target_state->next_transition().has_value())
     static_cast<SleepSetState*>(target_state)->add_arbitrary_transition(remote_app);
 
   return;

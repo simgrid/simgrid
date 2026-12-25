@@ -13,6 +13,7 @@
 #include "xbt/thread.hpp"
 
 #include <algorithm>
+#include <format>
 #include <atomic>
 #include <boost/current_function.hpp>
 #include <boost/range/algorithm.hpp>
@@ -135,7 +136,7 @@ TransitionPtr State::execute_next(Aid next, RemoteApp& app)
   const unsigned times_considered                = actors_to_run_[next.value()]->do_consider();
   const Transition* expected_executed_transition = nullptr;
   if (_sg_mc_debug) {
-    expected_executed_transition = actor_state.get_transition(times_considered).get();
+    expected_executed_transition = actor_state.get_transition(static_cast<unsigned char>(times_considered)).get();
     xbt_assert(actor_state.is_enabled(), "Tried to execute a disabled actor");
     xbt_assert(expected_executed_transition != nullptr,
                "Expected a transition with %u times considered to be noted in actor %d", times_considered,
@@ -169,7 +170,7 @@ TransitionPtr State::execute_next(Aid next, RemoteApp& app)
   outgoing_transition_ = TransitionPtr(just_executed);
 
   if (Exploration::need_actor_status_transitions())
-    actors_to_run_[next.value()]->set_transition(outgoing_transition_, times_considered);
+    actors_to_run_[next.value()]->set_transition(outgoing_transition_, static_cast<unsigned char>(times_considered));
   app.wait_for_requests();
 
   return outgoing_transition_;
@@ -190,26 +191,14 @@ std::unordered_set<Aid> State::get_backtrack_set() const
 
 bool State::has_enabled_actors() const
 {
-  for (const auto& state : get_actors_list()) {
-    if (not state.has_value())
-      continue;
-    if (state.value().is_enabled()) {
-      return true;
-    }
-  }
-  return false;
+  return std::ranges::any_of(get_actors_list(),
+                             [](const auto& actor) { return actor.has_value() && actor.value().is_enabled(); });
 }
 
 bool State::has_todo_actors() const
 {
-  for (const auto& state : get_actors_list()) {
-    if (not state.has_value())
-      continue;
-    if (state.value().is_todo()) {
-      return true;
-    }
-  }
-  return false;
+  return std::ranges::any_of(get_actors_list(),
+                             [](const auto& actor) { return actor.has_value() && actor.value().is_todo(); });
 }
 
 void State::register_as_correct()
@@ -292,13 +281,13 @@ void State::update_incoming_transition_with_remote_app(const RemoteApp& remote_a
 void State::update_opened(TransitionPtr transition)
 {
   xbt_assert(transition != nullptr);
-  for (size_t i = 0; i < opened_.size(); i++) {
-    if (opened_[i]->aid_ != transition->aid_)
+  for (auto& opened_transition : opened_) {
+    if (opened_transition->aid_ != transition->aid_)
       continue;
-    if (opened_[i]->times_considered_ != transition->times_considered_)
+    if (opened_transition->times_considered_ != transition->times_considered_)
       continue;
 
-    opened_[i] = transition;
+    opened_transition = transition;
     return;
   }
 
@@ -371,7 +360,7 @@ void State::remove_ref_in_parent()
   parent_state_->children_states_[get_transition_in()->aid_.value()][get_transition_in()->times_considered_] = nullptr;
 
   auto new_pair = std::make_pair(get_transition_in()->aid_, get_transition_in()->times_considered_);
-  auto findme   = std::find(parent_state_->closed_.begin(), parent_state_->closed_.end(), new_pair);
+  auto findme   = std::ranges::find(parent_state_->closed_, new_pair);
   xbt_assert(findme == parent_state_->closed_.end(), "I'm already in the closed_ of my parent");
 
   parent_state_->closed_.push_back(new_pair);
@@ -446,7 +435,7 @@ std::string State::PostFixTraversal::get_traversal_as_ids()
 
   auto curr = &HEAD_;
   while (curr != nullptr) {
-    res += std::to_string(curr->self_->num_) + ';';
+    res += std::format("{};", curr->self_->num_);
     curr = curr->next_;
   }
 
@@ -454,7 +443,7 @@ std::string State::PostFixTraversal::get_traversal_as_ids()
 };
 unsigned long State::get_actor_count() const
 {
-  return std::count_if(actors_to_run_.begin(), actors_to_run_.end(), [](auto actor) { return actor.has_value(); });
+  return std::ranges::count_if(actors_to_run_, [](auto actor) { return actor.has_value(); });
 }
 unsigned long State::consider_all()
 {
@@ -513,7 +502,7 @@ void State::update_expected_total_children(bool is_leaf)
 }
 unsigned long State::PostFixTraversal::get_first_num()
 {
-  std::lock_guard<std::mutex> g(HEAD_.lock_);
+  std::lock_guard g(HEAD_.lock_);
   if (HEAD_.next_->self_)
     return HEAD_.next_->self_->get_num();
   else

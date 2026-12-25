@@ -184,8 +184,7 @@ int sthread_open(const char* pathname, int flags, mode_t mode)
   char flags_buff[512];
   char mod_buff[512];
 
-  const int access = flags & O_ACCMODE;
-  if ((flags & O_TRUNC) && (access == O_WRONLY || access == O_RDWR)) {
+  if (const int access = flags & O_ACCMODE; (flags & O_TRUNC) && (access == O_WRONLY || access == O_RDWR)) {
     // Trunc the file content as requested
     vfile->content->clear();
   } else if (access == O_RDONLY || access == O_RDWR) {
@@ -212,7 +211,7 @@ int sthread_open(const char* pathname, int flags, mode_t mode)
                open_mod_to_text(mode, mod_buff, 511));
       return -1;
     }
-    res = read(realfd, vfile->content->data(), sb.st_size);
+    res = static_cast<int>(read(realfd, vfile->content->data(), sb.st_size));
     xbt_assert(res == sb.st_size, "Reading in %s yielded only %d bytes while stat() promised %d bytes (error: %s)",
                pathname, res, (int)sb.st_size, strerror(errno));
     close(realfd);
@@ -277,8 +276,7 @@ ssize_t sthread_pwrite(int fd, const void* buf, size_t count, off_t offset)
   }
   VirtualFile* vfile = &it->second;
 
-  const int access = vfile->flags & O_ACCMODE;
-  if (access != O_WRONLY && access != O_RDWR) {
+  if (const int access = vfile->flags & O_ACCMODE; access != O_WRONLY && access != O_RDWR) {
     char buffer[512];
     XBT_ERROR("The flags of the file descriptor %d are '%s'. write() not allowed.", fd,
               open_flags_to_text(vfile->flags, buffer, 511));
@@ -330,8 +328,7 @@ ssize_t sthread_pread(int fd, void* buf, size_t count, off_t offset)
   }
   VirtualFile* vfile = &it->second;
 
-  const int access = vfile->flags & O_ACCMODE;
-  if (access != O_RDONLY && access != O_RDWR) {
+  if (const int access = vfile->flags & O_ACCMODE; access != O_RDONLY && access != O_RDWR) {
     char buffer[512];
     XBT_ERROR("The flags of the file descriptor %d are '%s'. read() not allowed.", fd,
               open_flags_to_text(vfile->flags, buffer, 511));
@@ -396,11 +393,11 @@ ssize_t sthread_pwritev(int fd, const struct iovec* iov, int iovcnt, off_t offse
   }
   return res;
 }
-ssize_t sthread_preadv2(int fd, const struct iovec* iov, int iovcnt, off_t offset, int flags)
+ssize_t sthread_preadv2(int, const struct iovec*, int, off_t, int)
 {
   THROW_UNIMPLEMENTED;
 }
-ssize_t sthread_pwritev2(int fd, const struct iovec* iov, int iovcnt, off_t offset, int flags)
+ssize_t sthread_pwritev2(int, const struct iovec*, int, off_t, int)
 {
   THROW_UNIMPLEMENTED;
 }
@@ -462,7 +459,7 @@ int sthread_fstat(int fd, struct stat* buf)
   buf->st_blksize = 4096;
   buf->st_blocks  = (buf->st_size + 4095) / 4096;
 
-  long now      = sg4::Engine::get_instance()->get_clock();
+  long now      = static_cast<long>(sg4::Engine::get_clock());
   buf->st_atime = now;
   buf->st_mtime = now;
   buf->st_ctime = now;

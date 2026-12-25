@@ -160,6 +160,7 @@ TEST_CASE("kernel::profile: Resource profiles, defining the external load", "ker
   SECTION("Several stochastic events (all possible parsing forms)")
   {
     using simgrid::kernel::profile::Distribution;
+    using enum Distribution;
     std::vector<simgrid::kernel::profile::StochasticDatedValue> got = trace2selist("STOCHASTIC\n"
                                                                                    "DET 0 DET 4\n"
                                                                                    "NORMAL 25 10 DET 3\n"
@@ -167,10 +168,10 @@ TEST_CASE("kernel::profile: Resource profiles, defining the external load", "ker
                                                                                    "DET 5 UNIF 5 25");
 
     std::vector<simgrid::kernel::profile::StochasticDatedValue> want;
-    want.emplace_back(Distribution::DET, std::vector<double>{0}, Distribution::DET, std::vector<double>{4});
-    want.emplace_back(Distribution::NORM, std::vector<double>{25, 10}, Distribution::DET, std::vector<double>{3});
-    want.emplace_back(Distribution::UNIF, std::vector<double>{10, 20}, Distribution::NORM, std::vector<double>{25, 10});
-    want.emplace_back(Distribution::DET, std::vector<double>{5}, Distribution::UNIF, std::vector<double>{5, 25});
+    want.emplace_back(DET, std::vector<double>{0}, DET, std::vector<double>{4});
+    want.emplace_back(NORM, std::vector<double>{25, 10}, DET, std::vector<double>{3});
+    want.emplace_back(UNIF, std::vector<double>{10, 20}, NORM, std::vector<double>{25, 10});
+    want.emplace_back(DET, std::vector<double>{5}, UNIF, std::vector<double>{5, 25});
 
     REQUIRE(want == got);
   }

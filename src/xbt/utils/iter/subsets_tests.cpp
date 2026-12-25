@@ -26,7 +26,7 @@ static unsigned integer_power(unsigned x, unsigned p)
 
 TEST_CASE("simgrid::xbt::subsets_iterator: Iteration General Properties")
 {
-  std::vector<int> example_vec{0, 1, 2, 3, 4, 5, 6, 7};
+  std::vector example_vec{0, 1, 2, 3, 4, 5, 6, 7};
 
   SECTION("Each element of each subset is distinct")
   {
@@ -39,7 +39,7 @@ TEST_CASE("simgrid::xbt::subsets_iterator: Iteration General Properties")
         std::unordered_set<int> elements_seen(k);
         for (const auto& element_ptr : subset) {
           const auto& element = *element_ptr;
-          REQUIRE(elements_seen.find(element) == elements_seen.end());
+          REQUIRE(not elements_seen.contains(element));
           elements_seen.insert(element);
         }
       }
@@ -49,7 +49,7 @@ TEST_CASE("simgrid::xbt::subsets_iterator: Iteration General Properties")
 
 TEST_CASE("simgrid::xbt::powerset_iterator: Iteration General Properties")
 {
-  std::vector<int> example_vec{0, 1, 2, 3, 4, 5, 6, 7};
+  std::vector example_vec{0, 1, 2, 3, 4, 5, 6, 7};
 
   SECTION("Each element of each subset is distinct and appears half of the time in all subsets iteration")
   {
@@ -64,7 +64,7 @@ TEST_CASE("simgrid::xbt::powerset_iterator: Iteration General Properties")
       std::unordered_set<int> elements_seen(k);
       for (const auto& element_ptr : subset) {
         const auto& element = *element_ptr;
-        REQUIRE(elements_seen.find(element) == elements_seen.end());
+        REQUIRE(not elements_seen.contains(element));
         elements_seen.insert(element);
         element_counts[element]++;
       }
@@ -80,9 +80,9 @@ TEST_CASE("simgrid::xbt::variable_for_loop: Edge Cases")
 {
   // Note the extra `{}` in the tests. This constructs a
   // `std::reference_wrapper` to the specified collection
-  std::vector<int> outer_loop1{0, 1, 2, 3, 4};
-  std::vector<int> outer_loop2{0, 1, 6, 7};
-  std::vector<int> outer_loop3{1, 2};
+  std::vector outer_loop1{0, 1, 2, 3, 4};
+  std::vector outer_loop2{0, 1, 6, 7};
+  std::vector outer_loop3{1, 2};
   std::vector<int> empty_set;
 
   SECTION("Iterations without effect")
@@ -176,8 +176,8 @@ TEST_CASE("simgrid::xbt::variable_for_loop: Edge Cases")
 
     SECTION("Iteration over all collections yields all combinations")
     {
-      std::vector<int> outer_loop4{1, 5};
-      std::vector<int> outer_loop5{1, 8};
+      std::vector outer_loop4{1, 5};
+      std::vector outer_loop5{1, 8};
 
       variable_for_loop<std::vector<int>> first{
           {outer_loop1}, {outer_loop2}, {outer_loop3}, {outer_loop4}, {outer_loop5}};

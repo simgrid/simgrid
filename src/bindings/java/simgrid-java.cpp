@@ -297,7 +297,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* jvm, void*)
   simgrid::kernel::context::ContextFactory::initializer = []() {
     XBT_INFO("Using regular java threads.");
 
-    xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&maestro_jenv, NULL) == JNI_OK,
+    xbt_assert(simgrid_cached_jvm->AttachCurrentThread((void**)&maestro_jenv, nullptr) == JNI_OK,
                "The maestro thread could not be attached to the JVM");
 
     // Initialize the upcall mechanism
@@ -413,7 +413,7 @@ static std::string java_string_to_std_string(JNIEnv* jenv, jstring jstr)
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
   }
-  const char* pstr = (const char*)jenv->GetStringUTFChars(jstr, 0);
+  auto pstr = (const char*)jenv->GetStringUTFChars(jstr, nullptr);
   if (!pstr) {
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
@@ -445,7 +445,7 @@ static std::vector<std::string> java_stringarray_to_vector(JNIEnv* jenv, jobject
   }
   int len = jenv->GetArrayLength(jarray);
   for (int i = 0; i < len; i++) {
-    jstring elt = (jstring)jenv->GetObjectArrayElement(jarray, i);
+    auto elt = (jstring)jenv->GetObjectArrayElement(jarray, i);
     res.push_back(java_string_to_std_string(jenv, elt));
     if (elt)
       jenv->DeleteLocalRef(elt);
@@ -763,7 +763,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1on_1exit(JNIEnv* 
 
 XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1self(JNIEnv*, jclass jcls)
 {
-  Actor* self    = simgrid::s4u::Actor::self();
+  const Actor* self = simgrid::s4u::Actor::self();
   jobject result = self ? self->extension<ActorJavaExt>()->jactor_ : nullptr;
   return result;
 }
@@ -878,12 +878,12 @@ XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1get_1host(JNIE
 
 XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1get_1pid(JNIEnv*, jclass, jlong cthis, jobject jthis)
 {
-  return ((Actor*)cthis)->get_pid();
+  return static_cast<int>(((Actor*)cthis)->get_pid());
 }
 
 XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1get_1ppid(JNIEnv*, jclass, jlong cthis, jobject jthis)
 {
-  return ((Actor*)cthis)->get_ppid();
+  return static_cast<int>(((Actor*)cthis)->get_ppid());
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1suspend(JNIEnv*, jclass, jlong cthis, jobject jthis)
@@ -986,8 +986,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1get_1property(
                                                                                 jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((Actor*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((Actor*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1010,7 +1009,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Actor_1create(JNIEnv* j
                                                                        jobject jhost, jobject jactor)
 {
   std::string name = java_string_to_std_string(jenv, jname);
-  Host* host       = (Host*)chost;
+  auto host = (Host*)chost;
   jactor           = jenv->NewGlobalRef(jactor);
 
   ActorPtr result = Actor::init(name, host);
@@ -1034,8 +1033,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_delete_1Actor(JNIEnv*, j
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1to_1c_1str(JNIEnv* jenv, jclass, jint cthis)
 {
   auto arg1          = (simgrid::s4u::Activity::State)cthis;
-  const char* result = Activity::to_c_str(arg1);
-  if (result)
+  if (const char* result = Activity::to_c_str(arg1); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1067,7 +1065,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1d
   auto [exec_class, exec_ctor]         = get_classctor_exec(jenv);
 
   auto cdep         = ((Activity*)cthis)->get_dependencies();
-  jobjectArray jres = jenv->NewObjectArray(cdep.size(), activity_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cdep.size()), activity_class, nullptr);
 
   int i             = 0;
   for (ActivityPtr const& act : cdep) {
@@ -1098,7 +1096,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1s
   auto [exec_class, exec_ctor]         = get_classctor_exec(jenv);
 
   auto csucc        = ((Activity*)cthis)->get_successors();
-  jobjectArray jres = jenv->NewObjectArray(csucc.size(), activity_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(csucc.size()), activity_class, nullptr);
   int i             = 0;
   for (ActivityPtr const& act : csucc) {
     intrusive_ptr_add_ref(act.get());
@@ -1189,8 +1187,7 @@ XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1state(JNI
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1state_1str(JNIEnv* jenv, jclass, jlong cthis,
                                                                                      jobject jthis)
 {
-  const char* result = ((Activity const*)cthis)->get_state_str();
-  if (result)
+  if (const char* result = ((Activity const*)cthis)->get_state_str(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1246,8 +1243,7 @@ XBT_PUBLIC jboolean JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1is_1suspen
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                                jobject jthis)
 {
-  const char* cname = ((Activity*)cthis)->get_cname();
-  if (cname)
+  if (const char* cname = ((Activity*)cthis)->get_cname(); cname)
     return jenv->NewStringUTF(cname);
   return 0;
 }
@@ -1291,8 +1287,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Activity_1set_1data(JNIE
                                                                             jobject obj)
 {
   // Clean any object already stored
-  jobject cdata = ((Activity*)cthis)->get_data<_jobject>();
-  if (cdata != nullptr)
+  if (jobject cdata = ((Activity*)cthis)->get_data<_jobject>(); cdata != nullptr)
     jenv->DeleteGlobalRef(cdata);
 
   // Store the new object
@@ -1357,7 +1352,7 @@ XBT_PUBLIC jboolean JNICALL Java_org_simgrid_s4u_simgridJNI_ActivitySet_1empty(J
                                                                                jobject jthis)
 {
   try {
-    return ((ActivitySet*)cthis)->empty();
+    return static_cast<unsigned char>(((ActivitySet*)cthis)->empty());
   } catch (ForcefulKillException const&) {
     return false; /* Actor killed, this is fine. */
   } catch (std::exception const& e) {
@@ -1816,8 +1811,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1set_1name(JNIEnv* je
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                          jobject jthis)
 {
-  const char* result = ((Io*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Io*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -1876,7 +1870,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1await_1for(JNIEnv* j
 
 XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Barrier_1create(JNIEnv*, jclass, jlong size)
 {
-  BarrierPtr result = simgrid::s4u::Barrier::create(size);
+  BarrierPtr result = simgrid::s4u::Barrier::create(static_cast<unsigned int>(size));
   intrusive_ptr_add_ref(result.get());
   return (jlong)result.get();
 }
@@ -1892,7 +1886,7 @@ XBT_PUBLIC jboolean JNICALL Java_org_simgrid_s4u_simgridJNI_Barrier_1await(JNIEn
                                                                            jobject jthis)
 {
   try {
-    return ((Barrier*)cthis)->wait();
+    return static_cast<unsigned char>(((Barrier*)cthis)->wait());
   } catch (ForcefulKillException const&) {
     return false; /* Actor killed, this is fine. */
   } catch (std::exception const& e) {
@@ -2039,7 +2033,7 @@ XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Comm_1get_1payload(JN
                                                                               jobject jthis)
 {
   auto self    = (Comm*)cthis;
-  jobject glob = (jobject)self->get_payload();
+  auto glob    = (jobject)self->get_payload();
   auto local   = jenv->NewLocalRef(glob);
   jenv->DeleteGlobalRef(glob);
 
@@ -2219,8 +2213,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Comm_1set_1name(JNIEnv* 
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Comm_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Comm*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Comm*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -2358,7 +2351,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1disks
 
   auto cres = ((Host*)cthis)->get_disks();
 
-  jobjectArray jres = jenv->NewObjectArray(cres.size(), disk_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cres.size()), disk_class, nullptr);
   for (unsigned int i = 0; i < cres.size(); i++) {
     jenv->SetObjectArrayElement(jres, i, jenv->NewObject(disk_class, disk_ctor, cres.at(i)));
     check_javaexception(jenv);
@@ -2370,7 +2363,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1prope
                                                                                              jlong cthis, jobject jthis)
 {
   const std::unordered_map<std::string, std::string>* cproperties = ((Host*)cthis)->get_properties();
-  jobjectArray jres = jenv->NewObjectArray(cproperties->size(), string_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cproperties->size()), string_class, nullptr);
   int i             = 0;
   for (auto [key, _] : *cproperties) {
     jenv->SetObjectArrayElement(jres, i, jenv->NewStringUTF(key.c_str()));
@@ -2383,16 +2376,14 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1property(J
                                                                                jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((Host*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((Host*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Disk_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Disk*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Disk*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return nullptr;
 }
@@ -2410,8 +2401,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Disk_1set_1data(JNIEnv* 
                                                                         jobject jthis, jobject jdata)
 {
   // Clean any object already stored
-  jobject cdata = ((Disk*)cthis)->get_data<_jobject>();
-  if (cdata != nullptr)
+  if (jobject cdata = ((Disk*)cthis)->get_data<_jobject>(); cdata != nullptr)
     jenv->DeleteGlobalRef(cdata);
 
   // Store the new object
@@ -2456,8 +2446,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Disk_1get_1property(J
                                                                                jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((Disk*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((Disk*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -2727,7 +2716,7 @@ static jobjectArray cleaned_args;
 XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1Engine(JNIEnv* jenv, jclass, jobjectArray jargs)
 {
   check_nullparam(jargs, "The engine arguments shall not be null");
-  int len = (int)jenv->GetArrayLength(jargs);
+  auto len = (int)jenv->GetArrayLength(jargs);
   if (len < 0) {
     SWIG_JavaThrowException(jenv, SWIG_JavaRuntimeException, "array length negative");
     return 0;
@@ -2736,8 +2725,8 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1Engine(JNIEnv* jen
   // The size: +1 for the final NULL and +1 for the initial "java"
   // cargs is passed to SimGrid that removes its arguments from it. We build a clean Java args vector from it
   // cargs_saver will be used at the end to free all strings we strdup'ed, even if SimGrid removed them from cargs
-  char** cargs       = (char**)malloc((len + 2) * sizeof(char*));
-  char** cargs_saver = (char**)malloc((len + 2) * sizeof(char*));
+  auto cargs = (char**)malloc((len + 2) * sizeof(char*));
+  auto cargs_saver = (char**)malloc((len + 2) * sizeof(char*));
   if (cargs == nullptr || cargs_saver == nullptr) {
     free(cargs);
     free(cargs_saver);
@@ -2747,8 +2736,8 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1Engine(JNIEnv* jen
 
   cargs[0] = (char*)"java"; // SimGrid expects argv[0] to be useless
   for (jsize i = 0; i < len; i++) {
-    jstring j_string     = (jstring)jenv->GetObjectArrayElement(jargs, i);
-    const char* tmp      = j_string ? jenv->GetStringUTFChars(j_string, 0) : "";
+    auto j_string        = (jstring)jenv->GetObjectArrayElement(jargs, i);
+    auto tmp             = j_string ? jenv->GetStringUTFChars(j_string, 0) : "";
     cargs[i + 1]         = strdup(tmp);
     cargs_saver[i + 1]   = cargs[i + 1];
     if (j_string) {
@@ -2854,7 +2843,7 @@ JNIEXPORT jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1get_1veto
   auto [io_class, io_ctor]             = get_classctor_io(jenv);
   auto [exec_class, exec_ctor]         = get_classctor_exec(jenv);
 
-  jobjectArray jres = jenv->NewObjectArray(vetoed_activities.size(), activity_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(vetoed_activities.size()), activity_class, nullptr);
 
   int i = 0;
   for (Activity* act : vetoed_activities) {
@@ -2882,7 +2871,7 @@ static void java_main(int argc, char* argv[])
 
   // Change the "." in class name for "/".
   std::string arg0 = argv[0];
-  std::replace(begin(arg0), end(arg0), '.', '/');
+  std::ranges::replace(arg0, '.', '/');
   jclass actor_class = jenv->FindClass(arg0.c_str());
   // Retrieve the methodID for the constructor
   xbt_assert((actor_class != nullptr),
@@ -2939,7 +2928,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1get_1all
 
   auto chosts = ((Engine*)cthis)->get_all_hosts();
 
-  jobjectArray result = jenv->NewObjectArray(chosts.size(), host_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(chosts.size()), host_class, nullptr);
   for (unsigned i = 0; i < chosts.size(); i++) {
     jenv->SetObjectArrayElement(result, i, jenv->NewObject(host_class, host_ctor, chosts.at(i)));
     check_javaexception(jenv);
@@ -2961,7 +2950,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1get_1hos
   auto hostfile = java_string_to_std_string(jenv, jhostfile);
   auto chosts   = ((Engine*)cthis)->get_hosts_from_MPI_hostfile(hostfile);
 
-  jobjectArray result = jenv->NewObjectArray(chosts.size(), host_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(chosts.size()), host_class, nullptr);
   for (unsigned i = 0; i < chosts.size(); i++) {
     jenv->SetObjectArrayElement(result, i, jenv->NewObject(host_class, host_ctor, chosts.at(i)));
     check_javaexception(jenv);
@@ -3000,7 +2989,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1get_1all
 
   auto clinks = ((Engine*)cthis)->get_all_links();
 
-  jobjectArray result = jenv->NewObjectArray(clinks.size(), link_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(clinks.size()), link_class, nullptr);
   for (unsigned i = 0; i < clinks.size(); i++) {
     jenv->SetObjectArrayElement(result, i, jenv->NewObject(link_class, link_ctor, clinks.at(i)));
     check_javaexception(jenv);
@@ -3067,7 +3056,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1get_1all
 {
   auto cactors = ((Engine*)cthis)->get_all_actors();
 
-  jobjectArray result = jenv->NewObjectArray(cactors.size(), actor_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(cactors.size()), actor_class, nullptr);
   for (unsigned i = 0; i < cactors.size(); i++) {
     jenv->SetObjectArrayElement(result, i, cactors.at(i)->extension<ActorJavaExt>()->jactor_);
     check_javaexception(jenv);
@@ -3089,7 +3078,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1get_1all
 
   auto cnetzones = ((Engine*)cthis)->get_all_netzones();
 
-  jobjectArray result = jenv->NewObjectArray(cnetzones.size(), netzone_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(cnetzones.size()), netzone_class, nullptr);
   for (unsigned i = 0; i < cnetzones.size(); i++) {
     jenv->SetObjectArrayElement(result, i, jenv->NewObject(netzone_class, netzone_ctor, cnetzones.at(i)));
     check_javaexception(jenv);
@@ -3135,7 +3124,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jname);
-  simgrid::s4u::Engine::set_config(str.c_str(), (int)jarg2);
+  simgrid::s4u::Engine::set_config(str, (int)jarg2);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_12(JNIEnv* jenv, jclass,
@@ -3146,7 +3135,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jname);
-  simgrid::s4u::Engine::set_config(str.c_str(), (bool)jarg2);
+  simgrid::s4u::Engine::set_config(str, (bool)jarg2);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_13(JNIEnv* jenv, jclass,
@@ -3157,7 +3146,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jname);
-  simgrid::s4u::Engine::set_config(str.c_str(), (double)jarg2);
+  simgrid::s4u::Engine::set_config(str, (double)jarg2);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_14(JNIEnv* jenv, jclass,
@@ -3336,7 +3325,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_create_1DAG_1fro
   std::string str = java_string_to_std_string(jenv, jstr);
   auto cres       = simgrid::s4u::create_DAG_from_dot(str);
 
-  jobjectArray jres = jenv->NewObjectArray(cres.size(), activity_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cres.size()), activity_class, nullptr);
 
   int i             = 0;
   for (ActivityPtr const& act : cres) {
@@ -3372,7 +3361,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_create_1DAG_1fro
   std::string str = java_string_to_std_string(jenv, jstr);
   auto cres       = simgrid::s4u::create_DAG_from_DAX(str);
 
-  jobjectArray jres = jenv->NewObjectArray(cres.size(), activity_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cres.size()), activity_class, nullptr);
 
   int i             = 0;
   for (ActivityPtr const& act : cres) {
@@ -3408,7 +3397,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_create_1DAG_1fro
   std::string str = java_string_to_std_string(jenv, jstr);
   auto cres       = simgrid::s4u::create_DAG_from_json(str);
 
-  jobjectArray jres = jenv->NewObjectArray(cres.size(), activity_class, nullptr);
+  jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cres.size()), activity_class, nullptr);
 
   int i             = 0;
   for (ActivityPtr const& act : cres) {
@@ -3595,8 +3584,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1current(JNIEnv*, 
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Host*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Host*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return nullptr;
 }
@@ -3644,7 +3632,7 @@ JNIEXPORT void JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1set_1pstate(JNIEnv*
 }
 JNIEXPORT jint JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1pstate(JNIEnv*, jclass, jlong cthis)
 {
-  return ((simgrid::s4u::Host*)cthis)->get_pstate();
+  return static_cast<int>(((simgrid::s4u::Host*)cthis)->get_pstate());
 }
 JNIEXPORT jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1exec_1init(JNIEnv*, jclass, jlong cthis, jdouble flops)
 {
@@ -3671,8 +3659,7 @@ XBT_PUBLIC jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1data(JNIEn
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1set_1data(JNIEnv* jenv, jclass, jlong cthis, jobject obj)
 {
   // Clean any object already stored
-  jobject cdata = ((Host*)cthis)->get_data<_jobject>();
-  if (cdata != nullptr)
+  if (jobject cdata = ((Host*)cthis)->get_data<_jobject>(); cdata != nullptr)
     jenv->DeleteGlobalRef(cdata);
 
   // Store the new object
@@ -3773,7 +3760,7 @@ XBT_PUBLIC jdouble JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1get_1remaining(JN
 XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1get_1performed_1ioops(JNIEnv*, jclass, jlong cthis,
                                                                                   jobject jthis)
 {
-  return ((Io*)cthis)->get_performed_ioops();
+  return static_cast<int>(((Io*)cthis)->get_performed_ioops());
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Io_1set_1disk(JNIEnv*, jclass, jlong cthis, jobject jthis,
@@ -3907,7 +3894,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Link_1get_1name(JNIEn
                                                                            jobject jthis)
 {
   try {
-    simgrid::s4u::Link* arg1 = (simgrid::s4u::Link*)cthis;
+    auto arg1 = (simgrid::s4u::Link*)cthis;
     const char* result       = (arg1)->get_cname();
     return result ? jenv->NewStringUTF(result) : nullptr;
   } catch (ForcefulKillException const&) {
@@ -4288,7 +4275,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1get_1ch
 
   auto cnetzones = ((NetZone*)cthis)->get_children();
 
-  jobjectArray result = jenv->NewObjectArray(cnetzones.size(), netzone_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(cnetzones.size()), netzone_class, nullptr);
   for (unsigned i = 0; i < cnetzones.size(); i++) {
     jenv->SetObjectArrayElement(result, i, jenv->NewObject(netzone_class, netzone_ctor, cnetzones.at(i)));
     check_javaexception(jenv);
@@ -4304,7 +4291,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1get_1al
 
   auto chosts = ((NetZone*)cthis)->get_all_hosts();
 
-  jobjectArray result = jenv->NewObjectArray(chosts.size(), host_class, nullptr);
+  jobjectArray result = jenv->NewObjectArray(static_cast<int>(chosts.size()), host_class, nullptr);
   for (unsigned i = 0; i < chosts.size(); i++) {
     jenv->SetObjectArrayElement(result, i, jenv->NewObject(host_class, host_ctor, chosts.at(i)));
     check_javaexception(jenv);
@@ -4323,8 +4310,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1get_1propert
                                                                                   jobject jthis, jstring jprop)
 {
   std::string cprop  = java_string_to_std_string(jenv, jprop);
-  const char* result = ((NetZone*)cthis)->get_property(cprop);
-  if (result)
+  if (const char* result = ((NetZone*)cthis)->get_property(cprop); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4405,7 +4391,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1add_1host_1_1S
 
   std::vector<std::string> speeds;
   for (int i = 0; i < jenv->GetArrayLength(jspeeds); i++) {
-    jstring elt = (jstring)jenv->GetObjectArrayElement(jspeeds, i);
+    auto elt = (jstring)jenv->GetObjectArrayElement(jspeeds, i);
     speeds.push_back(java_string_to_std_string(jenv, elt));
     if (elt)
       jenv->DeleteLocalRef(elt);
@@ -4579,7 +4565,7 @@ XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_Mailbox_1listen_1from(JN
                                                                               jobject jthis)
 {
   try {
-    return ((Mailbox*)cthis)->listen_from();
+    return static_cast<int>(((Mailbox*)cthis)->listen_from());
   } catch (ForcefulKillException const&) {
     return 0; /* Actor killed, this is fine. */
   }
@@ -4640,8 +4626,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Mailbox_1put_1async(JNI
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Mailbox_1to_1c_1str(JNIEnv* jenv, jclass, jint cthis)
 {
   auto arg1          = (simgrid::s4u::Mailbox::IprobeKind)cthis;
-  const char* result = simgrid::s4u::Mailbox::to_c_str(arg1);
-  if (result)
+  if (const char* result = simgrid::s4u::Mailbox::to_c_str(arg1); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4742,7 +4727,7 @@ JNIEXPORT jobject JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1get_1payload(JNI
                                                                              jobject jthis)
 {
   auto self    = (Mess*)cthis;
-  jobject glob = (jobject)self->get_payload();
+  auto glob    = (jobject)self->get_payload();
   auto local   = jenv->NewLocalRef(glob);
   jenv->DeleteGlobalRef(glob);
 
@@ -4793,8 +4778,7 @@ JNIEXPORT void JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1set_1name(JNIEnv* j
 JNIEXPORT jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1get_1name(JNIEnv* jenv, jclass klass, jlong cthis,
                                                                           jobject jthis)
 {
-  const char* result = ((Mess*)cthis)->get_cname();
-  if (result)
+  if (const char* result = ((Mess*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4991,7 +4975,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_delete_1Semaphore(JNIEnv
 
 XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_Semaphore_1create(JNIEnv*, jclass, jlong capa)
 {
-  SemaphorePtr result = simgrid::s4u::Semaphore::create(capa);
+  SemaphorePtr result = simgrid::s4u::Semaphore::create(static_cast<unsigned int>(capa));
   intrusive_ptr_add_ref(result.get());
   return (jlong)result.get();
 }
@@ -5035,8 +5019,7 @@ XBT_PUBLIC jboolean JNICALL Java_org_simgrid_s4u_simgridJNI_Semaphore_1would_1bl
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_VirtualMachine_1to_1c_1str(JNIEnv* jenv, jclass, jint cthis)
 {
   auto arg1          = (simgrid::s4u::VirtualMachine::State)cthis;
-  const char* result = VirtualMachine::to_c_str(arg1);
-  if (result)
+  if (const char* result = VirtualMachine::to_c_str(arg1); result)
     return jenv->NewStringUTF(result);
   return 0;
 }

@@ -5,6 +5,7 @@
 
 #include "src/3rd-party/catch.hpp"
 #include "src/mc/api/static_config.hpp"
+#include <format>
 #include <string>
 
 #define private public
@@ -23,7 +24,7 @@ TEST_CASE("VectorClockPool - Initialization and interning rules", "[VectorClockP
     const VectorClock& neutral = pool.get(0);
 
     for (uint32_t i = 0; i < static_config::max_threads - 1; ++i) {
-      INFO("Test with i=" + std::to_string(i));
+      INFO(std::format("Test with i={}", i));
       REQUIRE(neutral.clocks[i].get_clock().value() == 0);
       REQUIRE(neutral.clocks[i].get_aid().c_val() == static_cast<int>(i));
     }

@@ -427,16 +427,16 @@ ExecPtr exec_init(const std::vector<s4u::Host*>& hosts, const std::vector<double
               hosts.size(), hosts.size(), bytes_amounts.size());
   /* Check that we are not mixing VMs and PMs in the parallel task */
   bool is_a_vm = (nullptr != dynamic_cast<VirtualMachine*>(hosts.front()));
-  xbt_enforce(std::all_of(hosts.begin(), hosts.end(),
-                          [is_a_vm](s4u::Host* elm) {
-                            bool tmp_is_a_vm = (nullptr != dynamic_cast<VirtualMachine*>(elm));
-                            return is_a_vm == tmp_is_a_vm;
-                          }),
+  xbt_enforce(std::ranges::all_of(hosts,
+                                  [is_a_vm](s4u::Host* elm) {
+                                    bool tmp_is_a_vm = (nullptr != dynamic_cast<VirtualMachine*>(elm));
+                                    return is_a_vm == tmp_is_a_vm;
+                                  }),
               "parallel_execute: mixing VMs and PMs is not supported (yet).");
   /* checking for infinite values */
-  xbt_enforce(std::all_of(flops_amounts.begin(), flops_amounts.end(), [](double elm) { return std::isfinite(elm); }),
+  xbt_enforce(std::ranges::all_of(flops_amounts, [](double elm) { return std::isfinite(elm); }),
               "flops_amounts comprises infinite values!");
-  xbt_enforce(std::all_of(bytes_amounts.begin(), bytes_amounts.end(), [](double elm) { return std::isfinite(elm); }),
+  xbt_enforce(std::ranges::all_of(bytes_amounts, [](double elm) { return std::isfinite(elm); }),
               "flops_amounts comprises infinite values!");
 
   return Exec::init()->set_flops_amounts(flops_amounts)->set_bytes_amounts(bytes_amounts)->set_hosts(hosts);
@@ -650,9 +650,9 @@ const char** sg_actor_get_property_names(const_sg_actor_t actor, int* size)
     return nullptr;
   }
 
-  const char** res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
+  auto res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
   if (size)
-    *size = props->size();
+    *size = static_cast<int>(props->size());
   int i = 0;
   for (auto const& [key, _] : *props)
     res[i++] = key.c_str();
@@ -793,7 +793,7 @@ sg_actor_t sg_actor_attach_pthread(const char* name, void* data, sg_host_t host)
   simgrid::s4u::this_actor::yield();
   return actor->get_ciface();
 }
-sg_actor_t sg_actor_attach(const char* name, void* data, sg_host_t host, xbt_dict_t properties)
+sg_actor_t sg_actor_attach(const char* name, void* data, sg_host_t host, xbt_dict_t)
 {
   return sg_actor_attach_pthread(name, data, host);
 }

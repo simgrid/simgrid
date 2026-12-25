@@ -7,6 +7,7 @@
 #define SIMGRID_PLUGIN_PRODUCERCONSUMER_HPP
 
 #include <simgrid/s4u/Comm.hpp>
+#include <format>
 #include <simgrid/s4u/ConditionVariable.hpp>
 #include <simgrid/s4u/Mailbox.hpp>
 #include <simgrid/s4u/Mutex.hpp>
@@ -32,7 +33,7 @@ private:
   static unsigned long pc_id;
 
 protected:
-  const std::string id = "ProducerConsumer" + std::to_string(pc_id);
+  const std::string id = std::format("ProducerConsumer{}", pc_id);
   ProducerConsumerId() { ++pc_id; }
 };
 
@@ -126,7 +127,11 @@ public:
   std::string get_transfer_mode() const { return tmode_ == TransferMode::MAILBOX ? "mailbox" : "queue"; }
 
   /** Container-agnostic size() method */
-  unsigned int size() { return tmode_ == TransferMode::MAILBOX ? mbox_->size() : queue_.size(); }
+  unsigned int size()
+  {
+    return tmode_ == TransferMode::MAILBOX ? static_cast<unsigned int>(mbox_->size())
+                                           : static_cast<unsigned int>(queue_.size());
+  }
 
   /** Container-agnostic empty() method */
   bool empty() { return tmode_ == TransferMode::MAILBOX ? mbox_->empty() : queue_.empty(); }

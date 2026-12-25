@@ -273,7 +273,7 @@ int File::unlink() const
   auto* content    = local_disk_->extension<FileSystemDiskExt>()->get_content();
   const char* name = local_disk_->get_cname();
 
-  if (not content || content->find(path_) == content->end()) {
+  if (not content || not content->contains(path_)) {
     XBT_WARN("File %s is not on disk %s. Impossible to unlink", path_.c_str(), name);
     return -1;
   } else {
@@ -344,7 +344,8 @@ FileSystemDiskExt::FileSystemDiskExt(const Disk* ptr)
 {
   if (const char* size_str = ptr->get_property("size")) {
     std::string dummyfile;
-    size_ = xbt_parse_get_size(dummyfile, -1, size_str, "disk size " + ptr->get_name());
+    size_ =
+        static_cast<unsigned long long>(xbt_parse_get_size(dummyfile, -1, size_str, "disk size " + ptr->get_name()));
   }
 
   if (const char* current_mount_str = ptr->get_property("mount"))

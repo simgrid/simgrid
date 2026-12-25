@@ -36,15 +36,15 @@ std::optional<EventHandle> DPOR::max_dependent_dpor(const odpor::Execution& S, E
 }
 
 std::unordered_set<Aid> DPOR::compute_ancestors(const odpor::Execution& S, EventHandle limit, stack_t* state_stack,
-                                                Aid p, EventHandle i)
+                                                Aid p, EventHandle i) const
 {
 
   XBT_DEBUG("Computing the ancestors of aid %d before event %u", p.c_val(), i);
-  std::unordered_set<Aid> E = std::unordered_set<Aid>();
+  auto E = std::unordered_set<Aid>();
   for (const auto& state : (*state_stack)[i]->get_actors_list()) {
     if (not state.has_value() || not state.value().is_enabled())
       continue;
-    Aid q = state.value().get_aid();
+    auto q = state.value().get_aid();
     if (q == p) {
       E.insert(q);
       continue;
@@ -66,7 +66,7 @@ Reduction::RaceUpdate* DPOR::races_computation(odpor::Execution& E, stack_t* S, 
   XBT_DEBUG("Doing the race computation phase with a stack of size %zu and an execution of size %zu", S->size(),
             E.size());
 
-  State* last_state = S->back().get();
+  const State* last_state = S->back().get();
   // let's look for all the races but only at the end
   if (last_state->has_enabled_actors())
     return new RaceUpdate();
@@ -77,9 +77,10 @@ Reduction::RaceUpdate* DPOR::races_computation(odpor::Execution& E, stack_t* S, 
     StatePtr s = (*S)[i];
     // With persistency, we only need to test the race detection for the lastly taken proc
     Aid proc = s->get_transition_in()->aid_;
-    if (std::optional<EventHandle> opt_j = max_dependent_dpor(E, i - 1, s.get(), proc); opt_j.has_value()) {
+    if (std::optional<EventHandle> opt_j = max_dependent_dpor(E, static_cast<unsigned int>(i - 1), s.get(), proc);
+        opt_j.has_value()) {
       EventHandle j                       = opt_j.value();
-      std::unordered_set<Aid> ancestors   = compute_ancestors(E, i - 1, S, proc, j);
+      std::unordered_set<Aid> ancestors   = compute_ancestors(E, static_cast<unsigned int>(i - 1), S, proc, j);
       // note: computing the whole set is necessary with guiding strategy
 
       updates->add_element((*S)[j], std::move(ancestors));
@@ -101,21 +102,18 @@ unsigned long DPOR::apply_race_update(RemoteApp& remote_app, Reduction::RaceUpda
       XBT_DEBUG("Enabling the considered actor %d in state #%lu", considered.c_val(), state->get_num());
       if (not considered.has_value())
         continue; // Do not create a new state if the actor was already created before
-      StatePtr(new SleepSetState(remote_app, state,
-                                 new Transition(Transition::Type::UNKNOWN, considered,
-                                                state->get_actor_at(considered).get_times_considered()),
-                                 false),
-               true);
+      TransitionPtr transition(new Transition(Transition::Type::UNKNOWN, considered,
+                                              state->get_actor_at(considered).get_times_considered()));
+      StatePtr(new SleepSetState(remote_app, state, transition, false), true);
     } else {
       state->consider_all();
       for (auto const& actor : state->get_actors_list())
         if (actor.has_value())
-          if (state->get_children_state_of_aid(actor->get_aid(), actor->get_times_considered()) == nullptr)
-            StatePtr(new SleepSetState(
-                         remote_app, state,
-                         new Transition(Transition::Type::UNKNOWN, actor->get_aid(), actor->get_times_considered()),
-                         false),
-                     true);
+          if (state->get_children_state_of_aid(actor->get_aid(), actor->get_times_considered()) == nullptr) {
+            TransitionPtr transition(
+                new Transition(Transition::Type::UNKNOWN, actor->get_aid(), actor->get_times_considered()));
+            StatePtr(new SleepSetState(remote_app, state, transition, false), true);
+          }
     }
 
     if (opened_states != nullptr) {

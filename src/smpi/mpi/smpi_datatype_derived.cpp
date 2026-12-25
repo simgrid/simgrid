@@ -44,7 +44,8 @@ Type_Contiguous::~Type_Contiguous()
 
 int Type_Contiguous::clone(MPI_Datatype* type)
 {
-  *type = new Type_Contiguous(this->size(), this->lb(), this->ub(), this->flags(), this->block_count_, this->old_type_);
+  *type = new Type_Contiguous(static_cast<int>(this->size()), this->lb(), this->ub(), this->flags(), this->block_count_,
+                              this->old_type_);
   (*type)->copy_attrs(this);
   return MPI_SUCCESS;
 }
@@ -76,7 +77,8 @@ Type_Hvector::~Type_Hvector(){
 
 int Type_Hvector::clone(MPI_Datatype* type)
 {
-  *type = new Type_Hvector(this->size(), this->lb(), this->ub(), this->flags(), this->block_count_, this->block_length_, this->block_stride_, this->old_type_);
+  *type = new Type_Hvector(static_cast<int>(this->size()), this->lb(), this->ub(), this->flags(), this->block_count_,
+                           this->block_length_, this->block_stride_, this->old_type_);
   (*type)->copy_attrs(this);
   return MPI_SUCCESS;
 }
@@ -127,8 +129,8 @@ int Type_Vector::clone(MPI_Datatype* type)
   // units of the old type's extent and multiplies it again.
   const MPI_Aint factor = old_type_->get_extent();
   const int stride = (factor == 0) ? 0 : static_cast<int>(block_stride_ / factor);
-  *type = new Type_Vector(this->size(), this->lb(), this->ub(), this->flags(), this->block_count_, this->block_length_,
-                          stride, this->old_type_);
+  *type = new Type_Vector(static_cast<int>(this->size()), this->lb(), this->ub(), this->flags(), this->block_count_,
+                          this->block_length_, stride, this->old_type_);
   (*type)->copy_attrs(this);
   return MPI_SUCCESS;
 }
@@ -170,7 +172,8 @@ Type_Hindexed::Type_Hindexed(int size, MPI_Aint lb, MPI_Aint ub, int flags, int 
 
 int Type_Hindexed::clone(MPI_Datatype* type)
 {
-  *type = new Type_Hindexed(this->size(), this->lb(), this->ub(), this->flags(), this->block_count_, this->block_lengths_, this->block_indices_, this->old_type_);
+  *type = new Type_Hindexed(static_cast<int>(this->size()), this->lb(), this->ub(), this->flags(), this->block_count_,
+                            this->block_lengths_, this->block_indices_, this->old_type_);
   (*type)->copy_attrs(this);
   return MPI_SUCCESS;
 }
@@ -245,8 +248,8 @@ int Type_Indexed::clone(MPI_Datatype* type)
   std::vector<int> indices(block_count_);
   for (int i = 0; i < block_count_; i++)
     indices[i] = (factor == 0) ? 0 : static_cast<int>(block_indices_[i] / factor);
-  *type = new Type_Indexed(this->size(), this->lb(), this->ub(), this->flags(), this->block_count_, this->block_lengths_,
-                           indices.data(), this->old_type_);
+  *type = new Type_Indexed(static_cast<int>(this->size()), this->lb(), this->ub(), this->flags(), this->block_count_,
+                           this->block_lengths_, indices.data(), this->old_type_);
   (*type)->copy_attrs(this);
   return MPI_SUCCESS;
 }
@@ -285,7 +288,8 @@ Type_Struct::~Type_Struct(){
 
 int Type_Struct::clone(MPI_Datatype* type)
 {
-  *type = new Type_Struct(this->size(), this->lb(), this->ub(), this->flags(), this->block_count_, this->block_lengths_, this->block_indices_, this->old_types_);
+  *type = new Type_Struct(static_cast<int>(this->size()), this->lb(), this->ub(), this->flags(), this->block_count_,
+                          this->block_lengths_, this->block_indices_, this->old_types_);
   (*type)->copy_attrs(this);
   return MPI_SUCCESS;
 }

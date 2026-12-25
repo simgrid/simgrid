@@ -220,8 +220,9 @@ bool Request::match_recv(void* a, void* b, simgrid::kernel::activity::CommImpl*)
   bool match = match_common(req, req, ref);
   if (not match || ref->comm_ == MPI_COMM_UNINITIALIZED || ref->comm_->is_smp_comm())
     return match;
-  auto it = std::find(req->message_id_.begin(), req->message_id_.end(), ref->comm_->get_received_messages_count(ref->comm_->group()->rank(req->src_),
-                                              ref->comm_->group()->rank(req->dst_), req->tag_));
+  auto it = std::ranges::find(req->message_id_,
+                              ref->comm_->get_received_messages_count(ref->comm_->group()->rank(req->src_),
+                                                                      ref->comm_->group()->rank(req->dst_), req->tag_));
   if (it != req->message_id_.end()) {
     if (((ref->flags_ & MPI_REQ_PROBE) == 0) && ((req->flags_ & MPI_REQ_PROBE) == 0)) {
       req->message_id_.erase(it);
@@ -455,10 +456,10 @@ void Request::sendrecv(const void *sendbuf, int sendcount, MPI_Datatype sendtype
   if (aid_t myid = simgrid::s4u::this_actor::get_pid(); (destination == myid) && (source == myid)) {
     Datatype::copy(sendbuf, sendcount, sendtype, recvbuf, recvcount, recvtype);
     if (status != MPI_STATUS_IGNORE) {
-      status->MPI_SOURCE = source;
+      status->MPI_SOURCE = static_cast<int>(source);
       status->MPI_TAG    = recvtag;
       status->MPI_ERROR  = MPI_SUCCESS;
-      status->count      = sendcount * sendtype->size();
+      status->count      = static_cast<int>(sendcount * sendtype->size());
     }
     return;
   }
@@ -505,7 +506,7 @@ void Request::start()
   //reinitialize temporary buffer for persistent requests
   if(real_size_ > 0 && flags_ & MPI_REQ_FINISHED){
     buf_ = old_buf_;
-    init_buffer(real_size_/type_->size());
+    init_buffer(static_cast<int>(real_size_ / type_->size()));
   }
   flags_ &= ~MPI_REQ_PREPARED;
   flags_ &= ~MPI_REQ_FINISHED;
@@ -926,12 +927,11 @@ void Request::probe(int source, int tag, MPI_Comm comm, MPI_Status* status)
   request->print_request("New probe");
   auto comm_impl = boost::static_pointer_cast<kernel::activity::CommImpl>(
       smpi_process()->mailbox()->probe(s4u::Mailbox::IprobeKind::RECV, &match_recv, static_cast<void*>(request)));
-  const Request* req = static_cast<MPI_Request>(comm_impl->src_match_data_);
-  if (status != MPI_STATUS_IGNORE && (req->flags_ & MPI_REQ_PREPARED) == 0) {
+  if (const Request* req = static_cast<MPI_Request>(comm_impl->src_match_data_); status != MPI_STATUS_IGNORE && (req->flags_ & MPI_REQ_PREPARED) == 0) {
     status->MPI_SOURCE = comm->group()->rank(req->src_);
     status->MPI_TAG    = req->tag_;
     status->MPI_ERROR  = MPI_SUCCESS;
-    status->count      = req->real_size_;
+    status->count      = static_cast<int>(req->real_size_);
   }
   unref(&request);
   xbt_assert(request == MPI_REQUEST_NULL);
@@ -987,7 +987,7 @@ void Request::iprobe(int source, int tag, MPI_Comm comm, int* flag, MPI_Status* 
       status->MPI_SOURCE = comm->group()->rank(req->src_);
       status->MPI_TAG    = req->tag_;
       status->MPI_ERROR  = MPI_SUCCESS;
-      status->count      = req->real_size_;
+      status->count      = static_cast<int>(req->real_size_);
     }
     nsleeps = 1;//reset the number of sleeps we will do next time
   } else {
@@ -1003,9 +1003,11 @@ int Request::finish_nbc_requests(MPI_Request* request, int test){
   int flag = 1;
   int ret = 0;
   if(test == 0)
-    ret = waitall((*request)->nbc_requests_.size(), (*request)->nbc_requests_.data(), MPI_STATUSES_IGNORE);
+    ret = waitall(static_cast<int>((*request)->nbc_requests_.size()), (*request)->nbc_requests_.data(),
+                  MPI_STATUSES_IGNORE);
   else{
-    ret = testall((*request)->nbc_requests_.size(), (*request)->nbc_requests_.data(), &flag, MPI_STATUSES_IGNORE);
+    ret = testall(static_cast<int>((*request)->nbc_requests_.size()), (*request)->nbc_requests_.data(), &flag,
+                  MPI_STATUSES_IGNORE);
   }
   if(ret!=MPI_SUCCESS)
     xbt_die("Failure when waiting on non blocking collective sub-requests");
@@ -1018,7 +1020,7 @@ int Request::finish_nbc_requests(MPI_Request* request, int test){
           buf=req->old_buf_;
         if(req->flags_ & MPI_REQ_RECV ){
           if((*request)->op_!=MPI_OP_NULL){
-            int count=(*request)->size_/ (*request)->type_->size();
+            int count = static_cast<int>((*request)->size_ / (*request)->type_->size());
             (*request)->op_->apply(buf, (*request)->buf_, &count, (*request)->type_);
           }
           smpi_free_tmp_buffer(static_cast<unsigned char*>(buf));
@@ -1057,7 +1059,7 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
         status->MPI_ERROR  = req->truncated_ ? MPI_ERR_TRUNCATE : MPI_SUCCESS;
       }
       // this handles the case were size in receive differs from size in send
-      status->count = req->real_size_;
+      status->count = static_cast<int>(req->real_size_);
     }
     //detached send will be finished at the other end
     if (not(req->detached_ && ((req->flags_ & MPI_REQ_SEND) != 0))) {
@@ -1073,12 +1075,13 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
         if(datatype->flags() & DT_FLAG_DERIVED){
           // This part handles the problem of non-contiguous memory the unserialization at the reception
           if ((req->flags_ & MPI_REQ_RECV) && datatype->size() != 0)
-            datatype->unserialize(req->buf_, req->old_buf_, req->real_size_/datatype->size() , req->op_);
+            datatype->unserialize(req->buf_, req->old_buf_, static_cast<int>(req->real_size_ / datatype->size()),
+                                  req->op_);
           xbt_free(req->buf_);
           req->buf_=nullptr;
         } else if (req->flags_ & MPI_REQ_RECV) { // apply op on contiguous buffer for accumulate
           if (datatype->size() != 0) {
-            int n = req->real_size_ / datatype->size();
+            int n = static_cast<int>(req->real_size_ / datatype->size());
             req->op_->apply(req->buf_, req->old_buf_, &n, datatype);
           }
           xbt_free(req->buf_);
@@ -1314,7 +1317,7 @@ int Request::waitall(int count, MPI_Request requests[], MPI_Status status[])
     }
   }
 
-  std::sort(accumulates.begin(), accumulates.end(), sort_accumulates);
+  std::ranges::sort(accumulates, sort_accumulates);
   for (auto& req : accumulates)
     finish_wait(&req, status);
 
@@ -1385,7 +1388,7 @@ int Request::get_status(const Request* req, int* flag, MPI_Status* status)
     status->MPI_SOURCE = req->comm_->group()->rank(src);
     status->MPI_TAG = req->tag_ == MPI_ANY_TAG ? req->real_tag_ : req->tag_;
     status->MPI_ERROR = req->truncated_ ? MPI_ERR_TRUNCATE : MPI_SUCCESS;
-    status->count = req->real_size_;
+    status->count      = static_cast<int>(req->real_size_);
   }
   return MPI_SUCCESS;
 }
@@ -1420,7 +1423,7 @@ int Request::grequest_complete(MPI_Request request)
 void Request::start_nbc_requests(std::vector<MPI_Request> reqs){
   if (not reqs.empty()) {
     nbc_requests_ = reqs;
-    Request::startall(reqs.size(), reqs.data());
+    Request::startall(static_cast<int>(reqs.size()), reqs.data());
   }
 }
 

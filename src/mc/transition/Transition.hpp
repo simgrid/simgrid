@@ -102,7 +102,7 @@ public:
 
   Transition() = default;
   Transition(Type type, Aid issuer, int times_considered)
-      : type_(type), aid_(issuer), times_considered_(times_considered)
+      : type_(type), aid_(issuer), times_considered_(static_cast<unsigned short>(times_considered))
   {
   }
   virtual ~Transition();

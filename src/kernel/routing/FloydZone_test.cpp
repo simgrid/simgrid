@@ -1,3 +1,4 @@
+#include <format>
 /* Copyright (c) 2017-2025. The SimGrid Team. All rights reserved.               */
 
 /* This program is free software; you can redistribute it and/or modify it
@@ -19,7 +20,7 @@ TEST_CASE("kernel::routing::FloydZone: mix new routes and hosts", "")
   const simgrid::s4u::Host* nic  = zone->add_host("nic", 1e9);
   const simgrid::s4u::Link* link = zone->add_link("my_link", 1e6);
   for (int i = 0; i < 10; i++) {
-    std::string cpu_name          = "CPU" + std::to_string(i);
+    std::string cpu_name          = std::format("CPU{}", i);
     const simgrid::s4u::Host* cpu = zone->add_host(cpu_name, 1e9);
     REQUIRE_NOTHROW(zone->add_route(cpu, nic, {link}));
   }

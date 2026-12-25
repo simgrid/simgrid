@@ -243,7 +243,7 @@ double Battery::next_occurring_handler()
   consumed_power_w = std::min(consumed_power_w, -nominal_charge_power_w_);
 
   double time_delta = -1;
-  for (auto& handler : handlers_) {
+  for (const auto& handler : handlers_) {
     double lost_power_w   = provided_power_w / discharge_efficiency_;
     double gained_power_w = consumed_power_w * charge_efficiency_;
     if ((lost_power_w == gained_power_w) or (handler->state_of_charge_ == get_state_of_charge()) or
@@ -351,7 +351,7 @@ BatteryPtr Battery::init(const std::string& name, double state_of_charge, double
 void Battery::set_load(const std::string& name, double power_w)
 {
   kernel::actor::simcall_answered([this, &name, &power_w] {
-    if (named_loads_.find(name) == named_loads_.end())
+    if (not named_loads_.contains(name))
       named_loads_[name] = std::make_pair(true, power_w);
     else
       named_loads_[name].second = power_w;
@@ -458,8 +458,6 @@ std::vector<std::shared_ptr<Battery::Handler>> Battery::get_handlers()
 /** @brief Remove an Handler from the Battery. */
 void Battery::delete_handler(std::shared_ptr<Handler> handler)
 {
-  handlers_.erase(std::remove_if(handlers_.begin(), handlers_.end(),
-                                 [&handler](std::shared_ptr<Handler> e) { return handler == e; }),
-                  handlers_.end());
+  std::erase_if(handlers_, [&handler](std::shared_ptr<Handler> e) { return handler == e; });
 }
 } // namespace simgrid::plugins

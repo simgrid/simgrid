@@ -79,11 +79,11 @@ protected:
     const kernel::lmm::Element* elem = nullptr;
     double now                       = EngineImpl::get_clock();
     while (const auto* var = get_constraint()->get_variable(&elem)) {
+      using enum Action::State;
       Action* action = var->get_id();
-      if (action->get_state() == Action::State::INITED || action->get_state() == Action::State::STARTED ||
-          action->get_state() == Action::State::IGNORED) {
+      if (action->get_state() == INITED || action->get_state() == STARTED || action->get_state() == IGNORED) {
         action->set_finish_time(now);
-        action->set_state(Action::State::FAILED);
+        action->set_state(FAILED);
       }
     }
   }

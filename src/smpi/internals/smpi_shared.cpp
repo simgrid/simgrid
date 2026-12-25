@@ -34,6 +34,7 @@
  *                                                                      ----
  */
 #include <algorithm>
+#include <format>
 #include <array>
 #include <cstring>
 #include <map>
@@ -74,7 +75,7 @@ namespace {
 class smpi_source_location : public std::string {
 public:
   smpi_source_location() = default;
-  smpi_source_location(const char* filename, int line) : std::string(std::string(filename) + ":" + std::to_string(line))
+  smpi_source_location(const char* filename, int line) : std::string(std::format("{}:{}", std::string(filename), line))
   {
   }
 };
@@ -149,7 +150,7 @@ static void *smpi_shared_malloc_local(size_t size, const char *file, int line)
 #define ALIGN_DOWN(n, align) ((int64_t)(n) & -(int64_t)(align))
 
 #if !(defined(__APPLE__) && defined(__MACH__))
-const unsigned SMPI_PAGE_SIZE          = sysconf(_SC_PAGESIZE);
+const unsigned SMPI_PAGE_SIZE          = static_cast<unsigned int>(sysconf(_SC_PAGESIZE));
 constexpr unsigned SMPI_HUGE_PAGE_SIZE = 1U << 21;
 #endif
 
@@ -351,7 +352,7 @@ static void record_free(void* ptr)
 
 void* smpi_shared_malloc_intercept(size_t size, const char* file, int line)
 {
-  if( smpi_cfg_auto_shared_malloc_thresh() == 0 || size < smpi_cfg_auto_shared_malloc_thresh()){
+  if (smpi_cfg_auto_shared_malloc_thresh() == 0 || static_cast<double>(size) < smpi_cfg_auto_shared_malloc_thresh()) {
     void* ptr = xbt_malloc(size);
     record_allocation(ptr, size);
     if(not smpi_cfg_trace_call_use_absolute_path())
@@ -368,7 +369,7 @@ void* smpi_shared_malloc_intercept(size_t size, const char* file, int line)
 void* smpi_shared_calloc_intercept(size_t num_elm, size_t elem_size, const char* file, int line)
 {
   size_t size = elem_size * num_elm;
-  if (smpi_cfg_auto_shared_malloc_thresh() == 0 || size < smpi_cfg_auto_shared_malloc_thresh()) {
+  if (smpi_cfg_auto_shared_malloc_thresh() == 0 || static_cast<double>(size) < smpi_cfg_auto_shared_malloc_thresh()) {
     void* ptr = xbt_malloc0(size);
     record_allocation(ptr, size);
     if(not smpi_cfg_trace_call_use_absolute_path())
@@ -536,7 +537,7 @@ void smpi_shared_free(void *ptr)
 int smpi_shared_known_call(const char* func, const char* input)
 {
   std::string loc = std::string(func) + ":" + input;
-  return calls.find(loc) != calls.end();
+  return calls.contains(loc);
 }
 
 void* smpi_shared_get_call(const char* func, const char* input) {

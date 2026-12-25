@@ -30,7 +30,7 @@ class FactorSet {
 
 public:
   // Parse the factor from a string
-  FactorSet(
+  explicit FactorSet(
       const std::string& name, double default_value = 1,
       std::function<double(std::vector<double> const&, double)> const& lambda = [](std::vector<double> const& values,
                                                                                    double) { return values.front(); });

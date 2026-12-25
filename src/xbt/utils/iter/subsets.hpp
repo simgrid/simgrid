@@ -53,12 +53,12 @@ subsets_iterator<Iterator>::subsets_iterator(unsigned k)
 }
 
 template <typename Iterator>
-subsets_iterator<Iterator>::subsets_iterator(unsigned k, Iterator begin, Iterator end)
-    : k(k), end(std::optional<Iterator>{end}), current_subset(std::vector<Iterator>(k)), P(std::vector<unsigned>(k))
+subsets_iterator<Iterator>::subsets_iterator(unsigned k, Iterator begin, Iterator last)
+    : k(k), end(std::optional<Iterator>{last}), current_subset(std::vector<Iterator>(k)), P(std::vector<unsigned>(k))
 {
   for (unsigned i = 0; i < k; i++) {
     // Less than `k` elements to choose
-    if (begin == end) {
+    if (begin == last) {
       // We want to initialize the object then to be equivalent
       // to the end iterator so that there are no items to iterate
       // over

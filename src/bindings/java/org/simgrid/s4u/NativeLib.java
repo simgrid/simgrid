@@ -51,9 +51,7 @@ public final class NativeLib {
     // If not, we need to load libsimgrid-java in addition
     try {
       simgridJNI.try_loading_some_symbols(1);
-      // System.err.println("libsimgrid contains all of the Java bindings");
     } catch (java.lang.UnsatisfiedLinkError e) {
-      // System.err.println("Loading libsimgrid-java");
       NativeLib.nativeInit("simgrid-java");
     }
     isNativeInited = true;
@@ -181,7 +179,7 @@ public final class NativeLib {
 
   /** A hackish mechanism used to remove the file containing our library when the JVM shuts down */
   private static class FileCleaner implements Runnable {
-    private File dir;
+    private final File dir;
     public FileCleaner(File dir) { this.dir = dir; }
     @Override public void run()
     {

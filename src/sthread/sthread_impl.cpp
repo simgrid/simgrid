@@ -17,6 +17,7 @@
 #include <cerrno>
 #include <cstring>
 #include <err.h>
+#include <format>
 #include <simgrid/actor.h>
 #include <simgrid/s4u/Actor.hpp>
 #include <simgrid/s4u/Engine.hpp>
@@ -92,7 +93,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
     /* Note that this cannot be configured with --cfg because we are before the main() */
     if (view.rfind("STHREAD_IGNORE_BINARY", 0) == 0) {
       view.remove_prefix(std::min(view.rfind("=") + 1, view.size()));
-      binaries.push_back(std::string(view));
+      binaries.emplace_back(view);
     }
   }
   auto binary_view = std::string_view(argv[0]);
@@ -116,8 +117,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
   int args_argc;
   char** engine_argv;
   int* engine_argc;
-  auto myargs = getenv("STHREAD_ARGS");
-  if (myargs != nullptr) {
+  if (auto myargs = getenv("STHREAD_ARGS"); myargs != nullptr) {
     if (not sthread_quiet)
       XBT_INFO("sthread is not using the parameters from the command line, but '%s' from STHREAD_ARGS", myargs);
     std::vector<std::string> result;
@@ -127,7 +127,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
     for (unsigned i = 0; i < result.size(); i++)
       engine_argv[i + 1] = xbt_strdup(result[i].c_str());
     engine_argv[result.size() + 1] = nullptr;
-    args_argc                      = result.size() + 1;
+    args_argc                      = static_cast<int>(result.size() + 1);
     engine_argc                    = &args_argc;
   } else {
     engine_argv = argv;
@@ -168,7 +168,7 @@ int sthread_create(unsigned long int* thread, const void* /*pthread_attr_t* attr
   static int TID = 0;
   TID++;
   XBT_VERB("Create thread %d", TID);
-  std::string name = std::string("thread ") + std::to_string(TID);
+  std::string name = std::format("thread {}", TID);
 #if HAVE_SMPI
   if (SMPI_is_inited()) {
     int rank = 0;
@@ -211,7 +211,7 @@ int sthread_create(unsigned long int* thread, const void* /*pthread_attr_t* attr
   *thread = reinterpret_cast<unsigned long>(actor.get());
   return 0;
 }
-int sthread_detach(sthread_t thread)
+int sthread_detach(sthread_t)
 {
   return 0;
 }
@@ -343,7 +343,7 @@ int sthread_mutex_destroy(sthread_mutex_t* mutex)
   return 0;
 }
 
-int sthread_barrier_init(sthread_barrier_t* barrier, const sthread_barrierattr_t* attr, unsigned count)
+int sthread_barrier_init(sthread_barrier_t* barrier, const sthread_barrierattr_t*, unsigned count)
 {
   auto b = sg4::Barrier::create(count);
   intrusive_ptr_add_ref(b.get());
@@ -381,7 +381,7 @@ int sthread_cond_signal(sthread_cond_t* cond)
     sthread_cond_init(cond, nullptr);
 
   if (cond->mutex != nullptr) {
-    auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
+    const auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
     if (owner == nullptr)
       XBT_WARN("The mutex associated to condition %p is not currently owned by anyone when calling "
                "pthread_cond_signal(). The signal could get lost, see "
@@ -408,7 +408,7 @@ int sthread_cond_broadcast(sthread_cond_t* cond)
     sthread_cond_init(cond, nullptr);
 
   if (cond->mutex != nullptr) {
-    auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
+    const auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
     if (owner == nullptr)
       XBT_WARN("The mutex associated to condition %p is not currently owned by anyone when calling "
                "pthread_cond_broadcast(). The signal could get lost, see "
@@ -460,7 +460,7 @@ int sthread_cond_timedwait(sthread_cond_t* cond, sthread_mutex_t* mutex, const s
 
   std::cv_status res = static_cast<sg4::ConditionVariable*>(cond->cond)
                            ->wait_for(static_cast<sg4::Mutex*>(mutex->mutex),
-                                      abs_timeout->tv_sec + ((double)abs_timeout->tv_nsec) / 1e9);
+                                      static_cast<double>(abs_timeout->tv_sec) + ((double)abs_timeout->tv_nsec) / 1e9);
   if (res == std::cv_status::timeout)
     return ETIMEDOUT;
   return 0;
@@ -532,7 +532,7 @@ int sthread_gettimeofday(struct timeval* tv)
 
 time_t sthread_time(time_t*)
 {
-  return trunc(simgrid::s4u::Engine::get_clock());
+  return static_cast<long>(trunc(simgrid::s4u::Engine::get_clock()));
 }
 
 unsigned int sthread_sleep(double seconds)

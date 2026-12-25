@@ -7,8 +7,8 @@ package org.simgrid.s4u;
 
 /** A Link represents the network facilities between hosts. */
 public class Link {
-  private transient long swigCPtr;
-  protected transient boolean swigCMemOwn;
+  private long swigCPtr;
+  protected boolean swigCMemOwn;
 
   protected Link(long cPtr, boolean cMemoryOwn) {
     swigCMemOwn = cMemoryOwn;
@@ -23,7 +23,7 @@ public class Link {
     long ptr = 0;
     if (obj != null) {
       if (!obj.swigCMemOwn)
-        throw new RuntimeException("Cannot release ownership as memory is not owned");
+        throw new IllegalStateException("Cannot release ownership as memory is not owned");
       ptr = obj.swigCPtr;
       obj.swigCMemOwn = false;
       obj.delete();
@@ -179,12 +179,12 @@ public class Link {
   /** Add a callback fired when this specific Link is destroyed */
   public void on_this_destruction_cb(CallbackLink cb) { simgridJNI.Link_on_this_destruction_cb(swigCPtr, this, cb); }
 
-  public final static class SharingPolicy {
-    public final static Link.SharingPolicy NONLINEAR = new Link.SharingPolicy("NONLINEAR", simgridJNI.Link_SharingPolicy_NONLINEAR_get());
-    public final static Link.SharingPolicy WIFI = new Link.SharingPolicy("WIFI", simgridJNI.Link_SharingPolicy_WIFI_get());
-    public final static Link.SharingPolicy SPLITDUPLEX = new Link.SharingPolicy("SPLITDUPLEX", simgridJNI.Link_SharingPolicy_SPLITDUPLEX_get());
-    public final static Link.SharingPolicy SHARED = new Link.SharingPolicy("SHARED", simgridJNI.Link_SharingPolicy_SHARED_get());
-    public final static Link.SharingPolicy FATPIPE = new Link.SharingPolicy("FATPIPE", simgridJNI.Link_SharingPolicy_FATPIPE_get());
+  public static final class SharingPolicy {
+    public static final Link.SharingPolicy NONLINEAR = new Link.SharingPolicy("NONLINEAR", simgridJNI.Link_SharingPolicy_NONLINEAR_get());
+    public static final Link.SharingPolicy WIFI = new Link.SharingPolicy("WIFI", simgridJNI.Link_SharingPolicy_WIFI_get());
+    public static final Link.SharingPolicy SPLITDUPLEX = new Link.SharingPolicy("SPLITDUPLEX", simgridJNI.Link_SharingPolicy_SPLITDUPLEX_get());
+    public static final Link.SharingPolicy SHARED = new Link.SharingPolicy("SHARED", simgridJNI.Link_SharingPolicy_SHARED_get());
+    public static final Link.SharingPolicy FATPIPE = new Link.SharingPolicy("FATPIPE", simgridJNI.Link_SharingPolicy_FATPIPE_get());
 
     public final int swigValue() {
       return swigValue;
@@ -227,6 +227,7 @@ public class Link {
   }
 
   static boolean LoadPluginInited = false;
+  private static final String PLUGIN_NOT_LOADED = "Please use Engine.plugin_link_load_init() before using this plugin";
   /**
    * Access to the plugin gathering the load-related statistics of this link. Requires
    * {@link Engine#plugin_link_load_init} to have been called before the platform was loaded.
@@ -237,49 +238,49 @@ public class Link {
     public void track()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Link_load_track(swigCPtr);
     }
     /** Stop tracking the load of this link */
     public void untrack()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Link_load_untrack(swigCPtr);
     }
     /** Reset the counters of the load plugin for this link */
     public void reset()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       simgridJNI.Link_load_reset(swigCPtr);
     }
     /** Cumulative load of this link since it was tracked */
     public double get_cumulative()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_cum_load(swigCPtr);
     }
     /** Average load of this link since it was tracked */
     public double get_average()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_avg_load(swigCPtr);
     }
     /** Minimum instantaneous load of this link since it was tracked */
     public double get_min_instantaneous()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_min_instantaneous_load(swigCPtr);
     }
     /** Maximum instantaneous load of this link since it was tracked */
     public double get_max_instantaneous()
     {
       if (!LoadPluginInited)
-        Engine.die("Please use Engine.plugin_host_load_init() before using this plugin");
+        Engine.die(PLUGIN_NOT_LOADED);
       return simgridJNI.Link_get_max_instantaneous_load(swigCPtr);
     }
   }
