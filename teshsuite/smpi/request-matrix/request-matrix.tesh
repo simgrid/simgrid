@@ -1,0 +1,3 @@
+p Systematic test of the MPI requests. The thresholds are lowered to test all protocols with small messages
+$ ${bindir:=.}/../../../smpi_script/bin/smpirun -np 2 -platform ${platfdir:=.}/small_platform.xml -hostfile ../hostfile --cfg=smpi/async-small-thresh:100 --cfg=smpi/send-is-detached-thresh:1000 --cfg=smpi/simulate-computation:no --log=smpi_config.thres:warning --log=xbt_cfg.thres:warning ${bindir:=.}/request-matrix
+> 5920 scenarios, 0 failures

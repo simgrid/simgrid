@@ -857,6 +857,7 @@ teshsuite/smpi/privatization/privatization
 teshsuite/smpi/pt2pt-dsend/pt2pt-dsend
 teshsuite/smpi/pt2pt-pingpong/pt2pt-pingpong
 teshsuite/smpi/request-free/request-free
+teshsuite/smpi/request-matrix/request-matrix
 teshsuite/smpi/timers/timers
 teshsuite/smpi/topo-cart-sub/topo-cart-sub
 teshsuite/smpi/type-hvector/type-hvector

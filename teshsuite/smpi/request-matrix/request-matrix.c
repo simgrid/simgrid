@@ -1,0 +1,403 @@
+/* Copyright (c) 2026. The SimGrid Team. All rights reserved.               */
+
+/* This program is free software; you can redistribute it and/or modify it
+ * under the terms of the license (GNU LGPL) which comes with this package. */
+
+/* Systematic test of the MPI requests.
+ *
+ * Each scenario exchanges one message from rank 0 to rank 1, combining the ways to send, to receive and to complete the
+ * requests, the message sizes, the datatypes and the relative dates of these steps. We check the received data and
+ * status, the value of the request handles, and that the synchronous sends do not complete before their receive. Some
+ * more scenarios test MPI_Cancel, MPI_PROC_NULL, and the null or inactive requests.
+ *
+ * The ranks never synchronize with messages, that would interfere with the tested ones. Instead, each scenario starts
+ * at a known simulated date, and lasts long enough for every message to arrive.
+ *
+ * This program only prints the failures. A scenario is described by a label such as "Isend/Irecv 10 int, send late,
+ * Wait/Free early": it exchanges 10 integers, the send is posted after the receive, and right after posting them, the
+ * sender completes its request with MPI_Wait while the receiver frees its own.
+ * To debug a scenario, give parts of its label as parameters: only the scenarios matching all of them are run. */
+
+#include <mpi.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+#define MAX_COUNT 300
+#define DURATION 1.0 /* Of each scenario, in simulated seconds */
+#define TAG 42
+
+typedef int send_init_f(const void*, int, MPI_Datatype, int, int, MPI_Comm, MPI_Request*);
+typedef int recv_init_f(void*, int, MPI_Datatype, int, int, MPI_Comm, MPI_Request*);
+
+static const struct {
+  const char* name;
+  send_init_f* post;
+  int persistent;
+  int synchronous;
+  int ready;
+} sends[] = {{"Isend", MPI_Isend, 0, 0, 0},           {"Issend", MPI_Issend, 0, 1, 0},
+             {"Ibsend", MPI_Ibsend, 0, 0, 0},         {"Irsend", MPI_Irsend, 0, 0, 1},
+             {"Send_init", MPI_Send_init, 1, 0, 0},   {"Ssend_init", MPI_Ssend_init, 1, 1, 0},
+             {"Bsend_init", MPI_Bsend_init, 1, 0, 0}, {"Rsend_init", MPI_Rsend_init, 1, 0, 1}};
+
+static const struct {
+  const char* name;
+  recv_init_f* post;
+  int persistent;
+  int source;
+  int tag;
+} recvs[] = {{"Irecv", MPI_Irecv, 0, 0, TAG}, {"Recv_init(any)", MPI_Recv_init, 1, MPI_ANY_SOURCE, MPI_ANY_TAG}};
+
+/* The tesh file sets the thresholds so that these messages are respectively empty, sent to the mailbox of the small
+ * messages, detached but sent to the regular mailbox, and sent with a rendez-vous. */
+static const int counts[] = {0, 10, 100, MAX_COUNT};
+
+enum order { TOGETHER, SEND_LATE, RECV_LATE };
+static const char* const orders[] = {"together", "send late", "recv late"};
+
+enum completion { WAIT, WAITANY, WAITSOME, WAITALL, TEST, TESTANY, TESTSOME, TESTALL, FREE };
+static const char* const completions[] = {"Wait",    "Waitany",  "Waitsome", "Waitall", "Test",
+                                          "Testany", "Testsome", "Testall",  "Free"};
+
+#define SIZEOF_ARRAY(a) (int)(sizeof(a) / sizeof((a)[0]))
+
+static char** filters; /* NULL-terminated */
+static char label[200];
+static int rank;
+static int scenarios = 0;
+static int failures  = 0;
+static double start;             /* Date at which the current round starts */
+static MPI_Datatype vector_type; /* An integer followed by a gap of the same size */
+static int buffer[2 * MAX_COUNT];
+static MPI_Request inactive; /* Persistent request that is never started */
+static char bsend_buffer[sizeof(buffer) + MPI_BSEND_OVERHEAD];
+
+#define CHECK(cond, ...)                                                                                               \
+  if (!(cond)) {                                                                                                       \
+    printf("[%s] rank %d: ", label, rank);                                                                             \
+    printf(__VA_ARGS__);                                                                                               \
+    printf("\n");                                                                                                      \
+    failures++;                                                                                                        \
+  }
+
+static void sleep_until(double date)
+{
+  double delay = date - MPI_Wtime();
+  if (delay > 0)
+    usleep((useconds_t)(delay * 1e6 + 0.5));
+}
+
+static void begin_round()
+{
+  start += DURATION;
+  sleep_until(start);
+}
+
+/* The application only knows that the data of a freed request is delivered thanks to another communication */
+static void wait_delivery()
+{
+  MPI_Request req;
+  sleep_until(start + 0.8);
+  MPI_Irecv(NULL, 0, MPI_INT, 0, 0, MPI_COMM_SELF, &req);
+  MPI_Send(NULL, 0, MPI_INT, 0, 0, MPI_COMM_SELF);
+  MPI_Wait(&req, MPI_STATUS_IGNORE);
+}
+
+/* Complete the request. If the function takes several requests, surround it with a null one and an inactive one. */
+static void complete(MPI_Request* req, enum completion how, MPI_Status* status, int active)
+{
+  MPI_Request reqs[3] = {MPI_REQUEST_NULL, *req, inactive};
+  MPI_Status statuses[3];
+  int indices[3] = {-1, -1, -1};
+  int outcount   = -1;
+  int flag       = 0;
+
+  switch (how) {
+    case WAIT:
+      MPI_Wait(&reqs[1], status);
+      break;
+    case WAITANY:
+      MPI_Waitany(3, reqs, &indices[0], status);
+      break;
+    case WAITSOME:
+      MPI_Waitsome(3, reqs, &outcount, indices, statuses);
+      *status = statuses[0];
+      break;
+    case WAITALL:
+      MPI_Waitall(3, reqs, statuses);
+      *status = statuses[1];
+      break;
+    case TEST:
+      while (!flag)
+        MPI_Test(&reqs[1], &flag, status);
+      break;
+    case TESTANY:
+      while (!flag)
+        MPI_Testany(3, reqs, &indices[0], &flag, status);
+      break;
+    case TESTSOME:
+      do {
+        MPI_Testsome(3, reqs, &outcount, indices, statuses);
+      } while (outcount == 0);
+      *status = statuses[0];
+      break;
+    case TESTALL:
+      while (!flag)
+        MPI_Testall(3, reqs, &flag, statuses);
+      *status = statuses[1];
+      break;
+    case FREE:
+      MPI_Request_free(&reqs[1]);
+      break;
+  }
+  if (how == WAITANY || how == TESTANY) {
+    int expected = active ? 1 : MPI_UNDEFINED;
+    CHECK(indices[0] == expected, "%s completed the request %d instead of %d", completions[how], indices[0], expected)
+  } else if (how == WAITSOME || how == TESTSOME) {
+    int expected = active ? 1 : MPI_UNDEFINED;
+    CHECK(outcount == expected, "%s completed %d requests instead of %d", completions[how], outcount, expected)
+    CHECK(!active || indices[0] == 1, "%s completed the request %d instead of 1", completions[how], indices[0])
+  }
+  *req = reqs[1];
+}
+
+/* A completed request becomes null, unless it is persistent. In that case, free it after its last use. */
+static void check_handle(MPI_Request* req, int persistent, int last)
+{
+  CHECK((*req != MPI_REQUEST_NULL) == persistent, "the request is %s after its completion",
+        *req == MPI_REQUEST_NULL ? "null" : "not null")
+  if (last && *req != MPI_REQUEST_NULL) {
+    MPI_Request_free(req);
+    CHECK(*req == MPI_REQUEST_NULL, "the persistent request is not null after MPI_Request_free")
+  }
+}
+
+static void check_status(const MPI_Status* status, int source, int tag, MPI_Datatype type, int count)
+{
+  int received = -1;
+  MPI_Get_count(status, type, &received);
+  CHECK(status->MPI_SOURCE == source && status->MPI_TAG == tag && received == count,
+        "wrong status: source %d, tag %d, count %d", status->MPI_SOURCE, status->MPI_TAG, received)
+}
+
+static void fill_buffer(int count, int stride, int first_value)
+{
+  memset(buffer, 0xff, sizeof(buffer));
+  for (int i = 0; i < count; i++)
+    buffer[i * stride] = first_value + i;
+}
+
+static void check_buffer(int count, int stride, int first_value)
+{
+  for (int i = 0; i < 2 * MAX_COUNT; i++) {
+    int expected = (i % stride == 0 && i / stride < count) ? first_value + i / stride : -1;
+    if (buffer[i] != expected) {
+      CHECK(0, "element %d of the receive buffer is %d instead of %d", i, buffer[i], expected)
+      return;
+    }
+  }
+}
+
+static int selected()
+{
+  for (char** filter = filters; *filter != NULL; filter++)
+    if (strstr(label, *filter) == NULL)
+      return 0;
+  scenarios++;
+  return 1;
+}
+
+static void test_exchange(int s, int r, int count, int stride, enum order order, enum completion send_how,
+                          enum completion recv_how, int early)
+{
+  snprintf(label, sizeof(label), "%s/%s %d %s, %s, %s/%s %s", sends[s].name, recvs[r].name, count,
+           stride == 1 ? "int" : "vector", orders[order], completions[send_how], completions[recv_how],
+           early ? "early" : "late");
+  if (!selected())
+    return;
+
+  MPI_Datatype type = stride == 1 ? MPI_INT : vector_type;
+  MPI_Request req   = MPI_REQUEST_NULL;
+  MPI_Status status;
+  int persistent      = rank == 0 ? sends[s].persistent : recvs[r].persistent;
+  enum completion how = rank == 0 ? send_how : recv_how;
+  double recv_delay   = order == RECV_LATE ? 0.2 : 0;
+  double delay        = rank == 1 ? recv_delay : order == SEND_LATE ? 0.2 : 0;
+
+  /* Use the persistent requests twice */
+  int rounds = (sends[s].persistent && send_how != FREE) || (recvs[r].persistent && recv_how != FREE) ? 2 : 1;
+  for (int round = 0; round < rounds; round++) {
+    int first_value = scenarios * 10 + round;
+    begin_round();
+    fill_buffer(rank == 0 ? count : 0, stride, first_value);
+    sleep_until(start + delay);
+
+    if (req == MPI_REQUEST_NULL) {
+      if (rank == 0)
+        sends[s].post(buffer, count, type, 1, TAG, MPI_COMM_WORLD, &req);
+      else
+        recvs[r].post(buffer, count, type, recvs[r].source, recvs[r].tag, MPI_COMM_WORLD, &req);
+    }
+    if (persistent)
+      MPI_Start(&req);
+    if (!early)
+      sleep_until(start + 0.5);
+    complete(&req, how, &status, 1);
+    check_handle(&req, persistent && how != FREE, round == rounds - 1);
+
+    if (rank == 0) {
+      if (sends[s].synchronous && how != FREE)
+        CHECK(MPI_Wtime() >= start + recv_delay - 1e-6, "synchronous send completed before the receive")
+      if (how == FREE) /* The buffer can be reused only once the message is delivered */
+        sleep_until(start + 0.8);
+      fill_buffer(0, 1, 0);
+    } else {
+      if (how == FREE)
+        wait_delivery();
+      else
+        check_status(&status, 0, TAG, type, count);
+      check_buffer(count, stride, first_value);
+    }
+  }
+}
+
+/* Cancel a receive before its message is sent, while it is in transit, or once it arrived. In the first case, the
+ * message must be available to the next receive. In the other ones, it is too late to cancel. */
+static void test_cancel(int r, enum completion how, enum order order)
+{
+  static const char* const dates[] = {"in transit", "before the send", "after the arrival"};
+  snprintf(label, sizeof(label), "Cancel %s, %s, %s", recvs[r].name, dates[order], completions[how]);
+  if (!selected())
+    return;
+
+  begin_round();
+  if (rank == 0) {
+    sleep_until(start + (order == SEND_LATE ? 0.5 : 0));
+    fill_buffer(MAX_COUNT, 1, scenarios);
+    MPI_Send(buffer, MAX_COUNT, MPI_INT, 1, TAG, MPI_COMM_WORLD);
+  } else {
+    int persistent = recvs[r].persistent;
+    int cancelled  = order == SEND_LATE;
+    MPI_Request req;
+    MPI_Status status;
+    fill_buffer(0, 1, 0);
+    recvs[r].post(buffer, MAX_COUNT, MPI_INT, recvs[r].source, recvs[r].tag, MPI_COMM_WORLD, &req);
+    if (persistent)
+      MPI_Start(&req);
+    sleep_until(start + (order == RECV_LATE ? 0.2 : 0.0001));
+    MPI_Cancel(&req);
+    complete(&req, how, &status, 1);
+    check_handle(&req, persistent && how != FREE, !cancelled);
+    if (how != FREE) {
+      int flag;
+      MPI_Test_cancelled(&status, &flag);
+      CHECK(flag == cancelled, "the receive is %s", flag ? "cancelled" : "not cancelled")
+    }
+    if (cancelled) {
+      check_buffer(0, 1, 0);
+      if (req == MPI_REQUEST_NULL)
+        recvs[r].post(buffer, MAX_COUNT, MPI_INT, recvs[r].source, recvs[r].tag, MPI_COMM_WORLD, &req);
+      if (persistent)
+        MPI_Start(&req);
+      complete(&req, WAIT, &status, 1);
+      check_handle(&req, persistent, 1);
+    }
+    if (how == FREE)
+      wait_delivery();
+    else
+      check_status(&status, 0, TAG, MPI_INT, MAX_COUNT);
+    check_buffer(MAX_COUNT, 1, scenarios);
+  }
+}
+
+/* The communications with MPI_PROC_NULL complete immediately */
+static void test_proc_null(const char* name, int is_send, int kind, int persistent, enum completion how)
+{
+  snprintf(label, sizeof(label), "Proc null %s, %s", name, completions[how]);
+  if (!selected() || rank == 0)
+    return;
+
+  MPI_Request req = MPI_REQUEST_NULL;
+  MPI_Status status;
+  fill_buffer(0, 1, 0);
+  for (int round = 0; round < 2; round++) {
+    if (req == MPI_REQUEST_NULL) {
+      if (is_send)
+        sends[kind].post(buffer, 10, MPI_INT, MPI_PROC_NULL, TAG, MPI_COMM_WORLD, &req);
+      else
+        recvs[kind].post(buffer, 10, MPI_INT, MPI_PROC_NULL, TAG, MPI_COMM_WORLD, &req);
+    }
+    if (persistent)
+      MPI_Start(&req);
+    complete(&req, how, &status, 1);
+    if (!is_send && how != FREE)
+      check_status(&status, MPI_PROC_NULL, MPI_ANY_TAG, MPI_INT, 0);
+    check_handle(&req, persistent && how != FREE, round == 1);
+  }
+  check_buffer(0, 1, 0);
+}
+
+/* The null and inactive requests are ignored */
+static void test_inactive(int null, enum completion how)
+{
+  snprintf(label, sizeof(label), "%s request, %s", null ? "Null" : "Inactive", completions[how]);
+  if (!selected() || rank == 0)
+    return;
+
+  MPI_Request req = null ? MPI_REQUEST_NULL : inactive;
+  MPI_Status status;
+  complete(&req, how, &status, 0);
+  CHECK(null || req != MPI_REQUEST_NULL, "the inactive request became null")
+  if (how != WAITSOME && how != TESTSOME)
+    check_status(&status, MPI_ANY_SOURCE, MPI_ANY_TAG, MPI_INT, 0);
+}
+
+int main(int argc, char* argv[])
+{
+  MPI_Init(&argc, &argv);
+  MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+  filters = argv + 1;
+  MPI_Type_create_resized(MPI_INT, 0, 2 * sizeof(int), &vector_type);
+  MPI_Type_commit(&vector_type);
+  MPI_Buffer_attach(bsend_buffer, sizeof(bsend_buffer));
+  MPI_Recv_init(buffer, 1, MPI_INT, 0, TAG, MPI_COMM_WORLD, &inactive);
+
+  for (int s = 0; s < SIZEOF_ARRAY(sends); s++)
+    for (int r = 0; r < SIZEOF_ARRAY(recvs); r++)
+      for (int c = 0; c < SIZEOF_ARRAY(counts); c++)
+        for (int stride = 1; stride <= 2; stride++)
+          for (enum order order = TOGETHER; order <= RECV_LATE; order++)
+            for (int early = 0; early <= 1; early++) {
+              if (sends[s].ready && order != SEND_LATE) /* These sends require that the receive is already posted */
+                continue;
+              /* The ranks complete their requests independently: do not test every pair of completion functions */
+              for (enum completion how = WAIT; how <= FREE; how++)
+                test_exchange(s, r, counts[c], stride, order, how, (how + s) % (FREE + 1), early);
+            }
+  for (enum completion how = WAIT; how <= FREE; how++) {
+    for (int r = 0; r < SIZEOF_ARRAY(recvs); r++) {
+      for (enum order order = TOGETHER; order <= RECV_LATE; order++)
+        test_cancel(r, how, order);
+      test_proc_null(recvs[r].name, 0, r, recvs[r].persistent, how);
+    }
+    for (int s = 0; s < SIZEOF_ARRAY(sends); s++)
+      test_proc_null(sends[s].name, 1, s, sends[s].persistent, how);
+    if (how != FREE) {
+      test_inactive(1, how);
+      test_inactive(0, how);
+    }
+  }
+
+  int total = 0;
+  MPI_Reduce(&failures, &total, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+  if (rank == 0)
+    printf("%d scenarios, %d failures\n", scenarios, total);
+  void* detached;
+  int size;
+  MPI_Buffer_detach(&detached, &size);
+  MPI_Type_free(&vector_type);
+  MPI_Request_free(&inactive);
+  MPI_Finalize();
+  return total > 0;
+}
