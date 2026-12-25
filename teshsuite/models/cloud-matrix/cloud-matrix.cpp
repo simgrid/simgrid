@@ -41,6 +41,7 @@
 #include <format>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 XBT_LOG_NEW_DEFAULT_CATEGORY(cloud_matrix, "Messages specific for this test");
@@ -119,7 +120,7 @@ static int threads_of(char kind)
   return std::string("dhl").find(kind) == std::string::npos ? 1 : 2;
 }
 
-static void task_actor(Task* task, const std::string& end, sg4::SemaphorePtr sem)
+static void task_actor(Task* task, std::string_view end, sg4::SemaphorePtr sem)
 {
   sg4::ExecPtr exec = sg4::this_actor::exec_init(FLOPS); // per thread
   if (int threads = threads_of(task->kind); threads > 1)
