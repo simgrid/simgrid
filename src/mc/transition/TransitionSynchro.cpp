@@ -36,7 +36,7 @@ bool BarrierTransition::reversible_race(const Transition* other, const odpor::Ex
 {
   using enum Type;
   if (other->type_ == ACTOR_JOIN) {
-    const ActorJoinTransition* ctransition = static_cast<const ActorJoinTransition*>(other);
+    auto ctransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == ctransition->get_target());
     return false;
   }
@@ -161,7 +161,7 @@ bool SemaphoreTransition::reversible_race(const Transition* other, const odpor::
 {
   using enum Type;
   if (other->type_ == ACTOR_JOIN) {
-    const ActorJoinTransition* jtransition = static_cast<const ActorJoinTransition*>(other);
+    auto jtransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == jtransition->get_target());
     return false;
   }
@@ -202,7 +202,7 @@ bool MutexTransition::reversible_race(const Transition* other, const odpor::Exec
 {
   using enum Type;
   if (other->type_ == ACTOR_JOIN) {
-    const ActorJoinTransition* jtransition = static_cast<const ActorJoinTransition*>(other);
+    auto jtransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == jtransition->get_target());
     return false;
   }
@@ -357,7 +357,7 @@ bool CondvarTransition::reversible_race(const Transition* other, const odpor::Ex
 {
   using enum Type;
   if (other->type_ == ACTOR_JOIN) {
-    const ActorJoinTransition* jtransition = static_cast<const ActorJoinTransition*>(other);
+    auto jtransition = static_cast<const ActorJoinTransition*>(other);
     xbt_assert(aid_ == jtransition->get_target());
     return false;
   }

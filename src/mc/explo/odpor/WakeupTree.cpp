@@ -122,7 +122,7 @@ bool WakeupTree::contains(const WakeupTreeNode* node) const
 
 void WakeupTree::insert_at_root(TransitionPtr u)
 {
-  std::unique_ptr<WakeupTreeNode> new_node = std::make_unique<WakeupTreeNode>(std::move(u));
+  auto new_node = std::make_unique<WakeupTreeNode>(std::move(u));
   this->root_->add_child(std::move(new_node));
 }
 
@@ -260,9 +260,9 @@ const PartialExecution WakeupTree::insert_and_get_inserted_seq(const PartialExec
 
 WakeupTreeNode* WakeupTree::insert_sequence_after(WakeupTreeNode* node, const PartialExecution& w)
 {
-  WakeupTreeNode* cur_node = node;
+  auto cur_node = node;
   for (const auto& w_i : w) {
-    std::unique_ptr<WakeupTreeNode> new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto new_node                            = std::make_unique<WakeupTreeNode>(std::move(w_i));
     auto tmp                                 = new_node.get();
     cur_node->add_child(std::move(new_node));
     cur_node = tmp;
@@ -321,7 +321,7 @@ void WakeupTree::force_insert(const PartialExecution& seq)
     }
 
     auto new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
-    WakeupTreeNode* child = new_node.get();
+    auto child    = new_node.get();
     cur_node->add_child(std::move(new_node));
     cur_node = child;
   }

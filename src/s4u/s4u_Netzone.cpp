@@ -453,7 +453,7 @@ const char** sg_zone_get_property_names(const_sg_netzone_t zone)
   if (props == nullptr)
     return nullptr;
 
-  const char** res = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
+  auto res         = (const char**)xbt_malloc(sizeof(char*) * (props->size() + 1));
   int i            = 0;
   for (auto const& [key, _] : *props)
     res[i++] = key.c_str();
@@ -480,7 +480,7 @@ void sg_zone_get_hosts(const_sg_netzone_t netzone, xbt_dynar_t whereto) // depre
 }
 const_sg_host_t* sg_zone_get_all_hosts(const_sg_netzone_t zone, int* size)
 {
-  std::vector<simgrid::s4u::Host*> hosts = zone->get_all_hosts();
+  auto hosts = zone->get_all_hosts();
 
   auto res = (const_sg_host_t*)xbt_malloc(sizeof(const_sg_link_t) * (hosts.size() + 1));
   if (size)

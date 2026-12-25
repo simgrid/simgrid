@@ -44,7 +44,7 @@ std::unordered_set<Aid> DPOR::compute_ancestors(const odpor::Execution& S, Event
   for (const auto& state : (*state_stack)[i]->get_actors_list()) {
     if (not state.has_value() || not state.value().is_enabled())
       continue;
-    Aid q = state.value().get_aid();
+    auto q = state.value().get_aid();
     if (q == p) {
       E.insert(q);
       continue;

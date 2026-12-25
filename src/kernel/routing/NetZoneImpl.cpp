@@ -526,7 +526,7 @@ void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint* gatewa
   XBT_DEBUG("get_interzone_route netpoint='%s' (in '%s') gw='%s' gateway_to_netpoint=%d", netpoint->get_cname(),
             netpoint->get_englobing_zone()->get_cname(), gateway->get_cname(), gateway_to_netpoint);
 
-  Route route = Route();
+  auto route = Route();
   NetPoint* current;
   std::vector<simgrid::kernel::resource::StandardLinkImpl*>::iterator link_insert_pos;
   auto it = zones_path->begin();
