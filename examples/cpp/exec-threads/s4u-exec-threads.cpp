@@ -64,7 +64,6 @@ static void runner()
     if (completed_one != nullptr)
       XBT_INFO("Activity completed");
   }
-  //pending.wait_all();
   XBT_INFO("Computed two 2-thread activities on a 4-core host. Took %g s", e->get_clock() - start_time);
 }
 

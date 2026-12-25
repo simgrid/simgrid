@@ -415,7 +415,6 @@ public:
         // "pthread_mutex_lock+0x24"
         char buffer[256] = {0};
         try {
-          // fprintf(stderr, "%s | %s\n", strings[j], pre+1);
           long addr = std::stol(pre + 1, nullptr, 16);
           if (addr > 0)
             addr--;

@@ -15,7 +15,6 @@ using namespace simgrid::mc::udpor;
 
 static void compare_cv(const ClockVector& cv, std::vector<Aid> content)
 {
-  // REQUIRE(cv.size() == content.size());
   auto cv_it = cv.begin();
   for (auto v : content) {
     if (v.has_value() && cv_it->has_value())

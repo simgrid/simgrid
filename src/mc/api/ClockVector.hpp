@@ -34,7 +34,6 @@ public:
   ClockVector(const ClockVector&)            = default;
   ClockVector& operator=(ClockVector const&) = default;
   ClockVector(ClockVector&&)                 = default;
-  // ClockVector(std::initializer_list<std::pair<const mc_aid_t, uint32_t>> init) : contents_(std::move(init)) {}
   ClockVector(std::vector<Clock> init) : contents_(std::move(init)) {}
   ClockVector(Clock initial_value) : contents_(std::vector<Clock>(static_config::max_threads, initial_value)) {}
 

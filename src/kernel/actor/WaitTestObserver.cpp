@@ -214,8 +214,6 @@ bool ActivityWaitanySimcall::is_enabled()
 int ActivityWaitanySimcall::get_max_consider() const
 {
   int res = static_cast<int>(indexes_.size());
-  //  if (_sg_mc_timeout && timeout_)
-  //    res++;
 
   return res;
 }

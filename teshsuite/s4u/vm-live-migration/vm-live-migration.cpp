@@ -14,7 +14,6 @@ static void task_executor()
 {
   simgrid::s4u::ExecPtr ptr = simgrid::s4u::this_actor::exec_init(3000000000.0)->start();
 
-  // ptr->test(); // Harmless
   simgrid::s4u::this_actor::sleep_for(3); // Breaks everything
 
   ptr->wait();
