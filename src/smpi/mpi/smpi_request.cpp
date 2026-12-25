@@ -70,7 +70,6 @@ Request::Request(const void* buf, int count, MPI_Datatype datatype, aid_t src, a
     refcount_ = 1;
   else
     refcount_ = 0;
-  init_buffer(count);
   this->add_f();
 }
 
@@ -226,21 +225,21 @@ bool Request::match_common(MPI_Request req, MPI_Request sender, MPI_Request rece
   return false;
 }
 
-void Request::init_buffer(int count){
-// FIXME Handle the case of a partial shared malloc.
-  // This part handles the problem of non-contiguous memory (for the unserialization at the reception)
-  if (not smpi_process()->replaying() &&
-     ((((flags_ & MPI_REQ_RECV) != 0) && ((flags_ & MPI_REQ_ACCUMULATE) != 0)) || (type_->flags() & DT_FLAG_DERIVED))) {
-    // This part handles the problem of non-contiguous memory
-    old_buf_ = buf_;
-    if (count==0){
-      buf_ = nullptr;
-    }else {
-      buf_ = xbt_malloc(count*type_->size());
-      if ((type_->flags() & DT_FLAG_DERIVED) && ((flags_ & MPI_REQ_SEND) != 0)) {
-        type_->serialize(old_buf_, buf_, count);
-      }
-    }
+/** Uses a temporary buffer if the data is not contiguous, or if an operation must be applied at the reception */
+void Request::init_buffer()
+{
+  // FIXME Handle the case of a partial shared malloc.
+  buf_ = old_buf_;
+  if (smpi_process()->replaying() ||
+      not(((flags_ & MPI_REQ_RECV) && (flags_ & MPI_REQ_ACCUMULATE)) || (type_->flags() & DT_FLAG_DERIVED)))
+    return;
+
+  if (size_ == 0) {
+    buf_ = nullptr;
+  } else {
+    buf_ = xbt_malloc(size_);
+    if ((type_->flags() & DT_FLAG_DERIVED) && (flags_ & MPI_REQ_SEND))
+      type_->serialize(old_buf_, buf_, static_cast<int>(size_ / type_->size()));
   }
 }
 
@@ -527,15 +526,13 @@ void Request::start()
   s4u::Mailbox* mailbox;
 
   xbt_assert(action_ == nullptr, "Cannot (re-)start unfinished communication");
-  //reinitialize temporary buffer for persistent requests
-  if(real_size_ > 0 && flags_ & MPI_REQ_FINISHED){
-    buf_ = old_buf_;
-    init_buffer(static_cast<int>(real_size_ / type_->size()));
-  }
   flags_ &= ~(MPI_REQ_PREPARED | MPI_REQ_FINISHED | MPI_REQ_CANCELLED | MPI_REQ_MATCHED);
   this->ref();
   if (src_ == MPI_PROC_NULL || dst_ == MPI_PROC_NULL)
     return; // Without any comm to wait for, the request completes immediately
+
+  // Not before, as the application can change the data until the request is started
+  init_buffer();
 
   // we make a copy here, as the size is modified by the engine, and we may reuse the request in another receive later
   real_size_=size_;
@@ -1079,8 +1076,7 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
       MPI_Datatype datatype = req->type_;
 
       // FIXME Handle the case of a partial shared malloc.
-      if (not smpi_process()->replaying() &&
-        (((req->flags_ & MPI_REQ_ACCUMULATE) != 0) || (datatype->flags() & DT_FLAG_DERIVED))) {
+      if (req->buf_ != req->old_buf_) { // init_buffer() allocated a temporary buffer
         if (smpi_switch_data_segment(simgrid::s4u::Actor::self(), req->old_buf_))
           XBT_VERB("Privatization : We are unserializing to a zone in global memory  Switch data segment ");
 

@@ -75,7 +75,7 @@ public:
   void print_request(const char* message) const;
   void start();
   void cancel();
-  void init_buffer(int count);
+  void init_buffer();
   void ref();
   void start_nbc_requests(std::vector<MPI_Request> reqs);
   static int finish_nbc_requests(MPI_Request* req, int test);

@@ -209,6 +209,14 @@ static int selected()
   return 1;
 }
 
+static void post(int s, int r, int count, MPI_Datatype type, MPI_Request* req)
+{
+  if (rank == 0)
+    sends[s].post(buffer, count, type, 1, TAG, MPI_COMM_WORLD, req);
+  else
+    recvs[r].post(buffer, count, type, recvs[r].source, recvs[r].tag, MPI_COMM_WORLD, req);
+}
+
 static void test_exchange(int s, int r, int count, int stride, enum order order, enum completion send_how,
                           enum completion recv_how, int early)
 {
@@ -231,17 +239,15 @@ static void test_exchange(int s, int r, int count, int stride, enum order order,
   for (int round = 0; round < rounds; round++) {
     int first_value = scenarios * 10 + round;
     begin_round();
+    if (persistent && req == MPI_REQUEST_NULL) /* The buffer is only used once the request is started */
+      post(s, r, count, type, &req);
     fill_buffer(rank == 0 ? count : 0, stride, first_value);
     sleep_until(start + delay);
 
-    if (req == MPI_REQUEST_NULL) {
-      if (rank == 0)
-        sends[s].post(buffer, count, type, 1, TAG, MPI_COMM_WORLD, &req);
-      else
-        recvs[r].post(buffer, count, type, recvs[r].source, recvs[r].tag, MPI_COMM_WORLD, &req);
-    }
     if (persistent)
       MPI_Start(&req);
+    else
+      post(s, r, count, type, &req);
     if (!early)
       sleep_until(start + 0.5);
     complete(&req, how, &status, 1);
@@ -424,11 +430,10 @@ static void test_cancel_restarted(int s, int count, int stride, int cancelled)
   begin_round();
   if (rank == 0) {
     MPI_Request req;
+    sends[s].post(buffer, count, type, 1, TAG, MPI_COMM_WORLD, &req);
     for (int m = 0; m < 3; m++) {
       int flag;
       fill_buffer(count, stride, first_value + 300 * m);
-      if (m == 0)
-        sends[s].post(buffer, count, type, 1, TAG, MPI_COMM_WORLD, &req);
       MPI_Start(&req);
       if (cancelled & (1 << m))
         MPI_Cancel(&req);
@@ -446,6 +451,37 @@ static void test_cancel_restarted(int s, int count, int stride, int cancelled)
       MPI_Recv(buffer, count, type, 0, TAG, MPI_COMM_WORLD, &status);
       check_status(&status, 0, TAG, type, count);
       check_buffer(count, stride, first_value + 300 * m);
+    }
+  }
+}
+
+/* Receive a short message and then a long one with the same persistent request */
+static void test_growing(int count, int stride, enum order order)
+{
+  snprintf(label, sizeof(label), "Growing %d %d %s, %s", count, MAX_COUNT, stride == 1 ? "int" : "vector",
+           orders[order]);
+  if (!selected())
+    return;
+
+  MPI_Datatype type = stride == 1 ? MPI_INT : vector_type;
+  MPI_Request req;
+  if (rank == 1)
+    MPI_Recv_init(buffer, MAX_COUNT, type, 0, TAG, MPI_COMM_WORLD, &req);
+  for (int round = 0; round < 2; round++) {
+    int current     = round == 0 ? count : MAX_COUNT;
+    int first_value = scenarios * 10 + round;
+    begin_round();
+    fill_buffer(rank == 0 ? current : 0, stride, first_value);
+    sleep_until(start + (order == (rank == 0 ? SEND_LATE : RECV_LATE) ? 0.2 : 0));
+    if (rank == 0) {
+      MPI_Send(buffer, current, type, 1, TAG, MPI_COMM_WORLD);
+    } else {
+      MPI_Status status;
+      MPI_Start(&req);
+      MPI_Wait(&req, &status);
+      check_status(&status, 0, TAG, type, current);
+      check_buffer(current, stride, first_value);
+      check_handle(&req, 1, round == 1);
     }
   }
 }
@@ -596,6 +632,11 @@ int main(int argc, char* argv[])
         for (int cancelled = 0; cancelled < 8; cancelled++)
           if (sends[s].persistent && !sends[s].synchronous && !sends[s].ready && counts[c] < MAX_COUNT)
             test_cancel_restarted(s, counts[c], stride, cancelled);
+
+  for (int c = 0; counts[c] < MAX_COUNT; c++)
+    for (int stride = 1; stride <= 2; stride++)
+      for (enum order order = TOGETHER; order <= RECV_LATE; order++)
+        test_growing(counts[c], stride, order);
 
   for (int s = 0; s <= 1; s++) /* Isend and Issend do not use the same mailbox for the small messages */
     for (int m0 = 0; m0 < 4; m0++)
