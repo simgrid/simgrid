@@ -122,7 +122,9 @@ SwappedContext::SwappedContext(std::function<void()>&& code, actor::ActorImpl* a
       this->valgrind_stack_id_ = VALGRIND_STACK_REGISTER(this->stack_, this->stack_ + actor->get_stacksize());
 #endif
 #if HAVE_SANITIZER_ADDRESS_FIBER_SUPPORT
-    this->asan_stack_ = get_stack_bottom();
+    // ASan wants the lowest address of the stack, whatever the direction in which it grows
+    this->asan_stack_      = this->stack_;
+    this->asan_stack_size_ = actor->get_stacksize();
 #endif
 #if HAVE_SANITIZER_THREAD_FIBER_SUPPORT
     this->tsan_fiber_ = __tsan_create_fiber(0);
