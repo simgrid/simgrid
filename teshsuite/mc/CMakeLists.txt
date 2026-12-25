@@ -229,7 +229,7 @@ foreach(x iprobe_ok iprobe_nok probe_any_source probe_deadlock probe_initial_dea
 endforeach()
 
 # Compiled by their tesh, with the memory instrumentation
-foreach(x free_race rma_put_race)
+foreach(x free_race rma_lock_race rma_put_race)
   if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY AND enable_smpi)
     ADD_TESH(mc-mpi-${x} --setenv srcdir=${CMAKE_CURRENT_SOURCE_DIR} --setenv bindir=${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/mpi/${x}.tesh)
   endif()

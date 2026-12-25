@@ -1,0 +1,9 @@
+#!/usr/bin/env tesh
+
+! output ignore
+$ "${bindir:=.}/../../smpi_script/bin/smpicc" -smemory -g "${srcdir:=.}/mpi/rma_lock_race.c" -o "${bindir:=.}/mpi_rma_lock_race"
+
+p The put of rank 0 races with the write of rank 1
+! expect return 5
+! output ignore
+$ $VALGRIND_NO_TRACE_CHILDREN "${bindir:=.}/../../smpi_script/bin/smpirun" -quiet -wrapper "${bindir:=.}/../../bin/simgrid-mc --cfg=model-check/reduction:odpor" --log=xbt_cfg.thresh:warning --log=no_loc -platform ${srcdir:=.}/../../examples/platforms/cluster_backbone.xml -np 2 "${bindir:=.}/mpi_rma_lock_race"

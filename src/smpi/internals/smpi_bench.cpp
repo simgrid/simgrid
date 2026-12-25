@@ -83,8 +83,10 @@ void smpi_bench_begin()
 {
   smpi_switch_data_segment(simgrid::s4u::Actor::self());
 
-  if (MC_is_active() || MC_record_replay_is_active())
+  if (MC_is_active() || MC_record_replay_is_active()) {
+    sthread_enable(); // smemory only observes the application while sthread is enabled
     return;
+  }
 
 #if HAVE_PAPI
   if (not smpi_cfg_papi_events_file().empty()) {

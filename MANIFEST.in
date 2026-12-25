@@ -1069,6 +1069,8 @@ include teshsuite/mc/mpi/probe_ok.c
 include teshsuite/mc/mpi/probe_ok.tesh
 include teshsuite/mc/mpi/probe_source.c
 include teshsuite/mc/mpi/probe_source.tesh
+include teshsuite/mc/mpi/rma_lock_race.c
+include teshsuite/mc/mpi/rma_lock_race.tesh
 include teshsuite/mc/mpi/rma_put_race.c
 include teshsuite/mc/mpi/rma_put_race.tesh
 include teshsuite/mc/mpi/scan_waitany.c
