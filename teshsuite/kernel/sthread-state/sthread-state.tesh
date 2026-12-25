@@ -1,0 +1,2 @@
+$ ${bindir:=.}/sthread-state --log=xbt_cfg.thresh:warning
+> 0 failures

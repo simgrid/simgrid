@@ -943,6 +943,8 @@ include teshsuite/kernel/context-defaults/factory_raw.tesh
 include teshsuite/kernel/context-defaults/factory_thread.tesh
 include teshsuite/kernel/stack-overflow/stack-overflow.cpp
 include teshsuite/kernel/stack-overflow/stack-overflow.tesh
+include teshsuite/kernel/sthread-state/sthread-state.cpp
+include teshsuite/kernel/sthread-state/sthread-state.tesh
 include teshsuite/mc/barrier-last/barrier-last.cpp
 include teshsuite/mc/barrier-last/barrier-last.tesh
 include teshsuite/mc/data-race-test/README.md

@@ -282,7 +282,7 @@ public:
 #if HAVE_BOOST_STACKTRACE_ADDR2LINE
     if (cfg_stacktrace_kind == "boost") {
       bool problem = false;
-      sthread_disable();
+      const sthread_pause_guard guard;
       for (boost::stacktrace::frame const& frame : *stacktrace_boost) {
         std::stringstream frame_loc;
         frame_loc << frame.source_file() << ":" << frame.source_line();
@@ -293,7 +293,6 @@ public:
         if (resolve_one(ss, std::to_string((long)frame.address()), frame_loc.str(), print, frame_count))
           break;
       }
-      sthread_enable();
       if (problem)
         XBT_CERROR(root, "Some stack frames could not be symbolized. You may want to use the hardcore addr2line "
                          "stacktraces with --cfg=debug/stacktrace:addr2line");
@@ -302,7 +301,7 @@ public:
 
 #if HAVE_DWELF_STACKTRACE
     if (cfg_stacktrace_kind == "dwelf") {
-      sthread_disable();
+      const sthread_pause_guard guard;
       dwelf_init();
 
       unsigned begin = 0;
@@ -355,7 +354,6 @@ public:
         ss << " in " << r.module_short << "\n";
       }
     }
-    sthread_enable();
 #endif
 
 #if HAVE_EXECINFO_H
@@ -391,7 +389,7 @@ public:
 #define ERRMSG                                                                                                         \
   "The 'addr2line' stacktrace backed is unusable. Try the raw gcc stacktraces with --cfg=debug/stacktrace:gcc"
 
-      sthread_disable();
+      const sthread_pause_guard guard;
       bool problem = false;
       for (size_t j = 0; j < nptrs; j++) {
         bool ignored_line = false;
@@ -463,7 +461,6 @@ public:
           waitpid(pid, nullptr, 0);
         }
       }
-      sthread_enable();
       if (problem)
         ss << "Some frame symbols could not be converted. Compile with '-fno-omit-frame-pointer -rdynamic' "
               "and/or use --cfg=debug/stacktrace:gcc instead.\n";

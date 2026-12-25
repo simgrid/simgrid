@@ -1,4 +1,4 @@
-foreach(x context-defaults stack-overflow)
+foreach(x context-defaults stack-overflow sthread-state)
   add_executable       (${x}  EXCLUDE_FROM_ALL ${x}/${x}.cpp)
   target_link_libraries(${x}  simgrid)
   set_target_properties(${x}  PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/${x})
@@ -13,6 +13,10 @@ set(tesh_files    ${tesh_files} ${CMAKE_CURRENT_SOURCE_DIR}/stack-overflow/stack
 if (NOT enable_memcheck AND NOT enable_address_sanitizer AND NOT enable_thread_sanitizer)
   ADD_TESH_FACTORIES(stack-overflow   "^thread" --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/kernel/stack-overflow --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/kernel/stack-overflow stack-overflow.tesh)
 endif()
+
+## Add the tests for sthread-state
+set(tesh_files    ${tesh_files} ${CMAKE_CURRENT_SOURCE_DIR}/sthread-state/sthread-state.tesh)
+ADD_TESH_FACTORIES(sthread-state   "*" --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/kernel/sthread-state --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/kernel/sthread-state sthread-state.tesh)
 
 ## Add the tests for context-default
 foreach (factory raw thread boost)

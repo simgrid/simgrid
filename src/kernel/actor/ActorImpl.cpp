@@ -165,17 +165,14 @@ void ActorImpl::cleanup_from_self()
 
   /* cancel non-blocking activities, in a thread-safe way. We cannot protect this state modification in a simcall
    * because the actor is dying, but we need to take care of sthread. */
-  static std::mutex destruction_mutex;
-  sthread_disable();
-  destruction_mutex.lock();
-  sthread_enable();
+  {
+    static std::mutex destruction_mutex;
+    const sthread_pause_guard guard;
+    const std::scoped_lock lock(destruction_mutex);
 
-  while (not activities_.empty())
-    activities_.begin()->get()->cancel(); // cancel() removes the activity from this collection
-
-  sthread_disable();
-  destruction_mutex.unlock();
-  sthread_enable();
+    while (not activities_.empty())
+      activities_.begin()->get()->cancel(); // cancel() removes the activity from this collection
+  }
 
   XBT_DEBUG("%s@%s(%ld) should not run anymore", get_cname(), get_host()->get_cname(), get_pid());
 

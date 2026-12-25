@@ -127,7 +127,7 @@ int sthread_unlink(const char* pathname);
 #if defined(__cplusplus)
 }
 
-/* Puts sthread on a pause as long as this object is alive */
+/* Puts sthread on a pause as long as this object is alive, and then restores the previous state */
 class sthread_pause_guard {
   int previous_state_;
 
@@ -137,6 +137,8 @@ public:
   {
     if (previous_state_)
       sthread_enable();
+    else // It may have been enabled in between
+      sthread_disable();
   }
 };
 #endif

@@ -9,6 +9,7 @@
 #include "smpi_file.hpp"
 #include "smpi_win.hpp"
 #include "src/simgrid/sg_config.hpp"
+#include "src/sthread/sthread.h"
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_mpi, smpi, "Logging specific to SMPI ,(mpi)");
 
@@ -44,6 +45,7 @@ void MPI_Init()
 #define WRAPPED_PMPI_CALL_ERRHANDLER(type, name, args, args2, errhan)                                                  \
   type name args                                                                                                       \
   {                                                                                                                    \
+    const sthread_pause_guard pause; /* The application is only observed out of the MPI calls */                       \
     XBT_VERB("SMPI - Entering %s", __func__);                                                                          \
     type ret = _XBT_CONCAT(P, name) args2;                                                                             \
     if (ret != MPI_SUCCESS) {                                                                                          \
@@ -53,10 +55,10 @@ void MPI_Init()
       MPI_Errhandler err = (errhan) ? (errhan)->errhandler() : MPI_ERRHANDLER_NULL;                                    \
       if (err == MPI_ERRHANDLER_NULL || err == MPI_ERRORS_RETURN)                                                      \
         XBT_WARN("%s - returned %.*s instead of MPI_SUCCESS", __func__, error_size, error_string);                     \
-      else if (err == MPI_ERRORS_ARE_FATAL){                                                                           \
+      else if (err == MPI_ERRORS_ARE_FATAL) {                                                                          \
         if (xbt_log_no_loc)                                                                                            \
           XBT_INFO("The backtrace would be displayed here if --log=no_loc would not have been passed");                \
-        else{                                                                                                          \
+        else {                                                                                                         \
           XBT_INFO("Backtrace of the run : if incomplete, run smpirun with -keep-temps. To hide, use --log=no_loc");   \
           xbt_backtrace_display_current();                                                                             \
         }                                                                                                              \
@@ -81,6 +83,7 @@ void MPI_Init()
 #define WRAPPED_PMPI_CALL_NORETURN(type, name, args, args2)                                                            \
   type name args                                                                                                       \
   {                                                                                                                    \
+    const sthread_pause_guard pause; /* The application is only observed out of the MPI calls */                       \
     XBT_VERB("SMPI - Entering %s", __func__);                                                                          \
     type ret = _XBT_CONCAT(P, name) args2;                                                                             \
     XBT_VERB("SMPI - Leaving %s", __func__);                                                                           \
