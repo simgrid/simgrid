@@ -550,41 +550,15 @@ void Request::start()
     bool is_probe = ((flags_ & MPI_REQ_PROBE) != 0);
     flags_ |= MPI_REQ_PROBE;
 
-    if (smpi_cfg_async_small_thresh() == 0 && (flags_ & MPI_REQ_RMA) == 0) {
-      mailbox = process->mailbox();
-    } else if (((flags_ & MPI_REQ_RMA) != 0) || static_cast<int>(size_) < smpi_cfg_async_small_thresh()) {
-      //We have to check both mailboxes (because SSEND messages are sent to the large mbox).
-      //begin with the more appropriate one : the small one.
+    // All receives are posted in the regular mailbox whatever their size, as MPI matches them in order. The small
+    // mailbox is only used when the message is already there, and for RMA, that never matches the other communications.
+    mailbox = process->mailbox();
+    if ((flags_ & MPI_REQ_RMA) != 0 ||
+        (smpi_cfg_async_small_thresh() != 0 &&
+         process->mailbox_small()->iprobe(s4u::Mailbox::IprobeKind::RECV, &match_recv, static_cast<void*>(this))))
       mailbox = process->mailbox_small();
-      XBT_DEBUG("Is there a corresponding send already posted in the small mailbox %s (in case of SSEND)?",
-                mailbox->get_cname());
-      simgrid::kernel::activity::ActivityImplPtr action =
-          mailbox->iprobe(s4u::Mailbox::IprobeKind::RECV, &match_recv, static_cast<void*>(this));
+    XBT_DEBUG("Post the receive in mailbox %s", mailbox->get_cname());
 
-      if (action == nullptr) {
-        mailbox = process->mailbox();
-        XBT_DEBUG("No, nothing in the small mailbox test the other one : %s", mailbox->get_cname());
-        action = mailbox->iprobe(s4u::Mailbox::IprobeKind::RECV, &match_recv, static_cast<void*>(this));
-        if (action == nullptr) {
-          XBT_DEBUG("Still nothing, switch back to the small mailbox : %s", mailbox->get_cname());
-          mailbox = process->mailbox_small();
-        }
-      } else {
-        XBT_DEBUG("yes there was something for us in the small mailbox");
-      }
-    } else {
-      mailbox = process->mailbox_small();
-      XBT_DEBUG("Is there a corresponding send already posted the small mailbox?");
-      simgrid::kernel::activity::ActivityImplPtr action =
-          mailbox->iprobe(s4u::Mailbox::IprobeKind::RECV, &match_recv, static_cast<void*>(this));
-
-      if (action == nullptr) {
-        XBT_DEBUG("No, nothing in the permanent receive mailbox");
-        mailbox = process->mailbox();
-      } else {
-        XBT_DEBUG("yes there was something for us in the small mailbox");
-      }
-    }
     if (not is_probe)
       flags_ &= ~MPI_REQ_PROBE;
     kernel::actor::CommIrecvSimcall observer{process->get_actor()->get_impl(),
@@ -664,37 +638,19 @@ void Request::start()
     if (smpi_cfg_async_small_thresh() != 0 || (flags_ & MPI_REQ_RMA) != 0)
       mut_lock = std::unique_lock(*process->mailboxes_mutex());
 
-    if (not(smpi_cfg_async_small_thresh() != 0 || (flags_ & MPI_REQ_RMA) != 0)) {
-      mailbox = process->mailbox();
-    } else if (((flags_ & MPI_REQ_RMA) != 0) || static_cast<int>(size_) < smpi_cfg_async_small_thresh()) { // eager mode
-      bool is_probe = ((flags_ & MPI_REQ_PROBE) != 0);
-      flags_ |= MPI_REQ_PROBE;
+    bool is_probe = ((flags_ & MPI_REQ_PROBE) != 0);
+    flags_ |= MPI_REQ_PROBE;
 
-      mailbox = process->mailbox();
-      XBT_DEBUG("Is there a corresponding recv already posted in the large mailbox %s?", mailbox->get_cname());
-      if (not mailbox->iprobe(s4u::Mailbox::IprobeKind::SEND, &match_send, static_cast<void*>(this))) {
-        if ((flags_ & MPI_REQ_SSEND) == 0) {
-          mailbox = process->mailbox_small();
-          XBT_DEBUG("No, nothing in the large mailbox, message is to be sent on the small one %s",
-                    mailbox->get_cname());
-        } else {
-          mailbox = process->mailbox_small();
-          XBT_DEBUG("SSEND : Is there a corresponding recv already posted in the small mailbox %s?",
-                    mailbox->get_cname());
-          if (not mailbox->iprobe(s4u::Mailbox::IprobeKind::SEND, &match_send, static_cast<void*>(this))) {
-            XBT_DEBUG("No, we are first, send to large mailbox");
-            mailbox = process->mailbox();
-          }
-        }
-      } else {
-        XBT_DEBUG("Yes there was something for us in the large mailbox");
-      }
-      if (not is_probe)
-        flags_ &= ~MPI_REQ_PROBE;
-    } else {
-      mailbox = process->mailbox();
-      XBT_DEBUG("Send request %p is in the large mailbox %s (buf: %p)", this, mailbox->get_cname(), buf_);
-    }
+    // The small mailbox is for the messages sent eagerly, that is, before their receive is posted. RMA always uses it.
+    mailbox = process->mailbox();
+    if ((flags_ & MPI_REQ_RMA) != 0 ||
+        ((flags_ & MPI_REQ_SSEND) == 0 && size_ < static_cast<size_t>(smpi_cfg_async_small_thresh()) &&
+         not mailbox->iprobe(s4u::Mailbox::IprobeKind::SEND, &match_send, static_cast<void*>(this))))
+      mailbox = process->mailbox_small();
+    XBT_DEBUG("Post the send request %p in mailbox %s (buf: %p)", this, mailbox->get_cname(), buf_);
+
+    if (not is_probe)
+      flags_ &= ~MPI_REQ_PROBE;
 
     size_t payload_size_ = size_ + 16;//MPI enveloppe size (tag+dest+communicator)
     kernel::actor::CommIsendSimcall observer{
