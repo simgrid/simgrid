@@ -75,12 +75,13 @@ Activity* Activity::wait_for_or_cancel(double timeout)
 {
   try {
     wait_for(timeout);
+    return this;
   } catch (const TimeoutException&) {
-    cancel();
-    /* Rethrowing the original exception segfaults in parallel tests */
-    throw TimeoutException(XBT_THROW_POINT, "Timeouted");
+    // Leave this block before the simcall: the C++ runtime tracks the caught exceptions per thread, not per actor, so
+    // it would mix them up if another actor catches or releases an exception in the meantime.
   }
-  return this;
+  cancel();
+  throw TimeoutException(XBT_THROW_POINT, "Timeouted");
 }
 
 bool Activity::test()
