@@ -529,8 +529,7 @@ void Request::start()
     buf_ = old_buf_;
     init_buffer(static_cast<int>(real_size_ / type_->size()));
   }
-  flags_ &= ~MPI_REQ_PREPARED;
-  flags_ &= ~MPI_REQ_FINISHED;
+  flags_ &= ~(MPI_REQ_PREPARED | MPI_REQ_FINISHED | MPI_REQ_CANCELLED | MPI_REQ_MATCHED);
   this->ref();
   if (src_ == MPI_PROC_NULL || dst_ == MPI_PROC_NULL)
     return; // Without any comm to wait for, the request completes immediately
@@ -724,6 +723,8 @@ void Request::startall(int count, MPI_Request * requests)
 
 void Request::cancel()
 {
+  if (flags_ & MPI_REQ_MATCHED)
+    return; // Too late: the communication must complete normally
   this->flags_ |= MPI_REQ_CANCELLED;
   if (this->action_ != nullptr)
     (boost::static_pointer_cast<simgrid::kernel::activity::CommImpl>(this->action_))->cancel();
@@ -799,7 +800,7 @@ int Request::testsome(int incount, MPI_Request requests[], int *count, int *indi
 
   *count = 0;
   for (int i = 0; i < incount; i++) {
-    if (requests[i] != MPI_REQUEST_NULL && not (requests[i]->flags_ & MPI_REQ_FINISHED)) {
+    if (requests[i] != MPI_REQUEST_NULL && not(requests[i]->flags_ & (MPI_REQ_PREPARED | MPI_REQ_FINISHED))) {
       if (test(&requests[i], pstat, &flag) != MPI_SUCCESS)
         error = 1;
       if(flag) {
@@ -814,7 +815,8 @@ int Request::testsome(int incount, MPI_Request requests[], int *count, int *indi
       count_dead++;
     }
   }
-  if(count_dead==incount)*count=0;
+  if (count_dead == incount)
+    *count = MPI_UNDEFINED;
   if(error!=0)
     return MPI_ERR_IN_STATUS;
   else
@@ -830,11 +832,21 @@ int Request::testany(int count, MPI_Request requests[], int *index, int* flag, M
   int ret = MPI_SUCCESS;
   *index = MPI_UNDEFINED;
 
+  bool active = false;
   std::vector<int> map; /** Maps all matching comms back to their location in requests **/
   for (int i = 0; i < count; i++) {
-    if ((requests[i] != MPI_REQUEST_NULL) && requests[i]->action_ && not(requests[i]->flags_ & MPI_REQ_PREPARED)) {
+    if (requests[i] == MPI_REQUEST_NULL || (requests[i]->flags_ & (MPI_REQ_PREPARED | MPI_REQ_FINISHED)))
+      continue;
+    active = true;
+    if (requests[i]->action_ != nullptr) {
       comms.push_back(requests[i]->action_.get());
       map.push_back(i);
+    } else { // No comm to test together with the other ones (detached, MPI_PROC_NULL, generalized or collective)
+      ret = test(&requests[i], status, flag);
+      if (*flag) {
+        *index = i;
+        return ret;
+      }
     }
   }
   if (not map.empty()) {
@@ -889,12 +901,12 @@ int Request::testany(int count, MPI_Request requests[], int *index, int* flag, M
     } else {
       nsleeps++;
     }
-  } else {
-      XBT_DEBUG("Testany on inactive handles, returning flag=1 but empty status");
-      //all requests are null or inactive, return true
-      *flag = 1;
-      *index = MPI_UNDEFINED;
-      Status::empty(status);
+  } else if (not active) {
+    XBT_DEBUG("Testany on inactive handles, returning flag=1 but empty status");
+    // all requests are null or inactive, return true
+    *flag  = 1;
+    *index = MPI_UNDEFINED;
+    Status::empty(status);
   }
 
   return ret;
@@ -1064,6 +1076,8 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
       status->cancelled=1;
     if(req->detached_sender_ != nullptr)
       unref(&(req->detached_sender_));
+    req->action_ = nullptr;
+    req->flags_ |= MPI_REQ_FINISHED;
     unref(request);
     return;
   }
@@ -1227,12 +1241,12 @@ int Request::waitany(int count, MPI_Request requests[], MPI_Status * status)
     for(int i = 0; i < count; i++) {
       if (requests[i] != MPI_REQUEST_NULL && not(requests[i]->flags_ & MPI_REQ_PREPARED) &&
           not(requests[i]->flags_ & MPI_REQ_FINISHED)) {
-        if (requests[i]->action_ != nullptr) {
+        if (requests[i]->action_ != nullptr && not(requests[i]->flags_ & MPI_REQ_CANCELLED)) {
           XBT_DEBUG("Waiting any %p ", requests[i]);
           comms.push_back(requests[i]->action_.get());
           map.push_back(i);
         } else {
-          // This is a finished detached request, let's return this one
+          // This request has nothing to wait for (detached, cancelled or MPI_PROC_NULL), let's return this one
           comms.clear(); // don't do the waitany call afterwards
           index = i;
           if (requests[index]->flags_ & MPI_REQ_NBC)
@@ -1353,7 +1367,8 @@ int Request::waitsome(int incount, MPI_Request requests[], int *indices, MPI_Sta
   indices[count] = index;
   count++;
   for (int i = 0; i < incount; i++) {
-    if (i != index && requests[i] != MPI_REQUEST_NULL && not(requests[i]->flags_ & MPI_REQ_FINISHED)) {
+    if (i != index && requests[i] != MPI_REQUEST_NULL &&
+        not(requests[i]->flags_ & (MPI_REQ_PREPARED | MPI_REQ_FINISHED))) {
       test(&requests[i], pstat,&flag);
       if (flag==1){
         indices[count] = i;
