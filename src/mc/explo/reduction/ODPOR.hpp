@@ -24,8 +24,11 @@ public:
 
   public:
     RaceUpdate() = default;
-    void add_element(StatePtr state, odpor::PartialExecution v) { state_and_seq_.emplace_back(state, v); }
-    std::vector<std::pair<StatePtr, odpor::PartialExecution>> get_value() const { return state_and_seq_; }
+    void add_element(StatePtr state, odpor::PartialExecution v)
+    {
+      state_and_seq_.emplace_back(std::move(state), std::move(v));
+    }
+    std::vector<std::pair<StatePtr, odpor::PartialExecution>>& get_value() { return state_and_seq_; }
   };
   Reduction::RaceUpdate* empty_race_update() override { return new RaceUpdate(); }
   void delete_race_update(Reduction::RaceUpdate* race_update) override { delete (RaceUpdate*)race_update; }

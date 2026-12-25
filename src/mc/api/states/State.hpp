@@ -28,8 +28,12 @@ namespace simgrid::mc {
 class XBT_PUBLIC State : public xbt::Extendable<State> {
   // Support for the StatePtr datatype, aka boost::intrusive_ptr<State>
   std::atomic_int_fast32_t refcount_{0};
-  friend XBT_PUBLIC void intrusive_ptr_add_ref(State* activity);
-  friend XBT_PUBLIC void intrusive_ptr_release(State* activity);
+  friend void intrusive_ptr_add_ref(State* state) { state->refcount_.fetch_add(1, std::memory_order_relaxed); }
+  friend void intrusive_ptr_release(State* state)
+  {
+    if (state->refcount_.fetch_sub(1, std::memory_order_acq_rel) == 1)
+      delete state;
+  }
 
   // Helper class used to store every information to realize a postorder traversal
   // by saving one element of it per State

@@ -32,7 +32,7 @@ class XBT_PRIVATE WutState : public SleepSetState {
 
 public:
   explicit WutState(RemoteApp& remote_app) : SleepSetState(remote_app) {}
-  explicit WutState(RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition,
+  explicit WutState(RemoteApp& remote_app, const StatePtr& parent_state, const TransitionPtr& incoming_transition,
                     bool set_actor_status = true)
       : SleepSetState(remote_app, parent_state, incoming_transition, set_actor_status)
   {
@@ -40,9 +40,12 @@ public:
   ~WutState();
 
   /**
-   * @brief
+   * @brief Add the states needed to explore the sequence w from this state, if the tree does not cover it already
+   *
+   * w is modified during the insertion. Returns the last state of the added sequence, or nullptr if nothing was added
+   * (possibly because the insertion is postponed until the end of an ongoing exploration).
    */
-  StatePtr insert_into_tree(odpor::PartialExecution&, RemoteApp&);
+  StatePtr insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app);
 
   unsigned int direct_children() const { return static_cast<unsigned int>(opened_.size() - closed_.size()); }
 

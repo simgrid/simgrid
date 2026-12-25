@@ -436,7 +436,7 @@ bool Execution::is_initial_after_execution_of(const PartialExecution& w, Aid p)
   return false;
 }
 
-bool Execution::is_independent_with_execution_of(const PartialExecution& w, TransitionPtr next_E_p)
+bool Execution::is_independent_with_execution_of(const PartialExecution& w, const TransitionPtr& next_E_p)
 {
   return std::ranges::none_of(
       w, [&next_E_p](const auto& transition) { return transition->dispatch_depends(next_E_p.get()); });

@@ -10,7 +10,6 @@
 #include "src/mc/mc_config.hpp"
 #include "xbt/asserts.h"
 #include "xbt/log.h"
-#include "xbt/thread.hpp"
 
 #include <algorithm>
 #include <format>
@@ -69,7 +68,7 @@ State::State(const RemoteApp& remote_app, StatePtr parent_state, TransitionPtr i
   incoming_transition_ = std::move(incoming_transition);
   depth_               = parent_state_->depth_ + 1;
 
-  parent_state_->update_opened(get_transition_in());
+  parent_state_->update_opened(incoming_transition_);
   parent_state_->record_child_state(this);
 
   traversal_ = std::make_shared<PostFixTraversal>(this);
@@ -213,8 +212,8 @@ void State::register_as_correct()
 
 void State::record_child_state(StatePtr child)
 {
-  Aid child_aid        = child->get_transition_in()->aid_;
-  int times_considered = child->get_transition_in()->times_considered_;
+  Aid child_aid        = child->incoming_transition_->aid_;
+  int times_considered = child->incoming_transition_->times_considered_;
   if (children_states_.size() < static_cast<std::size_t>(child_aid.value() + 1))
     children_states_.resize(child_aid.value() + 1);
   if (children_states_[child_aid.value()].size() < static_cast<long unsigned>(times_considered + 1))
@@ -234,21 +233,6 @@ void State::reset_parent_state()
 {
   XBT_DEBUG("Cleaning the parent state of state #%lu", get_num());
   parent_state_ = nullptr;
-}
-
-// boost::intrusive_ptr<State> support:
-void intrusive_ptr_add_ref(State* state)
-{
-  XBT_DEBUG("Adding a ref to state #%lu", state->get_num());
-  state->refcount_.fetch_add(1, std::memory_order_acq_rel);
-}
-
-void intrusive_ptr_release(State* state)
-{
-  XBT_DEBUG("[tid : %s] Removing a ref to state #%lu, %d ref remaining", xbt::gettid().c_str(), state->get_num(),
-            static_cast<int>(state->refcount_.load()));
-  if (state->refcount_.fetch_sub(1, std::memory_order_acq_rel) == 1)
-    delete state;
 }
 
 void State::initialize(const RemoteApp& remote_app)
@@ -288,11 +272,11 @@ void State::update_opened(TransitionPtr transition)
     if (opened_transition->times_considered_ != transition->times_considered_)
       continue;
 
-    opened_transition = transition;
+    opened_transition = std::move(transition);
     return;
   }
 
-  opened_.push_back(transition);
+  opened_.push_back(std::move(transition));
 }
 void State::consider_one(Aid aid)
 {
@@ -358,10 +342,10 @@ State::PostFixTraversal::PostFixTraversal(StatePtr state)
 
 void State::remove_ref_in_parent()
 {
-  parent_state_->children_states_[get_transition_in()->aid_.value()][get_transition_in()->times_considered_] = nullptr;
+  const auto new_pair = std::make_pair(incoming_transition_->aid_, incoming_transition_->times_considered_);
+  parent_state_->children_states_[new_pair.first.value()][new_pair.second] = nullptr;
 
-  auto new_pair = std::make_pair(get_transition_in()->aid_, get_transition_in()->times_considered_);
-  auto findme   = std::ranges::find(parent_state_->closed_, new_pair);
+  const auto findme = std::ranges::find(parent_state_->closed_, new_pair);
   xbt_assert(findme == parent_state_->closed_.end(), "I'm already in the closed_ of my parent");
 
   parent_state_->closed_.push_back(new_pair);

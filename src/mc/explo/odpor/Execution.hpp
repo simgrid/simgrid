@@ -266,7 +266,7 @@ public:
   /**
    * @brief Determines whether `E ⊢ p ◊ w` given the next action taken by `p`
    */
-  static bool is_independent_with_execution_of(const PartialExecution& w, TransitionPtr next_E_p);
+  static bool is_independent_with_execution_of(const PartialExecution& w, const TransitionPtr& next_E_p);
 
   /**
    * @brief Determines the event associated with the given handle `handle`

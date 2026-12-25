@@ -14,6 +14,7 @@
 #include "src/mc/api/states/SleepSetState.hpp"
 #include "src/mc/api/states/State.hpp"
 #include <memory>
+#include <utility>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_odpor, mc_reduction, "Logging specific to the odpor reduction");
 
@@ -54,8 +55,8 @@ Reduction::RaceUpdate* ODPOR::races_computation(odpor::Execution& E, stack_t* S,
 
       auto actor_after_e = ((*S)[e + 1].get())->get_transition_in()->aid_;
 
-      if (const auto v = E.get_odpor_extension_from(e, e_prime, *prev_state, actor_after_e); v.has_value()) {
-        updates->add_element(prev_state, v.value());
+      if (auto v = E.get_odpor_extension_from(e, e_prime, *prev_state, actor_after_e); v.has_value()) {
+        updates->add_element(prev_state, std::move(*v));
         XBT_DEBUG("... ... work will be added at state #%lu", prev_state->get_num());
       }
     }

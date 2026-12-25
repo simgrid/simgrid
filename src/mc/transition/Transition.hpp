@@ -32,8 +32,15 @@ using EventHandle = uint32_t;
 class Transition {
   // Support for the TransitionPtr datatype, aka boost::intrusive_ptr<Transition>
   std::atomic_uint_fast16_t refcount_{0};
-  friend XBT_PUBLIC void intrusive_ptr_add_ref(Transition* activity);
-  friend XBT_PUBLIC void intrusive_ptr_release(Transition* activity);
+  friend void intrusive_ptr_add_ref(Transition* transition)
+  {
+    transition->refcount_.fetch_add(1, std::memory_order_relaxed);
+  }
+  friend void intrusive_ptr_release(Transition* transition)
+  {
+    if (transition->refcount_.fetch_sub(1, std::memory_order_acq_rel) == 1)
+      delete transition;
+  }
 
   /* Global statistics */
   static std::atomic_ulong executed_transitions_;

@@ -15,8 +15,8 @@ namespace simgrid::mc {
 
 SleepSetState::SleepSetState(RemoteApp& remote_app) : State(remote_app) {}
 
-SleepSetState::SleepSetState(RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition,
-                             bool set_actor_status)
+SleepSetState::SleepSetState(RemoteApp& remote_app, const StatePtr& parent_state,
+                             const TransitionPtr& incoming_transition, bool set_actor_status)
     : State(remote_app, parent_state, incoming_transition, set_actor_status)
 {
   /* Copy the sleep set and eventually removes things from it: */
@@ -26,7 +26,7 @@ SleepSetState::SleepSetState(RemoteApp& remote_app, StatePtr parent_state, Trans
   for (auto const& transition : static_cast<SleepSetState*>(parent_state.get())->opened_) {
     XBT_DEBUG("At state #%lu, transition <Actor %d: %s> is contained in parent opened", get_num(),
               transition->aid_.c_val(), transition->to_string().c_str());
-    if (not get_transition_in()->dispatch_depends(transition.get())) {
+    if (not incoming_transition->dispatch_depends(transition.get())) {
       XBT_DEBUG("sleep set @ state #%lu: transition <Actor %d: %s> added from parent opened set", get_num(),
                 transition->aid_.c_val(), transition->to_string().c_str());
       sleep_add_and_mark(transition);
@@ -36,7 +36,7 @@ SleepSetState::SleepSetState(RemoteApp& remote_app, StatePtr parent_state, Trans
   }
 
   for (const auto& [aid, transition] : static_cast<SleepSetState*>(parent_state.get())->get_sleep_set()) {
-    if (not get_transition_in()->dispatch_depends(transition.get())) {
+    if (not incoming_transition->dispatch_depends(transition.get())) {
       XBT_DEBUG("sleep set @ state #%lu: transition <Actor %d: %s> added from parent sleep set", get_num(),
                 transition->aid_.c_val(), transition->to_string().c_str());
       sleep_add_and_mark(transition);
@@ -74,7 +74,7 @@ void SleepSetState::add_arbitrary_transition(RemoteApp& remote_app)
   }
 }
 
-void SleepSetState::sleep_add_and_mark(TransitionPtr transition)
+void SleepSetState::sleep_add_and_mark(const TransitionPtr& transition)
 {
   XBT_DEBUG("Adding transition Actor %d:%s to the sleep set from parent state", transition->aid_.c_val(),
             transition->to_string().c_str());

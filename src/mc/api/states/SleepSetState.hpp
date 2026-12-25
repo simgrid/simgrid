@@ -22,7 +22,7 @@ protected:
 
 public:
   explicit SleepSetState(RemoteApp& remote_app);
-  explicit SleepSetState(RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition,
+  explicit SleepSetState(RemoteApp& remote_app, const StatePtr& parent_state, const TransitionPtr& incoming_transition,
                          bool set_actor_status = true);
 
   void add_arbitrary_transition(RemoteApp& remote_app);
@@ -33,7 +33,7 @@ public:
 
   std::map<Aid, TransitionPtr> const& get_sleep_set() const { return sleep_set_; }
   void add_sleep_set(TransitionPtr t) { sleep_set_.insert_or_assign(t->aid_, std::move(t)); }
-  void sleep_add_and_mark(TransitionPtr t);
+  void sleep_add_and_mark(const TransitionPtr& t);
   bool is_actor_sleeping(Aid actor) const;
 
   std::string string_of_sleep_set() const
