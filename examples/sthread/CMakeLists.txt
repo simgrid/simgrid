@@ -19,9 +19,9 @@ foreach(x
 
     if(SIMGRID_HAVE_MC)
       add_dependencies(tests-mc pthread-${x})
-      ADD_TESH(pthread-mc-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+      ADD_TESH(pthread-mc-${x} --setenv ASAN_OPTIONS=verify_asan_link_order=0:\$ASAN_OPTIONS --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
       if(enable_lib_in_sthread)
-        ADD_TESH(pthread-mc-bundled-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+        ADD_TESH(pthread-mc-bundled-${x} --setenv ASAN_OPTIONS=verify_asan_link_order=0:\$ASAN_OPTIONS --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
       endif()
     endif()
   endif()
@@ -46,9 +46,9 @@ foreach(x
 
     if(SIMGRID_HAVE_MC)
       add_dependencies(tests-mc pthread-${x})
-      ADD_TESH(pthread-mc-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+      ADD_TESH(pthread-mc-${x} --setenv ASAN_OPTIONS=verify_asan_link_order=0:\$ASAN_OPTIONS --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
       if(enable_lib_in_sthread)
-        ADD_TESH(pthread-mc-bundled-${x} --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
+        ADD_TESH(pthread-mc-bundled-${x} --setenv ASAN_OPTIONS=verify_asan_link_order=0:\$ASAN_OPTIONS --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "libsthread=$<TARGET_FILE:sthread-bundled>" ${CMAKE_CURRENT_SOURCE_DIR}/pthread-mc-${x}.tesh)
       endif()
     endif()
   endif()
