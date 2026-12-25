@@ -161,6 +161,8 @@ class MessageRaceErrorSendRecv(ErrorGenerator):
         call_list = tm.get_instruction(identifier="FREE", return_list=True)
         tm.remove_instruction(identifier="FREE")
         tm.insert_instruction(call_list, before_instruction="MPICALL", before_first_of_list=True)
+        for call in tm.get_instruction(identifier="MPICALL", return_list=True):
+            call.set_has_error()
         yield tm
 
 

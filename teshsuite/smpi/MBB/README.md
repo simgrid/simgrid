@@ -26,6 +26,7 @@ checkout to extract them. Local changes not merged upstream yet:
 - The correct cases of `errors/coll/ParamMatchingType.py` only use `MPI_IN_PLACE` at the root of `MPI_Gather` and
   `MPI_Reduce`.
 - The cases giving the same request twice in an array use a count of 2 instead of 1.
+- The case giving freed buffers to `MPI_Sendrecv` is labelled as erroneous.
 - The generators are discovered in a sorted order, so that the cases are numbered the same way on every machine.
 
 To update the copy from an MBB checkout in `$MBB`:
