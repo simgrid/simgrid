@@ -177,12 +177,7 @@ int PMPI_Request_free(MPI_Request * request)
                "  read nor reuse the buffer safely. Complete the request with MPI_Wait() or MPI_Test() instead.",
                __func__);
     (*request)->mark_as_deleted();
-    /* MPI allows freeing a request whose operation is still in progress, but its comm still references the request
-     * (see Request::in_flight()): keep the object alive until the end of the simulation. */
-    if ((*request)->in_flight() && not(*request)->detached())
-      (*request)->ref();
-    simgrid::smpi::Request::unref(request);
-    *request = MPI_REQUEST_NULL;
+    simgrid::smpi::Request::release(request);
     retval = MPI_SUCCESS;
   }
   return retval;

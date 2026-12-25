@@ -113,6 +113,18 @@ void Request::unref(MPI_Request* request)
   }
 }
 
+void Request::release(MPI_Request* request)
+{
+  MPI_Request req = *request;
+  *request        = MPI_REQUEST_NULL;
+  if (req->in_flight())
+    req->ref(); // Its comm still references the request: keep it alive until the end of the simulation
+  else if (req->action_ != nullptr)
+    wait(&req, MPI_STATUS_IGNORE); // Its comm is terminated, but the data is only delivered when completing the request
+  if (req != MPI_REQUEST_NULL)
+    unref(&req);
+}
+
 bool Request::match_types(MPI_Datatype stype, MPI_Datatype rtype){
   bool match = false;
   if ((stype == rtype) ||
