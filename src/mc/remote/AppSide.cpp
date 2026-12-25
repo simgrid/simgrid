@@ -373,6 +373,7 @@ void AppSide::handle_fork(const s_mc_message_fork_t* msg)
   xbt_assert(pid >= 0, "Could not fork application sub-process: %s.", strerror(errno));
 
   if (pid == 0) { // Child
+    start_transition_watchdog();
     int sock = socket(AF_UNIX, SOCK_STREAM, 0);
 
     struct sockaddr_un addr = {};
@@ -562,6 +563,7 @@ void AppSide::main_loop()
   coverage_checkpoint();
   sthread_enable();
 
+  start_transition_watchdog();
   simgrid::mc::execute_actors();
   xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send WAITING message to model-checker: %s",
              strerror(errno));

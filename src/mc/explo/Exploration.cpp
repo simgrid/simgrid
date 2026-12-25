@@ -177,7 +177,7 @@ void Exploration::run_critical_exploration_on_need(ExitStatus error)
 
 XBT_ATTRIB_NORETURN void Exploration::report_crash(int status)
 {
-  if (WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM) { // Sent by execute_actors() in the application
+  if (WIFSIGNALED(status) && WTERMSIG(status) == SIGALRM) { // See start_transition_watchdog()
     XBT_INFO("*************************************************");
     XBT_INFO("** AN ACTOR DOES NOT REACH ITS NEXT TRANSITION **");
     XBT_INFO("*************************************************");

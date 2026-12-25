@@ -21,6 +21,16 @@ namespace simgrid::mc {
  */
 XBT_PRIVATE void execute_actors();
 
+/** Start watching the actors run by execute_actors() in this process: they get a SIGALRM if they do not reach their
+ * next transition within model-check/transition-timeout seconds (at most twice that time). By default, this kills the
+ *  application, and the checker reports it (see Exploration::report_crash()).
+ *
+ *  A periodic timer checks that the actors progress, which is cheaper than setting an alarm for each transition. As
+ *  timers are not inherited through fork(), this must be called again in the forked processes. */
+XBT_PRIVATE void start_transition_watchdog();
+/** To be called before exec(), which keeps the timers but not the signal handlers */
+XBT_PRIVATE void stop_transition_watchdog();
+
 /** The explanation given when an actor exceeds model-check/transition-timeout, in exploration and in replay */
 XBT_PRIVATE std::string transition_timeout_message();
 

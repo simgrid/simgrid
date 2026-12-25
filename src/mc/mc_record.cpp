@@ -59,10 +59,11 @@ static void on_replay_timeout(int)
 
 void RecordTrace::replay() const
 {
-  // execute_actors() arms an alarm while the actors run: explain why the replay stops if it rings
+  // Explain why the replay stops if an actor does not reach its next transition
   replay_timeout_message =
       "\n** AN ACTOR DOES NOT REACH ITS NEXT TRANSITION **\n" + transition_timeout_message() + "\n";
   signal(SIGALRM, on_replay_timeout);
+  start_transition_watchdog();
 
   simgrid::mc::execute_actors();
   auto* engine = kernel::EngineImpl::get_instance();
@@ -155,6 +156,7 @@ void RecordTrace::replay() const
         for (auto& arg : args)
           argv.push_back(arg.data());
         argv.push_back(nullptr);
+        stop_transition_watchdog();
         execv("/proc/self/exe", argv.data());
         XBT_WARN("Could not replay again (%s): add --cfg=model-check/watch:%s to this command to see the source line "
                  "of each access",

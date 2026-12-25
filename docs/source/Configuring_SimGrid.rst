@@ -702,7 +702,8 @@ the exploration stops with the exit code 6, and displays the execution that lead
 reveals an actor that loops forever without synchronizing with the others (for instance by spinning on a variable), or
 that is blocked in a system call that SimGrid does not intercept: replaying the execution under ``strace -f`` shows
 the last system calls of the program. The replay stops with the same exit code when an actor exceeds the limit. By
-default, the limit is 10 seconds. 0 means 'no limit'.
+default, the limit is 10 seconds. 0 means 'no limit'. This is only checked periodically, so an actor may run for up to
+twice that time before being detected.
 
 .. _cfg=model-check/max-errors:
 

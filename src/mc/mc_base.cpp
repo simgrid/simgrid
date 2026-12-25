@@ -12,12 +12,55 @@
 #include "src/mc/mc_replay.hpp"
 #include "xbt/string.hpp"
 
-#include <unistd.h>
+#include <atomic>
+#include <csignal>
+#include <sys/time.h>
 
 XBT_LOG_NEW_DEFAULT_CATEGORY(mc, "All MC categories");
 bool simgrid_mc_replay_show_backtraces = false;
 
 namespace simgrid::mc {
+
+// Incremented before and after running the actors, so it is odd while they run
+static std::atomic_uint watchdog_steps = 0;
+// What to do of the SIGALRM when an actor does not reach its next transition
+static struct sigaction watchdog_expiration;
+
+static void on_watchdog_tick(int)
+{
+  static unsigned previous = 0; // Only used here, and this signal is blocked meanwhile
+  const unsigned current   = watchdog_steps;
+  if (current % 2 == 1 && current == previous) { // The same actors were already running at the previous tick
+    sigaction(SIGALRM, &watchdog_expiration, nullptr);
+    raise(SIGALRM); // Delivered when this handler returns
+  }
+  previous = current;
+}
+
+void start_transition_watchdog()
+{
+  if (_sg_mc_transition_timeout <= 0)
+    return;
+
+  if (static bool installed = false; not installed) {
+    installed               = true;
+    struct sigaction action = {};
+    action.sa_handler       = on_watchdog_tick;
+    action.sa_flags         = SA_RESTART;
+    sigemptyset(&action.sa_mask);
+    sigaction(SIGALRM, &action, &watchdog_expiration);
+  }
+  itimerval period          = {};
+  period.it_interval.tv_sec = _sg_mc_transition_timeout;
+  period.it_value           = period.it_interval;
+  setitimer(ITIMER_REAL, &period, nullptr);
+}
+
+void stop_transition_watchdog()
+{
+  constexpr itimerval disarmed = {};
+  setitimer(ITIMER_REAL, &disarmed, nullptr);
+}
 
 void execute_actors()
 {
@@ -26,11 +69,9 @@ void execute_actors()
   XBT_DEBUG("execute_actors: %lu of %zu to run (%s)", engine->get_actor_to_run_count(), engine->get_actor_count(),
             (MC_record_replay_is_active() ? "replay active" : "no replay"));
   while (engine->has_actors_to_run()) {
-    // An actor that does not reach its next transition in time is killed by SIGALRM, which the checker reports (see
-    // Exploration::report_crash())
-    alarm(_sg_mc_transition_timeout);
+    watchdog_steps++;
     engine->run_all_actors();
-    alarm(0);
+    watchdog_steps++;
     for (auto const& actor : engine->get_actors_that_ran()) {
       const kernel::actor::Simcall* req = &actor->simcall_;
       if (req->call_ != kernel::actor::Simcall::Type::NONE && not simgrid::mc::request_is_visible(req))
