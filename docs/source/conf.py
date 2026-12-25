@@ -74,8 +74,8 @@ copybutton_prompt_is_regexp = True
 
 # Generate a warning for all a cross-reference (such as :func:`myfunc`) that cannot be found
 nitpicky = True
-CPP_IDENTIFIER = CPP_IDENTIFIER
-PY_CLASS      = PY_CLASS
+CPP_IDENTIFIER = 'cpp:identifier'
+PY_CLASS       = 'py:class'
 nitpick_ignore = [
   (CPP_IDENTIFIER, 'boost'),
   (CPP_IDENTIFIER, 'boost::intrusive_ptr<Activity>'),
