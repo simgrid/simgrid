@@ -36,9 +36,8 @@ public:
    *  If required, it marks as todo the best transition according to the StratLocalInfo. */
   void consider_best_in(State* state)
   {
-    auto actors = state->get_actors_list();
-    if (std::ranges::any_of(actors,
-                    [](const auto& actor) { return actor.has_value() and actor->is_todo(); }))
+    if (auto actors = state->get_actors_list();
+        std::ranges::any_of(actors, [](const auto& actor) { return actor.has_value() and actor->is_todo(); }))
       return;
     Aid best_aid = best_transition_in(state, false).first;
     if (best_aid.has_value())

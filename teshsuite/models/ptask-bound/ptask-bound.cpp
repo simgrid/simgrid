@@ -61,8 +61,7 @@ static void tester()
   // The communication is limited by its rate rather than by the bandwidth. Its latency adds a few milliseconds.
   start = sg4::Engine::get_clock();
   sg4::Mailbox::by_name("mailbox")->put_init(&payload, 1e6)->set_rate(1e5)->wait();
-  double duration = sg4::Engine::get_clock() - start;
-  if (duration < 10 || duration > 10.01)
+  if (double duration = sg4::Engine::get_clock() - start; duration < 10 || duration > 10.01)
     XBT_INFO("FAILED: a communication of 1 MB at 100 kB/s took %.4f s instead of 10 s (plus its latency)", duration);
   else
     XBT_INFO("Passed: a communication of 1 MB at 100 kB/s took 10 s (plus its latency)");
