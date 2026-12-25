@@ -94,11 +94,12 @@ int PMPI_Finalize()
   smpi_process()->mark_as_finalizing();
   TRACE_smpi_comm_in(rank_traced, __func__, new simgrid::instr::NoOpTIData("finalize"));
 
-  // MPI requires that the communications of the freed requests complete too
-  simgrid::smpi::Request::complete_released(true);
-
   if (simgrid::config::get_value<bool>("smpi/barrier-finalization"))
     simgrid::smpi::colls::barrier(MPI_COMM_WORLD);
+
+  // MPI requires that the communications of the freed requests complete too. This comes after the barrier, if any, as
+  // all messages are sent by then: the receives that are still not matched never will.
+  simgrid::smpi::Request::complete_released(true);
 
   smpi_process()->finalize();
 

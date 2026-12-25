@@ -84,7 +84,8 @@ public:
   static void unref(MPI_Request* request);
   /** Free a request on behalf of the application. If it is still in flight, it is completed later on. */
   static void release(MPI_Request* request);
-  /** Complete the released requests whose comm is terminated, or all of them if blocking. */
+  /** Complete the released requests whose comm is terminated. If blocking, also wait for the other ones, but for the
+   *  receives that are not matched, as their message may never come. */
   static void complete_released(bool blocking);
   static int wait(MPI_Request* req, MPI_Status* status);
   static MPI_Request bsend_init(const void* buf, int count, MPI_Datatype datatype, int dst, int tag, MPI_Comm comm);

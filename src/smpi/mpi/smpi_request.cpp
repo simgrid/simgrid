@@ -25,7 +25,6 @@
 
 #include <algorithm>
 #include <array>
-#include <functional>
 #include <mutex> // std::scoped_lock and std::unique_lock
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_request, smpi, "Logging specific to SMPI (request)");
@@ -131,8 +130,10 @@ void Request::complete_released(bool blocking)
 {
   auto& released = smpi_process()->released_requests();
   // Extract the requests before waiting for them, as wait() comes back here
-  auto first = blocking ? released.begin()
-                        : std::stable_partition(released.begin(), released.end(), std::mem_fn(&Request::in_flight));
+  auto first = std::stable_partition(released.begin(), released.end(), [blocking](const Request* req) {
+    const bool unmatched_recv = (req->flags_ & (MPI_REQ_RECV | MPI_REQ_MATCHED)) == MPI_REQ_RECV;
+    return req->in_flight() && (not blocking || unmatched_recv);
+  });
   std::vector<MPI_Request> completed(first, released.end());
   released.erase(first, released.end());
   for (MPI_Request& req : completed)
