@@ -459,7 +459,7 @@ int sthread_fstat(int fd, struct stat* buf)
   buf->st_blksize = 4096;
   buf->st_blocks  = (buf->st_size + 4095) / 4096;
 
-  long now      = static_cast<long>(sg4::Engine::get_instance()->get_clock());
+  long now      = static_cast<long>(sg4::Engine::get_clock());
   buf->st_atime = now;
   buf->st_mtime = now;
   buf->st_ctime = now;
