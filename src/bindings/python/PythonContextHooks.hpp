@@ -12,11 +12,22 @@
 #ifndef SIMGRID_PYTHON_CONTEXT_HOOKS_HPP
 #define SIMGRID_PYTHON_CONTEXT_HOOKS_HPP
 
+#include <memory>
 #include <pybind11/detail/type_caster_base.h>
 #include <pybind11/pybind11.h>
 #include <simgrid/python.hpp>
 
 namespace simgrid::python {
+
+// Shares a Python object with C++ callbacks. If they are destroyed after the end of the interpreter (the engine is
+// cleaned up when the process exits), the object cannot be released anymore.
+inline std::shared_ptr<pybind11::object> keep_alive(const pybind11::object& obj)
+{
+  return std::shared_ptr<pybind11::object>(new pybind11::object(obj), [](const pybind11::object* ptr) {
+    if (Py_IsInitialized())
+      delete ptr;
+  });
+}
 
 // Per-actor Python interpreter state (mirrors what greenlet saves for Python 3.11+)
 struct PythonActorState {

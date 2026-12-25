@@ -17,6 +17,7 @@
 #include <smpi_datatype.hpp>
 #include <smpi_op.hpp>
 
+#include "src/bindings/python/PythonContextHooks.hpp"
 #include <simgrid/Exception.hpp>
 #include <simgrid/s4u/Host.hpp>
 
@@ -30,6 +31,7 @@
   module.def(name, function<long long>, ##__VA_ARGS__);
 
 namespace py = pybind11;
+using simgrid::python::keep_alive;
 using simgrid::s4u::Host;
 
 void SMPI_bindings(py::module& m);
@@ -133,9 +135,9 @@ void SMPI_bindings(py::module& m)
               [](const std::string& name, std::vector<Host*> const hosts, py::object fun, py::args args) {
                 return SMPI_app_instance_start(
                     name.c_str(),
-                    [fun, args]() {
+                    [fun = keep_alive(fun), args = keep_alive(args)]() {
                       try {
-                        fun(*args);
+                        (*fun)(**args);
                       } catch (const py::error_already_set& ex) {
                         if (ex.matches(pyForcefulKillEx)) {
                           XBT_VERB("Actor killed");
@@ -152,9 +154,9 @@ void SMPI_bindings(py::module& m)
               [](const std::string& name, py::object fun, std::vector<Host*> const hosts) {
                 return SMPI_app_instance_start(
                     name.c_str(),
-                    [fun]() {
+                    [fun = keep_alive(fun)]() {
                       try {
-                        fun();
+                        (*fun)();
                       } catch (const py::error_already_set& ex) {
                         if (ex.matches(pyForcefulKillEx)) {
                           XBT_VERB("Actor killed");

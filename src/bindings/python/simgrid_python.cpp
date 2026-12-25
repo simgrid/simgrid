@@ -51,6 +51,7 @@
 #include <vector>
 
 namespace py = pybind11;
+using simgrid::python::keep_alive;
 using simgrid::s4u::Activity;
 using simgrid::s4u::ActivityPtr;
 using simgrid::s4u::ActivitySet;
@@ -576,9 +577,9 @@ PYBIND11_MODULE(simgrid, m)
       .def(
           "on_exit",
           [](py::object fun) {
-            simgrid::s4u::this_actor::on_exit([fun](bool failed) {
+            simgrid::s4u::this_actor::on_exit([fun = keep_alive(fun)](bool failed) {
               try {
-                fun(failed);
+                (*fun)(failed);
               } catch (const py::error_already_set& e) {
                 xbt_die("Error while executing the on_exit lambda: %s", e.what());
               }
@@ -1116,9 +1117,9 @@ PYBIND11_MODULE(simgrid, m)
       .def(
           "add_actor",
           [](Host* host, const std::string& name, py::object fun, py::args args) {
-            return host->add_actor(name, [fun, args]() {
+            return host->add_actor(name, [fun = keep_alive(fun), args = keep_alive(args)]() {
               try {
-                fun(*args);
+                (*fun)(**args);
               } catch (const py::error_already_set& ex) {
                 if (ex.matches(pyForcefulKillEx)) {
                   XBT_VERB("Actor killed");
@@ -1742,9 +1743,9 @@ PYBIND11_MODULE(simgrid, m)
           [](const std::string& name, Host* h, py::object fun, py::args args) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "Actor.create() is deprecated, use Engine.add_actor().", 2);
 
-            return h->add_actor(name, [fun, args]() {
+            return h->add_actor(name, [fun = keep_alive(fun), args = keep_alive(args)]() {
               try {
-                fun(*args);
+                (*fun)(**args);
               } catch (const py::error_already_set& ex) {
                 if (ex.matches(pyForcefulKillEx)) {
                   XBT_VERB("Actor killed");
