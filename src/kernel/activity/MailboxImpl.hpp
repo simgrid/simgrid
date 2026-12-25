@@ -53,6 +53,7 @@ public:
   void push(const CommImplPtr& comm);
   void push_done(const CommImplPtr& done_comm) { done_comm_queue_.push_back(done_comm); }
   void remove(const CommImplPtr& comm);
+  bool drop_detached_send(const void* match_data);
   void clear(bool do_finish);
   CommImplPtr iprobe(s4u::Mailbox::IprobeKind kind, const std::function<bool(void*, void*, CommImpl*)>& match_fun,
                      void* data);

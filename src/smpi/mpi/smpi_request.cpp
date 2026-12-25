@@ -163,7 +163,8 @@ bool Request::match_common(MPI_Request req, MPI_Request sender, MPI_Request rece
             (req == receiver ? "send" : "recv"), sender->src_, receiver->src_, sender->tag_, receiver->tag_,
             sender->comm_->id(), receiver->comm_->id());
 
-  if ((sender->flags_ & MPI_REQ_CANCELLED) == 0 &&
+  // A cancelled detached send left its mailbox: if we find its request, it is for a previous start of that request
+  if (((sender->flags_ & MPI_REQ_CANCELLED) == 0 || sender->detached_) &&
       (receiver->comm_->id() == MPI_UNDEFINED || sender->comm_->id() == MPI_UNDEFINED ||
        receiver->comm_->id() == sender->comm_->id()) &&
       ((receiver->src_ == MPI_ANY_SOURCE && (receiver->comm_->group()->rank(sender->src_) != MPI_UNDEFINED)) ||
@@ -684,12 +685,19 @@ void Request::startall(int count, MPI_Request * requests)
 
 void Request::cancel()
 {
-  if (flags_ & (MPI_REQ_MATCHED | MPI_REQ_CANCELLED))
-    return; // Too late: the communication must complete normally, or is already cancelled
-  // The comm of a detached send remains in the mailbox, but a cancelled send never matches. This cannot work if the
-  // request is restarted afterward, so let the persistent ones complete normally. MPI allows both outcomes.
-  if (detached_ && (flags_ & MPI_REQ_PERSISTENT))
-    return;
+  if (flags_ & (MPI_REQ_CANCELLED | MPI_REQ_PREPARED | MPI_REQ_FINISHED))
+    return; // Already cancelled, or inactive
+  if (detached_) {
+    // The messages of the previous starts of a persistent request may still be in the mailbox, with the same request:
+    // whether they are matched does not matter, and only the last message must be dropped
+    simgrid::smpi::ActorExt* process = smpi_process_remote(simgrid::s4u::Actor::by_pid(dst_));
+    if (process == nullptr || not(process->mailbox()->get_impl()->drop_detached_send(this) ||
+                                  process->mailbox_small()->get_impl()->drop_detached_send(this)))
+      return; // Too late: the message must be delivered normally
+    MPI_Request self = this;
+    unref(&self); // The receiver will not do it
+  } else if (flags_ & MPI_REQ_MATCHED)
+    return; // Too late: the communication must complete normally
   if ((flags_ & MPI_REQ_SEND) && not message_id_.empty()) {
     comm_->cancel_message(comm_->group()->rank(src_), comm_->group()->rank(dst_), tag_, message_id_.back());
     message_id_.pop_back();
@@ -1040,7 +1048,7 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
 {
   MPI_Request req = *request;
   Status::empty(status);
-  if((req->flags_ & MPI_REQ_CANCELLED) != 0 && (req->flags_ & MPI_REQ_MATCHED) == 0) {
+  if ((req->flags_ & MPI_REQ_CANCELLED) != 0 && ((req->flags_ & MPI_REQ_MATCHED) == 0 || req->detached_)) {
     if (status!=MPI_STATUS_IGNORE)
       status->cancelled=1;
     if(req->detached_sender_ != nullptr)

@@ -5,9 +5,12 @@
 
 #include "src/kernel/activity/MailboxImpl.hpp"
 #include "simgrid/s4u/Mailbox.hpp"
+#include "src/kernel/EngineImpl.hpp"
 #include "src/kernel/activity/CommImpl.hpp"
 #include "src/kernel/actor/CommObserver.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <unordered_map>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(ker_mailbox, kernel, "Mailbox implementation");
@@ -81,6 +84,28 @@ void MailboxImpl::remove(const CommImplPtr& comm)
     this->comm_queue_.erase(it);
   else
     xbt_die("Comm %p not found in mailbox %s", comm.get(), this->get_cname());
+}
+
+/** @brief Drops the last detached send posted with this matching data, along with its payload
+ *  @return false if there is none, for example because a receive already matched it
+ */
+bool MailboxImpl::drop_detached_send(const void* match_data)
+{
+  for (auto* queue : {&comm_queue_, &done_comm_queue_}) {
+    auto iter = std::find_if(queue->rbegin(), queue->rend(), [match_data](const CommImplPtr& comm) {
+      return comm->get_type() == CommImplType::SEND && comm->is_detached() && comm->src_match_data_ == match_data;
+    });
+    if (iter == queue->rend())
+      continue;
+
+    CommImplPtr comm = *iter;
+    queue->erase(std::next(iter).base());
+    comm->set_mailbox(nullptr);
+    comm->set_state(State::CANCELED); // The destructor only frees the payload of the comms that are not done
+    EngineImpl::get_instance()->get_maestro()->activities_.erase(comm);
+    return true;
+  }
+  return false;
 }
 
 /** @brief Removes all communication activities from a mailbox

@@ -313,8 +313,8 @@ static void test_cancel(int r, enum completion how, enum order order)
 }
 
 /* Cancel a send before its receive is posted, while it is in transit, or once it is delivered. It is too late to cancel
- * in the last cases. MPI lets the implementation decide in the first one: the message is either cancelled or received.
- * Other messages are sent before and after it with the same tag, and must be received in any case. */
+ * in the last cases. Other messages are sent before and after it with the same tag, and must be received in any case.
+ */
 static void test_cancel_send(int s, int count, enum completion how, enum order order)
 {
   static const char* const dates[] = {"in transit", "once delivered", "before the receive"};
@@ -339,7 +339,7 @@ static void test_cancel_send(int s, int count, enum completion how, enum order o
     MPI_Cancel(&req);
     complete(&req, how, &status, 1);
     MPI_Test_cancelled(&status, &cancelled);
-    CHECK(!cancelled || order == RECV_LATE, "cancelled a send that is already matched")
+    CHECK(cancelled == (order == RECV_LATE), "the send is %s", cancelled ? "cancelled" : "not cancelled")
     check_handle(&req, sends[s].persistent, 1);
     fill_buffer(10, 1, first_value + 2);
     MPI_Send(buffer, 10, MPI_INT, 1, TAG, MPI_COMM_WORLD);
@@ -404,6 +404,48 @@ static void test_cancel_sequence(const int sizes[3], int cancelled)
       MPI_Recv(buffer, sizes[m], MPI_INT, 0, TAG, MPI_COMM_WORLD, &status);
       check_status(&status, 0, TAG, MPI_INT, sizes[m]);
       check_buffer(sizes[m], 1, first_value + 300 * m);
+    }
+  }
+}
+
+/* Start the same persistent send 3 times before any receive is posted, cancel some of these messages (given as a bit
+ * mask), and check that exactly the other ones are received, in order. */
+static void test_cancel_restarted(int s, int count, int stride, int cancelled)
+{
+  snprintf(label, sizeof(label), "Cancel restarted %s %d %s, %c%c%c", sends[s].name, count,
+           stride == 1 ? "int" : "vector", cancelled & 1 ? 'x' : '-', cancelled & 2 ? 'x' : '-',
+           cancelled & 4 ? 'x' : '-');
+  if (!selected())
+    return;
+
+  MPI_Datatype type = stride == 1 ? MPI_INT : vector_type;
+  int first_value   = scenarios * 1000;
+  MPI_Status status;
+  begin_round();
+  if (rank == 0) {
+    MPI_Request req;
+    for (int m = 0; m < 3; m++) {
+      int flag;
+      fill_buffer(count, stride, first_value + 300 * m);
+      if (m == 0)
+        sends[s].post(buffer, count, type, 1, TAG, MPI_COMM_WORLD, &req);
+      MPI_Start(&req);
+      if (cancelled & (1 << m))
+        MPI_Cancel(&req);
+      MPI_Wait(&req, &status);
+      MPI_Test_cancelled(&status, &flag);
+      CHECK(flag == ((cancelled >> m) & 1), "message %d is %s", m, flag ? "cancelled" : "not cancelled")
+    }
+    check_handle(&req, 1, 1);
+  } else {
+    sleep_until(start + 0.2);
+    for (int m = 0; m < 3; m++) {
+      if (cancelled & (1 << m))
+        continue;
+      fill_buffer(0, 1, 0);
+      MPI_Recv(buffer, count, type, 0, TAG, MPI_COMM_WORLD, &status);
+      check_status(&status, 0, TAG, type, count);
+      check_buffer(count, stride, first_value + 300 * m);
     }
   }
 }
@@ -547,6 +589,13 @@ int main(int argc, char* argv[])
     for (int cancelled = 0; cancelled < 8; cancelled++)
       test_cancel_sequence(sizes, cancelled);
   }
+
+  for (int s = 0; s < SIZEOF_ARRAY(sends); s++) /* The other sends would block until they are received */
+    for (int c = 0; c < SIZEOF_ARRAY(counts); c++)
+      for (int stride = 1; stride <= 2; stride++)
+        for (int cancelled = 0; cancelled < 8; cancelled++)
+          if (sends[s].persistent && !sends[s].synchronous && !sends[s].ready && counts[c] < MAX_COUNT)
+            test_cancel_restarted(s, counts[c], stride, cancelled);
 
   for (int s = 0; s <= 1; s++) /* Isend and Issend do not use the same mailbox for the small messages */
     for (int m0 = 0; m0 < 4; m0++)
