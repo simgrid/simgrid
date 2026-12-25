@@ -20,6 +20,7 @@
 #include <deque>
 #include <format>
 #include <map>
+#include <memory>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_utils, smpi, "Logging specific to SMPI (utils)");
 
@@ -51,7 +52,7 @@ std::unordered_map<const void*, alloc_metadata_t> allocs;
 // In pedantic mode, the blocks freed by the application are kept for a while, so that their address is not reused and
 // giving them to MPI is detected
 struct freed_buffer_t {
-  void* ptr;
+  std::unique_ptr<void, decltype(&xbt_free_f)> ptr;
   size_t size;
 };
 constexpr size_t max_freed_count = 1000;
@@ -314,11 +315,10 @@ bool account_free(void* ptr)
   if (not _smpi_cfg_pedantic)
     return false;
 
-  freed_buffers.push_back({ptr, size});
+  freed_buffers.push_back({{ptr, &xbt_free_f}, size});
   freed_size += size;
   while (freed_size > max_freed_size || freed_buffers.size() > max_freed_count) {
     freed_size -= freed_buffers.front().size;
-    xbt_free(freed_buffers.front().ptr);
     freed_buffers.pop_front();
   }
   return true;
@@ -337,7 +337,7 @@ void account_realloc(const void* old_ptr, const void* new_ptr, size_t size)
 bool is_freed_buffer(const void* ptr)
 {
   return std::ranges::any_of(freed_buffers, [addr = static_cast<const char*>(ptr)](auto const& buffer) {
-    const auto* start = static_cast<const char*>(buffer.ptr);
+    const auto* start = static_cast<const char*>(buffer.ptr.get());
     return start <= addr && addr < start + buffer.size;
   });
 }
