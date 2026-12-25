@@ -634,6 +634,9 @@ void Request::start()
           buf = xbt_malloc(size_);
           memcpy(buf,oldbuf,size_);
           XBT_DEBUG("buf %p copied into %p",oldbuf,buf);
+        } else if (size_ == 0) {
+          // The comm frees its buffer if the message is never received: do not give it the one of the application
+          buf = nullptr;
         }
       }
     }
