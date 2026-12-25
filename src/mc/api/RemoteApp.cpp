@@ -241,7 +241,7 @@ bool RemoteApp::check_deadlock(bool verbose) const
   request.value              = verbose;
   xbt_assert(checker_side_->get_channel().send(request) == 0, "Could not check deadlock state");
 
-  auto answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
+  const auto* answer = (s_mc_message_int_t*)checker_side_->get_channel().expect_message(
       sizeof(s_mc_message_int_t), MessageType::DEADLOCK_CHECK_REPLY, "Could not receive message");
 
   if (answer->value != 0) {

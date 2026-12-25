@@ -366,7 +366,7 @@ int sthread_cond_signal(sthread_cond_t* cond)
     sthread_cond_init(cond, nullptr);
 
   if (cond->mutex != nullptr) {
-    auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
+    const auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
     if (owner == nullptr)
       XBT_WARN("The mutex associated to condition %p is not currently owned by anyone when calling "
                "pthread_cond_signal(). The signal could get lost, see "
@@ -393,7 +393,7 @@ int sthread_cond_broadcast(sthread_cond_t* cond)
     sthread_cond_init(cond, nullptr);
 
   if (cond->mutex != nullptr) {
-    auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
+    const auto* owner = static_cast<sg4::Mutex*>(cond->mutex)->get_owner();
     if (owner == nullptr)
       XBT_WARN("The mutex associated to condition %p is not currently owned by anyone when calling "
                "pthread_cond_broadcast(). The signal could get lost, see "
