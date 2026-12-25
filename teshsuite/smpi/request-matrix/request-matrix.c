@@ -8,7 +8,8 @@
  * Each scenario exchanges one message from rank 0 to rank 1, combining the ways to send, to receive and to complete the
  * requests, the message sizes, the datatypes and the relative dates of these steps. We check the received data and
  * status, the value of the request handles, and that the synchronous sends do not complete before their receive. Some
- * more scenarios test MPI_Cancel, MPI_PROC_NULL, the null or inactive requests, and the messages never received.
+ * more scenarios test MPI_Cancel, MPI_PROC_NULL, the null or inactive requests, the matching order, and the
+ * messages never received.
  *
  * The ranks never synchronize with messages, that would interfere with the tested ones. Instead, each scenario starts
  * at a known simulated date, and lasts long enough for every message to arrive.
@@ -407,6 +408,42 @@ static void test_cancel_sequence(const int sizes[3], int cancelled)
   }
 }
 
+/* Exchange 2 messages with the same tag: they must be received in order, whatever the sizes of the messages and of the
+ * receive buffers. When order is TOGETHER, only the second receive is posted after the messages are sent. */
+static void test_ordering(int s, const int sent[2], const int expected[2], enum order order)
+{
+  static const char* const dates[] = {"recv around", "recv first", "send first"};
+  snprintf(label, sizeof(label), "Ordering %s %d %d in buffers of %d %d, %s", sends[s].name, sent[0], sent[1],
+           expected[0], expected[1], dates[order]);
+  if (!selected())
+    return;
+
+  static int data[2][MAX_COUNT];
+  int first_value = scenarios * 1000;
+  MPI_Request reqs[2];
+  begin_round();
+  sleep_until(start + (rank == 0 ? 0.1 : order == RECV_LATE ? 0.2 : 0));
+  for (int m = 0; m < 2; m++) {
+    if (rank == 0) {
+      for (int i = 0; i < sent[m]; i++)
+        data[m][i] = first_value + 500 * m + i;
+      sends[s].post(data[m], sent[m], MPI_INT, 1, TAG, MPI_COMM_WORLD, &reqs[m]);
+    } else {
+      MPI_Irecv(data[m], expected[m], MPI_INT, 0, TAG, MPI_COMM_WORLD, &reqs[m]);
+      if (order == TOGETHER)
+        sleep_until(start + 0.2);
+    }
+  }
+  for (int m = 0; m < 2; m++) {
+    MPI_Status status;
+    MPI_Wait(&reqs[m], &status);
+    if (rank == 1) {
+      check_status(&status, 0, TAG, MPI_INT, sent[m]);
+      CHECK(sent[m] == 0 || data[m][0] == first_value + 500 * m, "receive %d got the wrong message", m)
+    }
+  }
+}
+
 /* Send a message that is never received. Only the end of the simulation can go wrong, when the message is destroyed. */
 static void test_never_received(int s, int count, int stride)
 {
@@ -510,6 +547,17 @@ int main(int argc, char* argv[])
     for (int cancelled = 0; cancelled < 8; cancelled++)
       test_cancel_sequence(sizes, cancelled);
   }
+
+  for (int s = 0; s <= 1; s++) /* Isend and Issend do not use the same mailbox for the small messages */
+    for (int m0 = 0; m0 < 4; m0++)
+      for (int r0 = m0; r0 < 4; r0++) /* The receive buffers are at least as large as the messages */
+        for (int m1 = 0; m1 < 4; m1++)
+          for (int r1 = m1; r1 < 4; r1++)
+            for (enum order order = TOGETHER; order <= RECV_LATE; order++) {
+              const int sent[]     = {counts[m0], counts[m1]};
+              const int expected[] = {counts[r0], counts[r1]};
+              test_ordering(s, sent, expected, order);
+            }
 
   /* To run last, as these messages could match the receives of the other scenarios. The synchronous and rendez-vous
    * sends would block, and the ready ones require a receive. */
