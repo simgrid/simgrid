@@ -32,8 +32,10 @@ XBT_PUBLIC void set_current_buffer(int i, const char* name, const void* handle);
 XBT_PUBLIC size_t get_buffer_size(const void* ptr);
 /** Stops tracking a block. Returns true if it will be released later, and false if the caller must release it now */
 XBT_PUBLIC bool account_free(void* ptr);
+/** Takes the ownership of a block freed by the application, to release it later */
+XBT_PUBLIC void keep_freed_buffer(void* ptr, size_t size);
 XBT_PUBLIC void account_realloc(const void* old_ptr, const void* new_ptr, size_t size);
-/** Whether this address is in a block that the application freed recently. Only known in pedantic mode */
+/** Whether this address is in a recently freed block. Only known in pedantic mode or when model checking */
 XBT_PUBLIC bool is_freed_buffer(const void* ptr);
 /* Check that all ranks of comm call the same collectives in the same order. If sends and recvs are given, they hold
  * the bytes this rank sends to and receives from each rank of comm, and are checked against the other ranks. */

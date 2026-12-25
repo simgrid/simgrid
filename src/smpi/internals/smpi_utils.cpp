@@ -50,7 +50,7 @@ current_buffer_metadata_t current_buffer2;
 std::unordered_map<const void*, alloc_metadata_t> allocs;
 
 // In pedantic mode, the blocks freed by the application are kept for a while, so that their address is not reused and
-// giving them to MPI is detected
+// giving them to MPI is detected. The model checker keeps them too, for the detection of the data races.
 struct freed_buffer_t {
   std::unique_ptr<void, decltype(&xbt_free_f)> ptr;
   size_t size;
@@ -315,13 +315,18 @@ bool account_free(void* ptr)
   if (not _smpi_cfg_pedantic)
     return false;
 
+  keep_freed_buffer(ptr, size);
+  return true;
+}
+
+void keep_freed_buffer(void* ptr, size_t size)
+{
   freed_buffers.push_back({{ptr, &xbt_free_f}, size});
   freed_size += size;
   while (freed_size > max_freed_size || freed_buffers.size() > max_freed_count) {
     freed_size -= freed_buffers.front().size;
     freed_buffers.pop_front();
   }
-  return true;
 }
 
 void account_realloc(const void* old_ptr, const void* new_ptr, size_t size)

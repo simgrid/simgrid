@@ -339,15 +339,21 @@ static void record_allocation(const void* ptr, size_t size)
 #endif
 }
 
-static void record_free(void* ptr)
+/* Returns the size of the block if its free was recorded, or 0 otherwise. A recorded block must not be released right
+ * away: a racy access done after its free would corrupt the heap, and crash the application before the race is
+ * reported. */
+static size_t record_free(void* ptr)
 {
 #if SIMGRID_HAVE_SMEMORY
   auto* issuer = simgrid::kernel::actor::ActorImpl::self();
   if (MC_is_active() && ptr != nullptr && issuer != nullptr && not allocs_metadata.contains(ptr)) {
-    issuer->get_memory_trace()->create_free(reinterpret_cast<uintptr_t>(ptr), malloc_usable_size(ptr));
+    const size_t size = malloc_usable_size(ptr);
+    issuer->get_memory_trace()->create_free(reinterpret_cast<uintptr_t>(ptr), size);
     simgrid::mc::smemory::LiveBlocks::remove(reinterpret_cast<uintptr_t>(ptr));
+    return size;
   }
 #endif
+  return 0;
 }
 
 void* smpi_shared_malloc_intercept(size_t size, const char* file, int line)
@@ -492,9 +498,13 @@ std::vector<std::pair<size_t, size_t>> merge_private_blocks(const std::vector<st
 
 void smpi_shared_free(void *ptr)
 {
-  record_free(ptr);
+  const size_t recorded_size = record_free(ptr);
   if (simgrid::smpi::utils::account_free(ptr))
     return;
+  if (recorded_size > 0) {
+    simgrid::smpi::utils::keep_freed_buffer(ptr, recorded_size);
+    return;
+  }
   if (smpi_cfg_shared_malloc() == SharedMallocType::LOCAL) {
     auto meta = allocs_metadata.find(ptr);
     if (meta == allocs_metadata.end()) {
