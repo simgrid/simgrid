@@ -92,6 +92,10 @@ class InvalidRequestArrayP2P(ErrorGenerator):
             prev_req = wait_call.get_arg("array_of_requests")[1:]  # remove leading &
             wait_call.set_arg("array_of_requests", "req_array")
             wait_call.set_arg("incount" if wait_call.has_arg("incount") else "count", 2)
+            if wait_call.has_arg("array_of_indices"):
+                tm.insert_instruction(Instruction("int indices[2];", rank=wait_call.get_rank_executing()),
+                                      before_instruction=wait_call)
+                wait_call.set_arg("array_of_indices", "indices")
 
             tm.insert_instruction(Instruction("MPI_Request req_array[2];", rank=wait_call.get_rank_executing()),
                                   before_instruction=wait_call)
