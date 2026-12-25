@@ -177,11 +177,8 @@ int PMPI_Request_free(MPI_Request * request)
                "  read nor reuse the buffer safely. Complete the request with MPI_Wait() or MPI_Test() instead.",
                __func__);
     (*request)->mark_as_deleted();
-    /* A request that is neither matched nor completed is still referenced by the mailbox as the
-     * match data of its pending comm. Deleting it here would leave a dangling pointer that the
-     * next matching send/recv dereferences in Request::match_common (use-after-free). MPI allows
-     * freeing a request whose operation is still in progress, so keep the object alive; it is
-     * released when the comm completes or, at the latest, when the simulation ends. */
+    /* MPI allows freeing a request whose operation is still in progress, but its comm still references the request
+     * (see Request::in_flight()): keep the object alive until the end of the simulation. */
     if ((*request)->in_flight() && not(*request)->detached())
       (*request)->ref();
     simgrid::smpi::Request::unref(request);

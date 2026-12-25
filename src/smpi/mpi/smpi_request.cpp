@@ -80,7 +80,9 @@ void Request::ref(){
 
 bool Request::in_flight() const
 {
-  return action_ != nullptr && (flags_ & (MPI_REQ_FINISHED | MPI_REQ_MATCHED)) == 0;
+  using enum kernel::activity::State;
+  return action_ != nullptr &&
+         (action_->get_state() == WAITING || action_->get_state() == READY || action_->get_state() == RUNNING);
 }
 
 void Request::unref(MPI_Request* request)

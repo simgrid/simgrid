@@ -67,8 +67,8 @@ public:
   int tag() const { return tag_; }
   int flags() const { return flags_; }
   bool detached() const { return detached_; }
-  /** True while the mailbox still references this request: neither matched nor completed yet.
-   *  Freeing such a request must not delete it, or the pending comm keeps a dangling pointer. */
+  /** True while the comm of this request is not terminated, be it matched or not. That comm uses the request as match
+   *  data, and writes the received size in it: deleting the request would leave dangling pointers in the comm. */
   bool in_flight() const;
   std::string name() const override { return "MPI_Request"; }
   MPI_Datatype type() const { return type_; }

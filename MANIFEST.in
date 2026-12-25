@@ -2149,6 +2149,8 @@ include teshsuite/smpi/pt2pt-pingpong/pt2pt-pingpong.c
 include teshsuite/smpi/pt2pt-pingpong/pt2pt-pingpong.tesh
 include teshsuite/smpi/replay-ti-colls/replay-ti-colls.c
 include teshsuite/smpi/replay-ti-colls/replay-ti-colls.tesh
+include teshsuite/smpi/request-free/request-free.c
+include teshsuite/smpi/request-free/request-free.tesh
 include teshsuite/smpi/timers/timers.c
 include teshsuite/smpi/timers/timers.tesh
 include teshsuite/smpi/topo-cart-sub/topo-cart-sub.c

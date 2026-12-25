@@ -1,0 +1,4 @@
+p Free the request of a receive whose data is still in transit
+$ ${bindir:=.}/../../../smpi_script/bin/smpirun -np 2 -platform ${platfdir:=.}/small_platform.xml -hostfile ../hostfile ${bindir:=.}/request-free --cfg=smpi/simulate-computation:no --log=smpi_config.thres:warning --log=xbt_cfg.thres:warning
+> Before the free, the last element is 0
+> After the delivery, the last element is 100000
