@@ -158,13 +158,13 @@ __asm__(
     "   add x0, x0, x1\n"         /* stack + size */
     "   and x0, x0, #-16\n"       /* align stack */
     "   sub x0, x0, #176\n"       /* frame size: 112 (x regs) + 64 (d regs) */
-    "   str x3, [x0, #0]\n"       /* x0 slot = arg */
+    "   stp x3, x2, [x0, #0]\n"   /* x0 slot = arg, resume address = entry */
     "   stp xzr, xzr, [x0, #16]\n"
     "   stp xzr, xzr, [x0, #32]\n"
     "   stp xzr, xzr, [x0, #48]\n"
     "   stp xzr, xzr, [x0, #64]\n"
     "   stp xzr, xzr, [x0, #80]\n"
-    "   stp xzr, x2, [x0, #96]\n"  /* x29=0, x30=entry */
+    "   stp xzr, xzr, [x0, #96]\n" /* x29=0, x30=0: entry has no caller, so the stack unwinding stops there */
     "   stp xzr, xzr, [x0, #112]\n"
     "   stp xzr, xzr, [x0, #128]\n"
     "   stp xzr, xzr, [x0, #144]\n"
@@ -178,7 +178,7 @@ __asm__(
     "raw_swapcontext:\n"          /* x0=old, x1=new */
     "   mov x9, x1\n"
     "   sub sp, sp, #176\n"
-    "   str x0, [sp, #0]\n"
+    "   stp x0, x30, [sp, #0]\n" /* resume address = our return address */
     "   stp x19, x20, [sp, #16]\n"
     "   stp x21, x22, [sp, #32]\n"
     "   stp x23, x24, [sp, #48]\n"
@@ -192,7 +192,7 @@ __asm__(
     "   mov x10, sp\n"
     "   str x10, [x0]\n"
     "   mov sp, x9\n"
-    "   ldr x0, [sp, #0]\n"
+    "   ldp x0, x9, [sp, #0]\n"
     "   ldp x19, x20, [sp, #16]\n"
     "   ldp x21, x22, [sp, #32]\n"
     "   ldp x23, x24, [sp, #48]\n"
@@ -204,7 +204,7 @@ __asm__(
     "   ldp d12, d13, [sp, #144]\n"
     "   ldp d14, d15, [sp, #160]\n"
     "   add sp, sp, #176\n"
-    "   ret\n");
+    "   ret x9\n");
 #else
 #error HAVE_RAW_CONTEXTS defined, but neither SIMGRID_PROCESSOR_x86_64, SIMGRID_PROCESSOR_i686 nor SIMGRID_PROCESSOR_arm64. Please update the code.
 #endif
