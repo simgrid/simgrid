@@ -390,8 +390,7 @@ MPI_Request Request::ibsend(const void *buf, int count, MPI_Datatype datatype, i
   auto* request = new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype, simgrid::s4u::this_actor::get_pid(),
                               dst != MPI_PROC_NULL ? comm->group()->actor(dst) : MPI_PROC_NULL, tag, comm,
                               MPI_REQ_NON_PERSISTENT | MPI_REQ_ISEND | MPI_REQ_SEND | MPI_REQ_BSEND);
-  if(dst != MPI_PROC_NULL)
-    request->start();
+  request->start();
   return request;
 }
 
@@ -400,8 +399,7 @@ MPI_Request Request::isend(const void *buf, int count, MPI_Datatype datatype, in
   auto* request = new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype, simgrid::s4u::this_actor::get_pid(),
                               dst != MPI_PROC_NULL ? comm->group()->actor(dst) : MPI_PROC_NULL, tag, comm,
                               MPI_REQ_NON_PERSISTENT | MPI_REQ_ISEND | MPI_REQ_SEND);
-  if(dst != MPI_PROC_NULL)
-    request->start();
+  request->start();
   return request;
 }
 
@@ -410,8 +408,7 @@ MPI_Request Request::issend(const void *buf, int count, MPI_Datatype datatype, i
   auto* request = new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype, simgrid::s4u::this_actor::get_pid(),
                               dst != MPI_PROC_NULL ? comm->group()->actor(dst) : MPI_PROC_NULL, tag, comm,
                               MPI_REQ_NON_PERSISTENT | MPI_REQ_ISEND | MPI_REQ_SSEND | MPI_REQ_SEND);
-  if(dst != MPI_PROC_NULL)
-    request->start();
+  request->start();
   return request;
 }
 
@@ -424,8 +421,7 @@ MPI_Request Request::irecv(void *buf, int count, MPI_Datatype datatype, int src,
     source = comm->group()->actor(src);
   auto* request = new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype, source,
                               simgrid::s4u::this_actor::get_pid(), tag, comm, MPI_REQ_NON_PERSISTENT | MPI_REQ_RECV);
-  if(src != MPI_PROC_NULL)
-    request->start();
+  request->start();
   return request;
 }
 
@@ -442,8 +438,7 @@ void Request::bsend(const void *buf, int count, MPI_Datatype datatype, int dst, 
                               dst != MPI_PROC_NULL ? comm->group()->actor(dst) : MPI_PROC_NULL, tag, comm,
                               MPI_REQ_NON_PERSISTENT | MPI_REQ_SEND | MPI_REQ_BSEND);
 
-  if(dst != MPI_PROC_NULL)
-   request->start();
+  request->start();
   wait(&request, MPI_STATUS_IGNORE);
 }
 
@@ -452,8 +447,7 @@ void Request::send(const void *buf, int count, MPI_Datatype datatype, int dst, i
   auto* request = new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype, simgrid::s4u::this_actor::get_pid(),
                               dst != MPI_PROC_NULL ? comm->group()->actor(dst) : MPI_PROC_NULL, tag, comm,
                               MPI_REQ_NON_PERSISTENT | MPI_REQ_SEND);
-  if(dst != MPI_PROC_NULL)
-   request->start();
+  request->start();
   wait(&request, MPI_STATUS_IGNORE);
 }
 
@@ -463,8 +457,7 @@ void Request::ssend(const void *buf, int count, MPI_Datatype datatype, int dst, 
                               dst != MPI_PROC_NULL ? comm->group()->actor(dst) : MPI_PROC_NULL, tag, comm,
                               MPI_REQ_NON_PERSISTENT | MPI_REQ_SSEND | MPI_REQ_SEND);
 
-  if(dst != MPI_PROC_NULL)
-   request->start();
+  request->start();
   wait(&request,MPI_STATUS_IGNORE);
 }
 
@@ -539,6 +532,8 @@ void Request::start()
   flags_ &= ~MPI_REQ_PREPARED;
   flags_ &= ~MPI_REQ_FINISHED;
   this->ref();
+  if (src_ == MPI_PROC_NULL || dst_ == MPI_PROC_NULL)
+    return; // Without any comm to wait for, the request completes immediately
 
   // we make a copy here, as the size is modified by the engine, and we may reuse the request in another receive later
   real_size_=size_;
@@ -723,10 +718,8 @@ void Request::startall(int count, MPI_Request * requests)
   if(requests== nullptr)
     return;
 
-  for(int i = 0; i < count; i++) {
-    if(requests[i]->src_ != MPI_PROC_NULL && requests[i]->dst_ != MPI_PROC_NULL)
-      requests[i]->start();
-  }
+  for (int i = 0; i < count; i++)
+    requests[i]->start();
 }
 
 void Request::cancel()
@@ -1159,8 +1152,7 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
       simgrid::smpi::Errhandler::unref(err);
     MC_assert(not MC_is_active()); /* Only fail in MC mode */
   }
-  if(req->src_ != MPI_PROC_NULL && req->dst_ != MPI_PROC_NULL)
-    unref(request);
+  unref(request);
 
   if (not smpi_process()->released_requests().empty())
     complete_released(false);
@@ -1172,15 +1164,6 @@ int Request::wait(MPI_Request * request, MPI_Status * status)
   xbt_assert(*request != MPI_REQUEST_NULL);
 
   int ret=MPI_SUCCESS;
-
-  if((*request)->src_ == MPI_PROC_NULL || (*request)->dst_ == MPI_PROC_NULL){
-    if (status != MPI_STATUS_IGNORE) {
-      Status::empty(status);
-      status->MPI_SOURCE = MPI_PROC_NULL;
-    }
-    (*request)=MPI_REQUEST_NULL;
-    return ret;
-  }
 
   (*request)->print_request("Waiting");
   if ((*request)->flags_ & (MPI_REQ_PREPARED | MPI_REQ_FINISHED)) {
