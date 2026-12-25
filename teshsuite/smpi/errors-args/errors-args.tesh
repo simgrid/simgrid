@@ -1,5 +1,8 @@
 # Smoke test of the SMPI argument checks. The final MPI wrapper warnings (smpi_mpi) are hidden as they repeat the error code.
 
+# This program is wrong on purpose, so it leaks
+! setenv ASAN_OPTIONS=detect_leaks=0:$ASAN_OPTIONS
+
 p Local checks
 $ ${bindir:=.}/../../../smpi_script/bin/smpirun -np 1 -platform ${platfdir:=.}/small_platform.xml -hostfile ../hostfile ${bindir:=.}/errors-args --cfg=smpi/pedantic:yes --cfg=smpi/errors-are-fatal:no --cfg=smpi/simulate-computation:no --log=smpi_config.thres:warning --log=xbt_cfg.thres:warning --log=smpi_mpi.thres:error "--log=root.fmt:[%c/%p]%e%m%n"
 > [smpi_pmpi/WARNING] PMPI_Igatherv: block 0 (displs[0]=3, recvcounts[0]=2, type MPI_INT) ends at byte 20, outside of buffer recvbuf (16 bytes).
