@@ -13,10 +13,10 @@ static void runner()
   simgrid::s4u::Host* host0 = e->host_by_name("c1_0");
   simgrid::s4u::Host* host1 = e->host_by_name("c2_0");
 
-  std::vector<double> comp = {1e6, 1e6};
-  std::vector<double> comm = {1, 2, 3, 4};
+  std::vector comp = {1e6, 1e6};
+  std::vector comm = {1., 2., 3., 4.};
 
-  std::vector<simgrid::s4u::Host*> h1 = {host0, host1};
+  std::vector h1 = {host0, host1};
   simgrid::s4u::this_actor::parallel_execute(h1, comp, comm);
 }
 
