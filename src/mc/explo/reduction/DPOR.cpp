@@ -36,7 +36,7 @@ std::optional<EventHandle> DPOR::max_dependent_dpor(const odpor::Execution& S, E
 }
 
 std::unordered_set<Aid> DPOR::compute_ancestors(const odpor::Execution& S, EventHandle limit, stack_t* state_stack,
-                                                Aid p, EventHandle i)
+                                                Aid p, EventHandle i) const
 {
 
   XBT_DEBUG("Computing the ancestors of aid %d before event %u", p.c_val(), i);

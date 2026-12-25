@@ -322,7 +322,7 @@ void Exploration::check_deadlock()
   }
 }
 
-void Exploration::report_correct_execution(State* last_state)
+void Exploration::report_correct_execution(State* last_state) const
 {
   XBT_DEBUG("A correct execution has been reported !");
   last_state->register_as_correct();

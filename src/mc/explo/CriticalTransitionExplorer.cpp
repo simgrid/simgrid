@@ -33,7 +33,7 @@ void CriticalTransitionExplorer::log_end_exploration()
   log_stack();
 }
 
-void CriticalTransitionExplorer::log_stack()
+void CriticalTransitionExplorer::log_stack() const
 {
   XBT_INFO("Current knowledge of explored stack:");
   unsigned depth = 0;

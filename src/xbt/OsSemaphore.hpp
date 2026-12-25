@@ -40,7 +40,7 @@ public:
     ++capa_;
     condition_->notify_one();
   }
-  unsigned int size() { return capa_; }
+  unsigned int size() const { return capa_; }
 
 private:
   unsigned int capa_;

@@ -11,7 +11,7 @@ simgrid::s4u::MutexPtr mutex;
 
 class MutexHoldingActor {
 public:
-  void operator()()
+  void operator()() const
   {
 
     simgrid::s4u::this_actor::sleep_for(5);
@@ -25,7 +25,7 @@ public:
 
 class NonDaemonizedActor {
 public:
-  void operator()()
+  void operator()() const
   {
 
     simgrid::s4u::this_actor::sleep_for(10);

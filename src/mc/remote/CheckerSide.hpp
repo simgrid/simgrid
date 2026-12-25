@@ -46,7 +46,7 @@ class CheckerSide {
 
   /* Handles one waitpid() status of our ptraced child: resumes it if stopped, reports its crash if any (noreturn).
    * Returns whether the child is still alive, i.e. whether more statuses are to come. */
-  bool handle_dead_child(int status);
+  bool handle_dead_child(int status) const;
 
 public:
   /* Called when the application closed its socket or was asked to terminate, so it is dying. SIGCHLD is left to its

@@ -109,7 +109,7 @@ int ExplorationStrategy::get_actor_valuation_in(const State* state, Aid) const
 
 /** Ensure at least one transition is marked as todo among the enabled ones not done in E.
  *  If required, it marks as todo the best transition according to the StratLocalInfo. */
-Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered_set<Aid> E)
+Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered_set<Aid> E) const
 {
 
   auto actors = state->get_actors_list();

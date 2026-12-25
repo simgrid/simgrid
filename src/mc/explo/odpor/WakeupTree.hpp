@@ -263,7 +263,7 @@ public:
    * (see BFSWutstate for more information)
    *
    */
-  void force_insert(const PartialExecution& seq);
+  void force_insert(const PartialExecution& seq) const;
 
   long get_size() const
   {

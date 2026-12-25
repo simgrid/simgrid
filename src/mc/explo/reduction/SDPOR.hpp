@@ -31,7 +31,7 @@ public:
     {
       state_and_choices_.emplace_back(state, choices);
     }
-    std::vector<std::pair<StatePtr, std::unordered_set<Aid>>> get_value() { return state_and_choices_; }
+    std::vector<std::pair<StatePtr, std::unordered_set<Aid>>> get_value() const { return state_and_choices_; }
   };
 
   RaceUpdate* empty_race_update() override { return new RaceUpdate(); }

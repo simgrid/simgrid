@@ -74,7 +74,7 @@ public:
 
   /** Allows the exploration to report that it found a correct execution. This updates a bool informations
    *  in corresponding states, and eventually rise an exception if we were looking for the critical transition. */
-  void report_correct_execution(State* last_state);
+  void report_correct_execution(State* last_state) const;
 
   /** Produce an error message corresponding to a data race in the application */
   void report_data_race(const McDataRace& e);

@@ -28,7 +28,7 @@ private:
   std::deque<std::pair<StatePtr, TransitionPtr>> initial_bugged_stack = {};
 
   // Display the initial bugged stacked and update information to track where the current critical transition might be
-  void log_stack();
+  void log_stack() const;
 
   // Display information about the exploration after it ended
   void log_end_exploration();

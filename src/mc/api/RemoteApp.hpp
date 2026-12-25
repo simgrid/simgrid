@@ -100,7 +100,7 @@ public:
   /** Tell the checker side that the application should now pick transitions, execute them, send the reply and actor
    *  status until reaching a leaf or a problem */
   void go_one_way() { checker_side_->go_one_way(); }
-  bool is_one_way() { return checker_side_->get_one_way(); }
+  bool is_one_way() const { return checker_side_->get_one_way(); }
   void set_one_way(bool b) { checker_side_->set_one_way(b); }
   void terminate_one_way() { checker_side_->terminate_one_way(); }
 };

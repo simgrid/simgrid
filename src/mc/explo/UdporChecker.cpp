@@ -385,7 +385,7 @@ RecordTrace UdporChecker::get_record_trace()
   return res;
 }
 
-std::vector<std::string> UdporChecker::get_textual_trace(int max_elements)
+std::vector<std::string> UdporChecker::get_textual_trace(int max_elements) const
 {
   std::vector<std::string> trace;
   for (auto const& event : current_configuration_.get_topologically_sorted_events()) {
