@@ -455,9 +455,9 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
     const TransitionPtr a7 = new IndependentAction(UNKNOWN, 7u);
     Execution execution(PartialExecution{a0, a1, a2, a3});
 
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a4, a5}, a6));
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a6, a5}, a1));
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a6, a1}, a0));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a4, a5}, a6));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a6, a5}, a1));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a6, a1}, a0));
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a7, a7, a1}, a3));
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a4, a0, a1}, a3));
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a0, a7, a1}, a2));
@@ -466,7 +466,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
     // Hence, a6 cannot be independent with extending the execution with a4.a5.a7.
     // Notice that we are treating *a6* as the next step of actor 7 (that is what we
     // supplied as an argument)
-    REQUIRE_FALSE(execution.is_independent_with_execution_of(PartialExecution{a4, a5, a7}, a6));
+    REQUIRE_FALSE(Execution::is_independent_with_execution_of(PartialExecution{a4, a5, a7}, a6));
   }
 
   SECTION("Independence is trivial with an empty extension")
@@ -490,14 +490,14 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
 
     // We see that although `a4` comes after `a1` with which it is dependent, it
     // would come before "a6" in the partial execution `w`, so it would not be independent
-    REQUIRE_FALSE(execution.is_independent_with_execution_of(PartialExecution{a5, a6, a7}, a4));
+    REQUIRE_FALSE(Execution::is_independent_with_execution_of(PartialExecution{a5, a6, a7}, a4));
 
     // Removing `a6` from the picture, though, gives us the independence we're looking for.
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{a5, a7}, a4));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{a5, a7}, a4));
 
     // BUT, we we ask about a transition which is run by the same actor, even if they would be
     // independent otherwise, we again lose independence
-    REQUIRE_FALSE(execution.is_independent_with_execution_of(PartialExecution{a5, a7, a8}, a4));
+    REQUIRE_FALSE(Execution::is_independent_with_execution_of(PartialExecution{a5, a7, a8}, a4));
 
     // This is a more interesting case:
     // `indep` clearly is independent with the rest of the series, even though
@@ -505,7 +505,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
     REQUIRE(Execution().is_independent_with_execution_of(PartialExecution{a1, a6, a7}, indep));
 
     // This ensures that independence is trivial with an empty partial execution
-    REQUIRE(execution.is_independent_with_execution_of(PartialExecution{}, a1));
+    REQUIRE(Execution::is_independent_with_execution_of(PartialExecution{}, a1));
   }
 
   SECTION("More interesting dependencies stopping independence")
@@ -531,11 +531,11 @@ TEST_CASE("simgrid::mc::odpor::Execution: Independence Tests")
 
       // Action `actor4_action` is independent with everything EXCEPT the last transition
       // which is executed by the same actor
-      execution.is_independent_with_execution_of(w, actor4_action);
+      Execution::is_independent_with_execution_of(w, actor4_action);
 
       // Action `actor4_action2` is independent with everything
       // EXCEPT the last transition which is executed by the same actor
-      execution.is_independent_with_execution_of(w, actor4_action2);
+      Execution::is_independent_with_execution_of(w, actor4_action2);
     }
   }
 }
@@ -739,7 +739,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
       // TODO: Is this even a sensible question to ask if the two sequences
       // don't agree upon what each actor executed after `E`?
       const auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a2, a5});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a2, a5});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
     }
@@ -747,7 +747,7 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
     SECTION("Exact match yields empty set")
     {
       const auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a1, a2});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a2}, PartialExecution{a1, a2});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
     }
@@ -758,11 +758,11 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
     SECTION("Empty `v` trivially yields `w`")
     {
       auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{a1, a5, a2});
 
-      insertion = execution.get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
+      insertion = Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{}, PartialExecution{a1, a5, a2});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{a1, a5, a2});
     }
@@ -770,11 +770,11 @@ TEST_CASE("simgrid::mc::odpor::Execution: ODPOR Smallest Sequence Tests")
     SECTION("Empty `w` yields empty execution")
     {
       auto insertion =
-          Execution().get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a4, a5}, PartialExecution{});
+          Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a4, a5}, PartialExecution{});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
 
-      insertion = execution.get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a5, a2}, PartialExecution{});
+      insertion = Execution::get_shortest_odpor_sq_subset_insertion(PartialExecution{a1, a5, a2}, PartialExecution{});
       REQUIRE(insertion.has_value());
       REQUIRE(insertion.value() == PartialExecution{});
     }

@@ -62,7 +62,9 @@ public:
     return this->send(&message, sizeof(message));
   }
   /** @brief Send a message; returns 0 on success or errno on failure */
-  template <class M> typename std::enable_if_t<messageType<M>(), int> send(M const& m)
+  template <class M>
+    requires(messageType<M>())
+  int send(M const& m)
   {
     return this->send(&m, sizeof(M));
   }
