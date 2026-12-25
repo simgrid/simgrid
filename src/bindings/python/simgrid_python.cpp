@@ -609,26 +609,14 @@ PYBIND11_MODULE(simgrid, m)
                // Raw or Boost factory: allocate PythonActorState per actor and register the
                // context-switch hook to save/restore Python interpreter state on each switch.
                simgrid::s4u::Actor::on_creation_cb([](simgrid::s4u::Actor& actor) {
-                 actor.get_impl()->py_state = new simgrid::python::PythonActorState();
-               });
-               // Free memory when actor is destroyed. Set py_state to nullptr after deletion to prevent
-               // any stale accesses during final cleanup context switches.
-               simgrid::s4u::Actor::on_destruction_cb([](simgrid::s4u::Actor const& actor) {
-                 auto* py_state = static_cast<simgrid::python::PythonActorState*>(actor.get_impl()->py_state);
-                 delete py_state;
-                 const_cast<simgrid::s4u::Actor&>(actor).get_impl()->py_state = nullptr;
+                 actor.get_impl()->py_state = std::make_shared<simgrid::python::PythonActorState>();
                });
                // Set the state of maestro now (it was created before on_creation_cb was registered).
-               // Maestro is not destroyed via on_destruction_cb (ActorImpl::~ActorImpl skips the signal for
-               // maestro), so its state is static instead. It must not be freed when on_simulation_end fires:
-               // that signal also fires each time run_until() returns, and the actors that are still alive
-               // switch with maestro again when the simulation resumes.
-               static simgrid::python::PythonActorState maestro_state;
-               e->get_impl()->get_maestro()->py_state = &maestro_state;
+               e->get_impl()->get_maestro()->py_state = std::make_shared<simgrid::python::PythonActorState>();
                swapped->register_before_context_switch_hook(
                    [](simgrid::kernel::context::SwappedContext* from, simgrid::kernel::context::SwappedContext* to) {
-                     auto* from_state = from->get_actor()->py_state;
-                     auto* to_state = to->get_actor()->py_state;
+                     auto* from_state = from->get_actor()->py_state.get();
+                     auto* to_state   = to->get_actor()->py_state.get();
                      if (from_state && to_state)
                        simgrid::python::py_switch_state(
                            static_cast<simgrid::python::PythonActorState*>(from_state),
