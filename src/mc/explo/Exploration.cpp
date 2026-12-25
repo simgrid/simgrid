@@ -324,7 +324,7 @@ void Exploration::check_deadlock(const State& state)
   }
 }
 
-void Exploration::report_correct_execution(State* last_state)
+void Exploration::report_correct_execution(State* last_state) const
 {
   XBT_DEBUG("A correct execution has been reported !");
   last_state->register_as_correct();
@@ -507,11 +507,10 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
   // The Application is sending informations to update:
   //  - the incoming transition for all the state not yet visited
   //  - the actor status of the same states
-  remote_app.set_one_way(true);
-  for (auto& state : state_needing_actor_status) {
-    state->update_incoming_transition_with_remote_app(remote_app, state->get_transition_in()->aid_,
-                                                      state->get_transition_in()->times_considered_);
-    state->initialize(remote_app);
+  for (auto& s : state_needing_actor_status) {
+    s->update_incoming_transition_with_remote_app(remote_app, s->get_transition_in()->aid_,
+                                                  s->get_transition_in()->times_considered_);
+    s->initialize(remote_app);
   }
 
   // not thread-safe counts

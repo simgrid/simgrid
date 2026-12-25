@@ -34,7 +34,7 @@ public:
 
   /** Ensure at least one transition is marked as todo among the enabled ones not done.
    *  If required, it marks as todo the best transition according to the StratLocalInfo. */
-  void consider_best_in(State* state)
+  void consider_best_in(State* state) const
   {
     if (auto actors = state->get_actors_list();
         std::ranges::any_of(actors, [](const auto& actor) { return actor.has_value() and actor->is_todo(); }))
@@ -46,7 +46,7 @@ public:
 
   /** Ensure at least one transition is marked as todo among the enabled ones not done in E.
    *  If required, it marks as todo the best transition according to the StratLocalInfo. */
-  Aid consider_best_among_set_in(State* state, std::unordered_set<Aid> E);
+  Aid consider_best_among_set_in(State* state, std::unordered_set<Aid> E) const;
 
   /** After the call to this function, at least one transition from set of process E will
    *  be explored at some point, ie. one transition must be marked todo, already been marked

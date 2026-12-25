@@ -563,7 +563,7 @@ void CheckerSide::wait_for_requests()
     sync_with_app();
 }
 
-bool CheckerSide::handle_dead_child(int status)
+bool CheckerSide::handle_dead_child(int status) const
 {
 #ifdef __linux__
   /* PTRACE_O_TRACEEXIT stops the child at the beginning of its exit, which lets us read its exit status. It then

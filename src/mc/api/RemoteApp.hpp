@@ -99,7 +99,7 @@ public:
   void go_one_way() { checker_side_->go_one_way(); }
   /** Ask the application to execute that sequence, whose answers are then read as in one way (see CheckerSide) */
   void execute_sequence(const KnownSequence& sequence) { checker_side_->execute_sequence(sequence); }
-  bool is_one_way() { return checker_side_->get_one_way(); }
+  bool is_one_way() const { return checker_side_->get_one_way(); }
   void terminate_one_way() { checker_side_->terminate_one_way(); }
 };
 } // namespace simgrid::mc

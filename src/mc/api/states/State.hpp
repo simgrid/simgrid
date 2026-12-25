@@ -234,7 +234,7 @@ public:
    */
   void register_as_correct();
 
-  bool has_correct_execution() { return has_correct_descendent_; }
+  bool has_correct_execution() const { return has_correct_descendent_; }
   /**
    * @brief To be called when this state is backtracked in the exploration.
    */

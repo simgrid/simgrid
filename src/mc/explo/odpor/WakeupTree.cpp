@@ -311,7 +311,7 @@ bool WakeupTree::is_contained_in(WakeupTree& other_tree) const
   return this->root_->is_contained_in(*other_tree.root_);
 }
 
-void WakeupTree::force_insert(const PartialExecution& seq)
+void WakeupTree::force_insert(const PartialExecution& seq) const
 {
   WakeupTreeNode* cur_node = root_.get();
   for (const auto& w_i : seq) {
