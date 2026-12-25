@@ -51,7 +51,8 @@ State::State(const RemoteApp& remote_app, bool set_actor_status) : num_(++expend
   }
 
   opened_.reserve(max_actor_encountered_);
-  expected_of_children_.resize(max_actor_encountered_, 0);
+  if (_sg_mc_eta_steps != 0)
+    expected_of_children_.resize(max_actor_encountered_, 0);
 
   // UDPOR create state that have no parentship links at all and manage everything
   // its own way so let it cook
@@ -465,6 +466,12 @@ unsigned long State::consider_all()
 unsigned long State::get_leftest_state_num()
 {
   return PostFixTraversal::get_first_num();
+}
+
+void State::on_branch_completion()
+{
+  if (_sg_mc_eta_steps != 0)
+    update_expected_total_children(true);
 }
 
 void State::update_expected_total_children(bool is_leaf)

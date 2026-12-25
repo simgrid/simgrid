@@ -271,7 +271,7 @@ public:
   /**
    * @brief Called by a leaf of the tree when we finished exploring the corresponding branch
    */
-  virtual void on_branch_completion() { update_expected_total_children(true); }
+  virtual void on_branch_completion();
 
   void mark_to_delete() { to_be_deleted_ = true; }
 
@@ -283,7 +283,7 @@ public:
       because the max depth limit was reached */
   void mark_as_leaf() { this->actors_to_run_ = std::vector<std::optional<ActorState>>(); }
 
-  // Termination estimators //
+  // Termination estimators, only maintained if model-check/eta-steps is set //
 
 private:
   double expected_total_children_ = 1;
