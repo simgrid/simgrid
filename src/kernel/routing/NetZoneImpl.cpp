@@ -39,7 +39,7 @@ xbt::signal<void(bool symmetrical, kernel::routing::NetPoint* src, kernel::routi
 
 NetZoneImpl::NetZoneImpl(const std::string& name) : piface_(this), name_(name)
 {
-  auto* engine = s4u::Engine::get_instance();
+  const auto* engine = s4u::Engine::get_instance();
 
   xbt_enforce(nullptr == engine->netpoint_by_name_or_null(get_name()),
               "Refusing to create a second NetZone called '%s'.", get_cname());
@@ -527,7 +527,7 @@ void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint* gatewa
             netpoint->get_englobing_zone()->get_cname(), gateway->get_cname(), gateway_to_netpoint);
 
   auto route = Route();
-  NetPoint* current;
+  const NetPoint* current;
   std::vector<simgrid::kernel::resource::StandardLinkImpl*>::iterator link_insert_pos;
   auto it = zones_path->begin();
 

@@ -623,7 +623,7 @@ void CheckerSide::handle_waitpid()
     xbt_assert(child_checker_->get_channel().send(request) == 0,
                "Could not ask my child to waitpid its child for me: %s", strerror(errno));
 
-    auto answer = (s_mc_message_int_t*)child_checker_->get_channel().expect_message(
+    const auto* answer = (s_mc_message_int_t*)child_checker_->get_channel().expect_message(
         sizeof(s_mc_message_int_t), MessageType::WAIT_CHILD_REPLY, "Could not receive MessageType::WAIT_CHILD_REPLY");
     status = static_cast<int>(answer->value);
     if (WIFSIGNALED(status) && not killed_by_us_) // We did not send the kill signal ourselves, so report it
