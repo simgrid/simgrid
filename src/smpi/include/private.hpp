@@ -717,12 +717,15 @@ XBT_PRIVATE void private_execute_flops(double flops);
              (num), _XBT_STRINGIFY(buf), _XBT_STRINGIFY(count))
 
 #define CHECK_BUFFER(num, buf, count, datatype)                                                                        \
-  {CHECK_BUFFER2(num, buf, count) CHECK_ARGS(                                                                          \
-      simgrid::smpi::utils::get_buffer_size(buf) < (size_t)(count * datatype->get_extent()), MPI_ERR_BUFFER,           \
-      "%s: param %d: the data (%zd bytes) does not fit in buffer %s (%zu bytes allocated).\n"                          \
-      "  MPI would access memory beyond the allocation: check the count, the datatype and the allocated size.",        \
-      __func__, (num), count * datatype->get_extent(), _XBT_STRINGIFY(buf),                                            \
-      simgrid::smpi::utils::get_buffer_size(buf))}
+  {CHECK_BUFFER2(num, buf, count) CHECK_ARGS((count) > 0 && simgrid::smpi::utils::is_freed_buffer(buf),                \
+                                             MPI_ERR_BUFFER, "%s: param %d: buffer %s was freed before this call.",    \
+                                             __func__, (num), _XBT_STRINGIFY(buf))                                     \
+       CHECK_ARGS(                                                                                                     \
+           simgrid::smpi::utils::get_buffer_size(buf) < (size_t)(count * datatype->get_extent()), MPI_ERR_BUFFER,      \
+           "%s: param %d: the data (%zd bytes) does not fit in buffer %s (%zu bytes allocated).\n"                     \
+           "  MPI would access memory beyond the allocation: check the count, the datatype and the allocated size.",   \
+           __func__, (num), count * datatype->get_extent(), _XBT_STRINGIFY(buf),                                       \
+           simgrid::smpi::utils::get_buffer_size(buf))}
 
 /* Point-to-point buffers cannot be MPI_IN_PLACE (only meaningful in collectives), nor MPI_BOTTOM with a predefined
  * datatype (MPI_BOTTOM is only meaningful with a derived datatype giving absolute addresses) */

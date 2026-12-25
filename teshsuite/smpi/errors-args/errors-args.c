@@ -75,6 +75,14 @@ static void local_errors(void)
   MPI_Request_free(&req);
 
   free(rbuf);
+  expect_error(MPI_Send(rbuf, 1, MPI_INT, 0, 6, MPI_COMM_WORLD), "freed buffer");
+
+  /* Growing a buffer allows using all of it */
+  rbuf = malloc(sizeof(int));
+  rbuf = realloc(rbuf, 4 * sizeof(int));
+  if (MPI_Allreduce(sbuf, rbuf, 4, MPI_INT, MPI_SUM, MPI_COMM_WORLD) != MPI_SUCCESS)
+    printf("The new size of a buffer is ignored\n");
+  free(rbuf);
 }
 
 /* For the size mismatch, rank 1 enters the collective first (its small send completes alone), so that the root detects

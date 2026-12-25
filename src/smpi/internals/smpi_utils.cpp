@@ -16,8 +16,9 @@
 #include "xbt/str.h"
 #include "xbt/sysdep.h"
 #include <algorithm>
-#include <format>
 #include <boost/tokenizer.hpp>
+#include <deque>
+#include <format>
 #include <map>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_utils, smpi, "Logging specific to SMPI (utils)");
@@ -46,6 +47,17 @@ current_buffer_metadata_t current_buffer1;
 current_buffer_metadata_t current_buffer2;
 
 std::unordered_map<const void*, alloc_metadata_t> allocs;
+
+// In pedantic mode, the blocks freed by the application are kept for a while, so that their address is not reused and
+// giving them to MPI is detected
+struct freed_buffer_t {
+  void* ptr;
+  size_t size;
+};
+constexpr size_t max_freed_count = 1000;
+constexpr size_t max_freed_size  = 10'000'000; // in bytes
+std::deque<freed_buffer_t> freed_buffers;
+size_t freed_size = 0;
 
 struct collective_call_t {
   std::string name;
@@ -290,10 +302,44 @@ size_t get_buffer_size(const void* buf){
   return meta->second.size;
 }
 
-void account_free(const void* ptr){
-  if (smpi_cfg_display_alloc() || _smpi_cfg_pedantic) {
-    allocs.erase(ptr);
+bool account_free(void* ptr)
+{
+  auto meta = allocs.find(ptr);
+  if (meta == allocs.end()) {
+    xbt_assert(not is_freed_buffer(ptr), "free(): %p was already freed.", ptr);
+    return false;
   }
+  const size_t size = meta->second.size;
+  allocs.erase(meta);
+  if (not _smpi_cfg_pedantic)
+    return false;
+
+  freed_buffers.push_back({ptr, size});
+  freed_size += size;
+  while (freed_size > max_freed_size || freed_buffers.size() > max_freed_count) {
+    freed_size -= freed_buffers.front().size;
+    xbt_free(freed_buffers.front().ptr);
+    freed_buffers.pop_front();
+  }
+  return true;
+}
+
+void account_realloc(const void* old_ptr, const void* new_ptr, size_t size)
+{
+  auto node = allocs.extract(old_ptr);
+  if (node.empty())
+    return;
+  node.key()         = new_ptr;
+  node.mapped().size = size;
+  allocs.insert(std::move(node));
+}
+
+bool is_freed_buffer(const void* ptr)
+{
+  return std::ranges::any_of(freed_buffers, [addr = static_cast<const char*>(ptr)](auto const& buffer) {
+    const auto* start = static_cast<const char*>(buffer.ptr);
+    return start <= addr && addr < start + buffer.size;
+  });
 }
 
 int check_collectives_ordering(MPI_Comm comm, const std::string& call, std::vector<size_t> sends,

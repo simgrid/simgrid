@@ -44,6 +44,7 @@ $ ${bindir:=.}/../../../smpi_script/bin/smpirun -np 1 -platform ${platfdir:=.}/s
 > [smpi_pmpi/WARNING] PMPI_Request_free: freeing a pending receive request.
 >   This is legal, but the application cannot know anymore when the data has arrived, so it can neither
 >   read nor reuse the buffer safely. Complete the request with MPI_Wait() or MPI_Test() instead.
+> [smpi_pmpi/WARNING] PMPI_Send: param 1: buffer buf was freed before this call.
 > [smpi_pmpi/WARNING] PMPI_Finalize: 1 receive(s) posted by rank 0 were never matched.
 >   No message arrived for them. This usually comes from a receive with the wrong source or tag, or
 >   from a missing send. Cancel the receives that are not needed with MPI_Cancel().

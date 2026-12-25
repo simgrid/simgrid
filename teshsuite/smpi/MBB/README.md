@@ -105,13 +105,10 @@ MBB does not cover everything that `../MBI/` tests yet, at any generation level.
 
 ## Known failures
 
-Categorization of the 129 cases still failing at level 2 (December 2026), by where the fix probably belongs.
+Categorization of the 121 cases still failing at level 2 (December 2026), by where the fix probably belongs.
 
-### Missing checks in SMPI (40 cases)
+### Missing checks in SMPI (32 cases)
 
-- Buffers used after `free()` (8 cases, not detected): `InvalidParam-Buffer-*` of the point-to-point calls free the
-  buffer before using it. The interception of `malloc` and `free` should remember the freed blocks, so that
-  `CHECK_BUFFER` rejects them.
 - Mismatched datatypes between sender and receiver (32 cases, not detected): `GlobalParameterMissmatch-Dtype-*` and
   `GlobalParameterMissmatch-Type-mpi_bcast-*`. `Request::match_types()` accepts `MPI_BYTE` and `MPI_PACKED` with any
   other datatype, and never compares derived datatypes, so a `MPI_BYTE` received as `MPI_INT`, or a

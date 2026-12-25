@@ -1682,6 +1682,7 @@ considered as errors by all developers, and some checks are costly. Concerned ch
  - The size of the buffers allocated with malloc() is tracked (as with
    :ref:`cfg=smpi/display-allocs`, but without the final report), so that MPI calls
    using more memory than allocated are detected.
+ - The blocks given to free() are only released later, so that MPI calls using them are detected.
 
 .. _cfg=smpi/iprobe:
 

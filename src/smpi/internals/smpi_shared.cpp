@@ -398,6 +398,7 @@ void* smpi_shared_realloc_intercept(void* data, size_t size, const char* file, i
     record_free(data); // The block may be moved: consider it freed
     void* ptr = xbt_realloc(data, size);
     record_allocation(ptr, size);
+    simgrid::smpi::utils::account_realloc(data, ptr, size);
     return ptr;
   }
 
@@ -492,7 +493,8 @@ std::vector<std::pair<size_t, size_t>> merge_private_blocks(const std::vector<st
 void smpi_shared_free(void *ptr)
 {
   record_free(ptr);
-  simgrid::smpi::utils::account_free(ptr);
+  if (simgrid::smpi::utils::account_free(ptr))
+    return;
   if (smpi_cfg_shared_malloc() == SharedMallocType::LOCAL) {
     auto meta = allocs_metadata.find(ptr);
     if (meta == allocs_metadata.end()) {
