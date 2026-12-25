@@ -41,7 +41,9 @@ void smx_ctx_wrapper(simgrid::kernel::context::SwappedContext* context)
     sthread_enable();
     (*context)();
     sthread_disable();
-    context->stop();
+    // Same as context->stop(), without the exception: the stack is already unwound
+    context->get_actor()->cleanup_from_self();
+    sthread_disable();
   } catch (simgrid::ForcefulKillException const& e) {
     sthread_disable();
     XBT_DEBUG("Caught a ForcefulKillException (what: %s)", e.what());

@@ -23,12 +23,15 @@
 #include <simgrid/s4u/Mutex.hpp>
 #include <simgrid/s4u/NetZone.hpp>
 #include <simgrid/s4u/Semaphore.hpp>
+#include <simgrid/simcall.hpp>
 #include <sys/types.h>
 #include <unistd.h>
 #include <xbt/base.h>
 #include <xbt/sysdep.h>
 
 #include "src/internal_config.h"
+#include "src/kernel/actor/ActorImpl.hpp"
+#include "src/kernel/actor/SimcallObserver.hpp"
 #include "src/sthread/sthread.h"
 
 #include <cmath>
@@ -49,6 +52,18 @@ namespace sg4 = simgrid::s4u;
 static sg4::Host* lilibeth = nullptr;
 
 static bool sthread_quiet = false;
+
+/* To be called at the end of the main function of each thread, which then has to return. The model checker sees the
+ * same transition as with sthread_exit(), but that one unwinds the stack with an exception. This is slow in the
+ * processes forked by the model checker, and useless here. */
+static void sthread_finish(void* retval)
+{
+  auto* self = simgrid::kernel::actor::ActorImpl::self();
+  if (retval)
+    self->get_iface()->set_data(retval);
+  simgrid::kernel::actor::ActorExitSimcall observer{self};
+  simgrid::kernel::actor::simcall_answered([] { /* The actor terminates when its function returns */ }, &observer);
+}
 
 int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**, char**))
 {
@@ -132,7 +147,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
         raw_main(argc, argv, envp);
         // End with an ActorExit simcall as the other threads, so that the model checker sees the last accesses of main
         sthread_disable();
-        sthread_exit(nullptr);
+        sthread_finish(nullptr);
       },
       argc, argv, envp);
   sg4::Engine::get_instance()->run();
@@ -188,7 +203,7 @@ int sthread_create(unsigned long int* thread, const void* /*pthread_attr_t* attr
         sthread_enable();
         auto* ret = user_function(param);
         sthread_disable();
-        sthread_exit(ret);
+        sthread_finish(ret);
       },
       start_routine, arg);
 
