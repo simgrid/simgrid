@@ -701,7 +701,7 @@ std::string compare_detectors(const std::vector<Step>& steps, bool gc)
         auto same_access = [&race](const NaiveAccess& a) {
           return a.epoch == race.first_mem_op_ && a.type == race.first_mem_type_;
         };
-        if (it == racers.end() || std::none_of(it->second.begin(), it->second.end(), same_access))
+        if (it == racers.end() || std::ranges::none_of(it->second, same_access))
           return describe(steps, gc) + " SlabTrack reports an access that does not race at offset " +
                  std::to_string(addr - memory_page_addr);
       }
