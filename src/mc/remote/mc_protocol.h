@@ -47,13 +47,6 @@ struct s_mc_message_int_t {
   simgrid::mc::MessageType type;
   uint64_t value;
 };
-struct s_mc_message_replay_t {
-  simgrid::mc::MessageType type;
-  bool debug;
-  uintptr_t watch;
-  uint64_t length;
-};
-
 /* Client->Server */
 
 /* Server -> client */
@@ -88,6 +81,15 @@ struct s_mc_message_one_way_t {
   bool want_transitions;
   bool is_random;
   int random_seed;
+};
+
+struct s_mc_message_replay_t {
+  simgrid::mc::MessageType type;
+  bool debug;
+  uintptr_t watch;
+  uint64_t length;
+  bool then_one_way; // Whether to go one way at the end of the replay
+  s_mc_message_one_way_t one_way;
 };
 
 struct s_mc_message_actors_status_one_t { // an array of `s_mc_message_actors_status_one_t[count]` is sent right after

@@ -56,7 +56,7 @@ public:
   /** Report the deadlock that the application reached: ask it to display its actors, then display the current trace */
   void display_deadlock() const;
 
-  /** Ask the application to run post-mortem analysis, and maybe to stop ASAP */
+  /** Ask the application to terminate, after its post-mortem analysis unless terminate_asap */
   void finalize_app(bool terminate_asap = false);
 
   /** Retrieve the max PID of the running actors */
@@ -75,6 +75,7 @@ public:
    *  At each step, the first component is the aid to replay and the second component is the time_considered.
    *  start_depth is the depth of the state from which the application replays the sequence.
    *
+   *  If then_one_way is true, the application picks the next transitions by itself after the sequence.
    *  If debug is true, the application is requested to display all debug info during the replay.
    *  If location is provided, this is watched during the replay.
    *
@@ -82,7 +83,7 @@ public:
   std::vector<smemory::Location>
   replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
                   std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status, unsigned long start_depth,
-                  bool debug = false, uintptr_t location = 0);
+                  bool then_one_way = false, bool debug = false, uintptr_t location = 0);
 
   /** The memory accesses of the transitions replayed by the current application process (see CheckerSide) */
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
@@ -97,12 +98,8 @@ public:
    *  status until reaching a leaf or a problem */
   void go_one_way() { checker_side_->go_one_way(); }
   /** Ask the application to execute that sequence, whose answers are then read as in one way (see CheckerSide) */
-  void execute_sequence(const std::deque<std::pair<Aid, time_considered_t>>& sequence)
-  {
-    checker_side_->execute_sequence(sequence);
-  }
+  void execute_sequence(const KnownSequence& sequence) { checker_side_->execute_sequence(sequence); }
   bool is_one_way() { return checker_side_->get_one_way(); }
-  void set_one_way(bool b) { checker_side_->set_one_way(b); }
   void terminate_one_way() { checker_side_->terminate_one_way(); }
 };
 } // namespace simgrid::mc

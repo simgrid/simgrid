@@ -227,6 +227,10 @@ void RemoteApp::get_actors_status(std::vector<std::optional<ActorState>>& wheret
 
 void RemoteApp::display_deadlock() const
 {
+  // The application stopped before the last transition of its sequence if it was disabled: read its WAITING message
+  if (checker_side_->get_one_way())
+    checker_side_->terminate_one_way();
+
   xbt_assert(checker_side_->get_channel().send(MessageType::DISPLAY_DEADLOCK) == 0,
              "Could not ask the application to display its deadlock");
   checker_side_->get_channel().expect_message(sizeof(s_mc_message_t), MessageType::DISPLAY_DEADLOCK_REPLY,
@@ -258,9 +262,10 @@ Transition* RemoteApp::handle_simcall(Aid aid, int times_considered, bool new_tr
 std::vector<smemory::Location>
 RemoteApp::replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
                            std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                           unsigned long start_depth, bool debug, uintptr_t location)
+                           unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location)
 {
-  return checker_side_->handle_replay(to_replay, to_replay_and_actor_status, start_depth, debug, location);
+  return checker_side_->handle_replay(to_replay, to_replay_and_actor_status, start_depth, then_one_way, debug,
+                                      location);
 }
 
 void RemoteApp::finalize_app(bool terminate_asap)

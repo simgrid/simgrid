@@ -292,7 +292,7 @@ void Exploration::debug_replay(uintptr_t location)
               return std::move(a) + ';' + '<' + std::to_string(b.first.c_val()) + '/' + std::to_string(b.second) + '>';
             }).c_str());
 
-  get_remote_app().replay_sequence(recipe, recipe_needing_actor_status, 0, true, location);
+  get_remote_app().replay_sequence(recipe, recipe_needing_actor_status, 0, false, true, location);
 }
 void Exploration::check_deadlock(const State& state)
 {
@@ -402,7 +402,38 @@ bool Exploration::soft_timouted() const
   return time(nullptr) - starting_time_ > _sg_mc_soft_timeout;
 }
 
-void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* target_state, bool finalize_app)
+KnownSequence Exploration::get_known_sequence(State& state, Aid next)
+{
+  KnownSequence res;
+  if (not can_go_one_way() || _sg_mc_strategy != "none") // The random choices are unpredictable
+    return res;
+
+  time_considered_t times = state.get_actor_at(next).get_times_considered();
+  res.steps.emplace_back(next, times);
+  if (get_model_checking_reduction() != ReductionMode::odpor)
+    return res;
+
+  // ODPOR inserts whole wakeup sequences in the tree, as chains of states that are not initialized yet: the first
+  // opened transition of each of them is the next one to be explored. The exploration then goes on from the last state.
+  StatePtr child = state.get_children_state_of_aid(next, times);
+  while (child != nullptr && not child->has_been_initialized()) {
+    // The application must be idle in the states to checkpoint, to be forked
+    if (_sg_mc_cached_states_interval > 0 && child->get_num() % _sg_mc_cached_states_interval == 0)
+      break;
+    const auto opened = child->get_opened_transitions();
+    if (opened.empty()) {
+      res.then_one_way = static_cast<const SleepSetState*>(child.get())->can_go_one_way();
+      break;
+    }
+    next = opened.front()->aid_;
+    res.steps.emplace_back(next, 0); // The variants of a transition are explored in order
+    child = child->get_children_state_of_aid(next, 0);
+  }
+  return res;
+}
+
+void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* target_state, bool finalize_app,
+                                                const KnownSequence& next_steps)
 {
   on_backtracking_signal(remote_app);
   XBT_DEBUG("Backtracking to state #%lu", target_state->get_num());
@@ -447,8 +478,15 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
                             })
                 .c_str());
 
+  bool then_one_way = next_steps.then_one_way;
+  if (not state_needing_actor_status.empty()) {
+    xbt_assert(next_steps.steps.empty(), "The next steps cannot be known before initializing the target state");
+    then_one_way =
+        target_state->get_opened_transitions().empty() && static_cast<SleepSetState*>(target_state)->can_go_one_way();
+  }
+  const auto& steps_with_status = next_steps.steps.empty() ? recipe_needing_actor_status : next_steps.steps;
   auto atomics =
-      remote_app.replay_sequence(recipe, recipe_needing_actor_status, state == nullptr ? 0 : state->get_depth());
+      remote_app.replay_sequence(recipe, steps_with_status, state == nullptr ? 0 : state->get_depth(), then_one_way);
   // The dependencies between atomics compare their locations, which may come from different processes: the
   // transitions of the prefix keep the ones of the process that first executed them
   for (unsigned i = 0; i < atomics.size(); i++) {
@@ -467,20 +505,14 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
   XBT_DEBUG("Need to initialize %zu states (%zu in the replay actor_status side)", state_needing_actor_status.size(),
             recipe_needing_actor_status.size());
 
-  // The semantic of the set_one_way is:
-  //  Please model checker, just listen to the app for now, we already sent the request for you
-
-  // Indeed, the Application is sending informations to update:
+  // The Application is sending informations to update:
   //  - the incoming transition for all the state not yet visited
   //  - the actor status of the same states
-
-  remote_app.set_one_way(true);
   for (auto& state : state_needing_actor_status) {
     state->update_incoming_transition_with_remote_app(remote_app, state->get_transition_in()->aid_,
                                                       state->get_transition_in()->times_considered_);
     state->initialize(remote_app);
   }
-  remote_app.set_one_way(false);
 
   // not thread-safe counts
   visited_states_count_ += recipe.size();
@@ -490,7 +522,8 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
   for (auto& transition : replayed_transitions)
     on_transition_replay_signal(transition, remote_app);
 
-  // If we initialized something and it has not yet been given a possible thing to explore, go one way
+  // If we initialized something and it has not yet been given a possible thing to explore, pick something. The
+  // application was already asked to go one way if possible.
   if (state_needing_actor_status.size() != 0 and not target_state->next_transition().has_value())
     static_cast<SleepSetState*>(target_state)->add_arbitrary_transition(remote_app);
 

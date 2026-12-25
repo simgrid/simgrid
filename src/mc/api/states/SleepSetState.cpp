@@ -50,10 +50,15 @@ SleepSetState::SleepSetState(RemoteApp& remote_app, StatePtr parent_state, Trans
   // In other word, if we are doing any sort of BeFS, there are no good reason for this to work as intented
 }
 
+bool SleepSetState::can_go_one_way() const
+{
+  return sleep_set_.empty() and Exploration::can_go_one_way();
+}
+
 void SleepSetState::add_arbitrary_transition(RemoteApp& remote_app)
 {
   XBT_DEBUG("Adding arbitraty transition in state #%lu", get_num());
-  if (sleep_set_.empty() and Exploration::can_go_one_way()) {
+  if (can_go_one_way()) {
     XBT_DEBUG("Asking for one way");
     xbt_assert(not next_transition().has_value(),
                "State #%lu already has something to explore, why are we adding an arbitrary transition there?",

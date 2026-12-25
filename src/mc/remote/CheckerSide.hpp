@@ -9,14 +9,22 @@
 #include "src/mc/api/Aid.hpp"
 #include "src/mc/mc_forward.hpp"
 #include "src/mc/remote/Channel.hpp"
+#include "src/mc/remote/mc_protocol.h"
 #include "src/mc/smemory/MemoryAccessTrace.hpp"
 #include "src/mc/transition/Transition.hpp"
 
+#include <deque>
 #include <memory>
 #include <mutex>
 #include <unordered_set>
 
 namespace simgrid::mc {
+
+/** Transitions that the exploration is about to execute, so that they can be requested at once */
+struct KnownSequence {
+  std::deque<std::pair<Aid, time_considered_t>> steps;
+  bool then_one_way = false; // Whether the application picks the next transitions after these ones
+};
 
 /* CheckerSide: All what the checker needs to interact with a given application process */
 
@@ -34,12 +42,14 @@ class CheckerSide {
   // In one way, the application is picking transitions, executing them, sending the transition and actor status until
   // reaching a leaf or a problem
   bool is_one_way = false;
-  // Amount of transitions requested by execute_sequence() whose actor status was not received yet
+  // Amount of transitions requested with the actor status that was not received yet, unless going one way after them
   size_t remaining_in_sequence_ = 0;
   // When max-depth is reached, we kill the child process but we don't want to report this as a failure
   bool killed_by_us_ = false;
   // Whether handle_waitpid() already reaped the application
   bool reaped_ = false;
+  // Whether the application was already asked to terminate
+  bool finalized_ = false;
 
   /* The memory accesses of the transitions that this process replayed, by position in the execution. They may differ
    * from the ones of their first execution, done by another process (e.g., with another memory layout). Null for the
@@ -49,6 +59,7 @@ class CheckerSide {
   /* Handles one waitpid() status of our ptraced child: resumes it if stopped, reports its crash if any (noreturn).
    * Returns whether the child is still alive, i.e. whether more statuses are to come. */
   bool handle_dead_child(int status);
+  static s_mc_message_one_way_t get_one_way_message();
 
 public:
   /* Called when the application closed its socket or was asked to terminate, so it is dying. SIGCHLD is left to its
@@ -81,6 +92,7 @@ public:
   Channel& get_channel() { return channel_; }
 
   void sync_with_app();
+  /** Wait until the application reaches its next transitions, after handle_simcall() */
   void wait_for_requests();
 
   /** Ask the application to run one step. A transition is built iff new_transition = true */
@@ -92,11 +104,14 @@ public:
 
   /** Ask the application to run a full sequence of transition, starting from the state of depth start_depth. The
    *  memory accesses of to_replay are stored in replayed_traces_. The checker will receive
-   *  |to_replay_and_actor_status| answers of type actor_status. Returns the location of the atomic operation of each
+   *  |to_replay_and_actor_status| answers of type actor_status, to be read as in one way. If then_one_way, the
+   *  application then picks the next transitions by itself. If the last transition of the sequence is disabled, the
+   *  application skips it and stops there. Returns the location of the atomic operation of each
    *  transition of to_replay in this process, or a default one for the transitions that are not atomics. */
   std::vector<smemory::Location> handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
                                                std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                                               unsigned long start_depth, bool debug, uintptr_t location);
+                                               unsigned long start_depth, bool then_one_way, bool debug,
+                                               uintptr_t location);
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
   {
     return replayed_traces_;
@@ -105,7 +120,8 @@ public:
   /** Read the aid in the SIMCALL_EXECUTE message that is expected to be next on the wire */
   Aid get_aid_of_next_transition();
 
-  /** Ask the application to run post-mortem analysis, and maybe to stop ASAP */
+  /** Ask the application to terminate, after its post-mortem analysis unless terminate_asap. Does nothing if this was
+   *  already requested. */
   void finalize(bool terminate_asap = false);
 
   /* Interacting with the application process */
@@ -115,8 +131,9 @@ public:
 
   /** Ask the application to execute this sequence from its current state, without waiting for the answers. They are
    * read as in one way by the next calls to handle_simcall() and RemoteApp::get_actors_status(), which must follow
-   * exactly that sequence. The one way mode stops by itself once the last actor status is received. */
-  void execute_sequence(const std::deque<std::pair<Aid, time_considered_t>>& sequence);
+   * exactly that sequence. Unless going one way after the sequence, the one way mode stops by itself once the last
+   * actor status is received. */
+  void execute_sequence(const KnownSequence& sequence);
   /** To be called after receiving each actor status */
   void on_actors_status_received()
   {
@@ -125,7 +142,6 @@ public:
   }
 
   bool get_one_way() const { return is_one_way; }
-  void set_one_way(bool b) { is_one_way = b; }
   void terminate_one_way();
 };
 

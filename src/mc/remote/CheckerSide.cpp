@@ -257,7 +257,10 @@ CheckerSide::CheckerSide(const std::vector<char*>& args)
   }
 
   try {
-    wait_for_requests();
+    XBT_DEBUG("Start the application");
+    if (get_channel().send(MessageType::CONTINUE) != 0)
+      throw xbt::errno_error();
+    sync_with_app();
   } catch (const AssertionError& ae) {
     XBT_CRITICAL("Failed to get an answer from the child. The error was '%s'\n%s", ae.what(),
                  ae.resolve_backtrace().c_str());
@@ -328,8 +331,6 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
     const std::scoped_lock lock(app_pids_mutex_);
     app_pids_.insert(pid_);
   }
-
-  wait_for_requests();
 }
 
 static void handle_sigalarm(int)
@@ -401,8 +402,6 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
     execute.times_considered_              = times_considered;
     execute.want_transition                = new_transition;
     get_channel().send(execute);
-
-    sync_with_app(); // The app may send messages while processing the transition
   } else {
     XBT_DEBUG("Not sending EXECUTE as we're one way");
   }
@@ -428,7 +427,7 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
 std::vector<smemory::Location>
 CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
                            std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                           unsigned long start_depth, bool debug, uintptr_t location)
+                           unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location)
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;
 
@@ -437,6 +436,8 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
   replay_msg.debug                 = debug;
   replay_msg.watch                 = location;
   replay_msg.length                = msg_length;
+  replay_msg.then_one_way          = then_one_way;
+  replay_msg.one_way               = get_one_way_message();
 
   Aid::storage_type* aids  = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
   time_considered_t* times = (time_considered_t*)alloca(sizeof(time_considered_t) * msg_length);
@@ -488,14 +489,20 @@ CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_repl
     memcpy(atomics.data(), data, sizeof(smemory::Location) * atomics.size());
   }
 
-  // Wait for the application to signal that it is waiting
-  if (to_replay_and_actor_status.size() == 0)
+  if (then_one_way || not to_replay_and_actor_status.empty()) {
+    is_one_way             = true;
+    remaining_in_sequence_ = then_one_way ? 0 : to_replay_and_actor_status.size();
+  } else // Wait for the application to signal that it is waiting
     sync_with_app();
   return atomics;
 }
 
 void CheckerSide::finalize(bool terminate_asap)
 {
+  if (finalized_)
+    return;
+  finalized_ = true;
+
   if (is_one_way) {
     this->killed_by_us_ = true;
     kill(pid_, SIGTERM);
@@ -522,7 +529,8 @@ Aid CheckerSide::get_aid_of_next_transition()
   if (type == MessageType::WAITING) {
     get_channel().expect_message(sizeof(s_mc_message_t), MessageType::WAITING,
                                  "Could not receive MessageType::WAITING");
-    is_one_way = false;
+    is_one_way             = false;
+    remaining_in_sequence_ = 0;
     return Aid::INVALID;
   } else {
     auto [more_data2, got] = get_channel().peek(sizeof(struct s_mc_message_simcall_execute_answer_t));
@@ -548,13 +556,10 @@ void CheckerSide::sync_with_app()
 
 void CheckerSide::wait_for_requests()
 {
-  if (is_one_way)
-    return;
-  XBT_DEBUG("Resume the application");
-  if (get_channel().send(MessageType::CONTINUE) != 0)
-    throw xbt::errno_error();
-
-  sync_with_app();
+  if (remaining_in_sequence_ > 0) // Report the failures of this transition before creating the next state
+    peek_assertion_failure();
+  else if (not is_one_way)
+    sync_with_app();
 }
 
 bool CheckerSide::handle_dead_child(int status)
@@ -626,26 +631,30 @@ void CheckerSide::handle_waitpid()
   }
 }
 
+s_mc_message_one_way_t CheckerSide::get_one_way_message()
+{
+  s_mc_message_one_way_t msg{};
+  msg.type             = MessageType::GO_ONE_WAY;
+  msg.want_transitions = Exploration::need_actor_status_transitions();
+  msg.is_random        = (_sg_mc_strategy == "uniform");
+  msg.random_seed      = _sg_mc_random_seed;
+  return msg;
+}
+
 void CheckerSide::go_one_way()
 {
-
   if (!is_one_way) {
     is_one_way = true;
-    s_mc_message_one_way_t msg{};
-    msg.type = MessageType::GO_ONE_WAY;
-    msg.want_transitions = Exploration::need_actor_status_transitions();
-    msg.is_random        = (_sg_mc_strategy == "uniform");
-    msg.random_seed      = _sg_mc_random_seed;
+    auto msg   = get_one_way_message();
     xbt_assert(get_channel().send(msg) == 0, "Could not ask the application to go one way: %s", strerror(errno));
   }
 }
 
-void CheckerSide::execute_sequence(const std::deque<std::pair<Aid, time_considered_t>>& sequence)
+void CheckerSide::execute_sequence(const KnownSequence& sequence)
 {
-  xbt_assert(not is_one_way && not sequence.empty());
-  handle_replay({}, sequence, replayed_traces_.size(), false, 0); // Nothing is replayed: replayed_traces_ is unchanged
-  is_one_way             = true;
-  remaining_in_sequence_ = sequence.size();
+  xbt_assert(not is_one_way && not sequence.steps.empty());
+  // Nothing is replayed: replayed_traces_ is unchanged
+  handle_replay({}, sequence.steps, replayed_traces_.size(), sequence.then_one_way, false, 0);
 }
 
 void CheckerSide::terminate_one_way()
@@ -661,7 +670,8 @@ void CheckerSide::terminate_one_way()
   }
 
   get_channel().expect_message(sizeof(s_mc_message_t), MessageType::WAITING, "Could not receive MessageType::WAITING");
-  is_one_way = false;
+  is_one_way             = false;
+  remaining_in_sequence_ = 0;
 }
 
 } // namespace simgrid::mc

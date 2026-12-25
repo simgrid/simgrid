@@ -142,20 +142,22 @@ void AppSide::handle_simcall_execute(const s_mc_message_simcall_execute_t* messa
              "Please, model-checker, don't execute disabled transitions. You tried to execute %s which is disabled",
              actor->simcall_.observer_->to_string().c_str());
 
-  // The client may send some messages to the server while processing the transition
   actor->simcall_handle(message->times_considered_);
-  // Say the server that the transition is over and that it should proceed
-  xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send MESSAGE_WAITING to model-checker: %s",
-             strerror(errno));
-
-  // Finish the RPC from the server: return a serialized observer, to build a Transition on Checker side
+  // Return a serialized observer, to build a Transition on Checker side. It must be sent before running the
+  // application, which may crash
   send_executed_transition(actor, message->want_transition);
+
+  simgrid::mc::execute_actors();
+  xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send WAITING message to model-checker: %s",
+             strerror(errno));
 }
 
 void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 {
   XBT_DEBUG("Starting to handle the replay");
-  unsigned replay_size = msg->length;
+  const unsigned replay_size           = msg->length;
+  const bool then_one_way              = msg->then_one_way;
+  const s_mc_message_one_way_t one_way = msg->one_way; // msg does not survive the reception of other data
   if (msg->debug)
     simgrid_mc_replay_show_backtraces = true;
   if (msg->watch != 0) {
@@ -226,7 +228,7 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
                strerror(errno));
   }
   XBT_DEBUG("Now going to ask for actor status for the next %u transitions", replay_size - i - 1);
-  if (i >= replay_size)
+  if (i >= replay_size && not then_one_way)
     // Say the server that the replay is over and that it should proceed
     channel_.pack(s_mc_message_t{MessageType::WAITING});
 
@@ -238,6 +240,13 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     XBT_VERB("MC asked to replay %ld(nb_times=%d)", aid, times_considered);
     kernel::actor::ActorImpl* actor = kernel::EngineImpl::get_instance()->get_actor_by_pid(aid);
     xbt_assert(actor != nullptr, "Invalid pid %ld", aid);
+    if (i == replay_size - 1 && not mc::actor_is_enabled(actor)) {
+      // The reversible races are over-approximated: the last transition that they lead to may be disabled. The checker
+      // sees it in the previous actor status, and does not explore that transition.
+      channel_.pack(s_mc_message_t{MessageType::WAITING});
+      xbt_assert(channel_.send() == 0, "Could not send the end of the replay to model-checker: %s", strerror(errno));
+      return;
+    }
     xbt_assert((actor->simcall_.observer_ == nullptr &&
                 actor->simcall_.call_ != simgrid::kernel::actor::Simcall::Type::NONE) ||
                    actor->simcall_.observer_->is_enabled(),
@@ -250,11 +259,13 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     send_executed_transition(actor, true);
 
     simgrid::mc::execute_actors();
-    // The false doesn't look safe, and it would be better to modify the msg content to rlly know if the checker want
-    // the transition or not
-    pack_actor_status(false);
+    pack_actor_status(one_way.want_transitions);
   }
-  xbt_assert(channel_.send() == 0, "Could not send the end of the replay to model-checker: %s", strerror(errno));
+
+  if (then_one_way) // This also sends the last actor status
+    handle_one_way(&one_way);
+  else
+    xbt_assert(channel_.send() == 0, "Could not send the end of the replay to model-checker: %s", strerror(errno));
 }
 
 void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
@@ -334,8 +345,7 @@ void AppSide::handle_finalize(const s_mc_message_int_t* msg)
   coverage_checkpoint();
   xbt_assert(channel_.send(MessageType::FINALIZE_REPLY) == 0, "Could not answer to FINALIZE: %s", strerror(errno));
   std::fflush(stdout);
-  if (terminate_asap)
-    ::_Exit(0);
+  ::_Exit(0);
 }
 void AppSide::handle_fork(const s_mc_message_fork_t* msg)
 {
@@ -552,12 +562,11 @@ void AppSide::main_loop()
   coverage_checkpoint();
   sthread_enable();
 
-  while (true) {
-    simgrid::mc::execute_actors();
-    xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send WAITING message to model-checker: %s",
-               strerror(errno));
-    this->handle_messages();
-  }
+  simgrid::mc::execute_actors();
+  xbt_assert(channel_.send(MessageType::WAITING) == 0, "Could not send WAITING message to model-checker: %s",
+             strerror(errno));
+  this->handle_messages();
+  THROW_IMPOSSIBLE; // The checker only sends CONTINUE once, to start the application
 }
 
 void AppSide::report_assertion_failure()

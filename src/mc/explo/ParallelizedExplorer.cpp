@@ -284,6 +284,9 @@ void Explorer(ThreadLocalExplorer& local_explorer)
       // If there is a next, explore it
 
       xbt_assert(state->is_actor_enabled(next));
+      if (not local_explorer.get_remote_app().is_one_way())
+        if (auto sequence = Exploration::get_known_sequence(*state, next); not sequence.steps.empty())
+          local_explorer.get_remote_app().execute_sequence(sequence);
       auto executed_transition = state->execute_next(next, local_explorer.get_remote_app());
 
       XBT_VERB("[tid: Explorer %d] Executed %d: %.60s (stack depth: %zu, state: %lu)", local_explorer.get_explorer_id(),

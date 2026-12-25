@@ -25,6 +25,8 @@ public:
                          bool set_actor_status = true);
 
   void add_arbitrary_transition(RemoteApp& remote_app);
+  /** Whether the application may pick the transitions by itself from this state */
+  bool can_go_one_way() const;
   virtual std::unordered_set<Aid> get_sleeping_actors(Aid) const;
   std::vector<Aid> get_enabled_minus_sleep() const;
 

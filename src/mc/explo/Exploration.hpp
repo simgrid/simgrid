@@ -101,15 +101,22 @@ public:
    *
    * @param finalize_app wether we should try to finalize the app before rollbacking. This should always be done,
    *                     except if you already know that the application is dead.
+   * @param next_steps   what to execute right after the rollback, as with RemoteApp::execute_sequence(). Only possible
+   *                     if the target state is initialized.
    */
-  void backtrack_to_state(State* target_state, bool finalize_app = true)
+  void backtrack_to_state(State* target_state, bool finalize_app = true, const KnownSequence& next_steps = {})
   {
-    backtrack_remote_app_to_state(*remote_app_.get(), target_state, finalize_app);
+    backtrack_remote_app_to_state(*remote_app_.get(), target_state, finalize_app, next_steps);
   }
   /** Re-run the current stack in a fresh application starting from the beginning, showing all available debug info */
   void debug_replay(uintptr_t location = 0);
 
-  void backtrack_remote_app_to_state(RemoteApp& remote_app, State* target_state, bool finalize_app = true);
+  void backtrack_remote_app_to_state(RemoteApp& remote_app, State* target_state, bool finalize_app = true,
+                                     const KnownSequence& next_steps = {});
+
+  /** Returns the transitions that the exploration will execute from this initialized state, starting with the given
+   *  actor. The result is empty if the application must be driven step by step. */
+  static KnownSequence get_known_sequence(State& state, Aid next);
 
   /* These methods are callbacks called by the model-checking engine
    * to get and display information about the current state of the
