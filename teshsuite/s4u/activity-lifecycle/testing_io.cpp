@@ -23,7 +23,7 @@ TEST_CASE("Activity lifecycle: io activities")
         });
 
     sg4::this_actor::sleep_for(9);
-    INFO("Did the forked actor modify the global after sleeping, or was it killed before?");
+    INFO("Did the forked actor modify the global after sleeping, or was it killed before?")
     REQUIRE(global);
 
     END_SECTION;
@@ -41,7 +41,7 @@ TEST_CASE("Activity lifecycle: io activities")
         });
 
     sg4::this_actor::sleep_for(9);
-    INFO("Did the forked actor modify the global after sleeping, or was it killed before?");
+    INFO("Did the forked actor modify the global after sleeping, or was it killed before?")
     REQUIRE(global);
 
     END_SECTION;
@@ -195,7 +195,7 @@ TEST_CASE("Activity lifecycle: io activities")
     });
 
     sg4::this_actor::sleep_for(8);
-    INFO("Was restarted actor already dead in the scheduling round during which the turn_off simcall was issued?");
+    INFO("Was restarted actor already dead in the scheduling round during which the turn_off simcall was issued?")
     REQUIRE(read_done);
 
     END_SECTION;
@@ -221,7 +221,7 @@ TEST_CASE("Activity lifecycle: io activities")
     });
 
     sg4::this_actor::sleep_for(9);
-    INFO("Was restarted actor already dead in the scheduling round during which the turn_off simcall was issued?");
+    INFO("Was restarted actor already dead in the scheduling round during which the turn_off simcall was issued?")
     REQUIRE(write_done);
 
     END_SECTION;
