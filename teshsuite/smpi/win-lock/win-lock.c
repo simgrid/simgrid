@@ -14,13 +14,22 @@
 #include <unistd.h>
 
 #define RANKS 4
-#define UNIT 10000 /* in microseconds, much more than the duration of the communications */
+#define UNIT 0.01    /* In simulated seconds, much more than the duration of the communications */
+#define DURATION 0.2 /* Of each scenario, in simulated seconds */
+
+static void sleep_until(double date)
+{
+  double delay = date - MPI_Wtime();
+  if (delay > 0)
+    usleep((useconds_t)(delay * 1e6 + 0.5));
+}
 
 int main(int argc, char** argv)
 {
   int scenarios = 0;
   int failures  = 0;
   int counter   = 0;
+  double start  = 0; /* Of the current scenario. It must be the same date on all ranks to compare their dates */
   int rank;
   int size;
   MPI_Win win;
@@ -40,13 +49,13 @@ int main(int argc, char** argv)
       for (int first = 0; first < RANKS; first++) {
         int exclusive = (types >> rank) & 1;
         int arrival   = (rank - first + RANKS) % RANKS;
+        double hold   = ((lengths >> rank) & 1 ? 2.5 : 0.5) * UNIT;
         double times[2]; /* When this rank got the lock, and when it releases it */
         double all[RANKS][2];
 
         counter = 0;
-        MPI_Barrier(MPI_COMM_WORLD);
-        double start = MPI_Wtime();
-        usleep((1 + arrival) * UNIT);
+        start += DURATION;
+        sleep_until(start + arrival * UNIT);
         MPI_Win_lock(exclusive ? MPI_LOCK_EXCLUSIVE : MPI_LOCK_SHARED, 0, 0, win);
         times[0] = MPI_Wtime() - start;
         if (exclusive) {
@@ -54,16 +63,15 @@ int main(int argc, char** argv)
           MPI_Get(&value, 1, MPI_INT, 0, 0, 1, MPI_INT, win);
           MPI_Win_flush(0, win);
           value++;
-          usleep(((lengths >> rank) & 1 ? 5 : 1) * UNIT / 2);
+          sleep_until(start + times[0] + hold);
           MPI_Put(&value, 1, MPI_INT, 0, 0, 1, MPI_INT, win);
           times[1] = MPI_Wtime() - start;
           MPI_Win_unlock(0, win);
         } else {
-          usleep(((lengths >> rank) & 1 ? 5 : 1) * UNIT / 2);
+          sleep_until(start + times[0] + hold);
           times[1] = MPI_Wtime() - start;
           MPI_Win_unlock(0, win);
         }
-        MPI_Barrier(MPI_COMM_WORLD);
         MPI_Gather(times, 2, MPI_DOUBLE, all, 2, MPI_DOUBLE, 0, MPI_COMM_WORLD);
         if (rank != 0)
           continue;
@@ -72,7 +80,7 @@ int main(int argc, char** argv)
         int increments    = 0;
         for (int i = 0; i < RANKS; i++) {
           int position = (i - first + RANKS) % RANKS;
-          int waited   = all[i][0] > (1.5 + position) * UNIT * 1e-6;
+          int waited   = all[i][0] > (0.5 + position) * UNIT;
           increments += (types >> i) & 1;
           if (waited && (types == 0 || position == 0))
             error = "a rank waited for nothing";

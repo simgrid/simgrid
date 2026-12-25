@@ -64,6 +64,10 @@ Win::Win(void* base, MPI_Aint size, int disp_unit, MPI_Info info, MPI_Comm comm,
   comm->add_rma_win(this);
   comm->ref();
 
+  // Before giving this window to the other ranks, that may lock it before we return
+  if (MC_is_active() || MC_record_replay_is_active())
+    std::ranges::generate_n(std::back_inserter(lock_mutexes_), comm->size(), [] { return s4u::Mutex::create(); });
+
   colls::allgather(&connected_wins_[rank_], sizeof(MPI_Win), MPI_BYTE, connected_wins_.data(), sizeof(MPI_Win),
                    MPI_BYTE, comm);
   if  (MC_is_active() || MC_record_replay_is_active()){
@@ -75,7 +79,6 @@ Win::Win(void* base, MPI_Aint size, int disp_unit, MPI_Info info, MPI_Comm comm,
     colls::bcast(&bar_ptr, sizeof(s4u::Barrier*), MPI_BYTE, 0, comm);
     if (rank_ != 0)
       bar_ = s4u::BarrierPtr(bar_ptr);
-    std::ranges::generate_n(std::back_inserter(lock_mutexes_), comm->size(), [] { return s4u::Mutex::create(); });
   }
   this->add_f();
 }
