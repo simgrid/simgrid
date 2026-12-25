@@ -193,7 +193,11 @@ if(enable_smpi)
 
   # Simple privatization tests
   if(HAVE_PRIVATIZATION)
-    foreach(PRIVATIZATION dlopen mmap)
+    set(privatizations dlopen)
+    if(NOT HAVE_SANITIZER_ADDRESS) # The mmap privatization breaks the list of global variables of ASan
+      list(APPEND privatizations mmap)
+    endif()
+    foreach(PRIVATIZATION ${privatizations})
       ADD_TESH_FACTORIES(tesh-smpi-privatization-${PRIVATIZATION}  "*" --setenv privatization=${PRIVATIZATION} --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/smpi/privatization --cd ${CMAKE_BINARY_DIR}/teshsuite/smpi/privatization ${CMAKE_HOME_DIRECTORY}/teshsuite/smpi/privatization/privatization.tesh)
     endforeach()
 
