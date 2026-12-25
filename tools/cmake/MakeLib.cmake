@@ -69,6 +69,11 @@ if(${enable_sthread})
                           LINK_DEPENDS ${CMAKE_HOME_DIRECTORY}/tools/sthread_linker_script.txt)
     target_link_options(sthread-bundled PRIVATE
                         -Wl,--version-script=${CMAKE_HOME_DIRECTORY}/tools/sthread_linker_script.txt)
+    # Detect the missing symbols when linking the library, instead of when loading it. The sanitizers prevent this, as
+    # their symbols are only defined in the programs.
+    if(NOT (enable_address_sanitizer OR enable_thread_sanitizer OR enable_undefined_sanitizer))
+      target_link_options(sthread-bundled PRIVATE -Wl,-z,defs)
+    endif()
     # This library is loaded at startup (preloaded, or linked by mclang), never with dlopen(), so its thread-local
     # variables can live in the static TLS block. Each access to them (such as the current context, read on every
     # memory access observed by smemory) is then a plain load instead of a call to __tls_get_addr().
