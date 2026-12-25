@@ -23,8 +23,7 @@ SleepSetState::SleepSetState(RemoteApp& remote_app, StatePtr parent_state, Trans
   /* For each actor in the previous sleep set, keep it if it is not dependent with current transition.
    * And if we kept it and the actor is enabled in this state, mark the actor as already done, so that
    * it is not explored*/
-  for (size_t i = 0; i < static_cast<SleepSetState*>(parent_state.get())->opened_.size(); i++) {
-    auto const& transition = static_cast<SleepSetState*>(parent_state.get())->opened_[i];
+  for (auto const& transition : static_cast<SleepSetState*>(parent_state.get())->opened_) {
     XBT_DEBUG("At state #%lu, transition <Actor %d: %s> is contained in parent opened", get_num(),
               transition->aid_.c_val(), transition->to_string().c_str());
     if (not get_transition_in()->dispatch_depends(transition.get())) {

@@ -839,22 +839,22 @@ int ExtensionSetCalculator::available_token_after(const UnfoldingEvent* e, unsig
   int nb_unlock    = 0;
 
   unsigned long min_event_num = -1;
-  for (auto history_event = history.begin(); history_event != history.end(); history_event++) {
+  for (const auto& history_event : history) {
 
-    if ((*history_event)->get_id() > min_event_num)
+    if (history_event->get_id() > min_event_num)
       continue;
 
-    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>((*history_event)->get_transition());
+    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>(history_event->get_transition());
 
     if (sem_transition == nullptr or sem_transition->get_sem() != sem_id)
       continue;
-    min_event_num = (*history_event)->get_id();
+    min_event_num = history_event->get_id();
     max_capacity  = sem_transition->get_capacity();
-    XBT_DEBUG("\t\t ... potential first event about this sem is %s ...", (*history_event)->to_string().c_str());
+    XBT_DEBUG("\t\t ... potential first event about this sem is %s ...", history_event->to_string().c_str());
     if (sem_transition->type_ == Transition::Type::SEM_ASYNC_LOCK)
-      max_capacity += (*history_event)->has_been_executed() ? 1 : 0;
+      max_capacity += history_event->has_been_executed() ? 1 : 0;
     if (sem_transition->type_ == Transition::Type::SEM_UNLOCK)
-      max_capacity += (*history_event)->has_been_executed() ? -1 : 0;
+      max_capacity += history_event->has_been_executed() ? -1 : 0;
   }
 
   if (min_event_num == (unsigned long)-1) { // The only event in relation with sem_id is the event e itself
@@ -871,8 +871,8 @@ int ExtensionSetCalculator::available_token_after(const UnfoldingEvent* e, unsig
   }
 
   XBT_DEBUG("\t\t ... initial value is %d ...", max_capacity);
-  for (auto history_event = history.begin(); history_event != history.end(); history_event++) {
-    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>((*history_event)->get_transition());
+  for (const auto& history_event : history) {
+    const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>(history_event->get_transition());
 
     if (sem_transition == nullptr or sem_transition->get_sem() != sem_id)
       continue;

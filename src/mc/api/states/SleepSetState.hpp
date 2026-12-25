@@ -36,7 +36,7 @@ public:
 
   std::string string_of_sleep_set() const
   {
-    if (sleep_set_.size() == 0)
+    if (sleep_set_.empty())
       return "[]";
     else
       return std::format("[{}]", std::accumulate(std::next(sleep_set_.begin()), sleep_set_.end(),

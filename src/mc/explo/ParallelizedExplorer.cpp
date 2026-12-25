@@ -355,7 +355,7 @@ void ParallelizedExplorer::run()
   for (const auto& explo : local_explorers_)
     total_traces += explo->explored_traces;
 
-  if (WutState::state_with_remaining_work.size() != 0) {
+  if (not WutState::state_with_remaining_work.empty()) {
     XBT_CRITICAL("There are still states with things to be inserted later, the algorithm shouldn't be exiting yet!!");
     for (auto s : WutState::state_with_remaining_work)
       XBT_CRITICAL("\t%lu", s);

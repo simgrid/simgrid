@@ -144,8 +144,7 @@ std::unordered_set<Aid> WutState::get_sleeping_actors(Aid after_actor) const
     actors.insert(aid);
   }
   // Access them directly to ensure the order of traversal
-  for (size_t i = 0; i < opened_.size(); i++) {
-    const auto& t = opened_[i];
+  for (const auto& t : opened_) {
     if (t->aid_ == after_actor)
       break;
     xbt_assert(t->aid_.c_val() != 0);

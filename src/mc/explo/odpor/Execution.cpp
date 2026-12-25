@@ -107,7 +107,7 @@ void Execution::push_transition(TransitionPtr t, bool are_we_restoring_execution
   if (skip_list_.size() <= t->aid_.value())
     skip_list_.resize(t->aid_.value() + 1, {});
   contents_.emplace_back(t, std::move(max_clock_vector), find_pre_event_of_aid(t->aid_));
-  skip_list_[t->aid_.value()].push_back(static_cast<unsigned int>(this->size() - 1));
+  skip_list_[t->aid_.value()].emplace_back(static_cast<unsigned int>(this->size() - 1));
 
   if (are_we_restoring_execution)
     contents_.back().consider_races();
@@ -438,11 +438,8 @@ bool Execution::is_initial_after_execution_of(const PartialExecution& w, Aid p)
 
 bool Execution::is_independent_with_execution_of(const PartialExecution& w, TransitionPtr next_E_p)
 {
-  for (const auto& transition : w)
-    if (transition->dispatch_depends(next_E_p.get()))
-      return false;
-
-  return true;
+  return std::ranges::none_of(
+      w, [&next_E_p](const auto& transition) { return transition->dispatch_depends(next_E_p.get()); });
 }
 
 std::optional<PartialExecution> Execution::get_shortest_odpor_sq_subset_insertion(const PartialExecution& v,

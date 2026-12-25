@@ -26,7 +26,7 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
     // Those are states created by the reduction that HAVE to be explored, but
     // do not yet contain informations about the application, so impossible to
     // add any form of TODO
-    if (opened_transitions.size() == 0)
+    if (opened_transitions.empty())
       return std::make_pair(0u, state->get_depth()); // we return an arbitrary actor != INVALID_AID
     if (_sg_mc_strategy == "none") {
       return std::make_pair(opened_transitions[0]->aid_, state->get_depth());
@@ -43,7 +43,7 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
 
   if (_sg_mc_strategy == "none") {
     // The initial case
-    if (state->get_opened_transitions().size() == 0 and not must_be_todo) {
+    if (state->get_opened_transitions().empty() and not must_be_todo) {
       auto actor_opt = std::ranges::find_if(actors, [](auto& actor) {
         return actor.has_value() and actor->is_enabled() and not actor->is_done();
       });
