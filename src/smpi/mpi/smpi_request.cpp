@@ -117,6 +117,12 @@ void Request::release(MPI_Request* request)
   MPI_Request req = *request;
   *request        = MPI_REQUEST_NULL;
   const bool active = req->action_ != nullptr;
+  // Without any action to wait for (detached send or MPI_PROC_NULL), nobody else drops the reference taken by start()
+  if (not active && (req->flags_ & MPI_REQ_PERSISTENT) &&
+      not(req->flags_ & (MPI_REQ_PREPARED | MPI_REQ_FINISHED | MPI_REQ_GENERALIZED | MPI_REQ_NBC))) {
+    MPI_Request started = req;
+    unref(&started);
+  }
   if (not active || (req->flags_ & MPI_REQ_PERSISTENT))
     unref(&req);
   if (active) {
