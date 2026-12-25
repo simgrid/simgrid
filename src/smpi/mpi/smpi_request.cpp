@@ -220,8 +220,9 @@ bool Request::match_recv(void* a, void* b, simgrid::kernel::activity::CommImpl*)
   bool match = match_common(req, req, ref);
   if (not match || ref->comm_ == MPI_COMM_UNINITIALIZED || ref->comm_->is_smp_comm())
     return match;
-  auto it = std::find(req->message_id_.begin(), req->message_id_.end(), ref->comm_->get_received_messages_count(ref->comm_->group()->rank(req->src_),
-                                              ref->comm_->group()->rank(req->dst_), req->tag_));
+  auto it = std::ranges::find(req->message_id_,
+                              ref->comm_->get_received_messages_count(ref->comm_->group()->rank(req->src_),
+                                                                      ref->comm_->group()->rank(req->dst_), req->tag_));
   if (it != req->message_id_.end()) {
     if (((ref->flags_ & MPI_REQ_PROBE) == 0) && ((req->flags_ & MPI_REQ_PROBE) == 0)) {
       req->message_id_.erase(it);

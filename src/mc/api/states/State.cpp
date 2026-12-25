@@ -372,7 +372,7 @@ void State::remove_ref_in_parent()
   parent_state_->children_states_[get_transition_in()->aid_.value()][get_transition_in()->times_considered_] = nullptr;
 
   auto new_pair = std::make_pair(get_transition_in()->aid_, get_transition_in()->times_considered_);
-  auto findme   = std::find(parent_state_->closed_.begin(), parent_state_->closed_.end(), new_pair);
+  auto findme   = std::ranges::find(parent_state_->closed_, new_pair);
   xbt_assert(findme == parent_state_->closed_.end(), "I'm already in the closed_ of my parent");
 
   parent_state_->closed_.push_back(new_pair);

@@ -92,8 +92,9 @@ void ConditionVariableAcquisitionImpl::cancel()
 {
   /* Remove myself from the list of interested parties */
   const auto* issuer = get_issuer();
-  auto it            = std::find_if(cond_->ongoing_acquisitions_.begin(), cond_->ongoing_acquisitions_.end(),
-                                    [issuer](ConditionVariableAcquisitionImplPtr acqui) { return acqui->get_issuer() == issuer; });
+  auto it = std::ranges::find_if(cond_->ongoing_acquisitions_, [issuer](ConditionVariableAcquisitionImplPtr acqui) {
+    return acqui->get_issuer() == issuer;
+  });
   xbt_assert(it != cond_->ongoing_acquisitions_.end(), "Cannot find myself in the waiting queue that I have to leave");
   cond_->ongoing_acquisitions_.erase(it);
   get_issuer()->activities_.erase(this);

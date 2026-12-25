@@ -109,16 +109,15 @@ WakeupTree WakeupTree::get_first_subtree()
 
 void WakeupTree::remove_subtree_at_aid(Aid proc)
 {
-  auto child = std::find_if(root_->children_.begin(), root_->children_.end(),
-                            [&](const auto& node) { return node->get_actor() == proc; });
+  auto child = std::ranges::find_if(root_->children_, [&](const auto& node) { return node->get_actor() == proc; });
   if (child != root_->children_.end())
     root_->children_.erase(child);
 }
 
 bool WakeupTree::contains(const WakeupTreeNode* node) const
 {
-  return std::find_if(this->root_->children_.begin(), this->root_->children_.end(),
-                      [=](const auto& pair) { return pair.get() == node; }) != this->root_->children_.end();
+  return std::ranges::find_if(this->root_->children_, [=](const auto& pair) { return pair.get() == node; }) !=
+         this->root_->children_.end();
 }
 
 void WakeupTree::insert_at_root(TransitionPtr u)
