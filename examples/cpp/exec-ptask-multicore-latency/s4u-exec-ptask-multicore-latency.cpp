@@ -35,7 +35,7 @@ static void runner()
   XBT_INFO("Computed 6-core activity on a 4-core host. Took %g s", e->get_clock() - start_time);
 
   // Same host, adding some communication
-  std::vector<double> comm2 = {0, 1E7, 1E7, 0};
+  std::vector comm2 = {0., 1E7, 1E7, 0.};
   start_time = sg4::Engine::get_clock();
   sg4::this_actor::parallel_execute(multicore_host, comp, comm2);
   XBT_INFO("Computed 2-core activity on a 4-core host with some communication. Took %g s", e->get_clock() - start_time);

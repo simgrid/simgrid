@@ -61,9 +61,9 @@ int main(int argc, char** argv)
 
   /* scheduling parameters */
   const auto hosts                           = engine.get_all_hosts();
-  std::vector<simgrid::s4u::Host*> host_list = {hosts[2], hosts[4]};
-  std::vector<double> flops_amounts          = {2000000, 1000000};
-  std::vector<double> bytes_amounts          = {0, 2000000, 3000000, 0};
+  std::vector host_list                      = {hosts[2], hosts[4]};
+  std::vector flops_amounts                  = {2000000., 1000000.};
+  std::vector bytes_amounts                  = {0., 2000000., 3000000., 0.};
 
   A->set_flops_amounts(flops_amounts)->set_bytes_amounts(bytes_amounts)->set_hosts(host_list);
   B->set_flops_amounts(flops_amounts)->set_bytes_amounts(bytes_amounts)->set_hosts(host_list);
