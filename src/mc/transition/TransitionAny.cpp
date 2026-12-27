@@ -68,9 +68,7 @@ Transition* WaitAnyTransition::get_current_transition() const
 {
   int times_considered = times_considered_;
   for (auto const& t : transitions_) {
-    auto const* wait = static_cast<const CommWaitTransition*>(t.get());
-
-    if (not wait->is_enabled())
+    if (auto const* wait = static_cast<const CommWaitTransition*>(t.get()); not wait->is_enabled())
       continue;
 
     if (times_considered == 0)

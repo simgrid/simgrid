@@ -42,9 +42,8 @@ public:
                                            std::vector<StatePtr>* opened_states) override
   {
 
-    const State* s = S->back().get();
     // let's look for race only on the maximal executions
-    if (s->has_enabled_actors())
+    if (const State* s = S->back().get(); s->has_enabled_actors())
       return new RaceUpdate();
 
     auto updates = new RaceUpdate();

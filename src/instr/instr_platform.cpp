@@ -287,8 +287,7 @@ static void on_netzone_creation(s4u::NetZone const& netzone)
   }
 
   // This static is ugly, but I fail to make it work otherwise
-  static bool inited = false;
-  if (TRACE_smpi_is_enabled() && not inited) {
+  if (static bool inited = false; TRACE_smpi_is_enabled() && not inited) {
     inited = true;
 
     auto root = Container::get_root();

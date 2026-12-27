@@ -162,8 +162,7 @@ Chiller::Chiller(const std::string& name, double air_mass_kg, double specific_he
 ChillerPtr Chiller::init(const std::string& name, double air_mass_kg, double specific_heat_j_per_kg_per_c, double alpha,
                          double cooling_efficiency, double initial_temp_c, double goal_temp_c, double max_power_w)
 {
-  static bool plugin_inited = false;
-  if (not plugin_inited) {
+  if (static bool plugin_inited = false; not plugin_inited) {
     init_plugin();
     plugin_inited = true;
   }

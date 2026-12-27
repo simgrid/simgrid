@@ -883,9 +883,8 @@ int ExtensionSetCalculator::available_token_after(const UnfoldingEvent* e, unsig
       nb_unlock++;
   }
 
-  const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>(e->get_transition());
-
-  if (sem_transition != nullptr and sem_transition->get_sem() == sem_id) {
+  if (const SemaphoreTransition* sem_transition = dynamic_cast<SemaphoreTransition*>(e->get_transition());
+      sem_transition != nullptr and sem_transition->get_sem() == sem_id) {
     if (sem_transition->type_ == Transition::Type::SEM_ASYNC_LOCK)
       nb_lock++;
     if (sem_transition->type_ == Transition::Type::SEM_UNLOCK)

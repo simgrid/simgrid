@@ -575,9 +575,8 @@ bool Transition::dispatch_depends(const Transition* other) const
   }
 
   // constant-time computation of the jump to achieve to reach the right semantic evaluation rule
-  DependencyAction action = dependency_table[static_cast<size_t>(t1->type_)][static_cast<size_t>(t2->type_)];
-
-  switch (action) { // Actually jump to the right evaluation rule
+  switch (DependencyAction action = dependency_table[static_cast<size_t>(t1->type_)][static_cast<size_t>(t2->type_)];
+          action) { // Actually jump to the right evaluation rule
     case DependencyAction::ALWAYS_INDEP:
       return false;
     case DependencyAction::ALWAYS_DEP:

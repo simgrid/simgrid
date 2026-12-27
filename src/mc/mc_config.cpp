@@ -102,8 +102,7 @@ void add_mc_watch_address(uintptr_t address)
 
 std::span<const uintptr_t> get_mc_watch_addresses()
 {
-  static bool environment_parsed = false;
-  if (not environment_parsed) {
+  if (static bool environment_parsed = false; not environment_parsed) {
     environment_parsed = true;
     const char* value  = getenv(MC_ENV_WATCH); // Comma-separated hexadecimal addresses
     while (value != nullptr && *value != '\0') {

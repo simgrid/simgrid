@@ -15,16 +15,13 @@ int main(int argc, char** argv)
   e.seal_platform();
 
   const std::string outputfile(argv[2]);
-  const std::string extension = outputfile.substr(outputfile.find_last_of(".") + 1);
-  if(extension == "csv") {
+  if (const std::string extension = outputfile.substr(outputfile.find_last_of(".") + 1); extension == "csv") {
     printf("Dumping to CSV file\n");
     simgrid::instr::platform_graph_export_csv(outputfile);
-  }
-  else if(extension == "dot") {
+  } else if (extension == "dot") {
     printf("Dumping to DOT file\n");
     simgrid::instr::platform_graph_export_graphviz(outputfile);
-  }
-  else {
+  } else {
     xbt_die("Unknown output file format, please use '.dot' or .csv' extension");
   }
   return 0;

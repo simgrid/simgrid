@@ -458,10 +458,11 @@ int sthread_cond_timedwait(sthread_cond_t* cond, sthread_mutex_t* mutex, const s
              "not work with such a dangerous code.",
              cond, cond->mutex, mutex->mutex);
 
-  std::cv_status res = static_cast<sg4::ConditionVariable*>(cond->cond)
-                           ->wait_for(static_cast<sg4::Mutex*>(mutex->mutex),
-                                      static_cast<double>(abs_timeout->tv_sec) + ((double)abs_timeout->tv_nsec) / 1e9);
-  if (res == std::cv_status::timeout)
+  if (std::cv_status res =
+          static_cast<sg4::ConditionVariable*>(cond->cond)
+              ->wait_for(static_cast<sg4::Mutex*>(mutex->mutex),
+                         static_cast<double>(abs_timeout->tv_sec) + ((double)abs_timeout->tv_nsec) / 1e9);
+      res == std::cv_status::timeout)
     return ETIMEDOUT;
   return 0;
 }

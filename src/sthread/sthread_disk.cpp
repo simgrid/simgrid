@@ -53,9 +53,7 @@ static bool lambda_append_to_text(char* out, const char* str, size_t size, size_
   const char* sep = (used > 0) ? " | " : "";
   size_t sep_len  = strlen(sep);
   size_t str_len  = strlen(str);
-  size_t needed   = strlen(sep) + strlen(str) + 1; /* + '\0' */
-
-  if (used + needed <= size) {
+  if (size_t needed = strlen(sep) + strlen(str) + 1; used + needed <= size) {
     if (sep_len > 0) {
       memcpy(out + used, sep, sep_len);
       used += sep_len;

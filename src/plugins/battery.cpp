@@ -113,8 +113,7 @@ void BatteryModel::update_actions_state(double now, double delta)
 
 double BatteryModel::next_occurring_event(double now)
 {
-  static bool init = false;
-  if (!init) {
+  if (static bool init = false; !init) {
     init = true;
     return 0;
   }
@@ -308,8 +307,7 @@ Battery::Battery(const std::string& name, double state_of_charge, double nominal
  */
 BatteryPtr Battery::init()
 {
-  static bool plugin_inited = false;
-  if (not plugin_inited) {
+  if (static bool plugin_inited = false; not plugin_inited) {
     init_plugin();
     plugin_inited = true;
   }
@@ -333,8 +331,7 @@ BatteryPtr Battery::init(const std::string& name, double state_of_charge, double
                          double nominal_discharge_power_w, double charge_efficiency, double discharge_efficiency,
                          double initial_capacity_wh, int cycles)
 {
-  static bool plugin_inited = false;
-  if (not plugin_inited) {
+  if (static bool plugin_inited = false; not plugin_inited) {
     init_plugin();
     plugin_inited = true;
   }

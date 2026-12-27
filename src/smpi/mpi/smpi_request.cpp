@@ -256,10 +256,10 @@ bool Request::match_recv(void* a, void* b, simgrid::kernel::activity::CommImpl*)
   bool match = match_common(req, req, ref);
   if (not match || ref->comm_ == MPI_COMM_UNINITIALIZED || ref->comm_->is_smp_comm())
     return match;
-  auto it = std::ranges::find(req->message_id_,
-                              ref->comm_->get_received_messages_count(ref->comm_->group()->rank(req->src_),
-                                                                      ref->comm_->group()->rank(req->dst_), req->tag_));
-  if (it != req->message_id_.end()) {
+  if (auto it = std::ranges::find(
+          req->message_id_, ref->comm_->get_received_messages_count(ref->comm_->group()->rank(req->src_),
+                                                                    ref->comm_->group()->rank(req->dst_), req->tag_));
+      it != req->message_id_.end()) {
     if (((ref->flags_ & MPI_REQ_PROBE) == 0) && ((req->flags_ & MPI_REQ_PROBE) == 0)) {
       req->message_id_.erase(it);
       XBT_DEBUG("increasing count in comm %p, which was %u from pid %ld, to pid %ld with tag %d", ref->comm_,
@@ -693,8 +693,8 @@ void Request::cancel()
   if (detached_) {
     // The messages of the previous starts of a persistent request may still be in the mailbox, with the same request:
     // whether they are matched does not matter, and only the last message must be dropped
-    simgrid::smpi::ActorExt* process = smpi_process_remote(simgrid::s4u::Actor::by_pid(dst_));
-    if (process == nullptr || not(process->mailbox()->get_impl()->drop_detached_send(this) ||
+    if (simgrid::smpi::ActorExt* process = smpi_process_remote(simgrid::s4u::Actor::by_pid(dst_));
+        process == nullptr || not(process->mailbox()->get_impl()->drop_detached_send(this) ||
                                   process->mailbox_small()->get_impl()->drop_detached_send(this)))
       return; // Too late: the message must be delivered normally
     MPI_Request self = this;

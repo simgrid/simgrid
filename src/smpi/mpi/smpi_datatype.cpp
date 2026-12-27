@@ -263,9 +263,7 @@ void Datatype::true_bounds(MPI_Aint* lo, MPI_Aint* hi) const
   };
   const auto& ints = contents_->integers_;
   const auto& addrs = contents_->addresses_;
-  const auto& types = contents_->datatypes_;
-
-  if (types.size() > 1) {
+  if (const auto& types = contents_->datatypes_; types.size() > 1) {
     for (size_t i = 0; i < types.size(); i++) {
       const MPI_Aint block_len = ints[i + 1];
       if (block_len <= 0)

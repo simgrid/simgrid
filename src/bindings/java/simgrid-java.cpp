@@ -1626,9 +1626,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Exec_1set_1name(JNIEnv* 
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Exec_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                            jobject jthis)
 {
-  const char* result = ((Exec*)cthis)->get_cname();
-
-  if (result)
+  if (const char* result = ((Exec*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4255,9 +4253,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_delete_1LinkInRoute(JNIE
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_NetZone_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                               jobject jthis)
 {
-  const char* result = ((NetZone*)cthis)->get_cname();
-
-  if (result)
+  if (const char* result = ((NetZone*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }
@@ -4819,9 +4815,7 @@ XBT_PUBLIC JNIEXPORT void JNICALL Java_org_simgrid_s4u_simgridJNI_Mess_1await_1f
 XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_MessageQueue_1get_1name(JNIEnv* jenv, jclass, jlong cthis,
                                                                                    jobject jthis)
 {
-  const char* result = ((MessageQueue*)cthis)->get_cname();
-
-  if (result)
+  if (const char* result = ((MessageQueue*)cthis)->get_cname(); result)
     return jenv->NewStringUTF(result);
   return 0;
 }

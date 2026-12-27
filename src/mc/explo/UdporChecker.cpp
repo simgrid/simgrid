@@ -390,9 +390,8 @@ std::vector<std::string> UdporChecker::get_textual_trace(int max_elements) const
 {
   std::vector<std::string> trace;
   for (auto const& event : current_configuration_.get_topologically_sorted_events()) {
-    auto const& transition    = event->get_transition();
-    auto const& call_location = transition->get_call_location();
-    if (not call_location.empty())
+    auto const& transition = event->get_transition();
+    if (auto const& call_location = transition->get_call_location(); not call_location.empty())
       trace.push_back(xbt::string_printf("%s in %s", event->to_string().c_str(), call_location.c_str()));
     else
       trace.push_back(xbt::string_printf("%s", event->to_string().c_str()));
