@@ -163,7 +163,8 @@ int main(void)
     got = lseek(fd, 0, SEEK_SET);
     assert_perror(got == 0, "lseek(0, SET) did not return 0 but %zd", got);
 
-    char r1[4] = {0}, r2[4] = {0};
+    char r1[4] = {0};
+    char r2[4] = {0};
     struct iovec iovr[2];
     iovr[0].iov_base = r1;
     iovr[0].iov_len  = 3;
@@ -202,7 +203,9 @@ int main(void)
     fprintf(stderr, "pwritev(3+4) wrote %zd bytes and did not change offset.\n", got);
 
     /* preadv reads at offset without changing offset */
-    char r1[4] = {0}, r2[5] = {0}, r3[4] = {0};
+    char r1[4] = {0};
+    char r2[5] = {0};
+    char r3[4] = {0};
     struct iovec iovr[3];
     iovr[0].iov_base = r1;
     iovr[0].iov_len  = 2;

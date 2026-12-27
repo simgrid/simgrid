@@ -7,7 +7,6 @@
 
 /* Define the XBT_LOG_MAYDAY symbol to change all logging facilities into basic printfs, e.g. to debug the logs
  * themselves. */
-//#define XBT_LOG_MAYDAY
 
 #ifndef XBT_LOG_H
 #define XBT_LOG_H

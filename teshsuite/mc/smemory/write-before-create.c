@@ -15,11 +15,13 @@ int x = 0;
 
 static void* reader(void* arg)
 {
+  (void)arg;
   return (void*)(long)x;
 }
 
 static void* do_nothing(void* arg)
 {
+  (void)arg;
   return NULL;
 }
 

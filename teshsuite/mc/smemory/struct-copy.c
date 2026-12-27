@@ -18,12 +18,14 @@ struct point copy;
 
 static void* copier(void* arg)
 {
+  (void)arg;
   copy = shared;
   return NULL;
 }
 
 static void* writer(void* arg)
 {
+  (void)arg;
   shared.coords[2] = 1;
   return NULL;
 }

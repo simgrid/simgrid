@@ -14,11 +14,13 @@ int* shared;
 
 static void* reader(void* arg)
 {
+  (void)arg;
   return (void*)(long)*shared;
 }
 
 static void* freer(void* arg)
 {
+  (void)arg;
   free(shared);
   return NULL;
 }

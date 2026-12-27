@@ -205,7 +205,7 @@ long syscall(long number, ...)
 
   sthread_disable();
 
-  int res = sthread_syscall(number, a1, a2, a3, a4, a5, a6);
+  long res = sthread_syscall((int)number, a1, a2, a3, a4, a5, a6);
   sthread_enable();
   return res;
 }

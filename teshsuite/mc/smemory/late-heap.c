@@ -15,6 +15,7 @@ char* block;
 
 static void* writer(void* arg)
 {
+  (void)arg;
   block[0] = 1;
   return NULL;
 }

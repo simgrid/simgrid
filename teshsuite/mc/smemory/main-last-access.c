@@ -13,12 +13,14 @@ int x = 0;
 
 static void* writer(void* arg)
 {
+  (void)arg;
   x = 1;
   return NULL;
 }
 
 static void* do_nothing(void* arg)
 {
+  (void)arg;
   return NULL;
 }
 

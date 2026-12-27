@@ -20,6 +20,7 @@ static void funcB()
 
 static void* thread_code(void* ignored)
 {
+  (void)ignored;
   funcB();
   return NULL;
 }
@@ -29,7 +30,8 @@ int main()
   int k = 0;
   k++;
 
-  pthread_t p1, p2;
+  pthread_t p1;
+  pthread_t p2;
   pthread_create(&p1, NULL, thread_code, NULL);
   pthread_create(&p2, NULL, thread_code, NULL);
   pthread_join(p1, NULL);

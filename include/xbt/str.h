@@ -12,7 +12,7 @@
 #include <xbt/dynar.h>
 #include <xbt/misc.h>
 
-#include <stdarg.h> /* va_* */
+#include <stdarg.h>
 
 SG_BEGIN_DECL
 
@@ -28,7 +28,6 @@ XBT_PUBLIC long int xbt_str_parse_int(const char* str, const char* error_mesg);
 XBT_PUBLIC double xbt_str_parse_double(const char* str, const char* error_mesg);
 
 #define XBT_DJB2_HASH_FUNCTION
-//#define XBT_FNV_HASH_FUNCTION
 
 /**
  * @brief Returns the hash code of a string.
