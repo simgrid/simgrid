@@ -487,7 +487,7 @@ pid_t smpi_getpid(){
   return static_cast<pid_t>(simgrid::s4u::this_actor::get_pid());
 }
 
-#define SIZE 2000
+constexpr int SIZE = 2000;
 
 double smpi_autobench()
 {

@@ -12,7 +12,6 @@
 namespace simgrid::mc {
 
 class XBT_PRIVATE SoftLockedState : public State {
-protected:
 public:
   explicit SoftLockedState(const RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition)
       : State(remote_app, parent_state, incoming_transition, false)

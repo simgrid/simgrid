@@ -18,6 +18,7 @@
 #include <stdexcept>
 #include <string.h>
 #include <string>
+#include <string_view>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <xbt/backtrace.hpp>
@@ -201,7 +202,7 @@ class BacktraceImpl {
   std::unique_ptr<boost::stacktrace::stacktrace> stacktrace_boost = nullptr;
 #endif
 #if HAVE_EXECINFO_H || HAVE_DWELF_STACKTRACE
-#define BT_BUF_SIZE 32
+  static constexpr int BT_BUF_SIZE = 32;
   size_t nptrs;
   void* buffer[BT_BUF_SIZE];
 #endif
@@ -394,7 +395,7 @@ public:
       for (size_t j = 0; j < nptrs; j++) {
         bool ignored_line = false;
         for (auto const& ignored : cfg_stacktrace_ignored_elements) {
-          if (strstr(strings[j], ignored.c_str()) != nullptr) {
+          if (std::string_view(strings[j]).find(ignored) != std::string_view::npos) {
             ignored_line = true;
             break;
           }

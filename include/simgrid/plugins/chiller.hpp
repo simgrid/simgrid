@@ -32,7 +32,6 @@ class Chiller {
 
   friend ChillerModel;
 
-private:
   static std::shared_ptr<ChillerModel> chiller_model_;
 
   std::string name_;

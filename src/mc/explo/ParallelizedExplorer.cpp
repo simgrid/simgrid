@@ -73,7 +73,7 @@ void ParallelizedExplorer::TreeHandler(StatePtr initial_state)
 
     unsigned long best_state_num = State::get_leftest_state_num();
 
-    to_apply = races_list_.pop_best([=](auto race) {
+    to_apply = races_list_.pop_best([best_state_num](auto race) {
       return race != nullptr and race->get_last_explored_state() != nullptr and
              race->get_last_explored_state()->get_num() == best_state_num;
     });

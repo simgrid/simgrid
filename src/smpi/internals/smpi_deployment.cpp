@@ -76,7 +76,7 @@ void SMPI_app_instance_join(const std::string& instance_id)
   std::vector<simgrid::s4u::ActorPtr> actors =
       simgrid::s4u::Engine::get_instance()->get_filtered_actors([instance_id](simgrid::s4u::ActorPtr act) {
         auto* actor_instance = act->get_property("instance_id");
-        return actor_instance != nullptr && strcmp(actor_instance, instance_id.c_str()) == 0;
+        return actor_instance != nullptr && actor_instance == instance_id;
       });
 
   for (const auto& act : actors)

@@ -79,7 +79,7 @@ public:
   T pop() override
   {
     std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
-    cv_.wait(lock, [&] { return !queue_.empty(); });
+    cv_.wait(lock, [this] { return !queue_.empty(); });
 
     T element = queue_.front();
     queue_.pop_front();
@@ -95,7 +95,7 @@ public:
   T pop_best(std::function<bool(T)> is_best)
   {
     std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
-    cv_.wait(lock, [&] { return !queue_.empty(); });
+    cv_.wait(lock, [this] { return !queue_.empty(); });
 
     T element;
     if (auto best_option = std::find_if(queue_.begin(), queue_.end(), is_best); best_option == queue_.end()) {
