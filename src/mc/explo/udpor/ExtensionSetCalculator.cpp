@@ -539,7 +539,7 @@ EventSet ExtensionSetCalculator::partially_extend_MutexAsyncLock(const Configura
   return exC;
 }
 
-std::pair<Aid, Aid> ExtensionSetCalculator::firstTwoOwners(uintptr_t mutex_id, const EventSet& history)
+std::pair<Aid, Aid> ExtensionSetCalculator::firstTwoOwners(uintptr_t /*mutex_id*/, const EventSet& history)
 {
   std::pair two_owners(Aid::INVALID, Aid::INVALID);
   for (const auto e : history) {

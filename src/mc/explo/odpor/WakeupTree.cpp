@@ -28,7 +28,7 @@ void WakeupTreeNode::add_child(std::unique_ptr<WakeupTreeNode> node)
   this->children_.push_back(std::move(node));
 }
 
-std::string WakeupTreeNode::string_of_whole_tree(const std::string& prefix, bool is_first, bool is_last) const
+std::string WakeupTreeNode::string_of_whole_tree(const std::string& prefix, bool /*is_first*/, bool is_last) const
 {
 
   std::string final_string = action_ == nullptr ? "<>\n"

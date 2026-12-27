@@ -117,7 +117,6 @@ public:
     return this->value_ <=> rhs.value_;
   }
   constexpr bool operator==(const Aid& rhs) const = default;
-  constexpr bool operator!=(const Aid& rhs) const = default;
   // Arithmetics on aids
   constexpr Aid operator++(int)
   {

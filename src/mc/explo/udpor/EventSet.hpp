@@ -67,7 +67,6 @@ public:
   bool is_subset_of(const EventSet&) const;
 
   bool operator==(const EventSet& other) const { return this->events_ == other.events_; }
-  bool operator!=(const EventSet& other) const { return this->events_ != other.events_; }
   std::string to_string() const;
 
   /**

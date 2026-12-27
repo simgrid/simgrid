@@ -65,7 +65,6 @@ public:
   bool has_been_executed() const { return has_been_executed_; }
 
   bool operator==(const UnfoldingEvent&) const;
-  bool operator!=(const UnfoldingEvent& other) const { return not(*this == other); }
 
 private:
   /**

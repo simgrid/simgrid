@@ -47,7 +47,6 @@ struct alignas(64) VectorClock {
   {
     return std::memcmp(clocks.data(), rhs.clocks.data(), sizeof(clocks)) == 0;
   }
-  [[nodiscard]] bool operator!=(const VectorClock& rhs) const noexcept { return !(*this == rhs); }
 };
 
 /* Hashing functor, using XXH3 if possible and FNV-1a if the dependency is missing

@@ -331,7 +331,7 @@ void* smpi_shared_malloc_partial(size_t size, const size_t* shared_block_offsets
 /* For the data race detection of the model checker, as the allocation functions that smemory intercepts outside of
  * SMPI: a new block resets the shadow memory of its range (nothing done there before can race with what is done after),
  * and freeing a block writes it whole. The shared blocks are not recorded, as all ranks access them by design. */
-static void record_allocation(const void* ptr, size_t size)
+static void record_allocation(const void* /*ptr*/, size_t /*size*/)
 {
 #if SIMGRID_HAVE_SMEMORY
   auto* issuer = simgrid::kernel::actor::ActorImpl::self();
@@ -343,7 +343,7 @@ static void record_allocation(const void* ptr, size_t size)
 /* Returns the size of the block if its free was recorded, or 0 otherwise. A recorded block must not be released right
  * away: a racy access done after its free would corrupt the heap, and crash the application before the race is
  * reported. */
-static size_t record_free(void* ptr)
+static size_t record_free(void* /*ptr*/)
 {
 #if SIMGRID_HAVE_SMEMORY
   auto* issuer = simgrid::kernel::actor::ActorImpl::self();

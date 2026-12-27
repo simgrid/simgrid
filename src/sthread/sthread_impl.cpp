@@ -363,7 +363,7 @@ int sthread_barrier_destroy(sthread_barrier_t* barrier)
   return 0;
 }
 
-int sthread_cond_init(sthread_cond_t* cond, sthread_condattr_t* attr)
+int sthread_cond_init(sthread_cond_t* cond, sthread_condattr_t* /*attr*/)
 {
   auto cv = sg4::ConditionVariable::create();
   intrusive_ptr_add_ref(cv.get());

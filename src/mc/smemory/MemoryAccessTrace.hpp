@@ -158,7 +158,6 @@ public:
         return true;
       return is_end_ == other.is_end_ && page_ == other.page_ && bucket_pos_ == other.bucket_pos_;
     }
-    bool operator!=(const AccessIterator& other) const { return not(*this == other); }
   };
 
   // View over a page, yielded by the outer iterator
@@ -210,7 +209,6 @@ public:
     }
 
     bool operator==(const PageIterator& other) const { return current_page_it_ == other.current_page_it_; }
-    bool operator!=(const PageIterator& other) const { return not(*this == other); }
   };
 
   PageIterator begin() const { return PageIterator(pages_.begin(), pages_.end()); }
