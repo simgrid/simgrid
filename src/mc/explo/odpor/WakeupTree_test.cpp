@@ -244,92 +244,92 @@ TEST_CASE("simgrid::mc::odpor::WakeupTree: Testing Insertion for Empty Execution
 
   SECTION("Performing Arbitrary Insertions")
   {
-    const TransitionPtr a0 = new DependentAction(Transition::Type::UNKNOWN, 2u);
-    const TransitionPtr a1 = new IndependentAction(Transition::Type::UNKNOWN, 4u);
-    const TransitionPtr a2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 3u);
-    const TransitionPtr a3 = new DependentAction(Transition::Type::UNKNOWN, 1u);
-    const TransitionPtr a4 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
-    const TransitionPtr a5 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
-    WakeupTree tree;
+    const TransitionPtr b0 = new DependentAction(Transition::Type::UNKNOWN, 2u);
+    const TransitionPtr b1 = new IndependentAction(Transition::Type::UNKNOWN, 4u);
+    const TransitionPtr b2 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 3u);
+    const TransitionPtr b3 = new DependentAction(Transition::Type::UNKNOWN, 1u);
+    const TransitionPtr b4 = new IndependentAction(Transition::Type::UNKNOWN, 2u);
+    const TransitionPtr b5 = new ConditionallyDependentAction(Transition::Type::UNKNOWN, 4u);
+    WakeupTree tree2;
 
-    SECTION("Attempting to insert the empty sequence into an empty tree should have no effect")
+    SECTION("Attempting to insert the empty sequence into an empty tree2 should have no effect")
     {
-      tree.insert({});
-      test_tree_empty(tree);
+      tree2.insert({});
+      test_tree_empty(tree2);
     }
 
     SECTION("Attempting to re-insert the same sequence multiple times should have no extra effect")
     {
-      tree.insert({a4});
-      tree.insert({a4});
-      tree.insert({a4});
-      compare_tree(tree, {a4});
+      tree2.insert({b4});
+      tree2.insert({b4});
+      tree2.insert({b4});
+      compare_tree(tree2, {b4});
     }
 
     SECTION("Attempting to insert an independent sequence same should have no extra effect")
     {
-      // a4 and a1 are independent actions. Intuitively, then, we need only
-      // search one ordering of the two actions. The wakeup tree handles
+      // b4 and b1 are independent actions. Intuitively, then, we need only
+      // search one ordering of the two actions. The wakeup tree2 handles
       // this by computing the `~` relation. The relation itself determines
-      // whether the `a1` is an initial of `a3`, which it is not. It then
-      // checks whether `a1` is independent with everything in the sequence
-      // (in this case, consisting only of `a1`) which IS true. Since `a4`
-      // is already a leaf node of the tree, it suffices to only have `a4`
-      // in this tree to guide ODPOR.
-      tree.insert({a4});
-      tree.insert({a1});
-      compare_tree(tree, {a4});
+      // whether the `b1` is an initial of `b3`, which it is not. It then
+      // checks whether `b1` is independent with everything in the sequence
+      // (in this case, consisting only of `b1`) which IS true. Since `b4`
+      // is already a leaf node of the tree2, it suffices to only have `b4`
+      // in this tree2 to guide ODPOR.
+      tree2.insert({b4});
+      tree2.insert({b1});
+      compare_tree(tree2, {b4});
     }
 
     SECTION(
         "Attempting to insert a progression of executions should have no extra effect when the first process is a leaf")
     {
-      // All progressions starting with `a0` are effectively already accounted
-      // for by inserting `a0` since we `a0` "can always be made to look like"
-      // (viz. the `~` relation) `a0.*` where `*` is some sequence of actions
-      tree.insert({a0});
-      tree.insert({a0, a3});
-      tree.insert({a0, a3, a2});
-      tree.insert({a0, a3, a2, a4});
-      tree.insert({a0, a3, a2, a4});
-      compare_tree(tree, {a0});
+      // All progressions starting with `b0` are effectively already accounted
+      // for by inserting `b0` since we `b0` "can always be made to look like"
+      // (viz. the `~` relation) `b0.*` where `*` is some sequence of actions
+      tree2.insert({b0});
+      tree2.insert({b0, b3});
+      tree2.insert({b0, b3, b2});
+      tree2.insert({b0, b3, b2, b4});
+      tree2.insert({b0, b3, b2, b4});
+      compare_tree(tree2, {b0});
     }
 
     SECTION("Stress test with multiple branch points: `~_E` with different looking sequences")
     {
-      // After the insertions below, the tree looks like the following:
+      // After the insertions below, the tree2 looks like the following:
       //                {}
       //              /    /
-      //            a0     a2
+      //            b0     b2
       //                 /  |   /
-      //               a0  a3   a5
-      tree.insert({a0});
-      tree.insert({a2, a0});
-      tree.insert({a2, a3});
-      tree.insert({a2, a5});
-      compare_tree(tree, {a0, a0, a3, a5, a2});
+      //               b0  b3   b5
+      tree2.insert({b0});
+      tree2.insert({b2, b0});
+      tree2.insert({b2, b3});
+      tree2.insert({b2, b5});
+      compare_tree(tree2, {b0, b0, b3, b5, b2});
       SECTION("Adding more stress")
       {
-        // In this case, `a2` and `a1` can be interchanged with each other.
-        // Thus `a2.a1 == a1.a2`. Since there is already an interior node
-        // containing `a2`, we attempt to add the what remains (viz. `a1`) to the
-        // series. HOWEVER: we notice that `a2.a5` is "eventually equivalent to"
-        // (that is `~` with) `a1.a2` since `a2` is an initial of the latter and
-        // `a1` and `a5` are independent of each other.
-        tree.insert({a1, a2});
-        compare_tree(tree, {a0, a0, a3, a5, a2});
+        // In this case, `b2` and `b1` can be interchanged with each other.
+        // Thus `b2.b1 == b1.b2`. Since there is already an interior node
+        // containing `b2`, we attempt to add the what remains (viz. `b1`) to the
+        // series. HOWEVER: we notice that `b2.b5` is "eventually equivalent to"
+        // (that is `~` with) `b1.b2` since `b2` is an initial of the latter and
+        // `b1` and `b5` are independent of each other.
+        tree2.insert({b1, b2});
+        compare_tree(tree2, {b0, b0, b3, b5, b2});
 
-        // With a3.a0, we notice that starting a sequence with `a3` is
-        // always different than starting one with either `a0` or
+        // With b3.b0, we notice that starting a sequence with `b3` is
+        // always different than starting one with either `b0` or
         //
-        // After the insertion, the tree looks like the following:
+        // After the insertion, the tree2 looks like the following:
         //                     {}
         //              /     /        /
-        //            a0     a2        a3
+        //            b0     b2        b3
         //                 /  |  \     |
-        //               a0  a3  a5    a0
-        tree.insert({a3, a0});
-        compare_tree(tree, {a0, a0, a3, a5, a2, a0, a3});
+        //               b0  b3  b5    b0
+        tree2.insert({b3, b0});
+        compare_tree(tree2, {b0, b0, b3, b5, b2, b0, b3});
       }
     }
   }

@@ -2870,13 +2870,13 @@ static void java_main(int argc, char* argv[])
   // Change the "." in class name for "/".
   std::string arg0 = argv[0];
   std::ranges::replace(arg0, '.', '/');
-  jclass actor_class = jenv->FindClass(arg0.c_str());
+  jclass klass = jenv->FindClass(arg0.c_str());
   // Retrieve the methodID for the constructor
-  xbt_assert((actor_class != nullptr),
+  xbt_assert((klass != nullptr),
              "Class not found (%s). The deployment file must use the fully qualified class name, including the "
              "package. The upper/lower case is important.",
              argv[0]);
-  jmethodID actor_constructor = jenv->GetMethodID(actor_class, "<init>", "([Ljava/lang/String;)V");
+  jmethodID actor_constructor = jenv->GetMethodID(klass, "<init>", "([Ljava/lang/String;)V");
   xbt_assert(actor_constructor != nullptr,
              "Constructor %s(String[] args) not found. Is there such a constructor in your class?", argv[0]);
 
@@ -2888,7 +2888,7 @@ static void java_main(int argc, char* argv[])
   }
 
   // creates the java actor
-  jobject jactor = jenv->NewGlobalRef(jenv->NewObject(actor_class, actor_constructor, args));
+  jobject jactor = jenv->NewGlobalRef(jenv->NewObject(klass, actor_constructor, args));
   xbt_assert((jactor != nullptr), "Actor creation failed.");
 
   ActorPtr result = simgrid::s4u::Host::current()->add_actor(argv[0], [jactor]() {

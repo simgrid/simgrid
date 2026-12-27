@@ -507,7 +507,7 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
   // The Application is sending informations to update:
   //  - the incoming transition for all the state not yet visited
   //  - the actor status of the same states
-  for (auto& s : state_needing_actor_status) {
+  for (const auto& s : state_needing_actor_status) {
     s->update_incoming_transition_with_remote_app(remote_app, s->get_transition_in()->aid_,
                                                   s->get_transition_in()->times_considered_);
     s->initialize(remote_app);

@@ -133,7 +133,7 @@ InsertionResult WakeupTreeNode::recursive_insert(WakeupTree& father, PartialExec
   if (this->is_leaf() and not this->is_root())
     return InsertionResult::leaf;
 
-  for (auto& node : this->children_) {
+  for (const auto& node : this->children_) {
     const auto& next_E_p = node->action_;
     // Is `p in `I_[E](w)`?
     if (const Aid p = next_E_p->aid_; Execution::is_initial_after_execution_of(w, p)) {
@@ -200,7 +200,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
   if (this->is_leaf())
     return this;
 
-  for (auto& node : this->children_) {
+  for (const auto& node : this->children_) {
     const auto& next_E_p = node->action_;
     // Is `p in `I_[E](w)`?
     if (const Aid p = next_E_p->aid_; Execution::is_initial_after_execution_of(w, p)) {
@@ -254,7 +254,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
 const PartialExecution WakeupTree::insert_and_get_inserted_seq(const PartialExecution& w)
 {
   auto w_copy                   = w;
-  WakeupTreeNode* inserted_node = this->root_->recursive_insert_and_get_inserted_seq(*this, w_copy);
+  const WakeupTreeNode* inserted_node = this->root_->recursive_insert_and_get_inserted_seq(*this, w_copy);
   return inserted_node->get_sequence();
 }
 

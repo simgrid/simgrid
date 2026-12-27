@@ -223,7 +223,7 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     simgrid::mc::execute_actors();
   }
   i++;
-  for (auto& trace : traces)
+  for (const auto& trace : traces)
     trace.serialize(channel_);
   if (not traces.empty()) {
     channel_.pack(atomics.data(), sizeof(smemory::Location) * atomics.size());
@@ -320,8 +320,8 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
 
     // re-compute the fireables actor so we can move on
     fireables.clear();
-    for (auto const& [aid, actor] : engine->get_actor_list())
-      if (mc::actor_is_enabled(actor))
+    for (auto const& [aid, cur_actor] : engine->get_actor_list())
+      if (mc::actor_is_enabled(cur_actor))
         fireables.emplace_back(aid);
     if (not is_random)
       std::ranges::sort(fireables);
@@ -455,12 +455,12 @@ void AppSide::pack_actor_status(bool want_transitions)
       // Serialize each transition to describe what each actor is doing
       XBT_DEBUG("pack the transitions");
       for (int i = 0; i < answer.count; i++) {
-        const auto& actor        = actor_list.at(status[i].aid);
+        const auto& cur_actor    = actor_list.at(status[i].aid);
         const int max_considered = status[i].max_considered;
 
         for (int times_considered = 0; times_considered < max_considered; times_considered++) {
-          actor->simcall_.observer_->prepare(times_considered);
-          actor->simcall_.observer_->serialize(channel_);
+          cur_actor->simcall_.observer_->prepare(times_considered);
+          cur_actor->simcall_.observer_->serialize(channel_);
         }
         // NOTE: We do NOT need to reset `times_considered` for each actor's
         // simcall observer here to the "original" value (i.e. the value BEFORE

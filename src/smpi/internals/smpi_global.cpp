@@ -650,7 +650,7 @@ static void smpi_report_deadlock()
         XBT_INFO("In MPI terms (compile with smpicc -trace-call-location to get the source locations):");
         header_printed = true;
       }
-      MPI_Group group      = mpi_comm->group();
+      const auto* group    = mpi_comm->group();
       aid_t peer           = sending ? req->dst() : req->src();
       std::string peer_str = peer == MPI_ANY_SOURCE ? "any rank" : std::format("rank {}", group->rank(peer));
       std::string tag_str  = req->tag() == MPI_ANY_TAG ? "any tag"

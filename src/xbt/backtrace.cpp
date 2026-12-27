@@ -411,14 +411,14 @@ public:
         // https://stackoverflow.com/questions/11579509/wrong-line-numbers-from-addr2line
         // Try to modify it if it's a pure address. TODO: also handle the cases where pre+1 contains something like
         // "pthread_mutex_lock+0x24"
-        char buffer[256] = {0};
+        char addr_str[256] = {0};
         try {
           long addr = std::stol(pre + 1, nullptr, 16);
           if (addr > 0)
             addr--;
-          snprintf(buffer, 256, "%p", (void*)addr);
+          snprintf(addr_str, 256, "%p", (void*)addr);
         } catch (const std::invalid_argument&) {
-          strcpy(buffer, pre + 1);
+          strcpy(addr_str, pre + 1);
         }
 
         int pipes[2];
@@ -428,7 +428,7 @@ public:
         xbt_assert(pid >= 0, "Fork failed (error: %s). " ERRMSG, strerror(errno));
         if (pid == 0) { // child
           setenv("LC_ALL", "C", 1);
-          const char* argv[] = {"addr2line", "--basenames", "-Cfpe", strings[j], buffer, (char*)NULL};
+          const char* argv[] = {"addr2line", "--basenames", "-Cfpe", strings[j], addr_str, (char*)NULL};
 
           close(pipes[0]);
           close(1);
@@ -439,22 +439,22 @@ public:
           xbt_die("Failed to exec addr2line (error: %s). " ERRMSG, strerror(errno));
         } else { // parent
           close(pipes[1]);
-          char buffer[2048];
-          int res;
+          char line[2048];
+          int nread;
           bool first = true;
-          while ((res = static_cast<int>(read(pipes[0], &buffer, 2047))) > 0) {
-            buffer[res] = '\0';
-            if (strcmp(buffer, "?? ??:0\n") == 0) {
+          while ((nread = static_cast<int>(read(pipes[0], &line, 2047))) > 0) {
+            line[nread] = '\0';
+            if (strcmp(line, "?? ??:0\n") == 0) {
               problem = true;
               *pre    = ' ';
               *post   = '\0';
-              snprintf(buffer, 2048, "addr2line --basenames -Cfpe %s\n", strings[j]);
+              snprintf(line, 2048, "addr2line --basenames -Cfpe %s\n", strings[j]);
             }
-            if (strstr(buffer, " sthread_impl.cpp:") == nullptr) {
+            if (strstr(line, " sthread_impl.cpp:") == nullptr) {
               if (first)
                 ss << "  ";
               first = false;
-              ss << buffer;
+              ss << line;
             }
           }
           close(pipes[0]);

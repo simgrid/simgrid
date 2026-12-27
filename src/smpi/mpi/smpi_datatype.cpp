@@ -268,7 +268,7 @@ void Datatype::true_bounds(MPI_Aint* lo, MPI_Aint* hi) const
       const MPI_Aint block_len = ints[i + 1];
       if (block_len <= 0)
         continue;
-      MPI_Datatype dt = types[i];
+      const auto* dt = types[i];
       if (dt->size() == 0)
         continue;
       MPI_Aint clo;
@@ -279,7 +279,7 @@ void Datatype::true_bounds(MPI_Aint* lo, MPI_Aint* hi) const
       max_off = std::max(max_off, addrs[i] + (block_len - 1) * ext + chi);
     }
   } else if (types.size() == 1) {
-    MPI_Datatype dt = types[0];
+    const auto* dt = types[0];
     if (contents_->combiner_ == MPI_COMBINER_DUP) {
       dt->true_bounds(lo, hi);
       return;

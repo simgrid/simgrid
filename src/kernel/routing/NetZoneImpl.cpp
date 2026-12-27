@@ -416,7 +416,8 @@ bool NetZoneImpl::get_bypass_route(const NetPoint* src, const NetPoint* dst,
     return false;
   };
 
-  for (unsigned max = 0, max_index = std::max(path_src.size(), path_dst.size()); max < max_index; max++) {
+  for (unsigned max = 0, max_index = static_cast<unsigned>(std::max(path_src.size(), path_dst.size())); max < max_index;
+       max++) {
     for (unsigned i = 0; i < max; i++) {
       if (lookup(i, max) || lookup(max, i))
         break;

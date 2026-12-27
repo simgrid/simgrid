@@ -107,7 +107,7 @@ void Task::set_parallelism_degree(int n, const std::string& instance)
   xbt_assert(n > 0, "Parallelism degree must be above 0.");
   simgrid::kernel::actor::simcall_answered([this, n, &instance] {
     if (instance == "all") {
-      for (auto& [key, value] : parallelism_degree_) {
+      for (const auto& [key, value] : parallelism_degree_) {
         parallelism_degree_[key] = n;
         while (ready_to_run(key))
           fire(key);
@@ -349,7 +349,7 @@ ExecTaskPtr ExecTask::set_host(Host* host, const std::string& instance)
 {
   kernel::actor::simcall_answered([this, host, &instance] {
     if (instance == "all")
-      for (auto& [key, value] : host_)
+      for (const auto& [key, value] : host_)
         host_[key] = host;
     else
       host_[instance] = host;

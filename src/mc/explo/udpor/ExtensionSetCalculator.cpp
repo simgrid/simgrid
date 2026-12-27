@@ -205,17 +205,17 @@ EventSet ExtensionSetCalculator::partially_extend_CommWait(const Configuration& 
 
         // Check from the config -> how many sends have there been
         const unsigned send_position =
-            std::count_if(config_pre_event.begin(), config_pre_event.end(), [=](const auto e) {
+            static_cast<unsigned>(std::count_if(config_pre_event.begin(), config_pre_event.end(), [=](const auto e) {
               const auto* e_send = dynamic_cast<const CommSendTransition*>(e->get_transition());
               return e_send && e_send->get_mailbox() == issuer_mailbox;
-            });
+            }));
 
         // Check from e_issuer -> what place is the issuer in?
         const unsigned receive_position =
-            std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto e) {
+            static_cast<unsigned>(std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto e) {
               const auto* e_receive = dynamic_cast<const CommRecvTransition*>(e->get_transition());
               return e_receive && e_receive->get_mailbox() == issuer_mailbox;
-            });
+            }));
 
         if (send_position >= receive_position) {
           exC.insert(U->discover_event(EventSet({unwrapped_pre_event}), wait_action));
@@ -226,17 +226,17 @@ EventSet ExtensionSetCalculator::partially_extend_CommWait(const Configuration& 
 
         // Check from e_issuer -> what place is the issuer in?
         const unsigned send_position =
-            std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto e) {
+            static_cast<unsigned>(std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto e) {
               const auto* e_send = dynamic_cast<const CommSendTransition*>(e->get_transition());
               return e_send && e_send->get_mailbox() == issuer_mailbox;
-            });
+            }));
 
         // Check from the config -> how many sends have there been
         const unsigned receive_position =
-            std::count_if(config_pre_event.begin(), config_pre_event.end(), [=](const auto e) {
+            static_cast<unsigned>(std::count_if(config_pre_event.begin(), config_pre_event.end(), [=](const auto e) {
               const auto* e_receive = dynamic_cast<const CommRecvTransition*>(e->get_transition());
               return e_receive && e_receive->get_mailbox() == issuer_mailbox;
-            });
+            }));
 
         if (send_position <= receive_position) {
           exC.insert(U->discover_event(EventSet({unwrapped_pre_event}), wait_action));
@@ -282,16 +282,17 @@ EventSet ExtensionSetCalculator::partially_extend_CommWait(const Configuration& 
 
       // What send # is the issuer
       const unsigned send_position =
-          std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
+          static_cast<unsigned>(std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
             const auto* e_send = dynamic_cast<const CommSendTransition*>(ev->get_transition());
             return e_send && e_send->get_mailbox() == issuer_mailbox;
-          });
+          }));
 
       // What receive # is the event `e`?
-      const unsigned receive_position = std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
-        const auto* e_receive = dynamic_cast<const CommRecvTransition*>(ev->get_transition());
-        return e_receive && e_receive->get_mailbox() == issuer_mailbox;
-      });
+      const unsigned receive_position =
+          static_cast<unsigned>(std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
+            const auto* e_receive = dynamic_cast<const CommRecvTransition*>(ev->get_transition());
+            return e_receive && e_receive->get_mailbox() == issuer_mailbox;
+          }));
 
       if (send_position == receive_position) {
         exC.insert(U->discover_event(std::move(K), wait_action));
@@ -325,17 +326,18 @@ EventSet ExtensionSetCalculator::partially_extend_CommWait(const Configuration& 
       }
 
       // What receive # is the event `e`?
-      const unsigned send_position = std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
-        const auto* e_send = dynamic_cast<const CommSendTransition*>(ev->get_transition());
-        return e_send && e_send->get_mailbox() == issuer_mailbox;
-      });
+      const unsigned send_position =
+          static_cast<unsigned>(std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
+            const auto* e_send = dynamic_cast<const CommSendTransition*>(ev->get_transition());
+            return e_send && e_send->get_mailbox() == issuer_mailbox;
+          }));
 
       // What send # is the issuer
       const unsigned receive_position =
-          std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
+          static_cast<unsigned>(std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
             const auto* e_receive = dynamic_cast<const CommRecvTransition*>(ev->get_transition());
             return e_receive && e_receive->get_mailbox() == issuer_mailbox;
-          });
+          }));
 
       if (send_position == receive_position) {
         exC.insert(U->discover_event(std::move(K), wait_action));
@@ -423,16 +425,17 @@ EventSet ExtensionSetCalculator::partially_extend_CommTest(const Configuration& 
 
       // What send # is the issuer
       const unsigned send_position =
-          std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
+          static_cast<unsigned>(std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
             const auto* e_send = dynamic_cast<const CommSendTransition*>(ev->get_transition());
             return e_send && e_send->get_mailbox() == issuer_mailbox;
-          });
+          }));
 
       // What receive # is the event `e`?
-      const unsigned receive_position = std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
-        const auto* e_receive = dynamic_cast<const CommRecvTransition*>(ev->get_transition());
-        return e_receive && e_receive->get_mailbox() == issuer_mailbox;
-      });
+      const unsigned receive_position =
+          static_cast<unsigned>(std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
+            const auto* e_receive = dynamic_cast<const CommRecvTransition*>(ev->get_transition());
+            return e_receive && e_receive->get_mailbox() == issuer_mailbox;
+          }));
 
       if (send_position == receive_position) {
         exC.insert(U->discover_event(std::move(K), test_action));
@@ -466,17 +469,18 @@ EventSet ExtensionSetCalculator::partially_extend_CommTest(const Configuration& 
       }
 
       // What receive # is the event `e`?
-      const unsigned send_position = std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
-        const auto* e_send = dynamic_cast<const CommSendTransition*>(ev->get_transition());
-        return e_send && e_send->get_mailbox() == issuer_mailbox;
-      });
+      const unsigned send_position =
+          static_cast<unsigned>(std::count_if(config_K.begin(), config_K.end(), [=](const auto ev) {
+            const auto* e_send = dynamic_cast<const CommSendTransition*>(ev->get_transition());
+            return e_send && e_send->get_mailbox() == issuer_mailbox;
+          }));
 
       // What send # is the issuer
       const unsigned receive_position =
-          std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
+          static_cast<unsigned>(std::count_if(e_issuer_history.begin(), e_issuer_history.end(), [=](const auto ev) {
             const auto* e_receive = dynamic_cast<const CommRecvTransition*>(ev->get_transition());
             return e_receive && e_receive->get_mailbox() == issuer_mailbox;
-          });
+          }));
 
       if (send_position == receive_position) {
         exC.insert(U->discover_event(std::move(K), test_action));
@@ -612,7 +616,7 @@ bool ExtensionSetCalculator::is_mutex_available_before(const UnfoldingEvent* e, 
 
   for (const auto previous_event : e->get_history()) {
     XBT_DEBUG("  Considering event %s in the history", previous_event->to_string().c_str());
-    auto* prev_mutex = dynamic_cast<MutexTransition*>(previous_event->get_transition());
+    const auto* prev_mutex = dynamic_cast<MutexTransition*>(previous_event->get_transition());
     if (prev_mutex == nullptr)
       continue;
 
