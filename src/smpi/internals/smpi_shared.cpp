@@ -402,9 +402,10 @@ void* smpi_shared_realloc_intercept(void* data, size_t size, const char* file, i
   if (meta == allocs_metadata.end()) {
     XBT_DEBUG("Classical realloc(%p, %zu)", data, size);
     record_free(data); // The block may be moved: consider it freed
-    void* ptr = xbt_realloc(data, size);
+    const auto old_addr = reinterpret_cast<uintptr_t>(data);
+    void* ptr           = xbt_realloc(data, size);
     record_allocation(ptr, size);
-    simgrid::smpi::utils::account_realloc(data, ptr, size);
+    simgrid::smpi::utils::account_realloc(reinterpret_cast<const void*>(old_addr), ptr, size);
     return ptr;
   }
 
