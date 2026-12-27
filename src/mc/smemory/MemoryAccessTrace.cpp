@@ -78,7 +78,7 @@ bool MemoryAccessTrace::was_marked(uintptr_t where, MemOpType type) const
 }
 void MemoryAccessTrace::serialize(Channel& channel) const
 {
-  unsigned int page_count = static_cast<unsigned int>(pages_.size());
+  auto page_count = static_cast<unsigned int>(pages_.size());
   channel.pack<unsigned int>(page_count);
 
   if (XBT_LOG_ISENABLED(smem_mark, xbt_log_priority_verbose)) {

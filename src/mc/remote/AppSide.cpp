@@ -77,7 +77,7 @@ AppSide* AppSide::get()
 
   // Fetch socket from MC_ENV_SOCKET_FD:
   const char* fd_env = std::getenv(MC_ENV_SOCKET_FD);
-  int fd             = static_cast<int>(xbt_str_parse_int(fd_env, "Not a number in variable '" MC_ENV_SOCKET_FD "'"));
+  auto fd            = static_cast<int>(xbt_str_parse_int(fd_env, "Not a number in variable '" MC_ENV_SOCKET_FD "'"));
   XBT_DEBUG("Model-checked application found socket FD %i", fd);
   if (const char* timeout = std::getenv(MC_ENV_TRANSITION_TIMEOUT))
     simgrid::config::set_value(
@@ -156,7 +156,7 @@ void AppSide::handle_simcall_execute(const s_mc_message_simcall_execute_t* messa
 void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 {
   XBT_DEBUG("Starting to handle the replay");
-  const unsigned replay_size           = static_cast<unsigned int>(msg->length);
+  const auto replay_size               = static_cast<unsigned int>(msg->length);
   const bool then_one_way              = msg->then_one_way;
   const s_mc_message_one_way_t one_way = msg->one_way; // msg does not survive the reception of other data
   if (msg->debug)

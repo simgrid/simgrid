@@ -174,7 +174,7 @@ static std::string speeds(const Scenario& s, const std::vector<double>& before, 
                           double duration)
 {
   std::string res;
-  const std::vector<size_t> group_sizes = {s.a_tasks.size(), s.b_tasks.size(), s.c_tasks.size(), s.pm_tasks.size(),
+  const std::vector group_sizes         = {s.a_tasks.size(), s.b_tasks.size(), s.c_tasks.size(), s.pm_tasks.size(),
                                            static_cast<size_t>(s.fast_tasks)};
   size_t i                              = 0;
   for (size_t g = 0; g < group_sizes.size(); g++) {

@@ -1270,7 +1270,7 @@ template <class F, class... Args, // This constructor is enabled only if calling
 XBT_PUBLIC void SMPI_app_instance_start(const char* name, F code, std::vector<simgrid::s4u::Host*> const& hosts,
                                         Args... args)
 {
-  SMPI_app_instance_start(name, std::bind(std::move(code), std::move(args)...), hosts);
+  SMPI_app_instance_start(name, std::bind_front(std::move(code), std::move(args)...), hosts);
 }
 #endif
 

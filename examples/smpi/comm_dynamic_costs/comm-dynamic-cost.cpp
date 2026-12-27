@@ -52,9 +52,7 @@ void load_platform(sg4::Engine& e)
   root->seal();
 
   /* set cost callback for MPI_Send and MPI_Recv */
-  smpi_register_op_cost_callback(
-      SEND, std::bind(&smpi_cost_cb, SEND, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+  smpi_register_op_cost_callback(SEND, std::bind_front(&smpi_cost_cb, SEND));
 
-  smpi_register_op_cost_callback(
-      RECV, std::bind(&smpi_cost_cb, RECV, std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+  smpi_register_op_cost_callback(RECV, std::bind_front(&smpi_cost_cb, RECV));
 }

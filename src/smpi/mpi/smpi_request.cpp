@@ -1033,7 +1033,7 @@ int Request::finish_nbc_requests(MPI_Request* request, int test){
           buf=req->old_buf_;
         if(req->flags_ & MPI_REQ_RECV ){
           if((*request)->op_!=MPI_OP_NULL){
-            int count = static_cast<int>((*request)->size_ / (*request)->type_->size());
+            auto count = static_cast<int>((*request)->size_ / (*request)->type_->size());
             (*request)->op_->apply(buf, (*request)->buf_, &count, (*request)->type_);
           }
           smpi_free_tmp_buffer(static_cast<unsigned char*>(buf));
@@ -1095,7 +1095,7 @@ void Request::finish_wait(MPI_Request* request, MPI_Status * status)
           req->buf_=nullptr;
         } else if (req->flags_ & MPI_REQ_RECV) { // apply op on contiguous buffer for accumulate
           if (datatype->size() != 0) {
-            int n = static_cast<int>(req->real_size_ / datatype->size());
+            auto n = static_cast<int>(req->real_size_ / datatype->size());
             req->op_->apply(req->buf_, req->old_buf_, &n, datatype);
           }
           xbt_free(req->buf_);

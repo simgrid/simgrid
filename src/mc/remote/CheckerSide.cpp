@@ -573,7 +573,7 @@ bool CheckerSide::handle_dead_child(int status) const
     unsigned long eventmsg;
     xbt_assert(ptrace(PTRACE_GETEVENTMSG, pid_, 0, &eventmsg) != -1, "Could not get exit status");
 
-    if (int exit_status = static_cast<int>(eventmsg); WIFSIGNALED(exit_status) && not killed_by_us_)
+    if (auto exit_status = static_cast<int>(eventmsg); WIFSIGNALED(exit_status) && not killed_by_us_)
       Exploration::get_instance()->report_crash(exit_status);
     xbt_assert(ptrace(PTRACE_CONT, pid_, 0, 0) != -1, "Could not PTRACE_CONT: %s", strerror(errno));
     return true;

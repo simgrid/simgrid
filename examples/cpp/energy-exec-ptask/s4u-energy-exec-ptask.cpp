@@ -13,7 +13,7 @@ static void runner()
 {
   sg4::Host* host1 = sg4::Host::by_name("MyHost1");
   sg4::Host* host2 = sg4::Host::by_name("MyHost2");
-  std::vector<sg4::Host*> hosts{host1, host2};
+  std::vector hosts{host1, host2};
 
   double old_energy_host1 = sg_host_get_consumed_energy(host1);
   double old_energy_host2 = sg_host_get_consumed_energy(host2);
@@ -45,7 +45,7 @@ static void runner()
   // ========= Execute something =========
   start             = sg4::Engine::get_clock();
   double flopAmount = 1E9;
-  std::vector<double> cpu_amounts{flopAmount, flopAmount};
+  std::vector cpu_amounts{flopAmount, flopAmount};
   std::vector<double> com_amounts{0, 0, 0, 0};
   XBT_INFO("Run a task of %.0E flops on two hosts", flopAmount);
   sg4::this_actor::parallel_execute(hosts, cpu_amounts, com_amounts);
@@ -75,7 +75,7 @@ static void runner()
 
   // ========= Run another ptask =========
   start = sg4::Engine::get_clock();
-  std::vector<double> cpu_amounts2{flopAmount, flopAmount};
+  std::vector cpu_amounts2{flopAmount, flopAmount};
   std::vector<double> com_amounts2{0, 0, 0, 0};
   XBT_INFO("Run a task of %.0E flops on %s and %.0E flops on %s.", flopAmount, host1->get_cname(), flopAmount, host2->get_cname());
   sg4::this_actor::parallel_execute(hosts, cpu_amounts2, com_amounts2);
@@ -98,7 +98,7 @@ static void runner()
   // ========= A new ptask with computation and communication =========
   start            = sg4::Engine::get_clock();
   double comAmount = 1E7;
-  std::vector<double> cpu_amounts3{flopAmount, flopAmount};
+  std::vector cpu_amounts3{flopAmount, flopAmount};
   std::vector<double> com_amounts3{0, comAmount, comAmount, 0};
   XBT_INFO("Run a task with computation and communication on two hosts.");
   sg4::this_actor::parallel_execute(hosts, cpu_amounts3, com_amounts3);
@@ -145,7 +145,7 @@ static void runner()
   start = sg4::Engine::get_clock();
   XBT_INFO("Sleep for 10 seconds, then run a task of %.0E flops on two hosts.", flopAmount);
   sg4::this_actor::sleep_for(10);
-  std::vector<double> cpu_amounts6{flopAmount, flopAmount};
+  std::vector cpu_amounts6{flopAmount, flopAmount};
   std::vector<double> com_amounts6{0, 0, 0, 0};
   sg4::this_actor::parallel_execute(hosts, cpu_amounts6, com_amounts6);
 
@@ -167,7 +167,7 @@ static void runner()
   start = sg4::Engine::get_clock();
   XBT_INFO("Run a task with computation on two hosts and a timeout of 20s.");
   try {
-    std::vector<double> cpu_amounts5{flopAmount, flopAmount};
+    std::vector cpu_amounts5{flopAmount, flopAmount};
     std::vector<double> com_amounts5{0, 0, 0, 0};
     sg4::this_actor::exec_init(hosts, cpu_amounts5, com_amounts5)->wait_for(20);
   } catch (const simgrid::TimeoutException &){

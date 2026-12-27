@@ -263,7 +263,7 @@ HostCarbonFootprint::HostCarbonFootprint(simgrid::s4u::Host* ptr) : host_(ptr)
 double HostCarbonFootprint::getHostCarbonFootprint()
 {
   if (last_updated < simgrid::s4u::Engine::get_clock()) // We need to simcall this as it modifies the environment
-    simgrid::kernel::actor::simcall_answered(std::bind(&HostCarbonFootprint::update, this));
+    simgrid::kernel::actor::simcall_answered(std::bind_front(&HostCarbonFootprint::update, this));
 
   return total_carbon_footprint;
 }
@@ -271,7 +271,7 @@ double HostCarbonFootprint::getHostCarbonFootprint()
 double HostCarbonFootprint::getHostCarbonIntensity()
 {
   if (last_updated < simgrid::s4u::Engine::get_clock()) // We need to simcall this as it modifies the environment
-    simgrid::kernel::actor::simcall_answered(std::bind(&HostCarbonFootprint::update, this));
+    simgrid::kernel::actor::simcall_answered(std::bind_front(&HostCarbonFootprint::update, this));
 
   return carbon_intensity;
 }
@@ -279,7 +279,7 @@ double HostCarbonFootprint::getHostCarbonIntensity()
 void HostCarbonFootprint::setHostCarbonIntensity(double intensity)
 {
   if (last_updated < simgrid::s4u::Engine::get_clock()) // We need to simcall this as it modifies the environment
-    simgrid::kernel::actor::simcall_answered(std::bind(&HostCarbonFootprint::update, this));
+    simgrid::kernel::actor::simcall_answered(std::bind_front(&HostCarbonFootprint::update, this));
 
   this->carbon_intensity = intensity;
 }

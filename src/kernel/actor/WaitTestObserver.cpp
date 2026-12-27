@@ -213,7 +213,7 @@ bool ActivityWaitanySimcall::is_enabled()
 
 int ActivityWaitanySimcall::get_max_consider() const
 {
-  int res = static_cast<int>(indexes_.size());
+  auto res = static_cast<int>(indexes_.size());
 
   return res;
 }

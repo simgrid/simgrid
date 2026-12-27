@@ -284,7 +284,7 @@ public:
             >
   ActorPtr add_actor(const std::string& name, F code, Args... args)
   {
-    return add_actor(name, std::bind(std::move(code), std::move(args)...));
+    return add_actor(name, std::bind_front(std::move(code), std::move(args)...));
   }
 
   /** Returns the list of disks attached to this host */

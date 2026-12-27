@@ -266,7 +266,7 @@ public:
   XBT_ATTRIB_DEPRECATED_v403("Please use Host::add_actor.")
   ActorPtr add_actor(const std::string& name, s4u::Host* host, F code, Args... args)
   {
-    return host->add_actor(name, std::bind(std::move(code), std::move(args)...));
+    return host->add_actor(name, std::bind_front(std::move(code), std::move(args)...));
   }
 
   kernel::EngineImpl* get_impl() const { return pimpl_; }

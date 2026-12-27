@@ -346,7 +346,7 @@ double HostEnergy::get_current_watts_value(double cpu_load) const
 double HostEnergy::get_consumed_energy()
 {
   if (last_updated_ < simgrid::s4u::Engine::get_clock()) // We need to simcall this as it modifies the environment
-    simgrid::kernel::actor::simcall_answered(std::bind(&HostEnergy::update, this));
+    simgrid::kernel::actor::simcall_answered(std::bind_front(&HostEnergy::update, this));
 
   return total_energy_;
 }

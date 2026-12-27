@@ -148,8 +148,8 @@ public:
   /* Sometimes we need to re-insert MPI_REQUEST_NULL but we still need src,dst and tag */
   void addNullRequest(int src, int dst, int tag)
   {
-    int src_pid  = static_cast<int>(MPI_COMM_WORLD->group()->actor(src) - 1);
-    int dest_pid = static_cast<int>(MPI_COMM_WORLD->group()->actor(dst) - 1);
+    auto src_pid  = static_cast<int>(MPI_COMM_WORLD->group()->actor(src) - 1);
+    auto dest_pid = static_cast<int>(MPI_COMM_WORLD->group()->actor(dst) - 1);
     store[req_key_t(src_pid, dest_pid, tag)].push_back(MPI_REQUEST_NULL);
   }
 };
@@ -915,7 +915,7 @@ void smpi_replay_main(int rank, const char* private_trace_filename)
 
   /* and now, finalize everything */
   /* One active process will stop. Decrease the counter*/
-  unsigned int count_requests = static_cast<unsigned int>(storage[simgrid::s4u::this_actor::get_pid()].size());
+  auto count_requests = static_cast<unsigned int>(storage[simgrid::s4u::this_actor::get_pid()].size());
   XBT_DEBUG("There are %u elements in reqq[*]", count_requests);
   if (count_requests > 0) {
     std::vector<MPI_Request> requests(count_requests);

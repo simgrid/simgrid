@@ -329,7 +329,7 @@ public:
             >
   ActorPtr start(F code, Args... args)
   {
-    return start(std::bind(std::move(code), std::move(args)...));
+    return start(std::bind_front(std::move(code), std::move(args)...));
   }
 
   ActorPtr start(const std::function<void()>& code, std::vector<std::string> args);
@@ -349,7 +349,7 @@ public:
   XBT_ATTRIB_DEPRECATED_v403("Please use Host::add_actor() instead") static ActorPtr
       create(const std::string& name, s4u::Host* host, F code, Args... args)
   {
-    return create(name, host, std::bind(std::move(code), std::move(args)...));
+    return create(name, host, std::bind_front(std::move(code), std::move(args)...));
   }
 
   XBT_ATTRIB_DEPRECATED_v403("Please use Engine::add_actor() instead") static ActorPtr

@@ -124,7 +124,7 @@ int Channel::send(const void* message, size_t size)
     return 0;
   }
 
-  int todo = static_cast<int>(size);
+  auto todo       = static_cast<int>(size);
   const auto* pos = static_cast<const char*>(message);
   while (todo > 0) {
     auto done = static_cast<int>(::send(this->socket_, pos, todo, 0));
@@ -206,7 +206,7 @@ std::pair<bool, void*> Channel::peek(size_t size)
 
   while (buffer_in_size_ < size) {
     /* Receive as much data as we can (filling MC_MESSAGE_LENGTH bytes in the buffer) to save some recv syscalls */
-    int avail = static_cast<int>(MC_MESSAGE_LENGTH - (buffer_in_next_ + buffer_in_size_));
+    auto avail = static_cast<int>(MC_MESSAGE_LENGTH - (buffer_in_next_ + buffer_in_size_));
     if (socket_ == -1) { // Only fed through a loopback
       if (loopback_data_.empty())
         return std::make_pair(false, nullptr);
@@ -216,7 +216,7 @@ std::pair<bool, void*> Channel::peek(size_t size)
       buffer_in_size_ += got;
       continue;
     }
-    int got = static_cast<int>(recv(this->socket_, buffer_in_ + buffer_in_next_ + buffer_in_size_, avail, 0));
+    auto got = static_cast<int>(recv(this->socket_, buffer_in_ + buffer_in_next_ + buffer_in_size_, avail, 0));
     // The connection is reset instead of closed when the peer terminates without reading everything that we sent
     if (got == 0 || (got == -1 && errno == ECONNRESET)) {
       XBT_DEBUG("%s: Connection closed :(", xbt::gettid().c_str());

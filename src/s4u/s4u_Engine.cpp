@@ -427,7 +427,7 @@ void Engine::register_function(const std::string& name, const std::function<void
 void Engine::register_function(const std::string& name, const std::function<void(std::vector<std::string>)>& code)
 {
   kernel::actor::ActorCodeFactory code_factory = [code{code}](std::vector<std::string> args) mutable {
-    return std::bind(std::move(code), std::move(args));
+    return std::bind_front(std::move(code), std::move(args));
   };
   register_function(name, code_factory);
 }
@@ -884,5 +884,5 @@ void simgrid_papi_stop()
 }
 void simgrid_set_maestro(void (*code)(void*), void* data)
 {
-  maestro_code = std::bind(code, data);
+  maestro_code = std::bind_front(code, data);
 }

@@ -210,17 +210,18 @@ static void sg_platf_new_cluster_hierarchical(const simgrid::kernel::routing::Cl
   using simgrid::kernel::routing::FatTreeZone;
   using simgrid::kernel::routing::TorusZone;
 
-  std::function<simgrid::s4u::Host*(simgrid::s4u::NetZone* zone, const std::vector<unsigned long>& coord, unsigned long id)> set_host =
-    std::bind(sg_platf_cluster_create_host, cluster, _1, _2, _3);
+  std::function<simgrid::s4u::Host*(simgrid::s4u::NetZone * zone, const std::vector<unsigned long>& coord,
+                                    unsigned long id)>
+      set_host = std::bind_front(sg_platf_cluster_create_host, cluster);
   std::function<simgrid::s4u::Link*(simgrid::s4u::NetZone* zone, const std::vector<unsigned long>& coord, unsigned long id)> set_loopback{};
   std::function<simgrid::s4u::Link*(simgrid::s4u::NetZone* zone, const std::vector<unsigned long>& coord, unsigned long id)> set_limiter{};
 
   if (cluster->loopback_bw > 0 || cluster->loopback_lat > 0) {
-    set_loopback = std::bind(sg_platf_cluster_create_loopback, cluster, _1, _2, _3);
+    set_loopback = std::bind_front(sg_platf_cluster_create_loopback, cluster);
   }
 
   if (cluster->limiter_link > 0) {
-    set_limiter = std::bind(sg_platf_cluster_create_limiter, cluster, _1, _2, _3);
+    set_limiter = std::bind_front(sg_platf_cluster_create_limiter, cluster);
   }
 
   simgrid::s4u::NetZone* parent = current_routing ? current_routing->get_iface() : nullptr;

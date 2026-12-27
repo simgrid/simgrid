@@ -505,7 +505,7 @@ int PMPI_Sendrecv_replace(void* buf, int count, MPI_Datatype datatype, int dst, 
   CHECK_P2P_BUFFER(1, buf, count, datatype)
   CHECK_STATUS(9, MPI_ERR_ARG, status)
 
-  int size = static_cast<int>(datatype->get_extent() * count);
+  auto size = static_cast<int>(datatype->get_extent() * count);
   if (size == 0)
     return MPI_SUCCESS;
   else if (size <0)
@@ -530,7 +530,7 @@ int PMPI_Isendrecv_replace(void* buf, int count, MPI_Datatype datatype, int dst,
   CHECK_REQUEST(10)
   *request = MPI_REQUEST_NULL;
 
-  int size = static_cast<int>(datatype->get_extent() * count);
+  auto size = static_cast<int>(datatype->get_extent() * count);
   if (size == 0)
     return MPI_SUCCESS;
   else if (size <0)

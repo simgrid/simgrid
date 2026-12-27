@@ -112,10 +112,8 @@ static void create_ssd_disk(sg4::Host* host, const std::string& disk_name)
   using enum sg4::Disk::Operation;
   using enum sg4::Disk::SharingPolicy;
   auto* disk = host->add_disk(disk_name, "240MBps", "170MBps");
-  disk->set_sharing_policy(READ, NONLINEAR,
-                           std::bind(&ssd_dynamic_sharing, disk, "read", std::placeholders::_1, std::placeholders::_2));
-  disk->set_sharing_policy(
-      WRITE, NONLINEAR, std::bind(&ssd_dynamic_sharing, disk, "write", std::placeholders::_1, std::placeholders::_2));
+  disk->set_sharing_policy(READ, NONLINEAR, std::bind_front(&ssd_dynamic_sharing, disk, "read"));
+  disk->set_sharing_policy(WRITE, NONLINEAR, std::bind_front(&ssd_dynamic_sharing, disk, "write"));
   disk->set_sharing_policy(READWRITE, LINEAR);
 }
 
@@ -125,8 +123,7 @@ static void create_sata_disk(sg4::Host* host, const std::string& disk_name)
   using enum sg4::Disk::Operation;
   using enum sg4::Disk::SharingPolicy;
   auto* disk = host->add_disk(disk_name, "68MBps", "50MBps");
-  disk->set_sharing_policy(READ, NONLINEAR,
-                           std::bind(&sata_dynamic_sharing, disk, std::placeholders::_1, std::placeholders::_2));
+  disk->set_sharing_policy(READ, NONLINEAR, std::bind_front(&sata_dynamic_sharing, disk));
   /* this is the default behavior, expliciting only to make it clearer */
   disk->set_sharing_policy(WRITE, LINEAR);
   disk->set_sharing_policy(READWRITE, LINEAR);

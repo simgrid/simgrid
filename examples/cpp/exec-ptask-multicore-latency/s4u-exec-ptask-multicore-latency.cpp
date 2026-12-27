@@ -12,8 +12,8 @@ namespace sg4 = simgrid::s4u;
 static void runner()
 {
   const auto* e = sg4::Engine::get_instance();
-  std::vector<double> comp(2, 1e9);
-  std::vector<double> comm(4, 0.0);
+  std::vector comp(2, 1e9);
+  std::vector comm(4, 0.0);
   // Different hosts.
   std::vector hosts_diff             = {e->host_by_name("MyHost1"), e->host_by_name("MyHost2")};
   double start_time                  = sg4::Engine::get_clock();
@@ -27,9 +27,9 @@ static void runner()
   XBT_INFO("Computed 2-core activity on one 4-core host. Took %g s", e->get_clock() - start_time);
 
   // Same host, using too many cores
-  std::vector<double> comp6(6, 1e9);
-  std::vector<double> comm6(36, 0.0);
-  std::vector<sg4::Host*> multicore_overload(6, e->host_by_name("MyHost1"));
+  std::vector comp6(6, 1e9);
+  std::vector comm6(36, 0.0);
+  std::vector multicore_overload(6, e->host_by_name("MyHost1"));
   start_time = sg4::Engine::get_clock();
   sg4::this_actor::parallel_execute(multicore_overload, comp6, comm6);
   XBT_INFO("Computed 6-core activity on a 4-core host. Took %g s", e->get_clock() - start_time);

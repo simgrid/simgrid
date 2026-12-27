@@ -124,12 +124,10 @@ static void load_platform(simgrid::s4u::Engine& e)
 
   auto* link = zone->add_split_duplex_link("link1", 1e6);
   /* setting same callbacks (could be different) for link UP/DOWN in split-duplex link */
-  link->get_link_up()->set_sharing_policy(
-      sg4::Link::SharingPolicy::NONLINEAR,
-      std::bind(&link_nonlinear, link->get_link_up(), std::placeholders::_1, std::placeholders::_2));
-  link->get_link_down()->set_sharing_policy(
-      sg4::Link::SharingPolicy::NONLINEAR,
-      std::bind(&link_nonlinear, link->get_link_down(), std::placeholders::_1, std::placeholders::_2));
+  link->get_link_up()->set_sharing_policy(sg4::Link::SharingPolicy::NONLINEAR,
+                                          std::bind_front(&link_nonlinear, link->get_link_up()));
+  link->get_link_down()->set_sharing_policy(sg4::Link::SharingPolicy::NONLINEAR,
+                                            std::bind_front(&link_nonlinear, link->get_link_down()));
   link->set_latency(10e-6)->seal();
 
   /* create routes between nodes */

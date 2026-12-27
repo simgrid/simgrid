@@ -216,12 +216,12 @@ void BeFSExplorer::run()
     auto next_state = reduction_->state_create(get_remote_app(), state, executed_transition);
 
     if (_sg_mc_cached_states_interval > 0 && next_state->get_num() % _sg_mc_cached_states_interval == 0) {
-      static unsigned max_files = static_cast<unsigned int>(sysconf(_SC_OPEN_MAX));
+      static auto max_files = static_cast<unsigned int>(sysconf(_SC_OPEN_MAX));
 
       // Save 100 FDs for when we want to restart an old fork: we need a new socket for it
       if (CheckerSide::get_count() > max_files - 100) {
         // For now, each CheckerSide takes 4 FDs, and we have about 12 FDs before creating the first CheckerSide
-        int cur_files = static_cast<int>(
+        auto cur_files = static_cast<int>(
             std::distance(std::filesystem::directory_iterator("/proc/self/fd"), std::filesystem::directory_iterator{}));
         XBT_CRITICAL("Skipping a cached state because the amount of open files is too high: %d open files out of %u. "
                      "Please increase the max with `ulimit -n <value>` to improve the performances.",

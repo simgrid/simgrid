@@ -235,7 +235,7 @@ void DFSExplorer::run()
 
   XBT_DEBUG("**************************************************");
 
-  static stack_t state_stack = std::deque<StatePtr>();
+  static auto state_stack = std::deque<StatePtr>();
   state_stack.emplace_back(std::move(initial_state));
   stack_ = &state_stack;
 

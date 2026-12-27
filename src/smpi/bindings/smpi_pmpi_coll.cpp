@@ -917,7 +917,7 @@ int PMPI_Ialltoallv(const void* sendbuf, const int* sendcounts, const int* sendd
   auto trace_recvcounts              = std::make_shared<std::vector<int>>();
   trace_recvcounts->insert(trace_recvcounts->end(), &recvcounts[0], &recvcounts[size]);
 
-  int dt_size_recv = static_cast<int>(recvtype->size());
+  auto dt_size_recv = static_cast<int>(recvtype->size());
 
   const int* real_sendcounts = sendcounts;
   const int* real_senddispls  = senddispls;

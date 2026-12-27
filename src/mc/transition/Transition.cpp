@@ -333,7 +333,7 @@ public:
   // Define a default rule strictly within a group block (start to end inclusive)
   constexpr DependencyTableBuilder& fill_group(TypeGroup group, DependencyAction action, bool overwrite = false)
   {
-    for (size_t i = static_cast<size_t>(group.first); i <= static_cast<size_t>(group.second); ++i) {
+    for (auto i = static_cast<size_t>(group.first); i <= static_cast<size_t>(group.second); ++i) {
       for (size_t j = i; j <= static_cast<size_t>(group.second); ++j) {
         rule(static_cast<Transition::Type>(i), static_cast<Transition::Type>(j), action, overwrite);
       }
@@ -344,8 +344,8 @@ public:
   // Define cross-independence between two distinct groups
   constexpr DependencyTableBuilder& cross_indep(TypeGroup g1, TypeGroup g2, bool overwrite = false)
   {
-    for (size_t i = static_cast<size_t>(g1.first); i <= static_cast<size_t>(g1.second); ++i) {
-      for (size_t j = static_cast<size_t>(g2.first); j <= static_cast<size_t>(g2.second); ++j) {
+    for (auto i = static_cast<size_t>(g1.first); i <= static_cast<size_t>(g1.second); ++i) {
+      for (auto j = static_cast<size_t>(g2.first); j <= static_cast<size_t>(g2.second); ++j) {
         rule(static_cast<Transition::Type>(i), static_cast<Transition::Type>(j), DependencyAction::ALWAYS_INDEP,
              overwrite);
       }

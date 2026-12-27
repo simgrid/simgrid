@@ -130,9 +130,8 @@ bool WifiLinkImpl::toggle_callback()
   if (not use_callback_) {
       XBT_DEBUG("Activate throughput reduction mechanism");
     use_callback_ = true;
-    this->set_sharing_policy(
-        simgrid::s4u::Link::SharingPolicy::WIFI,
-        std::bind(&wifi_link_dynamic_sharing, std::cref(*this), std::placeholders::_1, std::placeholders::_2));
+    this->set_sharing_policy(simgrid::s4u::Link::SharingPolicy::WIFI,
+                             std::bind_front(&wifi_link_dynamic_sharing, std::cref(*this)));
   }
   return use_callback_;
 }
