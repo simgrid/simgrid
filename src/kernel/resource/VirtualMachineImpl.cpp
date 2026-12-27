@@ -99,7 +99,7 @@ void account_exec(const activity::ExecImpl* exec, const s4u::Host* host)
   double bound                = exec->get_bound();
   vm_impl->add_active_exec(exec->get_thread_count(), bound);
   vm_impl->update_action_weight();
-  accounted_execs.try_emplace(exec, AccountedExec{vm_impl, exec->get_thread_count(), bound});
+  accounted_execs.try_emplace(exec, vm_impl, exec->get_thread_count(), bound);
 }
 
 void unaccount_exec(const activity::ExecImpl* exec)

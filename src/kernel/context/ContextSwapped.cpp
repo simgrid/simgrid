@@ -278,7 +278,7 @@ void SwappedContext::suspend()
   if (is_parallel()) {
     // Get some more work to directly swap into the next executable actor instead of yielding back to the parmap
     boost::optional<actor::ActorImpl*> next_work = factory_.parmap_->next();
-    if (next_work) {
+    if (next_work.has_value()) {
       // There is a next soul to embody (ie, another executable actor)
       XBT_DEBUG("Run next process");
       next_context = static_cast<SwappedContext*>(next_work.get()->context_.get());

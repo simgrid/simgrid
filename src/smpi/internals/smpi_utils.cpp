@@ -195,7 +195,7 @@ static void print_leaked_buffers()
     std::string key = "leaked allocations";
     if (not xbt_log_no_loc)
       key = std::format("{}:{}: {}", elem.file, elem.line, key);
-    auto& result = leaks_aggreg.try_emplace(key, buff_leak{0, 0, elem.size, elem.size}).first->second;
+    auto& result = leaks_aggreg.try_emplace(key, 0, 0, elem.size, elem.size).first->second;
     result.count++;
     result.total_size += elem.size;
     if (elem.size > result.max_size)
