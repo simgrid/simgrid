@@ -181,7 +181,7 @@ def format_phase(label, speeds, power):
 
 def expected_line(label):
     placement, vm_pm, pm, event, first_p = parse_label(label)
-    pstates = {name: 0 for name in PMS}
+    pstates = dict.fromkeys(PMS, 0)
     pstates["fast"] = 1  # The test switches it to its fast pstate
     if event == "dvfs_down":
         pstates[pm] = 1

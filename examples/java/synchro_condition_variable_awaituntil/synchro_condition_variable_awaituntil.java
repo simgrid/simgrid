@@ -47,7 +47,7 @@ class Go extends Actor {
     sleep_for(3);
     mtx.lock();
     Engine.info("Go go go!");
-    main_actor.ready = true;
+    main_actor.set_ready(true);
     cv.notify_all();
     mtx.unlock();
   }
@@ -55,9 +55,9 @@ class Go extends Actor {
 
 class main_actor extends Actor {
   public static boolean ready = false;
+  public static void set_ready(boolean value) { ready = value; }
   public void run()
   {
-    var e   = get_engine();
     var mtx = Mutex.create();
     var cv  = ConditionVariable.create();
 

@@ -49,7 +49,7 @@ public class synchro_barrier {
     if (args.length < 1)
       Engine.die("Usage: synchro_barrier <actor-count>\n");
 
-    int actor_count = Integer.valueOf(args[0]);
+    int actor_count = Integer.parseInt(args[0]);
     if (actor_count <= 0)
       Engine.die("<actor-count> must be greater than 0");
 

@@ -24,7 +24,7 @@ class test_detach extends Actor {
     });
     activity.detach();
 
-    Engine.info("Goodbye now!");
+    Engine.info(io_async.GOODBYE_NOW);
   }
 }
 
@@ -40,7 +40,7 @@ class test extends Actor {
     activity.start();
     activity.await();
 
-    Engine.info("Goodbye now!");
+    Engine.info(io_async.GOODBYE_NOW);
   }
 }
 
@@ -59,7 +59,7 @@ class test_waitfor extends Actor {
       Engine.info("Asynchronous write: Timeout!");
     }
 
-    Engine.info("Goodbye now!");
+    Engine.info(io_async.GOODBYE_NOW);
   }
 }
 
@@ -77,7 +77,7 @@ class test_cancel extends Actor {
     Engine.info("I changed my mind, cancel!");
     activity.cancel();
 
-    Engine.info("Goodbye now!");
+    Engine.info(io_async.GOODBYE_NOW);
   }
 }
 
@@ -96,12 +96,13 @@ class test_monitor extends Actor {
     }
     activity.await();
 
-    Engine.info("Goodbye now!");
+    Engine.info(io_async.GOODBYE_NOW);
   }
 }
 
 public class io_async {
   private static final String ALICE = "alice";
+  static final String GOODBYE_NOW    = "Goodbye now!";
   public static void main(String[] args)
   {
     Engine e = new Engine(args);

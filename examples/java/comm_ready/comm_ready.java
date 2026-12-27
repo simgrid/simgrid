@@ -20,7 +20,7 @@
 import org.simgrid.s4u.*;
 
 class peer extends Actor {
-  private static final String PEER = "peer-";
+  private static final String PEER_PREFIX = "peer-";
   int myId;
   int messagesCount;
   int payloadSize;
@@ -37,7 +37,7 @@ class peer extends Actor {
     Engine e = this.get_engine();
     /* Set myself as the persistent receiver of my mailbox so that messages start flowing to me as soon as they are put
      * into it */
-    Mailbox myMbox = e.mailbox_by_name(PEER + myId);
+    Mailbox myMbox = e.mailbox_by_name(PEER_PREFIX + myId);
     myMbox.set_receiver(Actor.self());
 
     ActivitySet pending_comms = new ActivitySet();
@@ -46,7 +46,7 @@ class peer extends Actor {
     for (int i = 0; i < messagesCount; i++) {
       for (int peer_id = 0; peer_id < peersCount; peer_id++) {
         if (peer_id != myId) {
-          Mailbox mbox   = e.mailbox_by_name(PEER + peer_id);
+          Mailbox mbox   = e.mailbox_by_name(PEER_PREFIX + peer_id);
           String payload = "Message " + i + " from peer " + myId;
           Engine.info("Send '" + payload + "' to '" + mbox.get_name() + "'");
           /* Create a communication representing the ongoing communication */
@@ -58,7 +58,7 @@ class peer extends Actor {
     /* Start sending messages to let peers know that they should stop */
     for (int peer_id = 0; peer_id < peersCount; peer_id++) {
       if (peer_id != myId) {
-        Mailbox mbox   = e.mailbox_by_name(PEER + peer_id);
+        Mailbox mbox   = e.mailbox_by_name(PEER_PREFIX + peer_id);
         String payload = "finalize";
         pending_comms.push(mbox.put_async(payload, payloadSize));
         Engine.info("Send 'finalize' to 'peer-" + peer_id + "'");

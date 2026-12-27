@@ -48,7 +48,7 @@ class Receiver extends Actor {
     Engine.info("I got a '%s'.", msg);
 
     Engine.info("Await for my first message");
-    for (boolean cont = true; cont;) {
+    for (;;) {
       Mess mess = mqueue.get_async();
 
       this.sleep_for(0.1);
@@ -57,7 +57,7 @@ class Receiver extends Actor {
 
       Engine.info("I got a '%s'.", received);
       if (received.equals("finalize"))
-        cont = false; // If it's a finalize message, we're done.
+        break; // If it's a finalize message, we're done.
     }
   }
 }

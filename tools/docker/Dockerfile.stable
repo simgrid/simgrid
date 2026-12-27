@@ -10,11 +10,16 @@ ARG DLURL
 RUN echo "DOWNLOAD_URL: ${DLURL}" && \
     apt-get update && apt upgrade -y && apt install -y wget && \
     mkdir /source && cd /source && \
-    wget https://framagit.org/${DLURL} && \
+    wget "https://framagit.org/${DLURL}" && \
     tar xf simgrid-* && rm simgrid-*tar.gz && \
     cd simgrid-* && \
-    apt install -y g++ gcc git valgrind gfortran libboost-dev libboost-all-dev libeigen3-dev cmake dpkg-dev python3-dev pybind11-dev && \
-    cmake -DCMAKE_INSTALL_PREFIX=/usr/ -Denable_documentation=OFF -Denable_smpi=ON -Denable_compile_optimizations=ON . && \
+    apt install -y cmake dpkg-dev g++ gcc gfortran git \
+        libboost-all-dev libboost-dev libeigen3-dev \
+        pybind11-dev python3-dev valgrind && \
+    cmake -DCMAKE_INSTALL_PREFIX=/usr/ \
+          -Denable_documentation=OFF \
+          -Denable_smpi=ON \
+          -Denable_compile_optimizations=ON . && \
     make -j4 && \
     mkdir debian/ && touch debian/control && dpkg-shlibdeps --ignore-missing-info lib/*.so -llib/ -O/tmp/deps && \
     make install && make clean && \

@@ -41,7 +41,7 @@ public class dag_from_dax {
     ((Exec)dag[dag.length - 1]).set_host(hosts[0]);
 
     for (var a : dag) {
-      if (a instanceof Exec && a != null && a.get_name() != "end") {
+      if (a instanceof Exec && a.get_name() != "end") {
         ((Exec)a).set_host(hosts[cursor % count]);
         cursor++;
       }

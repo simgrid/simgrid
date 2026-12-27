@@ -241,13 +241,13 @@ public class Engine {
   /** Activates the host load plugin. Must be called before the platform is loaded. */
   public void plugin_host_load_init()
   {
-    Host.LoadPluginInited = true;
+    Host.set_load_plugin_inited(true);
     simgridJNI.Engine_plugin_host_load_init(swigCPtr);
   }
   /** Activates the link load plugin. Must be called before the platform is loaded. */
   public void plugin_link_load_init()
   {
-    Link.LoadPluginInited = true;
+    Link.set_load_plugin_inited(true);
     simgridJNI.Engine_plugin_link_load_init(swigCPtr);
   }
 

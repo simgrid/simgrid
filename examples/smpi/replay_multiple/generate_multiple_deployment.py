@@ -87,7 +87,7 @@ def main():
     i = 0
     while i < len(remaining):
         arg = remaining[i]
-        if arg.startswith('--cfg=') or arg.startswith('--log='):
+        if arg.startswith(('--cfg=', '--log=')):
             opt_type, opt_value = arg.split('=', 1)
             for opt in opt_value.split(','):
                 sim_opts.append(f"{opt_type}={opt}")

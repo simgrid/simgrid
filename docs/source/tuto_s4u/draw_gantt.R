@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-args = commandArgs(trailingOnly=TRUE)
 library(tidyverse)
+args = commandArgs(trailingOnly=TRUE)
 library(pajengr)
 
 # Load and relabel the data

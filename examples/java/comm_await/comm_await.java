@@ -61,7 +61,7 @@ class receiver extends Actor {
     sleep_for(sleepStartTime);
 
     Engine.info("Wait for my first message");
-    for (boolean moreMessages = true; moreMessages;) { // While we expect more messages
+    for (;;) { // While we expect more messages
 
       Comm comm = mbox.get_async();
       // Such an active loop is possible but inefficient. If you don't have anything to do meanwhile, just use await()
@@ -73,7 +73,7 @@ class receiver extends Actor {
       String received = (String)comm.get_payload();
       Engine.info("I got a '%s'.", received);
       if (received.equals("finalize"))
-        moreMessages = false; // If it's a finalize message, we're done.
+        break; // If it's a finalize message, we're done.
     }
   }
 }

@@ -10,7 +10,7 @@ class detached extends Actor {
   public void run()
   {
     double computation_amount = get_host().get_speed();
-    Engine.info("Execute %g flops, should take 1 second.", computation_amount);
+    Engine.info(exec_async.EXEC_MSG, computation_amount);
     Exec activity = exec_init(computation_amount);
     // Attach a callback to print some log when the detached activity completes
     activity.on_this_completion_cb(new CallbackExec() {
@@ -22,7 +22,7 @@ class detached extends Actor {
 
     activity.detach();
 
-    Engine.info("Goodbye now!");
+    Engine.info(exec_async.GOODBYE_NOW);
   }
 }
 
@@ -32,12 +32,12 @@ class waiter extends Actor {
   public void run() throws SimgridException
   {
     double computation_amount = get_host().get_speed();
-    Engine.info("Execute %g flops, should take 1 second.", computation_amount);
+    Engine.info(exec_async.EXEC_MSG, computation_amount);
     Exec activity = exec_init(computation_amount);
     activity.start();
     activity.await();
 
-    Engine.info("Goodbye now!");
+    Engine.info(exec_async.GOODBYE_NOW);
   }
 }
 
@@ -46,7 +46,7 @@ class monitor extends Actor {
   public void run()
   {
     double computation_amount = get_host().get_speed();
-    Engine.info("Execute %g flops, should take 1 second.", computation_amount);
+    Engine.info(exec_async.EXEC_MSG, computation_amount);
     Exec activity = exec_init(computation_amount);
     activity.start();
 
@@ -56,7 +56,7 @@ class monitor extends Actor {
       sleep_for(0.3);
     }
 
-    Engine.info("Goodbye now!");
+    Engine.info(exec_async.GOODBYE_NOW);
   }
 }
 
@@ -66,17 +66,19 @@ class canceller extends Actor {
   {
     double computation_amount = get_host().get_speed();
 
-    Engine.info("Execute %g flops, should take 1 second.", computation_amount);
+    Engine.info(exec_async.EXEC_MSG, computation_amount);
     Exec activity = exec_async(computation_amount);
     sleep_for(0.5);
     Engine.info("I changed my mind, cancel!");
     activity.cancel();
 
-    Engine.info("Goodbye now!");
+    Engine.info(exec_async.GOODBYE_NOW);
   }
 }
 
 public class exec_async {
+  static final String EXEC_MSG    = "Execute %g flops, should take 1 second.";
+  static final String GOODBYE_NOW = "Goodbye now!";
   public static void main(String[] args)
   {
     Engine e = new Engine(args);

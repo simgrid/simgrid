@@ -10,7 +10,7 @@ import org.simgrid.s4u.*;
 class sender extends Actor {
   public void run() throws SimgridException
   {
-    Mailbox mbox = this.get_engine().mailbox_by_name("receiver");
+    Mailbox mbox = this.get_engine().mailbox_by_name(comm_suspend.RECEIVER);
 
     String payload = "Sent message";
 
@@ -41,7 +41,7 @@ class sender extends Actor {
 class receiver extends Actor {
   public void run() throws SimgridException
   {
-    Mailbox mbox = this.get_engine().mailbox_by_name("receiver");
+    Mailbox mbox = this.get_engine().mailbox_by_name(comm_suspend.RECEIVER);
     Engine.info("Wait for the message.");
     String received = (String)mbox.get();
 
@@ -50,13 +50,14 @@ class receiver extends Actor {
 }
 
 public class comm_suspend {
+  static final String RECEIVER = "receiver";
   public static void main(String[] args)
   {
     Engine e = new Engine(args);
 
     e.load_platform(args[0]);
     e.host_by_name("Tremblay").add_actor("sender", new sender());
-    e.host_by_name("Jupiter").add_actor("receiver", new receiver());
+    e.host_by_name("Jupiter").add_actor(comm_suspend.RECEIVER, new receiver());
 
     e.run();
 

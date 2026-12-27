@@ -247,7 +247,7 @@ def split_predicate(key):
     m = re.match(r'^([a-z_]+)=([a-z_0-9]+)$', key)
     if m:
         return m.group(1), None, m.group(2)
-    m = re.match(r'^([a-z_]+?)(<=|<|>=|>|==)([0-9]+)$', key)
+    m = re.match(r'^([a-z_]+?)(<=|<|>=|>|==)(\d+)$', key)
     if m:
         return m.group(1), m.group(2), m.group(3)
     m = re.match(r'^([a-z_]+?)(<=|<|>=|>|==)([a-z_0-9]+)$', key)   # symbolic bound, e.g. count<pow2
@@ -266,12 +266,12 @@ def load_restrictions(path):
             coll, kind, algo = m.group(1), m.group(2), None
             restrictions.setdefault(coll, {}).setdefault(kind, {})
             continue
-        m = re.match(r'^    ([a-z_0-9]+)\s*$', line)
+        m = re.match(r'^ {4}([a-z_0-9]+)\s*$', line)
         if m and coll and kind:
             algo = m.group(1)
             restrictions[coll][kind].setdefault(algo, set())
             continue
-        m = re.match(r'^        restrictions:\s*(.+)$', line)
+        m = re.match(r'^ {8}restrictions:\s*(.+)$', line)
         if m and coll and kind and algo:
             restrictions[coll][kind][algo] = {r.strip() for r in m.group(1).split(',')}
     return restrictions
@@ -416,7 +416,7 @@ class Generator:
             die('%s has no SMPI kernel; add it to the mapping of %s' % (name, self.coll))
         template, honoured = entry
         params = [k for k in node[leaf] if not k.startswith(ALGORITHM_KW)]
-        values = dict(p.split('=', 1) for p in params if '=' in p)
+        values = {k: v for k, v in (p.split('=', 1) for p in params if '=' in p)}
         ignored = [p for p in params if p.split('=')[0] not in honoured]
         kernel = re.sub(r'%\(([a-z_0-9]+)(?:\|([^)]*))?\)s',
                         lambda m: values.get(m.group(1), m.group(2) or '0'), template)

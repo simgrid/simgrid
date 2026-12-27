@@ -2,7 +2,7 @@
 
 get_boost(){
     BOOST=$(grep -m 1 "Boost version:" ./consoleText | sed  "s/.*-- Boost version: \([a-zA-Z0-9\.]*\)/\1/g")
-    if [ -z "$BOOST" ]
+    if [[ -z "$BOOST" ]]
     then
       BOOST=$(grep -m 1 "Found Boost:" ./consoleText | sed  "s/.*-- Found Boost:.*found suitable version \"\([a-zA-Z0-9\.]*\)\",.*/\1/g")
     fi
@@ -37,7 +37,7 @@ get_ns3(){
 
 get_python(){
   found=$(grep -c "Compile Python bindings .....: ON" ./consoleText)
-  if [ "$found" != 0 ]; then
+  if [[ "$found" != 0 ]]; then
     grep --max-count=1 "Found Python3" ./consoleText| sed "s/.*-- Found Python3.*found version \"\([a-zA-Z0-9\.]*\)\".*/\1/g"
     if grep "Found Python3" ./consoleText | grep -q- "NumPy" ; then
       echo "numpy"
@@ -47,12 +47,12 @@ get_python(){
   fi
 }
 
-if [ -f consoleText ]; then
+if [[ -f consoleText ]]; then
   rm consoleText
 fi
 
 
-if [ -z "$BUILD_URL" ]; then
+if [[ -z "$BUILD_URL" ]]; then
   BUILD_URL="https://ci.inria.fr/simgrid/job/SimGrid/lastBuild"
 fi
 
@@ -166,7 +166,7 @@ do
          ${BUILD_URL}/build_mode=Debug,node=${node}/consoleText \
          ${BUILD_URL}/build_mode=Release,node=${node}/consoleText \
          >/dev/null 2>&1
-    if [ ! -f consoleText ]; then
+    if [[ ! -f consoleText ]]; then
       echo "file not existing for node ${node}"
       exit 1
     fi
@@ -186,7 +186,7 @@ do
     wget --quiet https://ci.inria.fr/simgrid/buildStatus/text?job=SimGrid%2Fbuild_mode%3DDebug%2Cnode%3D"${node}" -O status  >/dev/null 2>&1
 
     status=$(cat status)
-    if [ "$status" == "Success" ]; then
+    if [[ "$status" == "Success" ]]; then
       color1="&color=green"
     fi
     rm status
@@ -195,8 +195,8 @@ do
     statusrelease="<${icons[disabled]}>"
     wget --quiet https://ci.inria.fr/simgrid/buildStatus/text?job=SimGrid%2Fbuild_mode%3DRelease%2Cnode%3D"${node}" -O status >/dev/null 2>&1
     status=$(cat status)
-    if [ "$status" ]; then
-      if [ "$status" == "Success" ]; then
+    if [[ "$status" ]]; then
+      if [[ "$status" == "Success" ]]; then
         color2="&color=green"
       fi
       statusrelease="<a href=\"build_mode=Release,node=${node}/\"><img src=\"https://ci.inria.fr/simgrid/job/SimGrid/build_mode=Release,node=${node}/badge/icon?style=ball-24x24${color2}\"/>"

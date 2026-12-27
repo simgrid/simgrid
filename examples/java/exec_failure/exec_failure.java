@@ -24,7 +24,7 @@ import org.simgrid.s4u.*;
 class Dispatcher extends Actor {
   private static final String EXEC_ON_S_HAS_STATE_S = "  Exec on %s has state: %s";
   private static final String STATE_OF_EACH_EXEC = "State of each exec:";
-  private static final String C_ = "---------------------------------";
+  private static final String SEPARATOR = "---------------------------------";
   Host[] hosts;
   public Dispatcher(Host[] hosts) { this.hosts = hosts; }
 
@@ -39,7 +39,7 @@ class Dispatcher extends Actor {
       exec.start();
     }
 
-    Engine.info(C_);
+    Engine.info(SEPARATOR);
     Engine.info("Wait on the first exec, which host is turned off at t=10 by the other actor.");
     try {
       pending_execs.get(0).await();
@@ -52,7 +52,7 @@ class Dispatcher extends Actor {
     for (Exec exec : pending_execs)
       Engine.info(EXEC_ON_S_HAS_STATE_S, exec.get_host().get_name(), exec.get_state_str());
 
-    Engine.info(C_);
+    Engine.info(SEPARATOR);
     Engine.info("Wait on the second exec, which host is turned off at t=12 by the other actor.");
     try {
       pending_execs.get(1).await();
@@ -64,7 +64,7 @@ class Dispatcher extends Actor {
     for (Exec exec : pending_execs)
       Engine.info(EXEC_ON_S_HAS_STATE_S, exec.get_host().get_name(), exec.get_state_str());
 
-    Engine.info(C_);
+    Engine.info(SEPARATOR);
     Engine.info("Wait on the third exec, which should succeed.");
     try {
       pending_execs.get(2).await();

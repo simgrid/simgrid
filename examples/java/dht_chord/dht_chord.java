@@ -523,10 +523,8 @@ class Node extends Actor {
 
       now = Engine.get_clock();
     }
-    if (comm_receive != null) {
-      if (!comm_receive.test())
-        comm_receive.cancel();
-    }
+    if (comm_receive != null && !comm_receive.test())
+      comm_receive.cancel();
     // leave the ring
     leave();
   }

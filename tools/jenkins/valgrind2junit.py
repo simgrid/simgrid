@@ -44,7 +44,6 @@ def generate_junit(valgrind_files, junit_output):
         # Output the errors on the standard output
         # -------------------------
         report = ""
-        shown_header = False
         totals = {}
         for error in errors:
             # Do not report memleaks
@@ -145,13 +144,13 @@ def generate_html(valgrind_files, output_html):
         for error in errors:
             # Only report memleaks
             kind = error.findtext("kind")
-            if not kind in ["Leak_StillReachable",  "Leak_IndirectlyLost", "Leak_DefinitelyLost", "Leak_PossiblyLost"]: 
+            if kind not in ["Leak_StillReachable",  "Leak_IndirectlyLost", "Leak_DefinitelyLost", "Leak_PossiblyLost"]: 
                 continue
 
             file_totals[kind]['leakedbytes'] += int(error.findtext("xwhat/leakedbytes", default="0"))
             file_totals[kind]['leakedblocks'] += int(error.findtext("xwhat/leakedblocks", default="0"))
 
-            if not kind in ["Leak_DefinitelyLost"]: 
+            if kind not in ["Leak_DefinitelyLost"]: 
                 continue
 
             what = error.findtext("what")
@@ -245,14 +244,14 @@ def generate_html(valgrind_files, output_html):
             linecount -= 1
         html += rows[test]
 
-    html += f"""
+    html += """
         </table>
         <h2>Details of each test</h2>
     """
     for test in sorted(reports):
         html += reports[test]
 
-    html += f"""
+    html += """
     </body>
     </html>
     """

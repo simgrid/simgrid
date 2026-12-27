@@ -34,12 +34,14 @@ class Emigrant extends Actor {
 }
 
 class Policeman extends Actor {
+  static final String TREMBLAY = "Tremblay";
+  static final String FAFARD   = "Fafard";
   public void run() throws SimgridException
   {
     // I am the master of emigrant actor,
     // I tell it where it must emigrate to.
-    String[] destinations = {"Tremblay", "Jupiter",  "Fafard",  "Ginette", "Bourassa",
-                             "Fafard",   "Tremblay", "Ginette", ""};
+    String[] destinations = {TREMBLAY, "Jupiter",  FAFARD,  "Ginette", "Bourassa",
+                             FAFARD,   TREMBLAY, "Ginette", ""};
     Mailbox mailbox       = this.get_engine().mailbox_by_name("master_mailbox");
 
     for (String destination : destinations) {
@@ -61,8 +63,8 @@ public class trace_process_migration {
 
     e.load_platform(args[0]);
 
-    e.host_by_name("Fafard").add_actor("emigrant", new Emigrant());
-    e.host_by_name("Tremblay").add_actor("policeman", new Policeman());
+    e.host_by_name(Policeman.FAFARD).add_actor("emigrant", new Emigrant());
+    e.host_by_name(Policeman.TREMBLAY).add_actor("policeman", new Policeman());
 
     e.run();
 

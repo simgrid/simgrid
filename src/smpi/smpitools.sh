@@ -51,7 +51,8 @@ list_add () {
 
 # Like list_add, but only if first word to add ($2) is not empty
 list_add_not_empty () {
-    if [ -n "$2" ]; then
+    local second="$2"
+    if [ -n "$second" ]; then
         list_add "$@"
     fi
 }
@@ -59,7 +60,8 @@ list_add_not_empty () {
 # Set contents of a list (words separated by LISTSEP)
 # $1: list, $2...: words to set
 list_set () {
-    eval $1=""
+    local list_name="$1"
+    eval $list_name=""
     list_add "$@"
 }
 

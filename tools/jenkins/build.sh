@@ -7,6 +7,7 @@ case "$JENKINS_HOME" in
   echo "Build skipped on $JENKINS_HOME."
   exit 0
   ;;
+*) ;;
 esac
 
 # See https://ci.inria.fr/simgrid/job/SimGrid/configure
@@ -157,10 +158,8 @@ mkdir "$WORKSPACE"/build
 cd "$WORKSPACE"/build
 
 have_NS3="no"
-if [ "$os" = "Debian" ] ; then
-  if dpkg --compare-versions "$(dpkg-query -f '${Version}' -W libns3-dev)" ge 3.28; then
-    have_NS3="yes"
-  fi
+if [ "$os" = "Debian" ] && dpkg --compare-versions "$(dpkg-query -f '${Version}' -W libns3-dev)" ge 3.28; then
+  have_NS3="yes"
 fi
 if [ "$os" = "nixos" ] ; then
   have_NS3="yes"

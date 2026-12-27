@@ -223,7 +223,7 @@ def handle_doxygen(files, is_java):
 
     # find the declarations in the XML files
     for arg in files:
-        if arg[-4:] != '.xml':
+        if not arg.endswith('.xml'):
             print("Argument '{}' does not end with '.xml'".format(arg))
             continue
         #print("Parse file {}".format(arg))
@@ -278,7 +278,7 @@ def handle_doxygen(files, is_java):
     # Forget about the declarations that are done in the RST or the find-missing.ignore file
     with os.popen(f'grep {function_marker}:: find-missing.ignore source/*rst|sed \'s/^.*{function_marker}:: //\'|sed \'s/ *const//\'') as pse:
         for line in (l.strip() for l in pse):
-            (klass, obj, args) = (None, None, None)
+            args = None
             if "(" in line:
                 (line, args) = line.split('(', 1)
                 args = "({}".format(args)

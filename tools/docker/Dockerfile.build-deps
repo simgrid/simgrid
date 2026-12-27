@@ -5,15 +5,10 @@ FROM debian:trixie
 #  - of the website
 #  - of SimGrid itself
 RUN apt-get --allow-releaseinfo-change update && \
-    apt install -y lsb-release \
-       g++ gcc gfortran pybind11-dev ccache \
-       git curl \
-       valgrind \
-       libboost-dev libboost-all-dev \
-       libgraphviz-dev nlohmann-json3-dev libeigen3-dev \
-       cmake \
-       default-jdk-headless \
-       ninja-build libns3-dev \
+    apt install -y ccache cmake curl default-jdk-headless g++ \
+       gcc gfortran git libboost-all-dev libboost-dev \
+       libeigen3-dev libgraphviz-dev libns3-dev lsb-release \
+       ninja-build nlohmann-json3-dev pybind11-dev valgrind \
        && \
     apt clean && apt autoclean
 

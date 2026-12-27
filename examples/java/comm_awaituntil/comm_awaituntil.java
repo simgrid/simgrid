@@ -63,11 +63,11 @@ class receiver extends Actor {
     Mailbox mbox = this.get_engine().mailbox_by_name("receiver-0");
 
     Engine.info("Wait for my first message");
-    for (boolean more_messages = true; more_messages;) {
+    for (;;) {
       String received = (String)mbox.get();
       Engine.info("I got a '%s'.", received);
       if (received.equals("finalize"))
-        more_messages = false; // If it's a finalize message, we're done.
+        break; // If it's a finalize message, we're done.
     }
   }
 }

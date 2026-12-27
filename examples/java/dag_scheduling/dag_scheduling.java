@@ -32,7 +32,7 @@ public class dag_scheduling {
         // if it a comm, we consider its successor as a candidate. If a candidate solves all its dependencies,
         // i.e., get all its input data, it's ready
         if (a instanceof Comm) {
-          Exec next_exec = (Exec)((Comm)a).get_successors()[0];
+          Exec next_exec = (Exec)a.get_successors()[0];
           candidate_execs.put(next_exec, candidate_execs.getOrDefault(next_exec, 0) + 1);
           if (next_exec.get_dependencies().length == candidate_execs.get(next_exec)) {
             ready_tasks.add(next_exec);
@@ -80,7 +80,7 @@ public class dag_scheduling {
 
         /* no transfer, control dependency */
         if (parent instanceof Exec)
-          data_available = ((Exec)parent).get_finish_time();
+          data_available = parent.get_finish_time();
 
         if (last_data_available < data_available)
           last_data_available = data_available;
@@ -167,7 +167,7 @@ public class dag_scheduling {
       Vector<Exec> ready_tasks = get_ready_tasks(dax);
       e.clear_vetoed_activities();
 
-      if (ready_tasks.size() == 0) {
+      if (ready_tasks.isEmpty()) {
         Engine.debug("There is no ready exec, let's advance the simulation.");
         e.run();
         continue;

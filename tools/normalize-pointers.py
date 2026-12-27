@@ -15,7 +15,7 @@ import sys
 import re
 
 if len(sys.argv) != 2:
-    print "Usage ./normalize-pointers.py <filename>"
+    print("Usage ./normalize-pointers.py <filename>")
     sys.exit(1)
 
 f = open(sys.argv[1])
@@ -29,9 +29,9 @@ pointers = {}
 while (s):
     if s.group() not in pointers:
         pointers[s.group()] = "0X%07d" % len(pointers)
-    print t[offset:s.start()],
-    print pointers[s.group()],
+    print(t[offset:s.start()], end=" ")
+    print(pointers[s.group()], end=" ")
     offset = s.end()
     s = r.search(t, offset)
 
-print t[offset:]
+print(t[offset:])

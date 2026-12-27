@@ -67,8 +67,8 @@ class Singleton(_Singleton('SingletonMeta', (object,), {})):
     """ The Singleton base class """
     # pass
 
-SIGNALS_TO_NAMES_DICT = dict((getattr(signal, n), n)
-                             for n in dir(signal) if n.startswith('SIG') and '_' not in n)
+SIGNALS_TO_NAMES_DICT = {getattr(signal, n): n
+                         for n in dir(signal) if n.startswith('SIG') and '_' not in n}
 
 def tesh_exit(errcode):
     """ Exit correctly """
@@ -110,7 +110,7 @@ def setenv(arg):
 
 def expandvars2(path):
     """ http://stackoverflow.com/questions/30734967/how-to-expand-environment-variables-in-python-as-bash-does """
-    return re.sub(r'(?<!\\)\$[A-Za-z_][A-Za-z0-9_]*', '', os.path.expandvars(path))
+    return re.sub(r'(?<!\\)\$[A-Za-z_]\w*', '', os.path.expandvars(path))
 
 ##############
 #
@@ -207,7 +207,7 @@ class FileReader(Singleton):
 class TeshState(Singleton):
     """ Keep the state of tesh (mostly configuration values) """
     def __init__(self):
-        self.running_pids = list() # stores which process group should be killed (or None otherwise)
+        self.running_pids = [] # stores which process group should be killed (or None otherwise)
         self.threads = []
         self.args_suffix = ""
         self.ignore_regexps_common = []
@@ -362,7 +362,7 @@ class Cmd:
 
         self.args += TeshState().args_suffix
 
-        logs = list()
+        logs = []
         msg = "[{file}:{number}] {args}".format(file=FileReader().filename, number=self.linenumber, args=self.args)
         if self.background:
             logs.append(msg)
@@ -480,11 +480,9 @@ class Cmd:
                     if difflen > 50:
                         logs.append("(diff truncated after 50 lines)")
                     logs.append("Unsorted observed output:\n")
-                    for line in stdcpy:
-                        logs.append(line)
+                    logs.extend(stdcpy)
                 else:  # If not sorted, just display the diff
-                    for line in diff:
-                        logs.append(line)
+                    logs.extend(diff)
 
                 logs.append("Test suite `{file}': NOK (<{cmd}> output mismatch)".format(
                     file=FileReader().filename, cmd=cmd_name))
@@ -605,8 +603,8 @@ def main():
             re.compile(r"Picked up _JAVA_OPTIONS: "),
             re.compile(r".*Configuration change: Set 'smpi/tmpdir"),
             re.compile(r".*Configuration change: Set 'smpi/keep-temps' to"),
-            re.compile(r"==[0-9]+== ?WARNING: ASan doesn't fully support"),
-            re.compile(r"==[0-9]+== ?WARNING: ASan is ignoring requested __asan_handle_no_return: stack "),
+            re.compile(r"==\d+== ?WARNING: ASan doesn't fully support"),
+            re.compile(r"==\d+== ?WARNING: ASan is ignoring requested __asan_handle_no_return: stack "),
             re.compile(r"False positive error reports may follow"),
             re.compile(r"For details see http://code\.google\.com/p/address-sanitizer/issues/detail\?id=189"),
             re.compile(r"For details see https://github\.com/google/sanitizers/issues/189"),
@@ -668,7 +666,8 @@ def main():
                 cmd = Cmd()
 
         elif line[0] == "#":
-            pass
+            line = file.readfullline()
+            continue
 
         elif line[0:2] == "p ":
             print("[" + str(FileReader()) + "] " + line[2:])
@@ -703,7 +702,7 @@ def main():
         elif line[0:15] == "! expect return":
             try:
                 cmd.expect_return = [int(line[16:])]
-            except ValueError as err:
+            except ValueError:
                 fatal_error("Invalid expect return value: \""+(line[16:])+"\"")
             #print("expect return "+str(int(line[16:])))
         elif line[0:15] == "! expect signal":
@@ -721,14 +720,14 @@ def main():
             else:
                 try:
                     cmd.timeout = int(line[len(CMD_TIMEOUT_STR):])
-                except ValueError as err:
+                except ValueError:
                     fatal_error("Invalid timeout value: \""+(line[len(CMD_TIMEOUT_STR):])+"\"")
 
         elif line[0:len("! output sort")] == "! output sort":
             if len(line) >= len(CMD_OUTPUT_SORT_STR):
                 try:
                     sort = int(line[len(CMD_OUTPUT_SORT_STR):])
-                except ValueError as err:
+                except ValueError:
                     fatal_error("Invalid sort value: \""+(line[len(CMD_OUTPUT_SORT_STR):])+"\"")
             else:
                 sort = 0

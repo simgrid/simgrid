@@ -227,6 +227,7 @@ public class Link {
   }
 
   static boolean LoadPluginInited = false;
+  static void set_load_plugin_inited(boolean value) { LoadPluginInited = value; }
   private static final String PLUGIN_NOT_LOADED = "Please use Engine.plugin_link_load_init() before using this plugin";
   /**
    * Access to the plugin gathering the load-related statistics of this link. Requires

@@ -37,7 +37,7 @@ class CMakeExtension(Extension):
 class CMakeBuild(build_ext):
     def run(self):
         try:
-            out = subprocess.check_output(['cmake', '--version'])
+            subprocess.check_output(['cmake', '--version'])
         except OSError:
             raise RuntimeError(
                 "CMake must be installed to build python bindings of SimGrid")
@@ -74,7 +74,6 @@ class CMakeBuild(build_ext):
                                                               self.distribution.get_version())
         env['LDFLAGS'] = '{} -L{}'.format(env.get('LDFLAGS', ''), extdir)
         env['MAKEFLAGS'] = '-j'+str(os.cpu_count())
-        # env['VERBOSE'] = "1" # Please, make, be verbose about the commands you run
 
         if not os.path.exists(self.build_temp):
             os.makedirs(self.build_temp)
@@ -98,7 +97,7 @@ setup(
                       "C++ compiler before using pip3. On Debian/Ubuntu, this is as easy as\n"
                       "sudo apt install cmake libboost-dev pybind11-dev g++ gcc"),
     ext_modules=[CMakeExtension('simgrid')],
-    cmdclass=dict(build_ext=CMakeBuild),
+    cmdclass={'build_ext': CMakeBuild},
     install_requires=['pybind11>=2.4'],
     setup_requires=['pybind11>=2.4'],
     zip_safe=False,

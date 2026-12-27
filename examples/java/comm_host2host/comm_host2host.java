@@ -21,7 +21,10 @@ class sender extends Actor {
   private static final String BYTES = " bytes)";
   private static final String BYTES_C34_IS = " bytes); c34 is ";
   private static final String REMAINING = " (remaining: ";
-  Host h1, h2, h3, h4;
+  Host h1;
+  Host h2;
+  Host h3;
+  Host h4;
   public sender(Host host1, Host host2, Host host3, Host host4)
   {
     h1 = host1;

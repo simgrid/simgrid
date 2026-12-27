@@ -44,7 +44,10 @@ RUN mkdir /source && cd /source && \
 # compile install SimGrid
 RUN cd /source && git clone --depth=1 https://framagit.org/simgrid/simgrid.git simgrid.git && \
     cd simgrid.git && \
-    cmake -DCMAKE_INSTALL_PREFIX=/usr/ -Denable_documentation=OFF -Denable_smpi=ON -Denable_compile_optimizations=ON . && \
+    cmake -DCMAKE_INSTALL_PREFIX=/usr/ \
+          -Denable_documentation=OFF \
+          -Denable_smpi=ON \
+          -Denable_compile_optimizations=ON . && \
     make -j4 install
 
 ## compile

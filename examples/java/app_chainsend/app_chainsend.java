@@ -20,7 +20,7 @@ class ChainMessage {
 }
 
 class FilePiece {
-  public FilePiece() {}
+  public FilePiece() { /* Nothing to initialize */ }
 }
 
 class Peer extends Actor {

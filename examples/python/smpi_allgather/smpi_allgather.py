@@ -26,14 +26,12 @@ def create_parser() -> ArgumentParser:
 def pinger():
     simgrid.smpi.MPI.Init()
     MPI_COMM_WORLD = simgrid.smpi.MPI.Comm.WORLD
-    size = int(0)
     size = simgrid.smpi.MPI.Comm.size(MPI_COMM_WORLD)
     this_actor.info(f"ping {size}")
     rank = 0
     rank = simgrid.smpi.MPI.Comm.rank(MPI_COMM_WORLD)
     this_actor.info(f"ping {rank}")
     input_size = 10
-    root = 0
     np.random.seed(5)
     np_in = np.random.randint(100, size=input_size, dtype=np.int32)
     np_out = np.zeros(input_size * size, dtype=np.int32)

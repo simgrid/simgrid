@@ -132,6 +132,7 @@ public class Host {
   public void set_cpu_factor_cb(CallbackDHostDouble cb) { simgridJNI.Host_set_cpu_factor_cb(swigCPtr, cb); }
 
   static boolean LoadPluginInited = false;
+  static void set_load_plugin_inited(boolean value) { LoadPluginInited = value; }
   private static final String PLUGIN_NOT_LOADED = "Please use Engine.plugin_host_load_init() before using this plugin";
   /**
    * Access to the plugin gathering the load-related statistics of this host. Requires

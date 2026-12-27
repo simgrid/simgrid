@@ -26,7 +26,7 @@ class producer extends Actor {
     for (String str : args) {
       sem_empty.acquire();
       Engine.info("Pushing '%s'", str);
-      synchro_semaphore.buffer = str;
+      synchro_semaphore.set_buffer(str);
       sem_full.release();
     }
 
@@ -58,6 +58,7 @@ class consumer extends Actor {
 
 public class synchro_semaphore {
   public static String buffer; /* Where the data is exchanged */
+  public static void set_buffer(String value) { buffer = value; }
 
   public static void main(String[] args)
   {

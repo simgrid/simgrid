@@ -28,7 +28,7 @@ class Sender extends Actor {
     ActivitySet pending_comms = new ActivitySet();
 
     /* Mailbox to use */
-    Mailbox mbox = get_engine().mailbox_by_name("receiver");
+    Mailbox mbox = get_engine().mailbox_by_name(platform_comm_serialize.RECEIVER);
 
     /* Start dispatching all messages to receiver */
     for (int i = 0; i < messages_count; i++) {
@@ -61,7 +61,7 @@ class Receiver extends Actor {
   Receiver(int count) { messages_count = count; }
   public void run() throws SimgridException
   {
-    mbox = get_engine().mailbox_by_name("receiver");
+    mbox = get_engine().mailbox_by_name(platform_comm_serialize.RECEIVER);
     /* Where we store all incoming msgs */
     ActivitySet pending_comms = new ActivitySet();
 
@@ -80,9 +80,10 @@ class Receiver extends Actor {
       }
     }
   }
-};
+}
 
 public class platform_comm_serialize {
+  static final String RECEIVER = "receiver";
   public static void main(String[] args)
   {
     Engine e = new Engine(args);
@@ -94,7 +95,7 @@ public class platform_comm_serialize {
      */
     var zone     = e.get_netzone_root();
     var sender   = zone.add_host("sender", 1);
-    var receiver = zone.add_host("receiver", 1);
+    var receiver = zone.add_host(platform_comm_serialize.RECEIVER, 1);
 
     /* create split-duplex link1 (UP/DOWN), limiting the number of concurrent flows in it for 2 */
     var link = zone.add_split_duplex_link("link1", 10e9).set_latency(10e-6).set_concurrency_limit(2);
@@ -104,7 +105,7 @@ public class platform_comm_serialize {
     zone.seal();
 
     /* create actors Sender/Receiver */
-    receiver.add_actor("receiver", new Receiver(10));
+    receiver.add_actor(platform_comm_serialize.RECEIVER, new Receiver(10));
     sender.add_actor("sender", new Sender((int)1e6, 10));
 
     e.run();

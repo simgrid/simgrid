@@ -66,7 +66,7 @@ def client():
     this_actor.info(f"Ask the request for the {i}th time of {CS_PER_PROCESS} times")
     Mailbox.by_name("coordinator").put(Message(MsgKind.REQUEST, my_mailbox), 1000)
     # wait for the answer
-    grant = my_mailbox.get()
+    my_mailbox.get()
     this_actor.info("got the answer. Sleep a bit and release it")
     this_actor.sleep_for(1)
 

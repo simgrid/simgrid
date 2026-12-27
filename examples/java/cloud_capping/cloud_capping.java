@@ -75,13 +75,14 @@ class WorkerBusyLoop extends Actor {
 }
 
 class Master extends Actor {
+  static final String FAFARD = "Fafard";
   private static final String WORKER1 = "worker1";
   private static final String WORKER0 = "worker0";
   public void run() throws SimgridException { master_main(this); }
 
   static void test_dynamic_change(Master self) throws SimgridException
   {
-    Host pm0 = self.get_engine().host_by_name("Fafard");
+    Host pm0 = self.get_engine().host_by_name(FAFARD);
 
     VirtualMachine vm0 = pm0.create_vm("VM0", 1);
     VirtualMachine vm1 = pm0.create_vm("VM1", 1);
@@ -183,7 +184,7 @@ class Master extends Actor {
 
   static void master_main(Master self) throws SimgridException
   {
-    Host pm0 = self.get_engine().host_by_name("Fafard");
+    Host pm0 = self.get_engine().host_by_name(FAFARD);
 
     Engine.info("# 1. Put a single activity on a PM.");
     test_one_activity(self, pm0);
@@ -254,7 +255,7 @@ class Master extends Actor {
     Engine.info(".");
 
     Engine.info("# 10. (c) migrate");
-    Host pm1 = self.get_engine().host_by_name("Fafard");
+    Host pm1 = self.get_engine().host_by_name(FAFARD);
     vm0.migrate(pm1);
     Engine.info(".");
 
@@ -283,7 +284,7 @@ public class cloud_capping {
 
     e.load_platform(args[0]);
 
-    e.host_by_name("Fafard").add_actor("master_", new Master());
+    e.host_by_name(Master.FAFARD).add_actor("master_", new Master());
 
     e.run();
     Engine.info("Bye (simulation time %g)", Engine.get_clock());

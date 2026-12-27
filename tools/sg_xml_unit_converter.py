@@ -37,7 +37,7 @@ def convert(xml, formats, attrib):
                     break
             res.append(tmp)
         except DecimalException:
-            print "Error with:", val
+            print("Error with:", val)
             res.append(val)
         m = re.search(r'%s="(.*?)"' % attrib, xml)
 
@@ -51,7 +51,7 @@ def formats(ll):
 
 for root, dirnames, filenames in os.walk(sys.argv[1]):
     for filename in fnmatch.filter(filenames, '*.xml'):
-        print root, dirnames, filename
+        print(root, dirnames, filename)
         path = os.path.join(root, filename)
         xml = open(path).read()
 
@@ -89,7 +89,6 @@ for root, dirnames, filenames in os.walk(sys.argv[1]):
         xml = convert(xml, time_formats, "lat")
         xml = convert(xml, time_formats, "bb_lat")
 
-        # print xml
         outfile = open(path, "w")
         outfile.write(xml)
         outfile.close()

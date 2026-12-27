@@ -53,7 +53,7 @@ def master(*args):
 
         task_id += 1
 
-    this_actor.info(f"Time is up. Forcefully kill all workers.")
+    this_actor.info("Time is up. Forcefully kill all workers.")
     for a in actors:
         a.kill()
 # master-end
@@ -61,7 +61,7 @@ def master(*args):
 
 # main-begin
 if __name__ == '__main__':
-    assert len(sys.argv) > 2, f"Usage: python app-masterworkers.py platform_file deployment_file"
+    assert len(sys.argv) > 2, "Usage: python app-masterworkers.py platform_file deployment_file"
 
     e = Engine(sys.argv)
 

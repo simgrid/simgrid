@@ -64,8 +64,8 @@ class Message {
 /* ------------------------------------------------------------------------ */
 
 class TrackerQuery {
-  private int peer_id;
-  private Mailbox return_mailbox;
+  private final int peer_id;
+  private final Mailbox return_mailbox;
 
   public TrackerQuery(int peer_id, Mailbox return_mailbox)
   {
@@ -77,7 +77,7 @@ class TrackerQuery {
 }
 
 class TrackerAnswer {
-  private Set<Integer> peers = new LinkedHashSet<>();
+  private final Set<Integer> peers = new LinkedHashSet<>();
 
   public TrackerAnswer(int interval) { /* interval unused for now, just like in the C++ version */ }
   public void addPeer(int peer) { peers.add(peer); }
@@ -139,7 +139,6 @@ class Tracker extends Actor {
         }
         query.getReturnMailbox().put_init(answer, app_bittorrent.TRACKER_COMM_SIZE).detach();
 
-        query = null;
         comm  = null;
       } else {
         this.sleep_for(1);
@@ -188,7 +187,7 @@ class Peer extends Actor {
 
   static final double SLEEP_DURATION = 1.0;
 
-  static int bits_to_bytes(int x) { return ((x / 8 + x % 8) != 0) ? 1 : 0; }
+  static int bits_to_bytes(int x) { return ((x / 8 + x % 8) == 0) ? 0 : 1; }
 
   /**
    * Message sizes
@@ -382,7 +381,7 @@ class Peer extends Actor {
   {
     StringBuilder res = new StringBuilder();
     for (int i = 0; i < FILE_PIECES; i++)
-      res.append((bitfield_ & (1 << i)) != 0 ? '1' : '0');
+      res.append((bitfield_ & (1 << i)) == 0 ? '0' : '1');
     return res.toString();
   }
 

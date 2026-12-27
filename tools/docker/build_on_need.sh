@@ -10,8 +10,8 @@ else # alpine
 fi
 
 if docker pull $image_name ; then 
-	git_time=`git log -n1 --format=%at $dockerfile` ;
-	docker_time=`docker inspect -f '{{.Created}}' $(docker images -q $image_name) | xargs -I {} date $date_arg {} +%s` ;
+	git_time=$(git log -n1 --format=%at $dockerfile) ;
+	docker_time=$(docker inspect -f '{{.Created}}' $(docker images -q $image_name) | xargs -I {} date $date_arg {} +%s) ;
 	if [ $docker_time -lt $git_time ] ; then
 		need_build=yes ;
 	fi
