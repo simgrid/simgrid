@@ -117,24 +117,25 @@ sg_size_t Jbod::read(sg_size_t size)
 
 JbodIoPtr Jbod::write_init(sg_size_t size)
 {
+  using enum RAID;
   auto comm = s4u::Comm::sendto_init(s4u::Host::current(), this->get_controller());
   std::vector<s4u::IoPtr> pending_ios;
   sg_size_t write_size = 0;
   switch(raid_level_) {
-    case RAID::RAID0:
+    case RAID0:
       write_size = size / num_disks_;
       break;
-    case RAID::RAID1:
+    case RAID1:
       write_size = size;
       break;
-    case RAID::RAID4:
+    case RAID4:
       write_size = size / (num_disks_ - 1);
       break;
-    case RAID::RAID5:
+    case RAID5:
       update_parity_disk_idx();
       write_size = size / (num_disks_ - 1);
       break;
-    case RAID::RAID6:
+    case RAID6:
       update_parity_disk_idx();
       update_parity_disk_idx();
       write_size = size / (num_disks_ - 2);
@@ -149,10 +150,10 @@ JbodIoPtr Jbod::write_init(sg_size_t size)
   }
 
   s4u::ExecPtr parity_block_comp = nullptr;
-  if (raid_level_ == RAID::RAID4 || raid_level_ == RAID::RAID5 || raid_level_ == RAID::RAID6) {
+  if (raid_level_ == RAID4 || raid_level_ == RAID5 || raid_level_ == RAID6) {
     // Assume 1 flop per byte to write per parity block and two for RAID6.
     // Do not assign the Exec yet, will be done after the completion of the CommPtr
-    if (raid_level_ == RAID::RAID6)
+    if (raid_level_ == RAID6)
       parity_block_comp = s4u::Exec::init()->set_flops_amount(static_cast<double>(2 * write_size));
     else
       parity_block_comp = s4u::Exec::init()->set_flops_amount(static_cast<double>(write_size));

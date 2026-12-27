@@ -484,10 +484,11 @@ static void sg_platf_new_cluster_flat(simgrid::kernel::routing::ClusterCreationA
 
 void sg_platf_new_tag_cluster(simgrid::kernel::routing::ClusterCreationArgs* cluster)
 {
+  using enum simgrid::kernel::routing::ClusterTopology;
   switch (cluster->topology) {
-    case simgrid::kernel::routing::ClusterTopology::TORUS:
-    case simgrid::kernel::routing::ClusterTopology::DRAGONFLY:
-    case simgrid::kernel::routing::ClusterTopology::FAT_TREE:
+    case TORUS:
+    case DRAGONFLY:
+    case FAT_TREE:
       sg_platf_new_cluster_hierarchical(cluster);
       break;
     default:

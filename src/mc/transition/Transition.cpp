@@ -71,62 +71,63 @@ Transition* deserialize_transition(Aid issuer, int times_considered, mc::Channel
 
   XBT_DEBUG("Deserializing a %s transition", mc::Transition::to_c_str(simcall));
   switch (simcall) {
-    case Transition::Type::BARRIER_ASYNC_LOCK:
-    case Transition::Type::BARRIER_WAIT:
+    using enum Transition::Type;
+    case BARRIER_ASYNC_LOCK:
+    case BARRIER_WAIT:
       return new BarrierTransition(issuer, times_considered, simcall, channel);
 
-    case Transition::Type::COMM_ASYNC_RECV:
+    case COMM_ASYNC_RECV:
       return new CommRecvTransition(issuer, times_considered, channel);
-    case Transition::Type::COMM_ASYNC_SEND:
+    case COMM_ASYNC_SEND:
       return new CommSendTransition(issuer, times_considered, channel);
-    case Transition::Type::COMM_IPROBE:
-    case Transition::Type::COMM_PROBE:
+    case COMM_IPROBE:
+    case COMM_PROBE:
       return new CommProbeTransition(issuer, times_considered, simcall, channel);
-    case Transition::Type::COMM_TEST:
+    case COMM_TEST:
       return new CommTestTransition(issuer, times_considered, channel);
-    case Transition::Type::COMM_WAIT:
+    case COMM_WAIT:
       return new CommWaitTransition(issuer, times_considered, channel);
 
-    case Transition::Type::TESTANY:
+    case TESTANY:
       return new TestAnyTransition(issuer, times_considered, channel);
-    case Transition::Type::WAITANY:
+    case WAITANY:
       return new WaitAnyTransition(issuer, times_considered, channel);
 
-    case Transition::Type::RANDOM:
+    case RANDOM:
       return new RandomTransition(issuer, times_considered, channel);
 
-    case Transition::Type::MUTEX_TRYLOCK:
-    case Transition::Type::MUTEX_ASYNC_LOCK:
-    case Transition::Type::MUTEX_TEST:
-    case Transition::Type::MUTEX_WAIT:
-    case Transition::Type::MUTEX_UNLOCK:
+    case MUTEX_TRYLOCK:
+    case MUTEX_ASYNC_LOCK:
+    case MUTEX_TEST:
+    case MUTEX_WAIT:
+    case MUTEX_UNLOCK:
       return new MutexTransition(issuer, times_considered, simcall, channel);
 
-    case Transition::Type::SEM_ASYNC_LOCK:
-    case Transition::Type::SEM_UNLOCK:
-    case Transition::Type::SEM_WAIT:
+    case SEM_ASYNC_LOCK:
+    case SEM_UNLOCK:
+    case SEM_WAIT:
       return new SemaphoreTransition(issuer, times_considered, simcall, channel);
 
-    case Transition::Type::CONDVAR_ASYNC_LOCK:
-    case Transition::Type::CONDVAR_BROADCAST:
-    case Transition::Type::CONDVAR_SIGNAL:
-    case Transition::Type::CONDVAR_WAIT:
+    case CONDVAR_ASYNC_LOCK:
+    case CONDVAR_BROADCAST:
+    case CONDVAR_SIGNAL:
+    case CONDVAR_WAIT:
       return new CondvarTransition(issuer, times_considered, simcall, channel);
 
-    case Transition::Type::ATOMIC:
+    case ATOMIC:
       return new AtomicTransition(issuer, times_considered, channel);
 
-    case Transition::Type::ACTOR_CREATE:
+    case ACTOR_CREATE:
       return new ActorCreateTransition(issuer, times_considered, channel);
-    case Transition::Type::ACTOR_EXIT:
+    case ACTOR_EXIT:
       return new ActorExitTransition(issuer, times_considered, channel);
-    case Transition::Type::ACTOR_JOIN:
+    case ACTOR_JOIN:
       return new ActorJoinTransition(issuer, times_considered, channel);
-    case Transition::Type::ACTOR_SLEEP:
+    case ACTOR_SLEEP:
       return new ActorSleepTransition(issuer, times_considered, channel);
 
-    case Transition::Type::UNKNOWN:
-      return new Transition(Transition::Type::UNKNOWN, issuer, times_considered);
+    case UNKNOWN:
+      return new Transition(UNKNOWN, issuer, times_considered);
 
     default:
       break;
@@ -297,16 +298,17 @@ public:
   // Inject asymmetric actions for Actor Join blanket row/columns
   constexpr DependencyTableBuilder& rule_all_actor_join(bool overwrite = false)
   {
-    auto join_idx = static_cast<size_t>(Transition::Type::ACTOR_JOIN);
+    using enum Transition::Type;
+    using enum DependencyAction;
+    auto join_idx = static_cast<size_t>(ACTOR_JOIN);
     for (size_t i = 0; i < N; ++i) {
       auto t_i = static_cast<Transition::Type>(i);
       if (i < join_idx) {
-        rule(t_i, Transition::Type::ACTOR_JOIN, DependencyAction::EVAL_T2_ACTOR_JOIN, overwrite);
+        rule(t_i, ACTOR_JOIN, EVAL_T2_ACTOR_JOIN, overwrite);
       } else if (i > join_idx) {
-        rule(Transition::Type::ACTOR_JOIN, t_i, DependencyAction::EVAL_T1_ACTOR_JOIN, overwrite);
+        rule(ACTOR_JOIN, t_i, EVAL_T1_ACTOR_JOIN, overwrite);
       } else {
-        rule(Transition::Type::ACTOR_JOIN, Transition::Type::ACTOR_JOIN, DependencyAction::EVAL_BOTH_ACTOR_JOIN,
-             overwrite);
+        rule(ACTOR_JOIN, ACTOR_JOIN, EVAL_BOTH_ACTOR_JOIN, overwrite);
       }
     }
     return *this;
@@ -315,16 +317,17 @@ public:
   // Inject asymmetric actions for Actor Create blanket row/columns
   constexpr DependencyTableBuilder& rule_all_actor_create(bool overwrite = false)
   {
-    auto create_idx = static_cast<size_t>(Transition::Type::ACTOR_CREATE);
+    using enum Transition::Type;
+    using enum DependencyAction;
+    auto create_idx = static_cast<size_t>(ACTOR_CREATE);
     for (size_t i = 0; i < N; ++i) {
       auto t_i = static_cast<Transition::Type>(i);
       if (i < create_idx) {
-        rule(t_i, Transition::Type::ACTOR_CREATE, DependencyAction::EVAL_T2_ACTOR_CREATE, overwrite);
+        rule(t_i, ACTOR_CREATE, EVAL_T2_ACTOR_CREATE, overwrite);
       } else if (i > create_idx) {
-        rule(Transition::Type::ACTOR_CREATE, t_i, DependencyAction::EVAL_T1_ACTOR_CREATE, overwrite);
+        rule(ACTOR_CREATE, t_i, EVAL_T1_ACTOR_CREATE, overwrite);
       } else {
-        rule(Transition::Type::ACTOR_CREATE, Transition::Type::ACTOR_CREATE, DependencyAction::EVAL_BOTH_ACTOR_CREATE,
-             overwrite);
+        rule(ACTOR_CREATE, ACTOR_CREATE, EVAL_BOTH_ACTOR_CREATE, overwrite);
       }
     }
     return *this;
@@ -374,16 +377,18 @@ public:
 static constexpr size_t NUM_TYPES = static_cast<size_t>(Transition::Type::UNKNOWN) + 1;
 
 static constexpr auto dependency_table = []() consteval {
+  using enum Transition::Type;
+  using enum DependencyAction;
   using Type = Transition::Type;
 
   // Semantic groups used to bulk-assign cross-domain independence. Only the first and last type of each group is given.
   // That's an interval, not an exhaustive list
-  constexpr TypeGroup group_barrier = {Type::BARRIER_ASYNC_LOCK, Type::BARRIER_WAIT};
-  constexpr TypeGroup group_comm    = {Type::COMM_ASYNC_RECV, Type::COMM_WAIT};
-  constexpr TypeGroup group_mutex   = {Type::MUTEX_ASYNC_LOCK, Type::MUTEX_WAIT};
-  constexpr TypeGroup group_sem     = {Type::SEM_ASYNC_LOCK, Type::SEM_WAIT};
-  constexpr TypeGroup group_condvar = {Type::CONDVAR_ASYNC_LOCK, Type::CONDVAR_WAIT};
-  constexpr TypeGroup group_atomic  = {Type::ATOMIC, Type::ATOMIC};
+  constexpr TypeGroup group_barrier = {BARRIER_ASYNC_LOCK, BARRIER_WAIT};
+  constexpr TypeGroup group_comm    = {COMM_ASYNC_RECV, COMM_WAIT};
+  constexpr TypeGroup group_mutex   = {MUTEX_ASYNC_LOCK, MUTEX_WAIT};
+  constexpr TypeGroup group_sem     = {SEM_ASYNC_LOCK, SEM_WAIT};
+  constexpr TypeGroup group_condvar = {CONDVAR_ASYNC_LOCK, CONDVAR_WAIT};
+  constexpr TypeGroup group_atomic  = {ATOMIC, ATOMIC};
 
   return DependencyTableBuilder<NUM_TYPES>()
 
@@ -410,33 +415,33 @@ static constexpr auto dependency_table = []() consteval {
       // -----------------------------------------------------------------------
       // Intra-Group: Barrier
       // -----------------------------------------------------------------------
-      .fill_group(group_barrier, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::BARRIER_ASYNC_LOCK, Type::BARRIER_WAIT, DependencyAction::EVAL_BARRIER_DEPENDS, true)
+      .fill_group(group_barrier, ALWAYS_INDEP)
+      .rule(BARRIER_ASYNC_LOCK, BARRIER_WAIT, EVAL_BARRIER_DEPENDS, true)
 
       // -----------------------------------------------------------------------
       // Intra-Group: Communication
       // -----------------------------------------------------------------------
-      .fill_group(group_comm, DependencyAction::ALWAYS_INDEP)
+      .fill_group(group_comm, ALWAYS_INDEP)
 
-      .rule(Type::COMM_ASYNC_RECV, Type::COMM_ASYNC_RECV, DependencyAction::EVAL_COMM_RECV_RECV, true)
+      .rule(COMM_ASYNC_RECV, COMM_ASYNC_RECV, EVAL_COMM_RECV_RECV, true)
       // A reception may consume the message that a probe would see
-      .rule(Type::COMM_ASYNC_RECV, Type::COMM_IPROBE, DependencyAction::EVAL_COMM_RECV_PROBE, true)
-      .rule(Type::COMM_ASYNC_RECV, Type::COMM_PROBE, DependencyAction::EVAL_COMM_RECV_PROBE, true)
-      .rule(Type::COMM_ASYNC_RECV, Type::COMM_TEST, DependencyAction::EVAL_COMM_RECV_TEST, true)
-      .rule(Type::COMM_ASYNC_RECV, Type::COMM_WAIT, DependencyAction::EVAL_COMM_RECV_WAIT, true)
+      .rule(COMM_ASYNC_RECV, COMM_IPROBE, EVAL_COMM_RECV_PROBE, true)
+      .rule(COMM_ASYNC_RECV, COMM_PROBE, EVAL_COMM_RECV_PROBE, true)
+      .rule(COMM_ASYNC_RECV, COMM_TEST, EVAL_COMM_RECV_TEST, true)
+      .rule(COMM_ASYNC_RECV, COMM_WAIT, EVAL_COMM_RECV_WAIT, true)
 
-      .rule(Type::COMM_ASYNC_SEND, Type::COMM_ASYNC_SEND, DependencyAction::EVAL_COMM_SEND_SEND, true)
+      .rule(COMM_ASYNC_SEND, COMM_ASYNC_SEND, EVAL_COMM_SEND_SEND, true)
       // A send may push the message that a probe looks for
-      .rule(Type::COMM_ASYNC_SEND, Type::COMM_IPROBE, DependencyAction::EVAL_COMM_SEND_PROBE, true)
-      .rule(Type::COMM_ASYNC_SEND, Type::COMM_PROBE, DependencyAction::EVAL_COMM_SEND_PROBE, true)
-      .rule(Type::COMM_ASYNC_SEND, Type::COMM_TEST, DependencyAction::EVAL_COMM_SEND_TEST, true)
-      .rule(Type::COMM_ASYNC_SEND, Type::COMM_WAIT, DependencyAction::EVAL_COMM_SEND_WAIT, true)
+      .rule(COMM_ASYNC_SEND, COMM_IPROBE, EVAL_COMM_SEND_PROBE, true)
+      .rule(COMM_ASYNC_SEND, COMM_PROBE, EVAL_COMM_SEND_PROBE, true)
+      .rule(COMM_ASYNC_SEND, COMM_TEST, EVAL_COMM_SEND_TEST, true)
+      .rule(COMM_ASYNC_SEND, COMM_WAIT, EVAL_COMM_SEND_WAIT, true)
 
       // Probes only read the mailbox, so they keep the default of the group: independent of each other, of tests and of
       // waits, even with a timeout (a wait times out depending on the matching of its comm, not on probes)
 
-      .rule(Type::COMM_TEST, Type::COMM_WAIT, DependencyAction::EVAL_COMM_TEST_WAIT, true)
-      .rule(Type::COMM_WAIT, Type::COMM_WAIT, DependencyAction::EVAL_COMM_WAIT_WAIT, true)
+      .rule(COMM_TEST, COMM_WAIT, EVAL_COMM_TEST_WAIT, true)
+      .rule(COMM_WAIT, COMM_WAIT, EVAL_COMM_WAIT_WAIT, true)
 
       // -----------------------------------------------------------------------
       // Intra-Group: Mutex
@@ -444,87 +449,87 @@ static constexpr auto dependency_table = []() consteval {
       // Dependent rules are resolved by EVAL_MUTEX_ID which checks identity.
       // -----------------------------------------------------------------------
       // Th 4.4.11: LOCK indep with TEST and WAIT unconditionally
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::MUTEX_TEST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::MUTEX_WAIT, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_ASYNC_LOCK, MUTEX_TEST, ALWAYS_INDEP)
+      .rule(MUTEX_ASYNC_LOCK, MUTEX_WAIT, ALWAYS_INDEP)
       // Th 4.4.8: LOCK indep UNLOCK unconditionally (push_back and pop_front are independent)
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::MUTEX_UNLOCK, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_ASYNC_LOCK, MUTEX_UNLOCK, ALWAYS_INDEP)
       // Th 4.4.9: Any combination of WAIT and TEST are unconditionally independent
-      .rule(Type::MUTEX_TEST, Type::MUTEX_TEST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_TEST, Type::MUTEX_WAIT, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_WAIT, Type::MUTEX_WAIT, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_TEST, MUTEX_TEST, ALWAYS_INDEP)
+      .rule(MUTEX_TEST, MUTEX_WAIT, ALWAYS_INDEP)
+      .rule(MUTEX_WAIT, MUTEX_WAIT, ALWAYS_INDEP)
       // Pure function rules: TEST or WAIT with TRYLOCK
-      .rule(Type::MUTEX_TEST, Type::MUTEX_TRYLOCK, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_TRYLOCK, Type::MUTEX_WAIT, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_TEST, MUTEX_TRYLOCK, ALWAYS_INDEP)
+      .rule(MUTEX_TRYLOCK, MUTEX_WAIT, ALWAYS_INDEP)
       // UNLOCK/UNLOCK: no more than one UNLOCK can be active at a given point
-      .rule(Type::MUTEX_UNLOCK, Type::MUTEX_UNLOCK, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_UNLOCK, MUTEX_UNLOCK, ALWAYS_INDEP)
 
       // Remaining combinations are dependent, IF they share the same Mutex ID
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::MUTEX_ASYNC_LOCK, DependencyAction::EVAL_MUTEX_ID)
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::MUTEX_TRYLOCK, DependencyAction::EVAL_MUTEX_ID)
-      .rule(Type::MUTEX_TEST, Type::MUTEX_UNLOCK, DependencyAction::EVAL_MUTEX_ID)
-      .rule(Type::MUTEX_TRYLOCK, Type::MUTEX_TRYLOCK, DependencyAction::EVAL_MUTEX_ID)
-      .rule(Type::MUTEX_TRYLOCK, Type::MUTEX_UNLOCK, DependencyAction::EVAL_MUTEX_ID)
-      .rule(Type::MUTEX_UNLOCK, Type::MUTEX_WAIT, DependencyAction::EVAL_MUTEX_ID)
+      .rule(MUTEX_ASYNC_LOCK, MUTEX_ASYNC_LOCK, EVAL_MUTEX_ID)
+      .rule(MUTEX_ASYNC_LOCK, MUTEX_TRYLOCK, EVAL_MUTEX_ID)
+      .rule(MUTEX_TEST, MUTEX_UNLOCK, EVAL_MUTEX_ID)
+      .rule(MUTEX_TRYLOCK, MUTEX_TRYLOCK, EVAL_MUTEX_ID)
+      .rule(MUTEX_TRYLOCK, MUTEX_UNLOCK, EVAL_MUTEX_ID)
+      .rule(MUTEX_UNLOCK, MUTEX_WAIT, EVAL_MUTEX_ID)
 
       // -----------------------------------------------------------------------
       // Intra-Group: Semaphore
       // -----------------------------------------------------------------------
-      .fill_group(group_sem, DependencyAction::EVAL_SEM_ID)
-      .rule(Type::SEM_ASYNC_LOCK, Type::SEM_UNLOCK, DependencyAction::ALWAYS_INDEP, true)
-      .rule(Type::SEM_ASYNC_LOCK, Type::SEM_WAIT, DependencyAction::ALWAYS_INDEP, true)
-      .rule(Type::SEM_UNLOCK, Type::SEM_UNLOCK, DependencyAction::ALWAYS_INDEP, true)
-      .rule(Type::SEM_WAIT, Type::SEM_WAIT, DependencyAction::ALWAYS_INDEP, true)
+      .fill_group(group_sem, EVAL_SEM_ID)
+      .rule(SEM_ASYNC_LOCK, SEM_UNLOCK, ALWAYS_INDEP, true)
+      .rule(SEM_ASYNC_LOCK, SEM_WAIT, ALWAYS_INDEP, true)
+      .rule(SEM_UNLOCK, SEM_UNLOCK, ALWAYS_INDEP, true)
+      .rule(SEM_WAIT, SEM_WAIT, ALWAYS_INDEP, true)
 
       // -----------------------------------------------------------------------
       // Intra-Group: Condvar
       // -----------------------------------------------------------------------
-      .fill_group(group_condvar, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::CONDVAR_ASYNC_LOCK, Type::CONDVAR_SIGNAL, DependencyAction::EVAL_CONDVAR_WAKEUP, true)
-      .rule(Type::CONDVAR_ASYNC_LOCK, Type::CONDVAR_BROADCAST, DependencyAction::EVAL_CONDVAR_WAKEUP, true)
-      .rule(Type::CONDVAR_SIGNAL, Type::CONDVAR_WAIT, DependencyAction::EVAL_CONDVAR_WAKEUP, true)
-      .rule(Type::CONDVAR_BROADCAST, Type::CONDVAR_WAIT, DependencyAction::EVAL_CONDVAR_WAKEUP, true)
-      .rule(Type::CONDVAR_WAIT, Type::CONDVAR_WAIT, DependencyAction::EVAL_CONDVAR_WAIT_MUTEX, true)
+      .fill_group(group_condvar, ALWAYS_INDEP)
+      .rule(CONDVAR_ASYNC_LOCK, CONDVAR_SIGNAL, EVAL_CONDVAR_WAKEUP, true)
+      .rule(CONDVAR_ASYNC_LOCK, CONDVAR_BROADCAST, EVAL_CONDVAR_WAKEUP, true)
+      .rule(CONDVAR_SIGNAL, CONDVAR_WAIT, EVAL_CONDVAR_WAKEUP, true)
+      .rule(CONDVAR_BROADCAST, CONDVAR_WAIT, EVAL_CONDVAR_WAKEUP, true)
+      .rule(CONDVAR_WAIT, CONDVAR_WAIT, EVAL_CONDVAR_WAIT_MUTEX, true)
 
       // -----------------------------------------------------------------------
       // Cross-Group EXCEPTIONS: Condvar behaves as Mutex locks
       // -----------------------------------------------------------------------
-      .rule(Type::MUTEX_WAIT, Type::CONDVAR_ASYNC_LOCK, DependencyAction::EVAL_CONDVAR_MUTEX_UNLOCK, true)
-      .rule(Type::MUTEX_UNLOCK, Type::CONDVAR_ASYNC_LOCK, DependencyAction::EVAL_CONDVAR_MUTEX_UNLOCK, true)
-      .rule(Type::MUTEX_TRYLOCK, Type::CONDVAR_ASYNC_LOCK, DependencyAction::EVAL_CONDVAR_MUTEX_UNLOCK, true)
+      .rule(MUTEX_WAIT, CONDVAR_ASYNC_LOCK, EVAL_CONDVAR_MUTEX_UNLOCK, true)
+      .rule(MUTEX_UNLOCK, CONDVAR_ASYNC_LOCK, EVAL_CONDVAR_MUTEX_UNLOCK, true)
+      .rule(MUTEX_TRYLOCK, CONDVAR_ASYNC_LOCK, EVAL_CONDVAR_MUTEX_UNLOCK, true)
 
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::CONDVAR_WAIT, DependencyAction::EVAL_CONDVAR_MUTEX_WAIT, true)
-      .rule(Type::MUTEX_TRYLOCK, Type::CONDVAR_WAIT, DependencyAction::EVAL_CONDVAR_MUTEX_WAIT, true)
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::CONDVAR_ASYNC_LOCK, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_ASYNC_LOCK, CONDVAR_WAIT, EVAL_CONDVAR_MUTEX_WAIT, true)
+      .rule(MUTEX_TRYLOCK, CONDVAR_WAIT, EVAL_CONDVAR_MUTEX_WAIT, true)
+      .rule(MUTEX_ASYNC_LOCK, CONDVAR_ASYNC_LOCK, ALWAYS_INDEP)
 
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::CONDVAR_BROADCAST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_ASYNC_LOCK, Type::CONDVAR_SIGNAL, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_TRYLOCK, Type::CONDVAR_BROADCAST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_TRYLOCK, Type::CONDVAR_SIGNAL, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_UNLOCK, Type::CONDVAR_BROADCAST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_UNLOCK, Type::CONDVAR_SIGNAL, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_WAIT, Type::CONDVAR_BROADCAST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_WAIT, Type::CONDVAR_SIGNAL, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_ASYNC_LOCK, CONDVAR_BROADCAST, ALWAYS_INDEP)
+      .rule(MUTEX_ASYNC_LOCK, CONDVAR_SIGNAL, ALWAYS_INDEP)
+      .rule(MUTEX_TRYLOCK, CONDVAR_BROADCAST, ALWAYS_INDEP)
+      .rule(MUTEX_TRYLOCK, CONDVAR_SIGNAL, ALWAYS_INDEP)
+      .rule(MUTEX_UNLOCK, CONDVAR_BROADCAST, ALWAYS_INDEP)
+      .rule(MUTEX_UNLOCK, CONDVAR_SIGNAL, ALWAYS_INDEP)
+      .rule(MUTEX_WAIT, CONDVAR_BROADCAST, ALWAYS_INDEP)
+      .rule(MUTEX_WAIT, CONDVAR_SIGNAL, ALWAYS_INDEP)
 
-      .rule(Type::MUTEX_UNLOCK, Type::CONDVAR_WAIT, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_WAIT, Type::CONDVAR_WAIT, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_UNLOCK, CONDVAR_WAIT, ALWAYS_INDEP)
+      .rule(MUTEX_WAIT, CONDVAR_WAIT, ALWAYS_INDEP)
 
-      .rule(Type::MUTEX_TEST, Type::CONDVAR_ASYNC_LOCK, DependencyAction::EVAL_CONDVAR_MUTEX_WAIT)
-      .rule(Type::MUTEX_TEST, Type::CONDVAR_BROADCAST, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_TEST, Type::CONDVAR_SIGNAL, DependencyAction::ALWAYS_INDEP)
-      .rule(Type::MUTEX_TEST, Type::CONDVAR_WAIT, DependencyAction::ALWAYS_INDEP)
+      .rule(MUTEX_TEST, CONDVAR_ASYNC_LOCK, EVAL_CONDVAR_MUTEX_WAIT)
+      .rule(MUTEX_TEST, CONDVAR_BROADCAST, ALWAYS_INDEP)
+      .rule(MUTEX_TEST, CONDVAR_SIGNAL, ALWAYS_INDEP)
+      .rule(MUTEX_TEST, CONDVAR_WAIT, ALWAYS_INDEP)
 
       // -----------------------------------------------------------------------
       // Atomics: dependent when they touch the same bytes and one of them writes
       // -----------------------------------------------------------------------
-      .rule(Type::ATOMIC, Type::ATOMIC, DependencyAction::EVAL_ATOMIC)
+      .rule(ATOMIC, ATOMIC, EVAL_ATOMIC)
 
       // Actor Transitions
       // -----------------------------------------------------------------------
-      .rule_all(Type::ACTOR_SLEEP, DependencyAction::ALWAYS_INDEP, true)
+      .rule_all(ACTOR_SLEEP, ALWAYS_INDEP, true)
       /* ACTOR_EXIT is dependent with ACTOR_JOIN (one destroys the actor awaited by the other), but ACTOR_JOIN <
        * ACTOR_EXIT so this fact is computed by ACTOR_JOIN, so ACTOR_EXIT is noted as independent with all types after
        * it in the enumeration. */
-      .rule_all(Type::ACTOR_EXIT, DependencyAction::ALWAYS_INDEP, true)
+      .rule_all(ACTOR_EXIT, ALWAYS_INDEP, true)
 
       .rule_all_actor_join(true)
       .rule_all_actor_create(true)
@@ -532,17 +537,17 @@ static constexpr auto dependency_table = []() consteval {
       // -----------------------------------------------------------------------
       // Global and Local Overrides
       // -----------------------------------------------------------------------
-      .rule_all(Type::RANDOM, DependencyAction::ALWAYS_INDEP, true) // Overwrites every rules
+      .rule_all(RANDOM, ALWAYS_INDEP, true) // Overwrites every rules
 
       // -----------------------------------------------------------------------
       // Safety, Fallbacks & Error States (Applied LAST via intentional force-overwrites)
       // -----------------------------------------------------------------------
-      .rule_all(Type::UNKNOWN, DependencyAction::EVAL_DYNAMIC_UNKNOWN, true /*We overwrite RANDOM*/)
-      .rule_all(Type::MUTEX_LOCK_NOMC, DependencyAction::PANIC_NOMC, true)
-      .rule_all(Type::SEM_LOCK_NOMC, DependencyAction::PANIC_NOMC, true)
-      .rule_all(Type::CONDVAR_NOMC, DependencyAction::PANIC_NOMC, true)
-      .rule_all(Type::TESTANY, DependencyAction::PANIC_UNWRAPPED_ANY, true)
-      .rule_all(Type::WAITANY, DependencyAction::PANIC_UNWRAPPED_ANY, true)
+      .rule_all(UNKNOWN, EVAL_DYNAMIC_UNKNOWN, true /*We overwrite RANDOM*/)
+      .rule_all(MUTEX_LOCK_NOMC, PANIC_NOMC, true)
+      .rule_all(SEM_LOCK_NOMC, PANIC_NOMC, true)
+      .rule_all(CONDVAR_NOMC, PANIC_NOMC, true)
+      .rule_all(TESTANY, PANIC_UNWRAPPED_ANY, true)
+      .rule_all(WAITANY, PANIC_UNWRAPPED_ANY, true)
 
       .build();
 }();
@@ -576,102 +581,103 @@ bool Transition::dispatch_depends(const Transition* other) const
 
   // constant-time computation of the jump to achieve to reach the right semantic evaluation rule
   switch (DependencyAction action = dependency_table[static_cast<size_t>(t1->type_)][static_cast<size_t>(t2->type_)];
-          action) { // Actually jump to the right evaluation rule
-    case DependencyAction::ALWAYS_INDEP:
+          action) {
+    using enum DependencyAction; // Actually jump to the right evaluation rule
+    case ALWAYS_INDEP:
       return false;
-    case DependencyAction::ALWAYS_DEP:
+    case ALWAYS_DEP:
       return true;
 
     // Safety and Testing states
-    case DependencyAction::PANIC_UNWRAPPED_ANY:
+    case PANIC_UNWRAPPED_ANY:
       xbt_die("Critical routing failure: ANY transition reached LUT without being unwrapped.");
-    case DependencyAction::PANIC_NOMC:
+    case PANIC_NOMC:
       xbt_die("We are not supposed to compute the dependency of the NOMC transitions");
-    case DependencyAction::EVAL_DYNAMIC_UNKNOWN:
+    case EVAL_DYNAMIC_UNKNOWN:
       // Since we swapped to t1 <= t2 and UNKNOWN is the highest enum value,
       // t2 is guaranteed to be the UNKNOWN transition (or both are).
       return t2->depends(t1);
 
     // Delegate explicitly via virtual calls when the depends function uses private fields
-    case DependencyAction::EVAL_BARRIER_DEPENDS:
+    case EVAL_BARRIER_DEPENDS:
       return static_cast<const BarrierTransition*>(t1)->depends(t2);
 
     // Actor actions
-    case DependencyAction::EVAL_T1_ACTOR_JOIN:
+    case EVAL_T1_ACTOR_JOIN:
       return static_cast<const ActorJoinTransition*>(t1)->get_target() == t2->aid_;
 
-    case DependencyAction::EVAL_T2_ACTOR_JOIN:
+    case EVAL_T2_ACTOR_JOIN:
       return static_cast<const ActorJoinTransition*>(t2)->get_target() == t1->aid_;
 
-    case DependencyAction::EVAL_BOTH_ACTOR_JOIN:
+    case EVAL_BOTH_ACTOR_JOIN:
       return static_cast<const ActorJoinTransition*>(t1)->get_target() == t2->aid_ ||
              static_cast<const ActorJoinTransition*>(t2)->get_target() == t1->aid_;
 
-    case DependencyAction::EVAL_T1_ACTOR_CREATE:
+    case EVAL_T1_ACTOR_CREATE:
       return static_cast<const ActorCreateTransition*>(t1)->get_child() == t2->aid_;
 
-    case DependencyAction::EVAL_T2_ACTOR_CREATE:
+    case EVAL_T2_ACTOR_CREATE:
       return static_cast<const ActorCreateTransition*>(t2)->get_child() == t1->aid_;
 
-    case DependencyAction::EVAL_BOTH_ACTOR_CREATE:
+    case EVAL_BOTH_ACTOR_CREATE:
       return true; // Compete for the same child PIDs
 
-    case DependencyAction::EVAL_CONDVAR_WAKEUP:
+    case EVAL_CONDVAR_WAKEUP:
       // CondvarAsyncLock and Signals/Broadcast are dependent with each other
       return static_cast<const CondvarTransition*>(t1)->get_condvar() ==
              static_cast<const CondvarTransition*>(t2)->get_condvar();
 
-    case DependencyAction::EVAL_CONDVAR_WAIT_MUTEX:
+    case EVAL_CONDVAR_WAIT_MUTEX:
       // A Wait is dependent with another Wait since it implicitly inserts a mutex_async_lock
       return static_cast<const CondvarTransition*>(t1)->get_mutex() ==
              static_cast<const CondvarTransition*>(t2)->get_mutex();
 
-    case DependencyAction::EVAL_CONDVAR_MUTEX_WAIT:
+    case EVAL_CONDVAR_MUTEX_WAIT:
       // Condvar_wait behaves functionally as a mutex_async_lock
       return static_cast<const MutexTransition*>(t1)->get_mutex() ==
              static_cast<const CondvarTransition*>(t2)->get_mutex();
 
-    case DependencyAction::EVAL_CONDVAR_MUTEX_UNLOCK:
+    case EVAL_CONDVAR_MUTEX_UNLOCK:
       // Condvar_async_lock behaves functionally as a mutex_unlock
       return static_cast<const MutexTransition*>(t1)->get_mutex() ==
              static_cast<const CondvarTransition*>(t2)->get_mutex();
 
-    case DependencyAction::EVAL_MUTEX_ID:
+    case EVAL_MUTEX_ID:
       return static_cast<const MutexTransition*>(t1)->get_mutex() ==
              static_cast<const MutexTransition*>(t2)->get_mutex();
 
-    case DependencyAction::EVAL_ATOMIC:
+    case EVAL_ATOMIC:
       return static_cast<const AtomicTransition*>(t1)->conflicts_with(*static_cast<const AtomicTransition*>(t2));
 
-    case DependencyAction::EVAL_SEM_ID:
+    case EVAL_SEM_ID:
       return static_cast<const SemaphoreTransition*>(t1)->get_sem() ==
              static_cast<const SemaphoreTransition*>(t2)->get_sem();
 
-    case DependencyAction::EVAL_COMM_RECV_RECV:
+    case EVAL_COMM_RECV_RECV:
       return static_cast<const CommRecvTransition*>(t1)->get_mailbox() ==
              static_cast<const CommRecvTransition*>(t2)->get_mailbox();
 
-    case DependencyAction::EVAL_COMM_RECV_PROBE:
+    case EVAL_COMM_RECV_PROBE:
       return static_cast<const CommRecvTransition*>(t1)->get_mailbox() ==
              static_cast<const CommProbeTransition*>(t2)->get_mailbox();
 
-    case DependencyAction::EVAL_COMM_SEND_SEND:
+    case EVAL_COMM_SEND_SEND:
       return static_cast<const CommSendTransition*>(t1)->get_mailbox() ==
              static_cast<const CommSendTransition*>(t2)->get_mailbox();
 
-    case DependencyAction::EVAL_COMM_SEND_PROBE:
+    case EVAL_COMM_SEND_PROBE:
       return static_cast<const CommSendTransition*>(t1)->get_mailbox() ==
              static_cast<const CommProbeTransition*>(t2)->get_mailbox();
 
-    case DependencyAction::EVAL_COMM_TEST_WAIT:
+    case EVAL_COMM_TEST_WAIT:
       // Timeouts are not considered by the independence theorem, thus assumed dependent
       return static_cast<const CommWaitTransition*>(t2)->get_timeout();
 
-    case DependencyAction::EVAL_COMM_WAIT_WAIT:
+    case EVAL_COMM_WAIT_WAIT:
       return static_cast<const CommWaitTransition*>(t1)->get_timeout() ||
              static_cast<const CommWaitTransition*>(t2)->get_timeout();
 
-    case DependencyAction::EVAL_COMM_RECV_TEST: {
+    case EVAL_COMM_RECV_TEST: {
       const auto* r = static_cast<const CommRecvTransition*>(t1);
       const auto* t = static_cast<const CommTestTransition*>(t2);
       if (r->get_mailbox() != t->get_mailbox())
@@ -683,7 +689,7 @@ bool Transition::dispatch_depends(const Transition* other) const
       return t->get_comm() == r->get_comm();
     }
 
-    case DependencyAction::EVAL_COMM_RECV_WAIT: {
+    case EVAL_COMM_RECV_WAIT: {
       const auto* r = static_cast<const CommRecvTransition*>(t1);
       const auto* w = static_cast<const CommWaitTransition*>(t2);
       if (w->get_timeout())
@@ -697,7 +703,7 @@ bool Transition::dispatch_depends(const Transition* other) const
       return true;
     }
 
-    case DependencyAction::EVAL_COMM_SEND_TEST: {
+    case EVAL_COMM_SEND_TEST: {
       const auto* s = static_cast<const CommSendTransition*>(t1);
       const auto* t = static_cast<const CommTestTransition*>(t2);
       if (s->get_mailbox() != t->get_mailbox())
@@ -707,7 +713,7 @@ bool Transition::dispatch_depends(const Transition* other) const
       return t->get_comm() == s->get_comm();
     }
 
-    case DependencyAction::EVAL_COMM_SEND_WAIT: {
+    case EVAL_COMM_SEND_WAIT: {
       const auto* s = static_cast<const CommSendTransition*>(t1);
       const auto* w = static_cast<const CommWaitTransition*>(t2);
       if (w->get_timeout())

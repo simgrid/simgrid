@@ -31,27 +31,27 @@ namespace simgrid::mc::udpor {
 EventSet ExtensionSetCalculator::partially_extend(const Configuration& C, Unfolding* U, TransitionPtr action)
 {
   using Action     = Transition::Type;
+  using enum Action;
   using Handler    = std::function<EventSet(const Configuration&, Unfolding*, const TransitionPtr)>;
   using HandlerMap = std::unordered_map<Action, Handler>;
 
-  const static HandlerMap handlers = {
-      {Action::COMM_ASYNC_RECV, &ExtensionSetCalculator::partially_extend_CommRecv},
-      {Action::COMM_ASYNC_SEND, &ExtensionSetCalculator::partially_extend_CommSend},
-      {Action::COMM_WAIT, &ExtensionSetCalculator::partially_extend_CommWait},
-      {Action::COMM_TEST, &ExtensionSetCalculator::partially_extend_CommTest},
-      {Action::MUTEX_ASYNC_LOCK, &ExtensionSetCalculator::partially_extend_MutexAsyncLock},
-      {Action::MUTEX_UNLOCK, &ExtensionSetCalculator::partially_extend_MutexUnlock},
-      {Action::MUTEX_WAIT, &ExtensionSetCalculator::partially_extend_MutexWait},
-      {Action::MUTEX_TEST, &ExtensionSetCalculator::partially_extend_MutexTest},
-      {Action::ACTOR_JOIN, &ExtensionSetCalculator::partially_extend_ActorJoin},
-      {Action::ACTOR_EXIT, &ExtensionSetCalculator::partially_extend_ActorExit},
-      {Action::ACTOR_SLEEP, &ExtensionSetCalculator::partially_extend_ActorSleep},
-      {Action::ACTOR_CREATE, &ExtensionSetCalculator::partially_extend_ActorCreate},
+  const static HandlerMap handlers = {{COMM_ASYNC_RECV, &ExtensionSetCalculator::partially_extend_CommRecv},
+                                      {COMM_ASYNC_SEND, &ExtensionSetCalculator::partially_extend_CommSend},
+                                      {COMM_WAIT, &ExtensionSetCalculator::partially_extend_CommWait},
+                                      {COMM_TEST, &ExtensionSetCalculator::partially_extend_CommTest},
+                                      {MUTEX_ASYNC_LOCK, &ExtensionSetCalculator::partially_extend_MutexAsyncLock},
+                                      {MUTEX_UNLOCK, &ExtensionSetCalculator::partially_extend_MutexUnlock},
+                                      {MUTEX_WAIT, &ExtensionSetCalculator::partially_extend_MutexWait},
+                                      {MUTEX_TEST, &ExtensionSetCalculator::partially_extend_MutexTest},
+                                      {ACTOR_JOIN, &ExtensionSetCalculator::partially_extend_ActorJoin},
+                                      {ACTOR_EXIT, &ExtensionSetCalculator::partially_extend_ActorExit},
+                                      {ACTOR_SLEEP, &ExtensionSetCalculator::partially_extend_ActorSleep},
+                                      {ACTOR_CREATE, &ExtensionSetCalculator::partially_extend_ActorCreate},
 
-      {Action::SEM_ASYNC_LOCK, &ExtensionSetCalculator::partially_extend_SemAsyncLock},
+                                      {SEM_ASYNC_LOCK, &ExtensionSetCalculator::partially_extend_SemAsyncLock},
 
-      {Action::SEM_WAIT, &ExtensionSetCalculator::partially_extend_SemWait},
-      {Action::SEM_UNLOCK, &ExtensionSetCalculator::partially_extend_SemUnlock}};
+                                      {SEM_WAIT, &ExtensionSetCalculator::partially_extend_SemWait},
+                                      {SEM_UNLOCK, &ExtensionSetCalculator::partially_extend_SemUnlock}};
 
   if (const auto handler = handlers.find(action->type_); handler != handlers.end()) {
     return handler->second(C, U, std::move(action));

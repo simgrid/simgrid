@@ -139,19 +139,20 @@ static void sg_platf_trace_connect(simgrid::kernel::routing::TraceConnectCreatio
                            ": trace unknown");
 
   switch (trace_connect->kind) {
-    case simgrid::kernel::routing::TraceConnectKind::HOST_AVAIL:
+    using enum simgrid::kernel::routing::TraceConnectKind;
+    case HOST_AVAIL:
       trace_connect_list_host_avail.try_emplace(trace_connect->trace, trace_connect->element);
       break;
-    case simgrid::kernel::routing::TraceConnectKind::SPEED:
+    case SPEED:
       trace_connect_list_host_speed.try_emplace(trace_connect->trace, trace_connect->element);
       break;
-    case simgrid::kernel::routing::TraceConnectKind::LINK_AVAIL:
+    case LINK_AVAIL:
       trace_connect_list_link_avail.try_emplace(trace_connect->trace, trace_connect->element);
       break;
-    case simgrid::kernel::routing::TraceConnectKind::BANDWIDTH:
+    case BANDWIDTH:
       trace_connect_list_link_bw.try_emplace(trace_connect->trace, trace_connect->element);
       break;
-    case simgrid::kernel::routing::TraceConnectKind::LATENCY:
+    case LATENCY:
       trace_connect_list_link_lat.try_emplace(trace_connect->trace, trace_connect->element);
       break;
     default:
@@ -428,17 +429,18 @@ void ETag_simgrid_parse_cluster()
                            "loopback_lat of cluster " + cluster.id);
 
   switch (AX_simgrid_parse_cluster_topology) {
+    using enum simgrid::kernel::routing::ClusterTopology;
     case A_simgrid_parse_cluster_topology_FLAT:
-      cluster.topology = simgrid::kernel::routing::ClusterTopology::FLAT;
+      cluster.topology = FLAT;
       break;
     case A_simgrid_parse_cluster_topology_TORUS:
-      cluster.topology = simgrid::kernel::routing::ClusterTopology::TORUS;
+      cluster.topology = TORUS;
       break;
     case A_simgrid_parse_cluster_topology_FAT___TREE:
-      cluster.topology = simgrid::kernel::routing::ClusterTopology::FAT_TREE;
+      cluster.topology = FAT_TREE;
       break;
     case A_simgrid_parse_cluster_topology_DRAGONFLY:
-      cluster.topology = simgrid::kernel::routing::ClusterTopology::DRAGONFLY;
+      cluster.topology = DRAGONFLY;
       break;
     default:
       simgrid_parse_error("Invalid cluster topology for cluster " + cluster.id);
@@ -447,18 +449,19 @@ void ETag_simgrid_parse_cluster()
   cluster.router_id       = A_simgrid_parse_cluster_router___id;
 
   switch (AX_simgrid_parse_cluster_sharing___policy) {
+    using enum simgrid::s4u::Link::SharingPolicy;
     case A_simgrid_parse_cluster_sharing___policy_SHARED:
-      cluster.sharing_policy = simgrid::s4u::Link::SharingPolicy::SHARED;
+      cluster.sharing_policy = SHARED;
       break;
     case A_simgrid_parse_cluster_sharing___policy_FULLDUPLEX:
       XBT_WARN("FULLDUPLEX is now deprecated. Please update your platform file to use SPLITDUPLEX instead.");
-      cluster.sharing_policy = simgrid::s4u::Link::SharingPolicy::SPLITDUPLEX;
+      cluster.sharing_policy = SPLITDUPLEX;
       break;
     case A_simgrid_parse_cluster_sharing___policy_SPLITDUPLEX:
-      cluster.sharing_policy = simgrid::s4u::Link::SharingPolicy::SPLITDUPLEX;
+      cluster.sharing_policy = SPLITDUPLEX;
       break;
     case A_simgrid_parse_cluster_sharing___policy_FATPIPE:
-      cluster.sharing_policy = simgrid::s4u::Link::SharingPolicy::FATPIPE;
+      cluster.sharing_policy = FATPIPE;
       break;
     default:
       simgrid_parse_error("Invalid cluster sharing policy for cluster " + cluster.id);
@@ -558,21 +561,22 @@ void ETag_simgrid_parse_link()
                            : nullptr;
 
   switch (A_simgrid_parse_link_sharing___policy) {
+    using enum simgrid::s4u::Link::SharingPolicy;
     case A_simgrid_parse_link_sharing___policy_SHARED:
-      link.policy = simgrid::s4u::Link::SharingPolicy::SHARED;
+      link.policy = SHARED;
       break;
     case A_simgrid_parse_link_sharing___policy_FATPIPE:
-      link.policy = simgrid::s4u::Link::SharingPolicy::FATPIPE;
+      link.policy = FATPIPE;
       break;
     case A_simgrid_parse_link_sharing___policy_FULLDUPLEX:
       XBT_WARN("FULLDUPLEX is now deprecated. Please update your platform file to use SPLITDUPLEX instead.");
-      link.policy = simgrid::s4u::Link::SharingPolicy::SPLITDUPLEX;
+      link.policy = SPLITDUPLEX;
       break;
     case A_simgrid_parse_link_sharing___policy_SPLITDUPLEX:
-      link.policy = simgrid::s4u::Link::SharingPolicy::SPLITDUPLEX;
+      link.policy = SPLITDUPLEX;
       break;
     case A_simgrid_parse_link_sharing___policy_WIFI:
-      link.policy = simgrid::s4u::Link::SharingPolicy::WIFI;
+      link.policy = WIFI;
       break;
     default:
       simgrid_parse_error("Invalid sharing policy in link " + link.id);
@@ -782,21 +786,22 @@ void STag_simgrid_parse_trace___connect()
   trace_connect.trace   = A_simgrid_parse_trace___connect_trace;
 
   switch (A_simgrid_parse_trace___connect_kind) {
+    using enum simgrid::kernel::routing::TraceConnectKind;
     case AU_simgrid_parse_trace___connect_kind:
     case A_simgrid_parse_trace___connect_kind_SPEED:
-      trace_connect.kind = simgrid::kernel::routing::TraceConnectKind::SPEED;
+      trace_connect.kind = SPEED;
       break;
     case A_simgrid_parse_trace___connect_kind_BANDWIDTH:
-      trace_connect.kind = simgrid::kernel::routing::TraceConnectKind::BANDWIDTH;
+      trace_connect.kind = BANDWIDTH;
       break;
     case A_simgrid_parse_trace___connect_kind_HOST___AVAIL:
-      trace_connect.kind = simgrid::kernel::routing::TraceConnectKind::HOST_AVAIL;
+      trace_connect.kind = HOST_AVAIL;
       break;
     case A_simgrid_parse_trace___connect_kind_LATENCY:
-      trace_connect.kind = simgrid::kernel::routing::TraceConnectKind::LATENCY;
+      trace_connect.kind = LATENCY;
       break;
     case A_simgrid_parse_trace___connect_kind_LINK___AVAIL:
-      trace_connect.kind = simgrid::kernel::routing::TraceConnectKind::LINK_AVAIL;
+      trace_connect.kind = LINK_AVAIL;
       break;
     default:
       simgrid_parse_error("Invalid trace kind");

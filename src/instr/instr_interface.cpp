@@ -44,13 +44,14 @@ static void instr_user_variable(double time, const std::string& resource, const 
       simgrid::instr::VariableType* variable =
           simgrid::instr::Container::by_name(resource)->get_variable(variable_name);
       switch (what) {
-        case InstrUserVariable::SET:
+        using enum InstrUserVariable;
+        case SET:
           variable->set_event(time, value);
           break;
-        case InstrUserVariable::ADD:
+        case ADD:
           variable->add_event(time, value);
           break;
-        case InstrUserVariable::SUB:
+        case SUB:
           variable->sub_event(time, value);
           break;
         default:

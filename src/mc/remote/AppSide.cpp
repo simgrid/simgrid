@@ -503,51 +503,52 @@ void AppSide::handle_messages()
 
     std::pair<bool, void*> received;
     switch (msg_type) {
-      case MessageType::CONTINUE:
+      using enum MessageType;
+      case CONTINUE:
         received = channel_.receive(sizeof(s_mc_message_t));
         return;
 
-      case MessageType::DISPLAY_DEADLOCK:
+      case DISPLAY_DEADLOCK:
         received = channel_.receive(sizeof(s_mc_message_t));
         handle_display_deadlock();
         break;
 
-      case MessageType::SIMCALL_EXECUTE:
+      case SIMCALL_EXECUTE:
         received = channel_.receive(sizeof(s_mc_message_simcall_execute_t));
         handle_simcall_execute((s_mc_message_simcall_execute_t*)received.second);
         break;
 
-      case MessageType::REPLAY:
+      case REPLAY:
         received = channel_.receive(sizeof(s_mc_message_replay_t));
         handle_replay((s_mc_message_replay_t*)received.second);
         break;
 
-      case MessageType::GO_ONE_WAY:
+      case GO_ONE_WAY:
         received = channel_.receive(sizeof(s_mc_message_one_way_t));
         handle_one_way((s_mc_message_one_way_t*)received.second);
         break;
 
-      case MessageType::FINALIZE:
+      case FINALIZE:
         received = channel_.receive(sizeof(s_mc_message_int_t));
         handle_finalize((s_mc_message_int_t*)received.second);
         break;
 
-      case MessageType::FORK:
+      case FORK:
         received = channel_.receive(sizeof(s_mc_message_fork_t));
         handle_fork((s_mc_message_fork_t*)received.second);
         break;
 
-      case MessageType::WAIT_CHILD:
+      case WAIT_CHILD:
         received = channel_.receive(sizeof(s_mc_message_int_t));
         handle_wait_child((s_mc_message_int_t*)received.second);
         break;
 
-      case MessageType::ACTORS_STATUS:
+      case ACTORS_STATUS:
         received = channel_.receive(sizeof(s_mc_message_actors_status_t));
         handle_actors_status((s_mc_message_actors_status_t*)received.second);
         break;
 
-      case MessageType::ACTORS_MAXPID:
+      case ACTORS_MAXPID:
         received = channel_.receive(sizeof(s_mc_message_t));
         handle_actors_maxpid();
         break;
