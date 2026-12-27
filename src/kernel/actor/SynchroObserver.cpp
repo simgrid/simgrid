@@ -139,10 +139,12 @@ void BarrierObserver::serialize(mc::Channel& channel) const
 }
 std::string BarrierObserver::to_string() const
 {
-  return std::format("{}(barrier_id:{})", std::string(mc::Transition::to_c_str(type_)),
-                     barrier_ != nullptr
-                         ? std::to_string(barrier_->get_id())
-                         : (acquisition_ != nullptr ? std::to_string(acquisition_->barrier_->get_id()) : "null"));
+  std::string barrier_id = "null";
+  if (barrier_ != nullptr)
+    barrier_id = std::to_string(barrier_->get_id());
+  else if (acquisition_ != nullptr)
+    barrier_id = std::to_string(acquisition_->barrier_->get_id());
+  return std::format("{}(barrier_id:{})", std::string(mc::Transition::to_c_str(type_)), barrier_id);
 }
 bool BarrierObserver::is_enabled()
 {

@@ -653,9 +653,13 @@ static void smpi_report_deadlock()
       const auto* group    = mpi_comm->group();
       aid_t peer           = sending ? req->dst() : req->src();
       std::string peer_str = peer == MPI_ANY_SOURCE ? "any rank" : std::format("rank {}", group->rank(peer));
-      std::string tag_str  = req->tag() == MPI_ANY_TAG ? "any tag"
-                             : req->tag() < 0          ? "the internal tag of a collective"
-                                                       : std::format("tag {}", req->tag());
+      std::string tag_str;
+      if (req->tag() == MPI_ANY_TAG)
+        tag_str = "any tag";
+      else if (req->tag() < 0)
+        tag_str = "the internal tag of a collective";
+      else
+        tag_str = std::format("tag {}", req->tag());
       const auto* loc      = ext->call_location();
       std::string where =
           loc->filename.empty() ? "" : std::format(" in {} at {}:{}", loc->func_call, loc->filename, loc->linenumber);

@@ -146,13 +146,16 @@ std::vector<std::string> Exploration::get_textual_trace(const RecordTrace& recor
       int access = 1;
       for (auto const& [epoch, type] : {std::pair{race->first_mem_op_, race->first_mem_type_},
                                         std::pair{race->second_mem_op_, race->second_mem_type_}}) {
-        if (epoch.get_clock() == Clock(trace.size()))
-          trace.back().append(xbt::string_printf("     <== access %d (%s by actor %d) happened before this transition",
-                                                 access,
-                                                 type == smemory::MemOpType::Read    ? "READ"
-                                                 : type == smemory::MemOpType::Write ? "WRITE"
-                                                                                     : "FREE",
-                                                 epoch.get_aid().c_val()));
+        if (epoch.get_clock() == Clock(trace.size())) {
+          const char* op = "FREE";
+          if (type == smemory::MemOpType::Read)
+            op = "READ";
+          else if (type == smemory::MemOpType::Write)
+            op = "WRITE";
+          trace.back().append(
+              xbt::string_printf("     <== access %d (%s by actor %d) happened before this transition", access, op,
+                                 epoch.get_aid().c_val()));
+        }
         access++;
       }
     }

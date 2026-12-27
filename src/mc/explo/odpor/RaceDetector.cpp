@@ -18,11 +18,12 @@ namespace simgrid::mc::odpor {
 std::vector<std::string> describe_data_race(const McDataRace& race, const char* step_name)
 {
   auto describe_access = [step_name](int access, smemory::MemOpType type, Epoch epoch, std::optional<unsigned> start) {
-    std::string res = xbt::string_printf("  Access %d: %s by actor %d, done ", access,
-                                         type == smemory::MemOpType::Read    ? "READ"
-                                         : type == smemory::MemOpType::Write ? "WRITE"
-                                                                             : "FREE",
-                                         epoch.get_aid().c_val());
+    const char* op = "FREE";
+    if (type == smemory::MemOpType::Read)
+      op = "READ";
+    else if (type == smemory::MemOpType::Write)
+      op = "WRITE";
+    std::string res = xbt::string_printf("  Access %d: %s by actor %d, done ", access, op, epoch.get_aid().c_val());
     if (start.has_value())
       res += xbt::string_printf("after %s #%u and ", step_name, *start);
     return res + xbt::string_printf("before %s #%u", step_name, epoch.get_clock().value());

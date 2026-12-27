@@ -498,10 +498,11 @@ std::string Backtrace::resolve() const
 void Backtrace::display() const
 {
   std::string backtrace = resolve();
-  std::fprintf(stderr, "Backtrace (displayed in actor %s%s):\n%s\n",
-               not s4u::Engine::has_instance() // Displaying a backtrace must not create an engine
-                   ? "(null simulation engine -- something's fishy)"
-                   : (simgrid::s4u::Actor::is_maestro() ? "maestro" : sg_actor_self_get_name()),
+  // Displaying a backtrace must not create an engine
+  const char* actor_name = "(null simulation engine -- something's fishy)";
+  if (s4u::Engine::has_instance())
+    actor_name = simgrid::s4u::Actor::is_maestro() ? "maestro" : sg_actor_self_get_name();
+  std::fprintf(stderr, "Backtrace (displayed in actor %s%s):\n%s\n", actor_name,
                (xbt_log_no_loc ? " -- short trace because of --log=no_loc" : ""),
                backtrace.empty() ? "(the backtrace is empty -- please use a C++23 compiler or install Boost.Stacktrace)"
                                  : backtrace.c_str());
