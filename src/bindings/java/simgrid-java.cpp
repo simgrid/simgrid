@@ -377,16 +377,16 @@ static void rethrow_simgrid_exception(JNIEnv* jenv, std::exception const& e)
 }
 
 /* Support for throwing Java exceptions */
-typedef enum {
+enum SWIG_JavaExceptionCodes {
   SWIG_JavaOutOfMemoryError = 1,
   SWIG_JavaRuntimeException,
   SWIG_JavaNullPointerException,
-} SWIG_JavaExceptionCodes;
+};
 
-typedef struct {
+struct SWIG_JavaExceptions_t {
   SWIG_JavaExceptionCodes code;
   const char* java_exception;
-} SWIG_JavaExceptions_t;
+};
 
 XBT_ATTRIB_UNUSED static void SWIG_JavaThrowException(JNIEnv* jenv, SWIG_JavaExceptionCodes code, const char* msg)
 {
@@ -2363,7 +2363,7 @@ XBT_PUBLIC jobjectArray JNICALL Java_org_simgrid_s4u_simgridJNI_Host_1get_1prope
   const std::unordered_map<std::string, std::string>* cproperties = ((Host*)cthis)->get_properties();
   jobjectArray jres = jenv->NewObjectArray(static_cast<int>(cproperties->size()), string_class, nullptr);
   int i             = 0;
-  for (auto [key, _] : *cproperties) {
+  for (const auto& [key, _] : *cproperties) {
     jenv->SetObjectArrayElement(jres, i, jenv->NewStringUTF(key.c_str()));
     check_javaexception(jenv);
     i++;

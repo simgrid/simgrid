@@ -16,6 +16,7 @@ static void looper(sg4::MutexPtr mutex)
   mutex->unlock();
   volatile bool forever = true;
   while (forever) {
+    // spin until this actor gets killed by the timeout
   }
 }
 

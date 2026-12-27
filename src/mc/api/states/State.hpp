@@ -51,7 +51,7 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
     static PostFixTraversal HEAD_;
     static PostFixTraversal TAIL_;
 
-    PostFixTraversal() {}
+    PostFixTraversal() = default;
 
   public:
     // Construct a traversal information corresponding to the child of parameter state

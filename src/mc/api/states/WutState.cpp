@@ -24,7 +24,7 @@ namespace simgrid::mc {
 
 std::set<unsigned long> WutState::state_with_remaining_work = {};
 
-WutState::~WutState() {}
+WutState::~WutState() = default;
 
 StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app)
 {

@@ -264,7 +264,7 @@ WakeupTreeNode* WakeupTree::insert_sequence_after(WakeupTreeNode* node, const Pa
 {
   auto cur_node = node;
   for (const auto& w_i : w) {
-    auto new_node                            = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto new_node                            = std::make_unique<WakeupTreeNode>(w_i);
     auto tmp                                 = new_node.get();
     cur_node->add_child(std::move(new_node));
     cur_node = tmp;
@@ -322,7 +322,7 @@ void WakeupTree::force_insert(const PartialExecution& seq) const
       continue;
     }
 
-    auto new_node = std::make_unique<WakeupTreeNode>(std::move(w_i));
+    auto new_node = std::make_unique<WakeupTreeNode>(w_i);
     auto child    = new_node.get();
     cur_node->add_child(std::move(new_node));
     cur_node = child;

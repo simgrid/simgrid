@@ -97,7 +97,7 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
     }
   }
   auto binary_view = std::string_view(argv[0]);
-  for (auto binary : binaries) {
+  for (const auto& binary : binaries) {
     // FIXME in C++20, we could use `binary_view.ends_with(binary)`
     if (binary_view.size() >= binary.size() &&
         binary_view.compare(binary_view.size() - binary.size(), binary.size(), binary) == 0) {

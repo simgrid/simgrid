@@ -421,7 +421,9 @@ void sg_host_carbon_footprint_load_trace_file(const char* trace_file)
 
   while (std::getline(file, line)) {
     std::istringstream ss(line);
-    std::string host_id, timestamp, carbon_intensity_str;
+    std::string host_id;
+    std::string timestamp;
+    std::string carbon_intensity_str;
 
     try {
       if (std::getline(ss, host_id, ',') && std::getline(ss, timestamp, ',') &&

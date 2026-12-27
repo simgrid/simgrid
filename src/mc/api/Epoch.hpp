@@ -87,7 +87,7 @@ public:
 
   // Comparisons between epochs
   constexpr bool operator<(const Epoch& rhs) const { return data_ < rhs.data_; }
-  constexpr bool operator==(const Epoch& rhs) const { return data_ == rhs.data_; }
+  constexpr bool operator==(const Epoch& rhs) const = default;
   // Forbids comparison with integer types
   template <typename T>
     requires std::is_integral_v<T>

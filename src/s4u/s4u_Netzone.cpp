@@ -334,7 +334,8 @@ s4u::Link* NetZone::add_link(const std::string& name, const std::string& bandwid
 s4u::SplitDuplexLink* NetZone::add_split_duplex_link(const std::string& name, const std::string& str_up,
                                                         const std::string& str_down)
 {
-  double bw_up, bw_down;
+  double bw_up;
+  double bw_down;
 
   try {
     bw_up = xbt_parse_get_bandwidth("", 0, str_up, "");

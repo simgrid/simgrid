@@ -38,14 +38,14 @@ namespace simgrid::xbt {
 
 template <class T> class intrusive_ptr {
 private:
-  typedef intrusive_ptr this_type;
+  using this_type = intrusive_ptr;
   T* px;
   char* bt = nullptr;
   intrusive_ptr<T>* self; // copy of this that remains valid in the move constructor and move assignment operator
 public:
   char* get_bt() { return bt; }
 
-  typedef T element_type;
+  using element_type = T;
 
   constexpr intrusive_ptr() noexcept : px(0), self(this) {}
 
@@ -222,7 +222,7 @@ public:
   }
 
   // implicit conversion to "bool"
-  typedef element_type* this_type::* unspecified_bool_type;
+  using unspecified_bool_type = element_type* this_type::*;
 
   operator unspecified_bool_type() const noexcept { return px == 0 ? 0 : &this_type::px; }
 

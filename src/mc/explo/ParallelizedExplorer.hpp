@@ -52,12 +52,14 @@ public:
   {
     T element;
     while (!queue_.pop(element)) {
+      // busy-wait until an element is available
     }
     return element;
   }
   void push(T element) override
   {
     while (!queue_.push(element)) {
+      // busy-wait until the queue has room
     }
   }
   void sort() override

@@ -21,7 +21,7 @@ public:
 };
 
 class TrackerAnswer {
-  // int interval; // how often the peer should contact the tracker (unused for now)
+  // NOTE: an "interval" field (how often the peer should contact the tracker) is not implemented yet.
   std::set<int> peers; // the peer list the peer has asked for.
 public:
   explicit TrackerAnswer(int /*interval*/) /*: interval(interval)*/ {}

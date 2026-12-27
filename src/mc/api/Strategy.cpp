@@ -16,7 +16,7 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_strategy, mc, "Generic exploration algorithm 
 
 namespace simgrid::mc {
 
-ExplorationStrategy::ExplorationStrategy() {}
+ExplorationStrategy::ExplorationStrategy() = default;
 
 std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, bool must_be_todo) const
 {
