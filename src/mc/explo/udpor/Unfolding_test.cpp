@@ -43,4 +43,6 @@ TEST_CASE("simgrid::mc::udpor::Unfolding: Inserting and marking events with an u
   REQUIRE_FALSE(unfolding.empty());
 }
 
-TEST_CASE("simgrid::mc::udpor::Unfolding: Checking all immediate conflicts restricted to an unfolding") {}
+TEST_CASE("simgrid::mc::udpor::Unfolding: Checking all immediate conflicts restricted to an unfolding")
+{ /* Nothing to test */
+}

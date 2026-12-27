@@ -38,7 +38,7 @@ private:
   void handle_simcall_execute(const s_mc_message_simcall_execute_t* message);
   void handle_replay(const s_mc_message_replay_t* msg);
   void handle_one_way(const s_mc_message_one_way_t* msg);
-  void handle_finalize(const s_mc_message_int_t* msg);
+  [[noreturn]] void handle_finalize(const s_mc_message_int_t* msg);
   void handle_fork(const s_mc_message_fork_t* msg);
   void handle_wait_child(const s_mc_message_int_t* msg);
   void pack_actor_status(bool want_transitions); // To be sent by the caller

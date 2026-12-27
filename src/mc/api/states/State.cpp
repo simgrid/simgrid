@@ -323,8 +323,8 @@ State::PostFixTraversal::PostFixTraversal(StatePtr state)
   xbt_assert(parent_traversal != nullptr, "Why does this state parent have no traversal?");
 
   // Locking the node and then it's predecessor
-  parent_traversal->lock_.lock();
-  parent_traversal->prev_->lock_.lock();
+  const std::lock_guard lock_parent(parent_traversal->lock_);
+  const std::lock_guard lock_prev(parent_traversal->prev_->lock_);
 
   next_                          = parent_traversal;
   prev_                          = parent_traversal->prev_;
@@ -335,9 +335,6 @@ State::PostFixTraversal::PostFixTraversal(StatePtr state)
   unsigned long long prev_leftness = prev_->leftness_;
 
   leftness_ = prev_leftness + (next_leftness - prev_leftness) / 2;
-
-  parent_traversal->lock_.unlock();
-  this->prev_->lock_.unlock();
 }
 
 void State::remove_ref_in_parent()

@@ -15,6 +15,7 @@
 
 #include <boost/core/demangle.hpp>
 #include <format>
+#include <memory>
 #include <typeinfo>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(ker_lmm, kernel, "Kernel Linear Max-Min solver");
@@ -305,7 +306,7 @@ static Element* find_elem(Constraint* cnst, Variable* var)
   if (var->cnsts_.size() <= cnst->enabled_element_set_.size() + cnst->disabled_element_set_.size()) {
     auto it =
         std::ranges::find_if(var->cnsts_, [cnst](Element const& x) { return x.constraint == cnst; });
-    return it == end(var->cnsts_) ? nullptr : &*it;
+    return it == end(var->cnsts_) ? nullptr : std::to_address(it);
   }
 
   // If var is linked to cnst more than once (see force_creation in expand), return the same element as searching
@@ -375,14 +376,14 @@ Variable* Constraint::get_variable(const Element** elem) const
       // Look at enabled_element_set, and jump to disabled_element_set when finished
       auto iter = std::next(enabled_element_set_.iterator_to(**elem));
       if (iter != std::end(enabled_element_set_))
-        *elem = &*iter;
+        *elem = std::to_address(iter);
       else if (not disabled_element_set_.empty())
         *elem = &disabled_element_set_.front();
       else
         *elem = nullptr;
     } else {
       auto iter = std::next(disabled_element_set_.iterator_to(**elem));
-      *elem     = iter != std::end(disabled_element_set_) ? &*iter : nullptr;
+      *elem     = iter != std::end(disabled_element_set_) ? std::to_address(iter) : nullptr;
     }
   }
   if (*elem)
@@ -414,14 +415,14 @@ Variable* Constraint::get_variable_safe(const Element** elem, const Element** ne
       // Look at enabled_element_set, and jump to disabled_element_set when finished
       auto iter = std::next(enabled_element_set_.iterator_to(**elem));
       if (iter != std::end(enabled_element_set_))
-        *nextelem = &*iter;
+        *nextelem = std::to_address(iter);
       else if (not disabled_element_set_.empty())
         *nextelem = &disabled_element_set_.front();
       else
         *nextelem = nullptr;
     } else {
       auto iter = std::next(disabled_element_set_.iterator_to(**elem));
-      *nextelem = iter != std::end(disabled_element_set_) ? &*iter : nullptr;
+      *nextelem = iter != std::end(disabled_element_set_) ? std::to_address(iter) : nullptr;
     }
     return (*elem)->variable;
   } else
@@ -651,7 +652,7 @@ void System::on_disabled_var(Constraint* cnstr)
     Element* nextelem;
     if (elem->disabled_element_set_hook.is_linked()) {
       auto iter = std::next(cnstr->disabled_element_set_.iterator_to(*elem));
-      nextelem  = iter != std::end(cnstr->disabled_element_set_) ? &*iter : nullptr;
+      nextelem  = iter != std::end(cnstr->disabled_element_set_) ? std::to_address(iter) : nullptr;
     } else {
       nextelem = nullptr;
     }

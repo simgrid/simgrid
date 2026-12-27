@@ -188,7 +188,7 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
 
     // The -1 value is used to indicate the part requiring transition and status
     if (aid == static_cast<Aid::storage_type>(-1) and
-        (int) times_considered == (int)(mc::static_config::max_time_considered - 1))
+        (int) times_considered == (mc::static_config::max_time_considered - 1))
       break;
     xbt_assert(aid != static_cast<Aid::storage_type>(-1),
                "The time_considered array reached an end but not the AID one. Please fix me.");
@@ -333,7 +333,7 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
              strerror(errno));
 }
 
-void AppSide::handle_finalize(const s_mc_message_int_t* msg)
+[[noreturn]] void AppSide::handle_finalize(const s_mc_message_int_t* msg)
 {
   bool terminate_asap = msg->value;
   XBT_DEBUG("Finalize (terminate = %d)", (int)terminate_asap);

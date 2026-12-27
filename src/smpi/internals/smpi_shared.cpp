@@ -34,10 +34,11 @@
  *                                                                      ----
  */
 #include <algorithm>
-#include <format>
 #include <array>
 #include <cstring>
+#include <format>
 #include <map>
+#include <memory>
 
 #include "private.hpp"
 #include "simgrid/modelchecker.h"
@@ -136,9 +137,9 @@ static void *smpi_shared_malloc_local(size_t size, const char *file, int line)
     int fd             = smpi_temp_shm_get();
     data->second.fd    = fd;
     data->second.count = 1;
-    mem = shm_map(fd, size, &*data);
+    mem                = shm_map(fd, size, std::to_address(data));
   } else {
-    mem = shm_map(data->second.fd, size, &*data);
+    mem = shm_map(data->second.fd, size, std::to_address(data));
     data->second.count++;
   }
   XBT_DEBUG("Shared malloc %zu in %p through %d (metadata at %p)", size, mem, data->second.fd, &*data);

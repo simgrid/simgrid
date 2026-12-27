@@ -82,7 +82,7 @@ void ProbeSimcall::serialize(mc::Channel& channel) const
 {
   channel.pack(blocking_ ? mc::Transition::Type::COMM_PROBE : mc::Transition::Type::COMM_IPROBE);
   channel.pack<unsigned>(mbox_->get_id());
-  channel.pack<bool>((kind_ == s4u::Mailbox::IprobeKind::SEND));
+  channel.pack<bool>(kind_ == s4u::Mailbox::IprobeKind::SEND);
   channel.pack<int>(tag_);
   channel.pack<bool>(any_tag_);
   channel.pack<aid_t>(src_);

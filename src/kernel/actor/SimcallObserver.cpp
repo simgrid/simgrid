@@ -69,7 +69,7 @@ void ActorJoinSimcall::serialize(mc::Channel& channel) const
 {
   channel.pack(mc::Transition::Type::ACTOR_JOIN);
   channel.pack<aid_t>(other_->get_pid());
-  channel.pack<bool>((timeout_ > 0));
+  channel.pack<bool>(timeout_ > 0);
 }
 std::string ActorJoinSimcall::to_string() const
 {

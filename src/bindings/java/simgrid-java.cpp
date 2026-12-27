@@ -413,7 +413,7 @@ static std::string java_string_to_std_string(JNIEnv* jenv, jstring jstr)
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
   }
-  auto pstr = (const char*)jenv->GetStringUTFChars(jstr, nullptr);
+  auto pstr = jenv->GetStringUTFChars(jstr, nullptr);
   if (!pstr) {
     SWIG_JavaThrowException(jenv, SWIG_JavaNullPointerException, "null string");
     return std::string();
@@ -1306,7 +1306,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1ActivitySet(JNIEnv
 }
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_delete_1ActivitySet(JNIEnv*, jclass, jlong cthis)
 {
-  intrusive_ptr_release(((ActivitySet*)cthis));
+  intrusive_ptr_release((ActivitySet*)cthis);
 }
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_ActivitySet_1push(JNIEnv* jenv, jclass, jlong cthis,
                                                                           jobject jthis, jlong cactivity,
@@ -3893,7 +3893,7 @@ XBT_PUBLIC jstring JNICALL Java_org_simgrid_s4u_simgridJNI_Link_1get_1name(JNIEn
 {
   try {
     auto arg1 = (simgrid::s4u::Link*)cthis;
-    const char* result       = (arg1)->get_cname();
+    const char* result = arg1->get_cname();
     return result ? jenv->NewStringUTF(result) : nullptr;
   } catch (ForcefulKillException const&) {
     return nullptr; /* Actor killed */
@@ -4236,7 +4236,7 @@ XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_new_1LinkInRoute_1_1SWI
 XBT_PUBLIC jint JNICALL Java_org_simgrid_s4u_simgridJNI_LinkInRoute_1get_1direction(JNIEnv*, jclass, jlong cthis,
                                                                                     jobject jthis)
 {
-  return (jint)(simgrid::s4u::LinkInRoute::Direction)((simgrid::s4u::LinkInRoute*)cthis)->get_direction();
+  return (jint)((simgrid::s4u::LinkInRoute*)cthis)->get_direction();
 }
 
 XBT_PUBLIC jlong JNICALL Java_org_simgrid_s4u_simgridJNI_LinkInRoute_1get_1link(JNIEnv*, jclass, jlong cthis,

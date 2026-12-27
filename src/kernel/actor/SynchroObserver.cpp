@@ -30,7 +30,7 @@ void MutexObserver::serialize(mc::Channel& channel) const
   const auto* owner = get_mutex()->get_owner();
   channel.pack(type_);
   channel.pack<unsigned>(get_mutex()->get_id());
-  channel.pack<aid_t>((owner != nullptr ? owner->get_pid() : -1));
+  channel.pack<aid_t>(owner != nullptr ? owner->get_pid() : -1);
 }
 std::string MutexObserver::to_string() const
 {
@@ -88,7 +88,7 @@ void MutexAcquisitionObserver::serialize(mc::Channel& channel) const
   const auto* owner = acquisition_->get_mutex()->get_owner();
   channel.pack(type_);
   channel.pack(acquisition_->get_mutex()->get_id());
-  channel.pack<aid_t>((owner != nullptr ? owner->get_pid() : -1));
+  channel.pack<aid_t>(owner != nullptr ? owner->get_pid() : -1);
 }
 SemaphoreAcquisitionObserver::SemaphoreAcquisitionObserver(ActorImpl* actor, mc::Transition::Type type,
                                                            activity::SemAcquisitionImpl* acqui, double timeout)
@@ -163,7 +163,7 @@ void ConditionVariableObserver::serialize(mc::Channel& channel) const
       channel.pack<unsigned>(acquisition_->get_cond()->get_id());
       channel.pack<unsigned>(acquisition_->get_mutex()->get_id());
       channel.pack<bool>(acquisition_->is_granted());
-      channel.pack<bool>((timeout_ > 0));
+      channel.pack<bool>(timeout_ > 0);
       break;
     case CONDVAR_ASYNC_LOCK:
       channel.pack<unsigned>(cond_->get_id());

@@ -71,9 +71,9 @@ const UnfoldingEvent* Unfolding::insert(std::unique_ptr<UnfoldingEvent> e)
 
       this->immediate_conflicts_.at(eprime).insert(handle);
     else
-      this->immediate_conflicts_.insert({eprime, EventSet({handle})});
+      this->immediate_conflicts_.try_emplace(eprime, EventSet({handle}));
   }
-  immediate_conflicts_.insert({handle, immediate_conflicts_of_e});
+  immediate_conflicts_.try_emplace(handle, immediate_conflicts_of_e);
   if (Exploration::get_instance() != nullptr) {
     Exploration::get_instance()->dot_output("%u [tooltip=\"Actor %d : %s\"]\n", handle->get_id(),
                                             handle->get_actor().c_val(),

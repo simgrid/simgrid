@@ -263,7 +263,7 @@ public:
        const std::map<std::string, std::string, std::less<>>& valid_values)
       : value_(value), name_(name)
   {
-    simgrid::config::bind_flag(value_, name, desc, valid_values, [](const std::string&) {});
+    simgrid::config::bind_flag(value_, name, desc, valid_values, [](const std::string&) { /* Nothing to do */ });
   }
 
   /* As earlier, a constructor accepting a map of valid values -> their description,

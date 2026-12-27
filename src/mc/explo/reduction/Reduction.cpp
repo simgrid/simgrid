@@ -24,9 +24,9 @@ StatePtr Reduction::state_create(RemoteApp& remote_app, StatePtr parent_state, T
   }
 }
 
-void Reduction::on_backtrack(State* s)
+void Reduction::on_backtrack(State* /*s*/)
 {
-  
+  /* Nothing to do */
 }
 
 void Reduction::consider_best(StatePtr state)

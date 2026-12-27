@@ -70,7 +70,7 @@ public:
     if (!is_pool_index()) [[unlikely]] {
       throw std::logic_error("This Epoch object is not a pool index in desguise");
     }
-    return static_cast<uint32_t>(data_ & INDEX_MASK);
+    return data_ & INDEX_MASK;
   }
   constexpr Aid get_aid() const
   {

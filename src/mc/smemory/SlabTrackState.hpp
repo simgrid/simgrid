@@ -167,7 +167,7 @@ private:
   {
     auto it = pages_.find(page_base);
     if (it == pages_.end()) {
-      it = pages_.emplace(page_base, Page(BOTTOM, BOTTOM)).first;
+      it = pages_.try_emplace(page_base, Page(BOTTOM, BOTTOM)).first;
     }
     return it->second;
   }

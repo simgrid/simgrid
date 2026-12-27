@@ -152,8 +152,8 @@ public:
 class ActorSuspendSimcall final : public DelayedSimcallObserver<void> {
 public:
   explicit ActorSuspendSimcall(ActorImpl* actor) : DelayedSimcallObserver<void>(actor) {}
-  void serialize(mc::Channel& channel) const override { THROW_UNIMPLEMENTED; }
-  std::string to_string() const override { THROW_UNIMPLEMENTED; }
+  [[noreturn]] void serialize(mc::Channel& channel) const override { THROW_UNIMPLEMENTED; }
+  [[noreturn]] std::string to_string() const override { THROW_UNIMPLEMENTED; }
   bool is_visible() const override { return false; }
 };
 

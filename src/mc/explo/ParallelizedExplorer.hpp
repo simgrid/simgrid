@@ -86,10 +86,9 @@ public:
   }
   void push(T element) override
   {
-    m_.lock();
+    const std::lock_guard lock(m_);
     queue_.push_front(element);
     cv_.notify_one();
-    m_.unlock();
   }
   T pop_best(std::function<bool(T)> is_best)
   {
@@ -110,9 +109,8 @@ public:
 
   void sort() override
   {
-    m_.lock();
+    const std::lock_guard lock(m_);
     std::sort(queue_.begin(), queue_.end());
-    m_.unlock();
   }
   std::mutex* get_mutex() { return &m_; }
   std::deque<T>* get_container() { return &queue_; }

@@ -54,7 +54,7 @@ public:
 
   void suspend() override;
   virtual void resume();
-  virtual void before_context_switch(SwappedContext* to) {} // no-op; overridden by language bindings
+  virtual void before_context_switch(SwappedContext* to) { /* no-op; overridden by language bindings */ }
 
   void swap_into(SwappedContext* to);
 

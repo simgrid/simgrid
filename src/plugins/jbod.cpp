@@ -32,7 +32,7 @@ JbodPtr Jbod::create_jbod(s4u::NetZone* zone, const std::string& name, double sp
     jbod->get_controller()->add_disk(std::format("{}_disk_{}", name, i), read_bandwidth, write_bandwidth);
 
   auto res = JbodPtr(jbod, false);
-  all_jbods_.insert({name,res});
+  all_jbods_.try_emplace(name, res);
   return res;
 }
 

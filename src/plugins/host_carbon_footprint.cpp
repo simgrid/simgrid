@@ -135,10 +135,10 @@ void HostCarbonFootprint::update()
         // Get all carbon intensity changes that occurred during this period
         std::vector<std::pair<double, double>> intensity_changes; // (time, intensity)
 
-        for (const auto& trace_entry : host_traces->second) {
-          double event_time = std::stod(trace_entry.first);
+        for (const auto& [timestamp, intensity] : host_traces->second) {
+          double event_time = std::stod(timestamp);
           if (event_time > start_time && event_time <= finish_time) {
-            intensity_changes.push_back({event_time, trace_entry.second});
+            intensity_changes.push_back({event_time, intensity});
           }
         }
 
@@ -156,16 +156,16 @@ void HostCarbonFootprint::update()
         } else {
           // Use the last intensity that was active before finish_time
           double last_intensity = this->carbon_intensity;
-          for (const auto& change : intensity_changes) {
-            if (change.first <= finish_time) {
-              last_intensity = change.second;
+          for (const auto& [change_time, intensity] : intensity_changes) {
+            if (change_time <= finish_time) {
+              last_intensity = intensity;
             }
           }
           intensity_changes.push_back({finish_time, last_intensity});
 
           XBT_DEBUG("[%s] Intensity changes found:", host_name.c_str());
-          for (const auto& change : intensity_changes) {
-            XBT_DEBUG("[%s]   t=%.8f s -> carbon_intensity=%.2f g/kWh", host_name.c_str(), change.first, change.second);
+          for (const auto& [change_time, intensity] : intensity_changes) {
+            XBT_DEBUG("[%s]   t=%.8f s -> carbon_intensity=%.2f g/kWh", host_name.c_str(), change_time, intensity);
           }
         }
 
@@ -175,8 +175,8 @@ void HostCarbonFootprint::update()
 
         XBT_DEBUG("[%s] Calculating carbon footprint by segments:", host_name.c_str());
 
-        for (const auto& change : intensity_changes) {
-          double segment_end_time = change.first;
+        for (const auto& [change_time, intensity] : intensity_changes) {
+          double segment_end_time = change_time;
           if (double segment_duration = segment_end_time - current_time; segment_duration > 0) {
             double instantaneous_power_consumption = sg_host_get_current_consumption(host_);
             double energy_this_segment             = instantaneous_power_consumption * segment_duration;
@@ -193,7 +193,7 @@ void HostCarbonFootprint::update()
           }
 
           current_time      = segment_end_time;
-          current_intensity = change.second;
+          current_intensity = intensity;
         }
 
         // Update the current carbon intensity to the final value

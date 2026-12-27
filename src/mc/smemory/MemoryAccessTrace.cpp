@@ -60,7 +60,7 @@ void MemoryAccessTrace::create_memory_access(MemOpType type, uintptr_t where, si
 
 bool MemoryAccessTrace::was_marked(uintptr_t where, MemOpType type) const
 {
-  auto addr            = reinterpret_cast<uintptr_t>(where);
+  auto addr            = where;
   uintptr_t page_index = addr >> page_shift_;
 
   auto it = page_positions_.find(page_index);

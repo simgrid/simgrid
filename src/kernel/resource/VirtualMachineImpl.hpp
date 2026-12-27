@@ -104,7 +104,7 @@ public:
   explicit VMModel(const std::string& name);
 
   double next_occurring_event(double now) override;
-  void update_actions_state(double /*now*/, double /*delta*/) override{};
+  void update_actions_state(double /*now*/, double /*delta*/) override { /* Nothing to do */ };
   Action* execute_thread(const s4u::Host* host, double flops_amount, int thread_count, double bound) override;
   Action* execute_parallel(const std::vector<s4u::Host*>& host_list, const double* flops_amount,
                            const double* bytes_amount, double rate) override

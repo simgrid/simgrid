@@ -120,8 +120,8 @@ static char* open_flags_to_text(int flags, char* out, size_t out_size)
 #endif
   };
 
-  for (const auto& p : flag_table) {
-    if ((flags & p.first) && not lambda_append_to_text(out, p.second, out_size, used))
+  for (const auto& [flag, flag_name] : flag_table) {
+    if ((flags & flag) && not lambda_append_to_text(out, flag_name, out_size, used))
       return out;
   }
 
@@ -150,8 +150,8 @@ static char* open_mod_to_text(mode_t mode, char* out, size_t out_size)
 #endif
   };
 
-  for (const auto& p : mode_table) {
-    if ((mode & p.first) && not lambda_append_to_text(out, p.second, out_size, used))
+  for (const auto& [mode_flag, mode_name] : mode_table) {
+    if ((mode & mode_flag) && not lambda_append_to_text(out, mode_name, out_size, used))
       return out;
   }
 
@@ -391,11 +391,11 @@ ssize_t sthread_pwritev(int fd, const struct iovec* iov, int iovcnt, off_t offse
   }
   return res;
 }
-ssize_t sthread_preadv2(int, const struct iovec*, int, off_t, int)
+XBT_ATTRIB_NORETURN ssize_t sthread_preadv2(int, const struct iovec*, int, off_t, int)
 {
   THROW_UNIMPLEMENTED;
 }
-ssize_t sthread_pwritev2(int, const struct iovec*, int, off_t, int)
+XBT_ATTRIB_NORETURN ssize_t sthread_pwritev2(int, const struct iovec*, int, off_t, int)
 {
   THROW_UNIMPLEMENTED;
 }

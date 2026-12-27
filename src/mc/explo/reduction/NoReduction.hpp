@@ -29,7 +29,7 @@ public:
   };
 
   Reduction::RaceUpdate* empty_race_update() override { return new RaceUpdate(); }
-  void delete_race_update(RaceUpdate* race_update) override { delete (RaceUpdate*)race_update; }
+  void delete_race_update(RaceUpdate* race_update) override { delete race_update; }
 
   unsigned long apply_race_update(RemoteApp&, RaceUpdate* updates,
                                   std::vector<StatePtr>* opened_states = nullptr) override
@@ -51,7 +51,7 @@ public:
   }
 
   Aid next_to_explore(odpor::Execution& E, stack_t* S) override { return S->back()->next_transition_guided().first; }
-  void on_backtrack(State* s) override{};
+  void on_backtrack(State* s) override { /* Nothing to do */ };
 
   ReductionMode get_kind() const override { return ReductionMode::none; }
 };

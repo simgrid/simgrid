@@ -347,7 +347,7 @@ public:
     task_id++;
   }
 
-  void update() override {}
+  void update() override { /* Nothing to do */ }
 };
 #endif
 } // namespace simgrid::plugin::dvfs

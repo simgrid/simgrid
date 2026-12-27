@@ -51,7 +51,7 @@ static TransitionPtr create_mc_transition(kernel::actor::ActorImpl* actor, Chann
 
 // The message of on_replay_timeout(), built beforehand as a signal handler cannot format it
 static std::string replay_timeout_message;
-static void on_replay_timeout(int)
+[[noreturn]] static void on_replay_timeout(int)
 {
   [[maybe_unused]] auto written = write(STDERR_FILENO, replay_timeout_message.data(), replay_timeout_message.size());
   _exit(static_cast<int>(ExitStatus::TRANSITION_TIMEOUT));

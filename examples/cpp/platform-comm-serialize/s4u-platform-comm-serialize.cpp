@@ -76,7 +76,7 @@ public:
       auto msg  = std::make_shared<std::string*>();
       auto comm = mbox->get_async<std::string>(msg.get());
       pending_comms.push(comm);
-      pending_msgs.insert({comm, msg});
+      pending_msgs.try_emplace(comm, msg);
     }
 
     while (not pending_comms.empty()) {

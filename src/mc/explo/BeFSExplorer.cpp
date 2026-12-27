@@ -156,7 +156,7 @@ void BeFSExplorer::run()
         const double now      = std::chrono::duration<double>(std::chrono::steady_clock::now() - start_time).count();
         double states_per_sec = ((double)State::get_expanded_states()) / now;
         double ETA =
-            ((double)initial_state->get_expected_total_children() - static_cast<double>(State::get_expanded_states())) /
+            (initial_state->get_expected_total_children() - static_cast<double>(State::get_expanded_states())) /
             states_per_sec / 60 / 60;
         XBT_INFO("[%lu traces in %.0fs] Explored a total of %.5e/%.5e states (%.0f states/second and %.0f "
                  "traces/second). Hence %3.2f%% completion rate. Completion in %.2f hours.",
