@@ -343,8 +343,6 @@ template <class T, class U> intrusive_ptr<T> dynamic_pointer_cast(intrusive_ptr<
   return r;
 }
 
-// operator<<
-
 template <class E, class T, class Y>
 std::basic_ostream<E, T>& operator<<(std::basic_ostream<E, T>& os, intrusive_ptr<Y> const& p)
 {

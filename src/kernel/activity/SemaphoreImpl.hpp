@@ -34,7 +34,7 @@ public:
   SemaphoreImplPtr get_semaphore() { return semaphore_; }
   actor::ActorImpl* get_issuer() { return issuer_; }
 
-  bool test(actor::ActorImpl* issuer = nullptr) override { return granted_; }
+  bool test(actor::ActorImpl* issuer) override { return granted_; }
   void wait_for(actor::ActorImpl* issuer, double timeout) override;
   void finish() override;
   void cancel() override;

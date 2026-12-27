@@ -66,7 +66,7 @@ void run_ping_test(const std::vector<std::pair<std::string,std::string>>& mboxes
 {
   auto* mailbox = simgrid::s4u::Mailbox::by_name("Test");
   for (auto const& [source_name, target_name] : mboxes) {
-    simgrid::s4u::Host::by_name(source_name.c_str())->add_actor("sender", [mailbox, target_name, data_size]() {
+    simgrid::s4u::Host::by_name(source_name)->add_actor("sender", [mailbox, target_name, data_size]() {
       double start_time          = simgrid::s4u::Engine::get_clock();
       static std::string message = "message";
       mailbox->put(&message, data_size);
@@ -74,7 +74,7 @@ void run_ping_test(const std::vector<std::pair<std::string,std::string>>& mboxes
       XBT_INFO("Actual result: Sending %d bytes from '%s' to '%s' takes %f seconds.", data_size,
                simgrid::s4u::this_actor::get_host()->get_cname(), target_name.c_str(), end_time - start_time);
     });
-    simgrid::s4u::Host::by_name(target_name.c_str())->add_actor("receiver", [mailbox]() {
+    simgrid::s4u::Host::by_name(target_name)->add_actor("receiver", [mailbox]() {
       mailbox->get<std::string>();
     });
     auto* l = (simgrid::kernel::resource::WifiLinkImpl*)simgrid::s4u::Link::by_name("AP1")->get_impl();

@@ -28,7 +28,6 @@
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_channel, mc, "MC interprocess communication");
 
-// #define CHANNEL_TRACE_MSG_COUNT
 #ifdef CHANNEL_TRACE_MSG_COUNT
 int channel_count         = 0; // count the amount of open channels, to report only when the last one closes
 const int msg_type_count  = 1 + (int)simgrid::mc::MessageType::GO_ONE_WAY;

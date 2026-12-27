@@ -31,7 +31,7 @@ public:
   BarrierImplPtr get_barrier() const { return barrier_; }
   actor::ActorImpl* get_issuer() const { return issuer_; }
 
-  bool test(actor::ActorImpl* issuer = nullptr) override;
+  bool test(actor::ActorImpl* issuer) override;
   void wait_for(actor::ActorImpl* issuer, double timeout) override;
   void finish() override;
 };

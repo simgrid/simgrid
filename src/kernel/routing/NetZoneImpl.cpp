@@ -570,7 +570,7 @@ void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint* gatewa
     }
     route = Route();
     it++;
-  };
+  }
 
   xbt_enforce(netpoint->get_englobing_zone() == gateway->get_englobing_zone(),
               "The final gateway '%s' and src '%s' are not in the same netzone, please report that bug.",

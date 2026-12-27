@@ -428,7 +428,7 @@ public:
         xbt_assert(pid >= 0, "Fork failed (error: %s). " ERRMSG, strerror(errno));
         if (pid == 0) { // child
           setenv("LC_ALL", "C", 1);
-          const char* argv[] = {"addr2line", "--basenames", "-Cfpe", strings[j], addr_str, (char*)NULL};
+          const char* argv[] = {"addr2line", "--basenames", "-Cfpe", strings[j], addr_str, nullptr};
 
           close(pipes[0]);
           close(1);

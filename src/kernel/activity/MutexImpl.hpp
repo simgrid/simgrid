@@ -59,7 +59,7 @@ public:
   void grant() { granted_ = true; }
   bool is_granted() const { return granted_; }
 
-  bool test(actor::ActorImpl* issuer = nullptr) override;
+  bool test(actor::ActorImpl* issuer) override;
   void wait_for(actor::ActorImpl* issuer, double timeout) override;
   void finish() override;
 };

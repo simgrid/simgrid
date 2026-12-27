@@ -164,7 +164,7 @@ constexpr unsigned SMPI_HUGE_PAGE_SIZE = 1U << 21;
 
 void* smpi_shared_malloc_partial(size_t size, const size_t* shared_block_offsets, int nb_shared_blocks)
 {
-  void* mem = NULL;
+  void* mem = nullptr;
 
 #if defined(__APPLE__) && defined(__MACH__)
   xbt_die("smpi_shared_malloc_partial() is not implemented on MacOSX, and will probably never be. You should be using "

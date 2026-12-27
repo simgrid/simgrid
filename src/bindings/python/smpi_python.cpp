@@ -386,26 +386,26 @@ void SMPI_bindings(py::module& m)
                                         [](py::object /* self */) { return (simgrid::smpi::Comm*)MPI_COMM_SELF; });
 
   BIND_ALL_TYPES(mpi_m, "Alltoall", wrap_mpi_alltoall, py::arg("data"), py::arg("sendcount"), py::arg("sendtype"),
-                 py::arg("output"), py::arg("recvcount"), py::arg("recvtype"), py::arg("comm"), "Alltoall operation");
+                 py::arg("output"), py::arg("recvcount"), py::arg("recvtype"), py::arg("comm"), "Alltoall operation")
 
   BIND_ALL_TYPES(mpi_m, "Bcast", wrap_mpi_bcast, py::arg("output"), py::arg("count"), py::arg("type"), py::arg("root"),
-                 py::arg("comm"), "Bcast operation");
+                 py::arg("comm"), "Bcast operation")
 
   BIND_ALL_TYPES(mpi_m, "Allreduce", wrap_mpi_allreduce, py::arg("input"), py::arg("output"), py::arg("count"),
-                 py::arg("type"), py::arg("op"), py::arg("comm"), "Allreduce operation");
+                 py::arg("type"), py::arg("op"), py::arg("comm"), "Allreduce operation")
 
   BIND_ALL_TYPES(mpi_m, "Allgather", wrap_mpi_allgather, py::arg("input"), py::arg("send_count"), py::arg("send_type"),
                  py::arg("output"), py::arg("output_count"), py::arg("output_type"), py::arg("comm"),
-                 "Allgather operation");
+                 "Allgather operation")
 
   BIND_ALL_TYPES(mpi_m, "Reduce", wrap_mpi_reduce, py::arg("input"), py::arg("output"), py::arg("count"),
-                 py::arg("type"), py::arg("op"), py::arg("root"), py::arg("comm"), "Reduce operation");
+                 py::arg("type"), py::arg("op"), py::arg("root"), py::arg("comm"), "Reduce operation")
 
   BIND_ALL_TYPES(mpi_m, "Reduce_scatter", wrap_mpi_reduce_scatter, py::arg("input"), py::arg("output"),
-                 py::arg("count"), py::arg("type"), py::arg("op"), py::arg("comm"), "Reduce scatter operation");
+                 py::arg("count"), py::arg("type"), py::arg("op"), py::arg("comm"), "Reduce scatter operation")
 
   BIND_ALL_TYPES(mpi_m, "Reduce_scatter_block", wrap_mpi_reduce_scatter_block, py::arg("input"), py::arg("output"),
-                 py::arg("count"), py::arg("type"), py::arg("op"), py::arg("comm"), "Reduce scatter block operation");
+                 py::arg("count"), py::arg("type"), py::arg("op"), py::arg("comm"), "Reduce scatter block operation")
 
   mpi_op.def_readonly_static("MAX", MPI_MAX)
       .def_readonly_static("MIN", MPI_MIN)

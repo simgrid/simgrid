@@ -69,7 +69,7 @@ void JavaContext::stop()
     /* The corresponding actor is probably still ongoing but killed forcefully. Raising a ForcefulKillException will
      * terminate it */
     // Cache the exception class
-    static jclass klass = 0;
+    static jclass klass = nullptr;
     if (klass == nullptr) {
       klass = (jclass)jenv_->NewGlobalRef(jenv_->FindClass("org/simgrid/s4u/ForcefulKillException"));
       xbt_assert(klass, "Class not found");

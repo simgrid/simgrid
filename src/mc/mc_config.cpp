@@ -144,7 +144,7 @@ static simgrid::config::Flag<std::string> _cfg_mc_watch{
       try {
         boost::algorithm::split(result, value, boost::is_any_of(","));
         for (const auto& s : result) {
-          auto addr = std::stoul(s, 0, 16);
+          auto addr = std::stoul(s, nullptr, 16);
           add_mc_watch_address(addr);
         }
       } catch (const std::exception& e) {

@@ -3111,7 +3111,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1S
     return;
   }
   std::string str = java_string_to_std_string(jenv, jstr);
-  simgrid::s4u::Engine::set_config(str.c_str());
+  simgrid::s4u::Engine::set_config(str);
 }
 
 XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Engine_1set_1config_1_1SWIG_11(JNIEnv* jenv, jclass,
@@ -3945,7 +3945,7 @@ XBT_PUBLIC void JNICALL Java_org_simgrid_s4u_simgridJNI_Link_1set_1latency_1_1SW
   if (jstr) {
     std::string str = java_string_to_std_string(jenv, jstr);
     try {
-      ((Link*)cthis)->set_latency(str.c_str());
+      ((Link*)cthis)->set_latency(str);
     } catch (ForcefulKillException const&) { /* Actor killed */
       return;
     }
