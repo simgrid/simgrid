@@ -107,12 +107,12 @@ unsigned long DPOR::apply_race_update(RemoteApp& remote_app, Reduction::RaceUpda
     } else {
       state->consider_all();
       for (auto const& actor : state->get_actors_list())
-        if (actor.has_value())
-          if (state->get_children_state_of_aid(actor->get_aid(), actor->get_times_considered()) == nullptr) {
-            TransitionPtr transition(
-                new Transition(Transition::Type::UNKNOWN, actor->get_aid(), actor->get_times_considered()));
-            StatePtr(new SleepSetState(remote_app, state, transition, false), true);
-          }
+        if (actor.has_value() &&
+            state->get_children_state_of_aid(actor->get_aid(), actor->get_times_considered()) == nullptr) {
+          TransitionPtr transition(
+              new Transition(Transition::Type::UNKNOWN, actor->get_aid(), actor->get_times_considered()));
+          StatePtr(new SleepSetState(remote_app, state, transition, false), true);
+        }
     }
 
     if (opened_states != nullptr) {

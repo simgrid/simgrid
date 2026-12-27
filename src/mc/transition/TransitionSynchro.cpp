@@ -78,14 +78,11 @@ bool MutexTransition::can_be_co_enabled(const Transition* o) const
 
   // type_ <= other->type_ in  MUTEX_LOCK, MUTEX_TEST, MUTEX_TRYLOCK, MUTEX_UNLOCK, MUTEX_WAIT,
 
-  if (o->type_ == MUTEX_ASYNC_LOCK || o->type_ == MUTEX_TEST || o->type_ == MUTEX_TRYLOCK || o->type_ == MUTEX_UNLOCK ||
-      o->type_ == MUTEX_WAIT) {
-
-    // No interaction between two different mutexes
-    if (mutex_ != static_cast<const MutexTransition*>(o)->mutex_)
-      return true;
-
-  } // mutex transition
+  // No interaction between two different mutexes
+  if ((o->type_ == MUTEX_ASYNC_LOCK || o->type_ == MUTEX_TEST || o->type_ == MUTEX_TRYLOCK ||
+       o->type_ == MUTEX_UNLOCK || o->type_ == MUTEX_WAIT) &&
+      mutex_ != static_cast<const MutexTransition*>(o)->mutex_)
+    return true;
 
   // If someone can unlock, that someon has the mutex. Hence, nobody can wait on it
   if (type_ == MUTEX_UNLOCK && o->type_ == MUTEX_WAIT)

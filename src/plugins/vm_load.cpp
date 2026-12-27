@@ -181,12 +181,10 @@ It attaches an extension to each VM to store some data, and places callbacks in 
       // Verifies the VMs allocated in the host that changed
       const simgrid::s4u::Engine* e = simgrid::s4u::Engine::get_instance();
       for (auto& h : e->get_all_hosts()) {
-        if (dynamic_cast<simgrid::s4u::VirtualMachine const*>(h))
+        if (dynamic_cast<simgrid::s4u::VirtualMachine const*>(h) &&
+            dynamic_cast<simgrid::s4u::VirtualMachine const*>(h)->get_pm() == &host)
         {
-          if (dynamic_cast<simgrid::s4u::VirtualMachine const*>(h)->get_pm() == &host)
-          {
-            h->extension<VMLoad>()->update();
-          }
+          h->extension<VMLoad>()->update();
         }
         
       }

@@ -72,10 +72,9 @@ std::pair<Aid, int> ExplorationStrategy::best_transition_in(const State* state, 
 
     // Consider only valid actors
     for (auto const& actor : actors) {
-      if (actor.has_value())
-        if ((actor.value().is_todo() || not must_be_todo) && (not actor.value().is_done()) &&
-            actor.value().is_enabled())
-          possibilities++;
+      if (actor.has_value() && (actor.value().is_todo() || not must_be_todo) && (not actor.value().is_done()) &&
+          actor.value().is_enabled())
+        possibilities++;
     }
 
     int chosen;

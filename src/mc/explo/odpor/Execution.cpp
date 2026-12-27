@@ -375,14 +375,12 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
     const bool is_initial = std::none_of(v.begin(), transition_it, [&](const auto& transition_it_prime) {
       return (*transition_it)->dispatch_depends(transition_it_prime.get());
     });
-    if (is_initial) {
+    if (is_initial && sleep_E_prime.contains((*transition_it)->aid_)) {
       // If the sleep set already contains `q`, we're done:
       // we've found an initial contained in the sleep set and
       // so the intersection is non-empty
-      if (sleep_E_prime.contains((*transition_it)->aid_)) {
-        XBT_DEBUG("Discarding this potential because an initial actor is already in the sleep set");
-        return std::nullopt;
-      }
+      XBT_DEBUG("Discarding this potential because an initial actor is already in the sleep set");
+      return std::nullopt;
     }
   }
 
