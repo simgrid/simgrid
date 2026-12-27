@@ -19,7 +19,7 @@ namespace simgrid::mc {
 
 struct StatesToVisit : public std::exception {
   std::vector<StatePtr> to_visit;
-  explicit StatesToVisit(std::vector<StatePtr> to_visit) : to_visit(to_visit) {}
+  explicit StatesToVisit(const std::vector<StatePtr>& to_visit) : to_visit(to_visit) {}
 };
 
 class XBT_PRIVATE WutState : public SleepSetState {

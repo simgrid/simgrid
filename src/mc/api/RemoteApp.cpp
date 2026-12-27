@@ -40,7 +40,7 @@ namespace simgrid::mc {
 std::vector<std::string> master_socket_names;
 std::mutex mtx_master_socket_names;
 
-RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string additionnal_name) : app_args_(args)
+RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string& additionnal_name) : app_args_(args)
 {
   master_socket_ = socket(AF_UNIX, SOCK_STREAM, 0);
   xbt_assert(master_socket_ != -1, "Cannot create the master socket: %s", strerror(errno));
@@ -261,8 +261,8 @@ Transition* RemoteApp::handle_simcall(Aid aid, int times_considered, bool new_tr
 }
 
 std::vector<smemory::Location>
-RemoteApp::replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                           std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+RemoteApp::replay_sequence(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
+                           const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
                            unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location)
 {
   return checker_side_->handle_replay(to_replay, to_replay_and_actor_status, start_depth, then_one_way, debug,

@@ -176,8 +176,8 @@ static std::vector<std::string> smpi_deployment_get_args(int rank_id, const std:
  * This used to be done at smpirun script, parsing either the hostfile or the platform XML.
  * If hostfile isn't provided, get the list of hosts from engine.
  */
-int smpi_deployment_smpirun(simgrid::s4u::Engine* e, const std::string& hostfile, int np, const std::string& replayfile,
-                            int map, const std::vector<const char*>& run_args)
+int smpi_deployment_smpirun(const simgrid::s4u::Engine* e, const std::string& hostfile, int np,
+                            const std::string& replayfile, int map, const std::vector<const char*>& run_args)
 {
   auto hosts     = smpi_get_hosts(e, hostfile);
   auto replay    = smpi_read_replay(replayfile);
@@ -213,7 +213,8 @@ int smpi_deployment_smpirun(simgrid::s4u::Engine* e, const std::string& hostfile
 
 
 /** @brief Deploy an SMPI executable from within an S4U application */
-void SMPI_executable_start(const std::string& executable, const std::vector<simgrid::s4u::Host*> &hosts, const std::vector<std::string> run_args)
+void SMPI_executable_start(const std::string& executable, const std::vector<simgrid::s4u::Host*>& hosts,
+                           const std::vector<std::string>& run_args)
 {
   SMPI_executable_init(executable);
 

@@ -13,9 +13,9 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_sleepset, mc_state, "DFS exploration algorith
 
 namespace simgrid::mc {
 
-SleepSetState::SleepSetState(RemoteApp& remote_app) : State(remote_app) {}
+SleepSetState::SleepSetState(const RemoteApp& remote_app) : State(remote_app) {}
 
-SleepSetState::SleepSetState(RemoteApp& remote_app, const StatePtr& parent_state,
+SleepSetState::SleepSetState(const RemoteApp& remote_app, const StatePtr& parent_state,
                              const TransitionPtr& incoming_transition, bool set_actor_status)
     : State(remote_app, parent_state, incoming_transition, set_actor_status)
 {

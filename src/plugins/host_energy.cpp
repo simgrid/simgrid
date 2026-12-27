@@ -503,7 +503,7 @@ void sg_host_energy_plugin_init()
   // When a VM moves to another PM, account the energy of both PMs before their load changes. Live migrations suspend
   // the VM around this change, but VirtualMachine::set_pm() does not.
   simgrid::kernel::resource::VirtualMachineImpl::on_physical_host_change.connect(
-      [](simgrid::kernel::resource::VirtualMachineImpl const& vm, simgrid::s4u::Host* destination) {
+      [](simgrid::kernel::resource::VirtualMachineImpl const& vm, const simgrid::s4u::Host* destination) {
         vm.get_physical_host()->extension<HostEnergy>()->update();
         destination->extension<HostEnergy>()->update();
       });

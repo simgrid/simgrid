@@ -21,9 +21,9 @@ protected:
   std::map<Aid, TransitionPtr> sleep_set_;
 
 public:
-  explicit SleepSetState(RemoteApp& remote_app);
-  explicit SleepSetState(RemoteApp& remote_app, const StatePtr& parent_state, const TransitionPtr& incoming_transition,
-                         bool set_actor_status = true);
+  explicit SleepSetState(const RemoteApp& remote_app);
+  explicit SleepSetState(const RemoteApp& remote_app, const StatePtr& parent_state,
+                         const TransitionPtr& incoming_transition, bool set_actor_status = true);
 
   void add_arbitrary_transition(RemoteApp& remote_app);
   /** Whether the application may pick the transitions by itself from this state */

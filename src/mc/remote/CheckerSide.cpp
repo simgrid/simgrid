@@ -426,8 +426,8 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
 }
 
 std::vector<smemory::Location>
-CheckerSide::handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                           std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
+CheckerSide::handle_replay(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
+                           const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
                            unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location)
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;

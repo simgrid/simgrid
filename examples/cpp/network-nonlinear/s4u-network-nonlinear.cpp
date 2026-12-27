@@ -111,7 +111,7 @@ static double link_nonlinear(const sg4::Link* link, double capacity, int n)
 }
 
 /** @brief Create a simple 2-hosts platform */
-static void load_platform(simgrid::s4u::Engine& e)
+static void load_platform(const simgrid::s4u::Engine& e)
 {
   /* Creates the platform
    *  ________                 __________

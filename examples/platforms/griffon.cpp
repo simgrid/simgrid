@@ -49,8 +49,8 @@ static sg4::NetZone* create_cabinet(sg4::NetZone* root, const std::string& name,
 }
 
 /** @brief Programmatic version of griffon.xml */
-extern "C" void load_platform(sg4::Engine& e);
-void load_platform(sg4::Engine& e)
+extern "C" void load_platform(const sg4::Engine& e);
+void load_platform(const sg4::Engine& e)
 {
   /**
    * C++ version of griffon.xml

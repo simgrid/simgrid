@@ -108,10 +108,10 @@ public:
    *  application then picks the next transitions by itself. If the last transition of the sequence is disabled, the
    *  application skips it and stops there. Returns the location of the atomic operation of each
    *  transition of to_replay in this process, or a default one for the transitions that are not atomics. */
-  std::vector<smemory::Location> handle_replay(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                                               std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status,
-                                               unsigned long start_depth, bool then_one_way, bool debug,
-                                               uintptr_t location);
+  std::vector<smemory::Location>
+  handle_replay(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
+                const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
+                unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location);
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
   {
     return replayed_traces_;

@@ -69,7 +69,7 @@ static sg4::NetZone* create_supernode(sg4::NetZone* root, const std::string& sup
  *
  * This function creates one cluster of nb_supernodes super-nodes made of nb_nodes nodes with nb_cpu CPUs.
  */
-static sg4::NetZone* create_cluster(sg4::Engine& e, const std::string& cluster_name, const int nb_supernodes,
+static sg4::NetZone* create_cluster(const sg4::Engine& e, const std::string& cluster_name, const int nb_supernodes,
                                     const int nb_nodes, const int nb_cpu)
 {
   auto* cluster = e.get_netzone_root()->add_netzone_star(cluster_name);

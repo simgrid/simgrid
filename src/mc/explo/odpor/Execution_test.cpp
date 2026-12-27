@@ -13,7 +13,7 @@ using namespace simgrid::mc;
 using namespace simgrid::mc::odpor;
 using namespace simgrid::mc::udpor;
 
-static void compare_cv(const ClockVector& cv, std::vector<Aid> content)
+static void compare_cv(const ClockVector& cv, const std::vector<Aid>& content)
 {
   auto cv_it = cv.begin();
   for (auto v : content) {

@@ -141,7 +141,7 @@ void on_exec_resume(s4u::Exec const& exec)
     account_exec(get_exec_impl(exec), exec.get_host());
 }
 
-void on_exec_migration(activity::ExecImpl const& exec, s4u::Host* to)
+void on_exec_migration(activity::ExecImpl const& exec, const s4u::Host* to)
 {
   unaccount_exec(&exec);
   // A suspended exec will be accounted on its new host when resumed. The model action was already moved to the new

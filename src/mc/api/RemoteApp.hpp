@@ -45,7 +45,7 @@ public:
    *
    *  An additionnal name can be provided if different remote app are going to be created.
    */
-  explicit RemoteApp(const std::vector<char*>& args, const std::string additionnal_name = "");
+  explicit RemoteApp(const std::vector<char*>& args, const std::string& additionnal_name = "");
 
   /** Rollback the application to the state passed as argument or to the beginning of history if from == nullptr */
   void restore_checker_side(CheckerSide* from, bool finalize_app = true);
@@ -81,9 +81,9 @@ public:
    *
    *  @note: this call should be followed by |to_replay_and_actor_status| calls to get_actors_status. */
   std::vector<smemory::Location>
-  replay_sequence(std::deque<std::pair<Aid, time_considered_t>> to_replay,
-                  std::deque<std::pair<Aid, time_considered_t>> to_replay_and_actor_status, unsigned long start_depth,
-                  bool then_one_way = false, bool debug = false, uintptr_t location = 0);
+  replay_sequence(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
+                  const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
+                  unsigned long start_depth, bool then_one_way = false, bool debug = false, uintptr_t location = 0);
 
   /** The memory accesses of the transitions replayed by the current application process (see CheckerSide) */
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const

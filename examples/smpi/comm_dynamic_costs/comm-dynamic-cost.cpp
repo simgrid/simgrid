@@ -36,8 +36,8 @@ static double smpi_cost_cb(SmpiOperation op, size_t /*size*/, const sg4::Host* s
  *
  * Sets specific cost for MPI_Send and MPI_Recv operations
  */
-extern "C" void load_platform(sg4::Engine& e);
-void load_platform(sg4::Engine& e)
+extern "C" void load_platform(const sg4::Engine& e);
+void load_platform(const sg4::Engine& e)
 {
   using enum SmpiOperation;
   /* create a simple 2 host platform inspired from small_platform.xml */

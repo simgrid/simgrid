@@ -33,7 +33,7 @@ Task::Task(const std::string& name) : name_(name) {}
 /** @param instance The Task instance to check.
  *  @brief Return True if this Task instance can start.
  */
-bool Task::ready_to_run(std::string instance)
+bool Task::ready_to_run(const std::string& instance)
 {
   return running_instances_[instance] < parallelism_degree_[instance] && queued_firings_[instance] > 0;
 }
@@ -133,7 +133,7 @@ void Task::set_internal_bytes(int bytes, const std::string& instance)
 /** @param func The load balancing function.
  *  @note The dispatcher uses this function to determine which instance to trigger next.
  */
-void Task::set_load_balancing_function(std::function<std::string()> func)
+void Task::set_load_balancing_function(const std::function<std::string()>& func)
 {
   simgrid::kernel::actor::simcall_answered([this, func] { load_balancing_function_ = func; });
 }
@@ -152,7 +152,7 @@ void Task::enqueue_firings(int n)
 /** @param name The new name to set.
  *  @brief Set the name of the Task.
  */
-void Task::set_name(std::string name)
+void Task::set_name(const std::string& name)
 {
   name_ = name;
 }
@@ -161,7 +161,7 @@ void Task::set_name(std::string name)
  *  @param instance The Task instance to modify.
  *  @note Amount in flop for ExecTask and in bytes for CommTask.
  */
-void Task::set_amount(double amount, std::string instance)
+void Task::set_amount(double amount, const std::string& instance)
 {
   simgrid::kernel::actor::simcall_answered([this, amount, &instance] { amount_[instance] = amount; });
 }
@@ -345,7 +345,7 @@ void ExecTask::fire(const std::string& instance)
  *  @param instance The Task instance to modify.
  *  @brief Set a new host.
  */
-ExecTaskPtr ExecTask::set_host(Host* host, std::string instance)
+ExecTaskPtr ExecTask::set_host(Host* host, const std::string& instance)
 {
   kernel::actor::simcall_answered([this, host, &instance] {
     if (instance == "all")
@@ -360,7 +360,7 @@ ExecTaskPtr ExecTask::set_host(Host* host, std::string instance)
 /** @param flops The amount of flops to set.
  *  @param instance The Task instance to modify.
  */
-ExecTaskPtr ExecTask::set_flops(double flops, std::string instance)
+ExecTaskPtr ExecTask::set_flops(double flops, const std::string& instance)
 {
   kernel::actor::simcall_answered([this, flops, &instance] { set_amount(flops, instance); });
   return this;

@@ -64,7 +64,7 @@ class XBT_PUBLIC Task {
   std::map<Task*, unsigned int> predecessors_ = {};
   std::atomic_int_fast32_t refcount_{0};
 
-  bool ready_to_run(std::string instance);
+  bool ready_to_run(const std::string& instance);
   void receive(Task* source);
 
   std::shared_ptr<Token> token_ = nullptr;
@@ -93,7 +93,7 @@ protected:
 
 public:
   /** @param name The new name of this Task */
-  void set_name(std::string name);
+  void set_name(const std::string& name);
   /** Retrieves the name of that Task as a C++ string */
   const std::string& get_name() const { return name_; }
   /** Retrieves the name of that Task as a C string */
@@ -101,7 +101,7 @@ public:
   /** @param amount The new amount of work this instance of this Task has to do
    *  @note In flops for ExecTasks instances and in bytes for CommTasks instances. In flops for dispatcher and collector
    * instances */
-  void set_amount(double amount, std::string instance = "instance_0");
+  void set_amount(double amount, const std::string& instance = "instance_0");
   /** @return Amout of work this instance of this Task has to process */
   double get_amount(const std::string& instance = "instance_0") const { return amount_.at(instance); }
   /** @return Amount of queued firings for this instance of this Task */
@@ -132,7 +132,7 @@ public:
    *  @note This function is used by the dispatcher to determine which instance will effectively do the work. This
    * function must return the name of the instance as a string. The default balancing function always returns
    * "instance_0" */
-  void set_load_balancing_function(std::function<std::string()> func);
+  void set_load_balancing_function(const std::function<std::string()>& func);
   /** @param token The new token */
   void set_token(std::shared_ptr<Token> token);
   /** @param t A Smart pointer to a Task
@@ -234,14 +234,14 @@ public:
 
   /** @param host The new host of this instance of this ExecTask
    *  @return a Smart pointer to this ExecTask */
-  ExecTaskPtr set_host(Host* host, std::string instance = "all");
+  ExecTaskPtr set_host(Host* host, const std::string& instance = "all");
   /** @return A pointer to the host of this instance of this ExecTask */
-  Host* get_host(std::string instance = "instance_0") const { return host_.at(instance); }
+  Host* get_host(const std::string& instance = "instance_0") const { return host_.at(instance); }
   /** @param flops The new amount of flops this instance of this Task has to execute
    *  @return A Smart pointer to this ExecTask */
-  ExecTaskPtr set_flops(double flops, std::string instance = "instance_0");
+  ExecTaskPtr set_flops(double flops, const std::string& instance = "instance_0");
   /** @return The amount of flops this instance of this ExecTask has to execute */
-  double get_flops(std::string instance = "instance_0") const { return get_amount(instance); }
+  double get_flops(const std::string& instance = "instance_0") const { return get_amount(instance); }
   /** @param n The number of instances to add to this ExecTask */
   void add_instances(int n) override;
   /** @param n The number of isntances to remove from this ExecTask */

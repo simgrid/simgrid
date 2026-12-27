@@ -53,8 +53,8 @@ static sg4::NetZone* create_cluster(sg4::NetZone* root, const std::string& clust
 }
 
 /** @brief Programmatic version of routing_cluster.xml */
-extern "C" void load_platform(sg4::Engine& e);
-void load_platform(sg4::Engine& e)
+extern "C" void load_platform(const sg4::Engine& e);
+void load_platform(const sg4::Engine& e)
 {
   /**
    *

@@ -50,7 +50,7 @@ constexpr static double LATENCY   = .1e-6;
 
 /*************************************************************************************************/
 /** @brief Create a simple platform based on Dahu cluster */
-static void load_platform(sg4::Engine& e)
+static void load_platform(const sg4::Engine& e)
 {
   /**
    * Inspired on dahu cluster on Grenoble

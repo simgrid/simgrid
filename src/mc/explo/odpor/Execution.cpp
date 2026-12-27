@@ -406,7 +406,7 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
   return v;
 }
 
-bool Execution::is_in_weak_initial_of(Transition* t, const PartialExecution& w)
+bool Execution::is_in_weak_initial_of(const Transition* t, const PartialExecution& w)
 {
 
   for (const auto& w_i : w) {

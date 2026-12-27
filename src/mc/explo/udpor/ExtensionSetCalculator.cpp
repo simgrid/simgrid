@@ -535,7 +535,7 @@ EventSet ExtensionSetCalculator::partially_extend_MutexAsyncLock(const Configura
   return exC;
 }
 
-std::pair<Aid, Aid> ExtensionSetCalculator::firstTwoOwners(uintptr_t mutex_id, EventSet history)
+std::pair<Aid, Aid> ExtensionSetCalculator::firstTwoOwners(uintptr_t mutex_id, const EventSet& history)
 {
   std::pair two_owners(Aid::INVALID, Aid::INVALID);
   for (const auto e : history) {
@@ -600,7 +600,7 @@ EventSet ExtensionSetCalculator::partially_extend_MutexUnlock(const Configuratio
   return exC;
 }
 
-bool ExtensionSetCalculator::is_mutex_available_before(const UnfoldingEvent* e, MutexTransition* mutex)
+bool ExtensionSetCalculator::is_mutex_available_before(const UnfoldingEvent* e, const MutexTransition* mutex)
 {
   XBT_DEBUG("Wondering if the mutex is available just after %s history", e->to_string().c_str());
   unsigned long requests_over_mutex = 0;
@@ -780,7 +780,7 @@ EventSet ExtensionSetCalculator::partially_extend_ActorSleep(const Configuration
   return exC;
 }
 
-std::optional<const UnfoldingEvent*> ExtensionSetCalculator::find_ActorCreate_Event(const EventSet history, Aid actor)
+std::optional<const UnfoldingEvent*> ExtensionSetCalculator::find_ActorCreate_Event(const EventSet& history, Aid actor)
 {
 
   for (const auto event : history) {
@@ -895,7 +895,7 @@ int ExtensionSetCalculator::available_token_after(const UnfoldingEvent* e, unsig
   return max_capacity - nb_lock + nb_unlock;
 }
 
-Aid ExtensionSetCalculator::first_waiting_before(const EventSet history, unsigned sem_id)
+Aid ExtensionSetCalculator::first_waiting_before(const EventSet& history, unsigned sem_id)
 {
   auto history_event                  = history.begin();
   int capacity                        = -1;

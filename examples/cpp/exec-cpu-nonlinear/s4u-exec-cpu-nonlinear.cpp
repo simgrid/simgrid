@@ -41,7 +41,7 @@ static double cpu_nonlinear(const sg4::Host* host, double capacity, int n)
 }
 
 /** @brief Create a simple 1-host platform */
-static void load_platform(sg4::Engine& e)
+static void load_platform(const sg4::Engine& e)
 {
   auto* zone        = e.get_netzone_root();
   auto* runner_host = zone->add_host("runner", 1e6);

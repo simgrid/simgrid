@@ -39,7 +39,7 @@ static PartialExecution get_tree_post_order_traversal(const WakeupTree& tree)
   return traversal;
 }
 
-static void compare_tree(const WakeupTree& tree, PartialExecution seq)
+static void compare_tree(const WakeupTree& tree, const PartialExecution& seq)
 {
   REQUIRE(get_tree_post_order_traversal(tree) == seq);
 }
