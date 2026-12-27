@@ -439,7 +439,7 @@ int main(int argc, char* argv[])
 static void prepareScenario(ScenarioContext& ctx, CommType type, double duration, Action sender_expected,
                             Action receiver_expected, const std::vector<Step>& steps)
 {
-  if (std::find(ctx.active_indices.begin(), ctx.active_indices.end(), ctx.index) != ctx.active_indices.end()) {
+  if (std::ranges::find(ctx.active_indices, ctx.index) != ctx.active_indices.end()) {
     // Update fault profiles
     for (const Step& step : steps) {
       assert(step.rel_time < duration);

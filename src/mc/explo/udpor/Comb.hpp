@@ -10,6 +10,7 @@
 #include "src/mc/explo/udpor/udpor_forward.hpp"
 #include "src/xbt/utils/iter/variable_for_loop.hpp"
 
+#include <algorithm>
 #include <boost/iterator/function_input_iterator.hpp>
 #include <boost/iterator/indirect_iterator.hpp>
 #include <functional>
@@ -82,7 +83,7 @@ public:
   auto combinations_begin() const
   {
     std::vector<std::reference_wrapper<const Spike>> references;
-    std::transform(begin(), end(), std::back_inserter(references), [](const Spike& spike) { return std::cref(spike); });
+    std::ranges::transform(*this, std::back_inserter(references), [](const Spike& spike) { return std::cref(spike); });
     return simgrid::xbt::variable_for_loop<const Spike>(std::move(references));
   }
   auto combinations_end() const { return simgrid::xbt::variable_for_loop<const Spike>(); }

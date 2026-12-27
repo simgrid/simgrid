@@ -141,13 +141,13 @@ void HostImpl::turn_off(const actor::ActorImpl* issuer)
   }
   // When a host is turned off, we want to keep only the actors that should restart for when it will boot again.
   // Then get rid of the others.
-  auto elm = remove_if(begin(actors_at_boot_), end(actors_at_boot_), [](const actor::ProcessArg* arg) {
+  auto elm = std::ranges::remove_if(actors_at_boot_, [](const actor::ProcessArg* arg) {
     if (arg->auto_restart)
       return false;
     delete arg;
     return true;
   });
-  actors_at_boot_.erase(elm, end(actors_at_boot_));
+  actors_at_boot_.erase(elm.begin(), elm.end());
 }
 
 HostImpl* HostImpl::set_englobing_zone(routing::NetZoneImpl* englobing_zone)

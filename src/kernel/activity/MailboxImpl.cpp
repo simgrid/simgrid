@@ -177,9 +177,8 @@ CommImplPtr MailboxImpl::find_matching_comm(CommImplType type,
 {
   auto& comm_queue      = done ? done_comm_queue_ : comm_queue_;
 
-  auto iter = std::find_if(
-      comm_queue.begin(), comm_queue.end(),
-      [&type, &match_fun, &this_match_data, &my_synchro](const CommImplPtr& comm) {
+  auto iter =
+      std::ranges::find_if(comm_queue, [&type, &match_fun, &this_match_data, &my_synchro](const CommImplPtr& comm) {
         void* other_match_data =
             (comm->get_type() == CommImplType::SEND ? comm->src_match_data_ : comm->dst_match_data_);
         return (comm->get_type() == type &&

@@ -233,8 +233,7 @@ unsigned int Peer::countPieces(unsigned int bitfield) const
 
 int Peer::nbInterestedPeers() const
 {
-  return static_cast<int>(std::count_if(connected_peers.begin(), connected_peers.end(),
-                                        [](const auto& kv) { return kv.second.interested; }));
+  return static_cast<int>(std::ranges::count_if(connected_peers, [](const auto& kv) { return kv.second.interested; }));
 }
 
 void Peer::leech()

@@ -686,11 +686,11 @@ int Win::finish_comms(int rank){
   // Also use the process id here since the request itself returns from src()
   // and dst() the process id, NOT the rank (which only exists in the context of a communicator).
   aid_t proc_id = comm_->group()->actor(rank);
-  auto it     = std::stable_partition(requests_.begin(), requests_.end(), [proc_id](const MPI_Request& req) {
+  auto it       = std::ranges::stable_partition(requests_, [proc_id](const MPI_Request& req) {
     return (req == MPI_REQUEST_NULL || (req->src() != proc_id && req->dst() != proc_id));
   });
-  std::vector<MPI_Request> myreqqs(it, end(requests_));
-  requests_.erase(it, end(requests_));
+  std::vector<MPI_Request> myreqqs(it.begin(), it.end());
+  requests_.erase(it.begin(), it.end());
   int size = static_cast<int>(myreqqs.size());
   if (size > 0) {
     MPI_Request* treqs = myreqqs.data();

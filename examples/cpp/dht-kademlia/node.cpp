@@ -128,7 +128,7 @@ void Node::routingTableUpdate(unsigned int id)
   Bucket* bucket = table.findBucket(id);
 
   // check if the id is already in the bucket.
-  auto id_pos = std::find(bucket->nodes_.begin(), bucket->nodes_.end(), id);
+  auto id_pos = std::ranges::find(bucket->nodes_, id);
 
   if (id_pos == bucket->nodes_.end()) {
     /* We check if the bucket is full or not. If it is, we evict an old element */

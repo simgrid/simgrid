@@ -20,10 +20,10 @@ int main(int argc, char** argv)
   std::printf("Host count: %zu, link number: %zu\n", hosts.size(), e.get_link_count());
   std::vector<simgrid::kernel::routing::NetPoint*> netpoints = e.get_all_netpoints();
 
-  std::sort(netpoints.begin(), netpoints.end(),
-            [](const simgrid::kernel::routing::NetPoint* a, const simgrid::kernel::routing::NetPoint* b) {
-              return a->get_name() < b->get_name();
-            });
+  std::ranges::sort(netpoints,
+                    [](const simgrid::kernel::routing::NetPoint* a, const simgrid::kernel::routing::NetPoint* b) {
+                      return a->get_name() < b->get_name();
+                    });
 
   for (const auto& host : hosts) {
     const simgrid::kernel::routing::NetPoint* nc = host->get_netpoint();

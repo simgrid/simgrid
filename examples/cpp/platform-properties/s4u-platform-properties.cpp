@@ -25,7 +25,7 @@ static void test_host(const std::string& hostname)
   std::vector<std::string> keys;
   for (auto const& [key, _] : *hostprops)
     keys.push_back(key);
-  std::sort(keys.begin(), keys.end());
+  std::ranges::sort(keys);
   for (const std::string& key : keys)
     XBT_INFO("  Host property: '%s' -> '%s'", key.c_str(), hostprops->at(key).c_str());
 
@@ -58,7 +58,7 @@ static void test_host(const std::string& hostname)
   keys.clear();
   for (auto const& [key, _] : *zoneprops)
     keys.push_back(key);
-  std::sort(keys.begin(), keys.end());
+  std::ranges::sort(keys);
   for (const std::string& key : keys)
     XBT_INFO("  Zone property: '%s' -> '%s'", key.c_str(), zoneprops->at(key).c_str());
 }

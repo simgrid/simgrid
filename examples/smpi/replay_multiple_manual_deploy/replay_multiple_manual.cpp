@@ -186,7 +186,7 @@ static std::vector<std::unique_ptr<Job>> all_jobs(const std::string& workload_fi
 
   // Jobs are sorted by ascending date, then by lexicographical order of their
   // application names
-  sort(jobs.begin(), jobs.end(), [](auto const& j1, auto const& j2) {
+  std::ranges::sort(jobs, [](auto const& j1, auto const& j2) {
     if (j1->starting_time == j2->starting_time)
       return j1->smpi_app_name < j2->smpi_app_name;
     return j1->starting_time < j2->starting_time;

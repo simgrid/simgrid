@@ -68,8 +68,8 @@ static int test_parmap_extended(e_xbt_parmap_mode_t mode)
             std::this_thread::sleep_for(std::chrono::milliseconds(sleep_ms));
           },
           data);
-      std::sort(begin(a), end(a));
-      count = static_cast<unsigned>(std::distance(begin(a), std::unique(begin(a), end(a))));
+      std::ranges::sort(a);
+      count = static_cast<unsigned>(std::ranges::distance(a.begin(), std::ranges::unique(a).begin()));
       if (count == num_workers || sleep_ms > 250)
         break;
       sleep_ms *= 2;

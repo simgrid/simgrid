@@ -271,7 +271,7 @@ void VirtualMachineImpl::set_piface(s4u::VirtualMachine* piface)
 void VirtualMachineImpl::vm_destroy()
 {
   /* I was already removed from the allVms set if the VM was destroyed cleanly */
-  if (auto iter = find(allVms_.begin(), allVms_.end(), piface_); iter != allVms_.end())
+  if (auto iter = std::ranges::find(allVms_, piface_); iter != allVms_.end())
     allVms_.erase(iter);
 
   forget_accounted_execs(this);

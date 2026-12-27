@@ -28,7 +28,7 @@ unsigned int Answer::merge(const Answer* source)
 
   unsigned int nb_added = 0;
   for (auto const& contact : source->nodes_) {
-    if (std::find(nodes_.begin(), nodes_.end(), contact) == nodes_.end()) {
+    if (std::ranges::find(nodes_, contact) == nodes_.end()) {
       nodes_.push_back(contact);
       nb_added++;
     }
@@ -41,10 +41,8 @@ unsigned int Answer::merge(const Answer* source)
 void Answer::trim()
 {
   // sort by distance
-  std::sort(nodes_.begin(), nodes_.end(),
-            [](const std::pair<unsigned int, unsigned int>& a, const std::pair<unsigned int, unsigned int>& b) {
-              return (a.second < b.second);
-            });
+  std::ranges::sort(nodes_, [](const std::pair<unsigned int, unsigned int>& a,
+                               const std::pair<unsigned int, unsigned int>& b) { return (a.second < b.second); });
   if (nodes_.size() > BUCKET_SIZE)
     nodes_.resize(BUCKET_SIZE);
 }

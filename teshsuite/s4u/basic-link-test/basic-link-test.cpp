@@ -21,7 +21,7 @@ int main(int argc, char** argv)
   std::vector<simgrid::s4u::Link*> links = e.get_all_links();
   XBT_INFO("Link count: %zu", links.size());
 
-  std::sort(links.begin(), links.end(), [](const simgrid::s4u::Link* a, const simgrid::s4u::Link* b) {
+  std::ranges::sort(links, [](const simgrid::s4u::Link* a, const simgrid::s4u::Link* b) {
     return strcmp(sg_link_get_name(a), sg_link_get_name(b)) < 0;
   });
 

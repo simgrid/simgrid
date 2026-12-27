@@ -178,8 +178,7 @@ void RecordTrace::replay() const
   if (actor_list.empty()) {
     XBT_INFO(
         "The replay of the trace is complete and no actor remains to be executed. The application is terminating.");
-  } else if (std::none_of(std::begin(actor_list), std::end(actor_list),
-                          [](const auto& kv) { return mc::actor_is_enabled(kv.second); })) {
+  } else if (std::ranges::none_of(actor_list, [](const auto& kv) { return mc::actor_is_enabled(kv.second); })) {
     XBT_INFO("The replay of the trace is complete. DEADLOCK detected.");
     engine->display_all_actor_status();
   } else {

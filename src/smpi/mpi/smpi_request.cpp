@@ -135,12 +135,12 @@ void Request::complete_released(bool blocking)
 {
   auto& released = smpi_process()->released_requests();
   // Extract the requests before waiting for them, as wait() comes back here
-  auto first = std::stable_partition(released.begin(), released.end(), [blocking](const Request* req) {
+  auto first = std::ranges::stable_partition(released, [blocking](const Request* req) {
     const bool unmatched_recv = (req->flags_ & (MPI_REQ_RECV | MPI_REQ_MATCHED)) == MPI_REQ_RECV;
     return req->in_flight() && (not blocking || unmatched_recv);
   });
-  std::vector<MPI_Request> completed(first, released.end());
-  released.erase(first, released.end());
+  std::vector<MPI_Request> completed(first.begin(), first.end());
+  released.erase(first.begin(), first.end());
   for (MPI_Request& req : completed)
     wait(&req, MPI_STATUS_IGNORE);
 }

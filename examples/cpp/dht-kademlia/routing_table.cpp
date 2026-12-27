@@ -50,6 +50,6 @@ Bucket* RoutingTable::findBucket(unsigned int id)
 bool RoutingTable::contains(unsigned int node_id)
 {
   const Bucket* bucket = findBucket(node_id);
-  return std::find(bucket->nodes_.begin(), bucket->nodes_.end(), node_id) != bucket->nodes_.end();
+  return std::ranges::find(bucket->nodes_, node_id) != bucket->nodes_.end();
 }
 } // namespace kademlia
