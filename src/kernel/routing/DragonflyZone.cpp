@@ -340,11 +340,11 @@ NetZone* NetZone::add_netzone_dragonfly(const std::string& name, const std::pair
 {
 /* initial checks */
   if (bandwidth <= 0)
-    throw std::invalid_argument("DragonflyZone: incorrect bandwidth for internode communication, bw=" +
-                                std::to_string(bandwidth));
+    throw std::invalid_argument(
+        std::format("DragonflyZone: incorrect bandwidth for internode communication, bw={}", bandwidth));
   if (latency < 0)
-    throw std::invalid_argument("DragonflyZone: incorrect latency for internode communication, lat=" +
-                                std::to_string(latency));
+    throw std::invalid_argument(
+        std::format("DragonflyZone: incorrect latency for internode communication, lat={}", latency));
 
   if (groups.first == 0)
     throw std::invalid_argument("Dragonfly: Invalid number of groups, must be > 0");

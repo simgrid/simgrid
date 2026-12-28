@@ -310,16 +310,15 @@ int smpi_sample_cond(int global, const char* file, const char* tag, int iters, d
   }
 
   auto [sample, inserted] = samples.try_emplace(loc,
-                                                LocalData{
-                                                    threshold, // threshold
-                                                    0.0,       // relstderr
-                                                    0.0,       // mean
-                                                    0.0,       // sum
-                                                    0.0,       // sum_pow2
-                                                    iters,     // iters
-                                                    0,         // count
-                                                    true       // benching (if we have no data, we need at least one)
-                                                });
+                                                threshold, // threshold
+                                                0.0,       // relstderr
+                                                0.0,       // mean
+                                                0.0,       // sum
+                                                0.0,       // sum_pow2
+                                                iters,     // iters
+                                                0,         // count
+                                                true       // benching (if we have no data, we need at least one)
+  );
   LocalData& data         = sample->second;
 
   if (inserted) {

@@ -287,7 +287,7 @@ int PMPI_Error_string(int errorcode, char* string, int* resultlen)
 
   auto _res  = std::format_to_n(string, MPI_MAX_ERROR_STRING - 1, "{}", smpi_error_string[errorcode]);
   *_res.out  = '\0';
-  int len    = static_cast<int>(_res.size);
+  auto len   = static_cast<int>(_res.size);
   *resultlen = std::min(len, MPI_MAX_ERROR_STRING - 1);
   return MPI_SUCCESS;
 }

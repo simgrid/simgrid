@@ -334,7 +334,7 @@ State::PostFixTraversal::PostFixTraversal(StatePtr state)
   unsigned long long next_leftness = next_->leftness_;
   unsigned long long prev_leftness = prev_->leftness_;
 
-  leftness_ = prev_leftness + (next_leftness - prev_leftness) / 2;
+  leftness_ = std::midpoint(prev_leftness, next_leftness);
 }
 
 void State::remove_ref_in_parent()
@@ -382,8 +382,7 @@ void State::PostFixTraversal::remove_first()
   while (true) {
     const std::lock_guard head_lock(HEAD_.lock_);
     auto first = HEAD_.next_;
-    std::unique_lock first_lock(first->lock_, std::try_to_lock);
-    if (not first_lock.owns_lock())
+    if (std::unique_lock first_lock(first->lock_, std::try_to_lock); not first_lock.owns_lock())
       continue;
 
     // There should always be something to pop
@@ -391,8 +390,7 @@ void State::PostFixTraversal::remove_first()
     assert(first->next_ != nullptr);
 
     auto second = first->next_;
-    std::unique_lock second_lock(second->lock_, std::try_to_lock);
-    if (not second_lock.owns_lock())
+    if (std::unique_lock second_lock(second->lock_, std::try_to_lock); not second_lock.owns_lock())
       continue;
 
     HEAD_.next_   = second;

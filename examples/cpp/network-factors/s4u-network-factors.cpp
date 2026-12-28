@@ -172,14 +172,16 @@ public:
           double est_time =
               sg4::Engine::get_clock() + size / (BW_LOCAL * bw_factor / crosstraffic_) + LATENCY * lat_factor;
 
-          msg = "Local communication: size=" + std::to_string(size) + ". Use bw_factor=" + std::to_string(bw_factor) +
-                " lat_factor=" + std::to_string(lat_factor) + ". Estimated finished time=" + std::to_string(est_time);
+          msg = std::format("Local communication: size={:.6f}. Use bw_factor={:.6f} lat_factor={:.6f}. Estimated "
+                            "finished time={:.6f}",
+                            size, bw_factor, lat_factor, est_time);
         } else {
           double lat_factor = get_factor_from_map(REMOTE_LAT_FACTOR, size);
           double bw_factor  = get_factor_from_map(REMOTE_BW_FACTOR, size);
           double est_time   = sg4::Engine::get_clock() + (size / (BW_REMOTE * bw_factor)) + LATENCY * lat_factor * 2;
-          msg = "Remote communication: size=" + std::to_string(size) + ". Use bw_factor=" + std::to_string(bw_factor) +
-                " lat_factor=" + std::to_string(lat_factor) + ". Estimated finished time=" + std::to_string(est_time);
+          msg = std::format("Remote communication: size={:.6f}. Use bw_factor={:.6f} lat_factor={:.6f}. Estimated "
+                            "finished time={:.6f}",
+                            size, bw_factor, lat_factor, est_time);
         }
 
         /* Create a communication representing the ongoing communication */

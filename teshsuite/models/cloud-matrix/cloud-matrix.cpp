@@ -79,9 +79,8 @@ struct Scenario {
 
   std::string label() const
   {
-    return "pm" + std::to_string(pm_cores) + " A" + std::to_string(a_cores) + "[" + a_tasks + "] B[" + b_tasks +
-           "] C[" + c_tasks + "] P[" + pm_tasks + "] F[" + std::string(fast_tasks, 'o') + "] ev=" + event +
-           " end=" + end;
+    return std::format("pm{} A{}[{}] B[{}] C[{}] P[{}] F[{}] ev={} end={}", pm_cores, a_cores, a_tasks, b_tasks,
+                       c_tasks, pm_tasks, std::string(fast_tasks, 'o'), event, end);
   }
 };
 

@@ -217,7 +217,7 @@ void SMPI_bindings(py::module& m)
           "translate_ranks",
           [](simgrid::smpi::Group* group1, std::vector<int> ranks, simgrid::smpi::Group* group2) {
             std::vector<int> ranks2(ranks.size());
-            MPI_Group_translate_ranks(group1, ranks.size(), ranks.data(), group2, ranks2.data());
+            MPI_Group_translate_ranks(group1, static_cast<int>(ranks.size()), ranks.data(), group2, ranks2.data());
             return ranks2;
           },
           "translate ranks from one group to another")
@@ -257,7 +257,7 @@ void SMPI_bindings(py::module& m)
           "incl",
           [](simgrid::smpi::Group* group, std::vector<int> ranks) {
             MPI_Group newgroup;
-            MPI_Group_incl(group, ranks.size(), ranks.data(), &newgroup);
+            MPI_Group_incl(group, static_cast<int>(ranks.size()), ranks.data(), &newgroup);
             return newgroup;
           },
           "Return a new group containing the specified ranks")
@@ -265,7 +265,7 @@ void SMPI_bindings(py::module& m)
           "excl",
           [](simgrid::smpi::Group* group, std::vector<int> ranks) {
             MPI_Group newgroup;
-            MPI_Group_excl(group, ranks.size(), ranks.data(), &newgroup);
+            MPI_Group_excl(group, static_cast<int>(ranks.size()), ranks.data(), &newgroup);
             return newgroup;
           },
           "Return a new group excluding the specified ranks");

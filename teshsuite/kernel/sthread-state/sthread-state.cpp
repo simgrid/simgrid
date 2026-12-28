@@ -10,6 +10,7 @@
 #include "src/sthread/sthread.h"
 
 #include <cstdio>
+#include <format>
 
 namespace sg4 = simgrid::s4u;
 
@@ -45,7 +46,7 @@ int main(int argc, char** argv)
   zone->seal();
 
   for (double delay : {1., 1., 2., 3.}) // The two first ones always run in the same scheduling rounds
-    host->add_actor("worker " + std::to_string(static_cast<int>(delay)), worker, delay);
+    host->add_actor(std::format("worker {}", static_cast<int>(delay)), worker, delay);
   e.run();
   check(false, "in maestro");
 
