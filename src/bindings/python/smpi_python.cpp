@@ -9,6 +9,7 @@
 #include <pybind11/stl.h>
 #include <pybind11/stl_bind.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -125,14 +126,14 @@ void SMPI_bindings(py::module& m)
               [](const std::string& name, std::vector<std::string> args) {
                 auto argc = static_cast<int>(args.size());
                 std::vector<char*> argv(args.size() + 1); // argv[argc] is nullptr
-                std::transform(begin(args), end(args), begin(argv), [](std::string& s) { return &s.front(); });
+                std::ranges::transform(args, begin(argv), [](std::string& s) { return &s.front(); });
                 // Currently this can be dangling, we should wrap this somehow.
                 return smpi_main(name.c_str(), argc, argv.data());
               },
               "The constructor should take the parameters from the command line, as is ")
           .def(
               "app_instance_register",
-              [](const std::string& name, std::vector<Host*> const hosts, py::object fun, py::args args) {
+              [](const std::string& name, std::vector<Host*> const& hosts, py::object fun, py::args args) {
                 return SMPI_app_instance_start(
                     name.c_str(),
                     [fun = keep_alive(fun), args = keep_alive(args)]() {
@@ -151,7 +152,7 @@ void SMPI_bindings(py::module& m)
               "Create an actor from a function or an object. See the :ref:`example <s4u_ex_actors_create>`.")
           .def(
               "app_instance_start",
-              [](const std::string& name, py::object fun, std::vector<Host*> const hosts) {
+              [](const std::string& name, py::object fun, std::vector<Host*> const& hosts) {
                 return SMPI_app_instance_start(
                     name.c_str(),
                     [fun = keep_alive(fun)]() {
@@ -176,7 +177,7 @@ void SMPI_bindings(py::module& m)
                        [](std::vector<std::string> args) {
                          auto argc = static_cast<int>(args.size());
                          std::vector<char*> argv(args.size() + 1); // argv[argc] is nullptr
-                         std::transform(begin(args), end(args), begin(argv), [](std::string& s) { return &s.front(); });
+                         std::ranges::transform(args, begin(argv), [](std::string& s) { return &s.front(); });
                          // Currently this can be dangling, we should wrap this somehow.
                          char** argv_data = argv.data();
                          return MPI_Init(&argc, &argv_data);

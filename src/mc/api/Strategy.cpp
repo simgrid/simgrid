@@ -113,7 +113,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
 
   auto actors = state->get_actors_list();
 
-  if (std::ranges::any_of(E, [=](const auto& aid) {
+  if (std::ranges::any_of(E, [&](const auto& aid) {
         return actors.size() > aid.value() && actors[aid.value()].has_value() && actors[aid.value()]->is_todo();
       }))
     return Aid::INVALID;

@@ -12,6 +12,7 @@
 #ifndef SIMGRID_MC_STATIC_CONFIG_HPP
 #define SIMGRID_MC_STATIC_CONFIG_HPP
 
+#include <bit>
 #include <cstdint>
 #include <type_traits>
 
@@ -60,8 +61,7 @@ static_assert(max_threads % 8 == 0,
               "smemory::config::max_threads must be a multiple of 8 or the SIMD optimization will break");
 static_assert((max_threads & (max_threads - 1)) == 0,
               "max_threads must be a power of 2 (required by Epoch's AID_BITS computation)");
-static_assert(page_size != 0 && ((page_size & (page_size - 1)) == 0),
-              "smemory::config::page_size must be power of two.");
+static_assert(std::has_single_bit(page_size), "smemory::config::page_size must be power of two.");
 static_assert(granularity != 0 && ((granularity & (granularity - 1)) == 0),
               "smemory::config::granularity must be power of two.");
 static_assert(max_time_considered != 0 && ((max_time_considered & (max_time_considered - 1)) == 0),

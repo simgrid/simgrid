@@ -80,7 +80,7 @@ static const char* instr_find_color(const char* c_state)
 {
   std::string state(c_state);
   boost::algorithm::to_lower(state);
-  if (state.substr(0, 5) == "pmpi_")
+  if (state.starts_with("pmpi_"))
     state = state.substr(5, std::string::npos); // Remove pmpi_ to allow for exact matches
 
   if (smpi_colors.contains(state)) { // Exact match in the map?

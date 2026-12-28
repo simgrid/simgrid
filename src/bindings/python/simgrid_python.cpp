@@ -602,9 +602,9 @@ PYBIND11_MODULE(simgrid, m)
              auto* e = new simgrid::s4u::Engine(&argc, argv.data());
              // Register per-actor Python state save/restore.
              // Deferred here (not at module import) because the Engine must exist first.
-             auto* swapped = dynamic_cast<simgrid::kernel::context::SwappedContextFactory*>(
-                 e->get_impl()->get_context_factory());
-             if (swapped != nullptr) {
+             if (auto* swapped = dynamic_cast<simgrid::kernel::context::SwappedContextFactory*>(
+                     e->get_impl()->get_context_factory());
+                 swapped != nullptr) {
                // Raw or Boost factory: allocate PythonActorState per actor and register the
                // context-switch hook to save/restore Python interpreter state on each switch.
                simgrid::s4u::Actor::on_creation_cb([](simgrid::s4u::Actor& actor) {
