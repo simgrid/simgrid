@@ -348,6 +348,8 @@ if(NOT HAVE_NATIVE_STD_FORMAT)
 
 namespace std {
 using fmt::format;
+using fmt::format_to;
+using fmt::format_to_n;
 } // namespace std
 ]=])
   add_compile_definitions(FMT_HEADER_ONLY)

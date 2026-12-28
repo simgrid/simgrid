@@ -19,6 +19,7 @@
 #include "src/kernel/activity/CommImpl.hpp"
 #include "src/kernel/actor/ActorImpl.hpp"
 #include "src/smpi/include/smpi_actor.hpp"
+#include <format>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(smpi_pmpi, smpi, "Logging specific to SMPI (pmpi)");
 
@@ -122,8 +123,10 @@ int PMPI_Get_version (int *version,int *subversion){
 int PMPI_Get_library_version (char *version,int *len){
   if (version == nullptr || len == nullptr)
     return MPI_ERR_ARG;
-  snprintf(version, MPI_MAX_LIBRARY_VERSION_STRING, "SMPI Version %d.%d. Copyright The SimGrid Team 2007-2025",
-           SIMGRID_VERSION_MAJOR, SIMGRID_VERSION_MINOR);
+  *std::format_to_n(version, MPI_MAX_LIBRARY_VERSION_STRING - 1,
+                    "SMPI Version {}.{}. Copyright The SimGrid Team 2007-2025", SIMGRID_VERSION_MAJOR,
+                    SIMGRID_VERSION_MINOR)
+       .out = '\0';
   *len = std::min(static_cast<int>(strlen(version)), MPI_MAX_LIBRARY_VERSION_STRING);
   return MPI_SUCCESS;
 }
@@ -282,7 +285,9 @@ int PMPI_Error_string(int errorcode, char* string, int* resultlen)
   if (errorcode < 0 || static_cast<size_t>(errorcode) >= smpi_error_string.size() || string == nullptr || resultlen == nullptr)
     return MPI_ERR_ARG;
 
-  int len    = snprintf(string, MPI_MAX_ERROR_STRING, "%s", smpi_error_string[errorcode]);
+  auto _res  = std::format_to_n(string, MPI_MAX_ERROR_STRING - 1, "{}", smpi_error_string[errorcode]);
+  *_res.out  = '\0';
+  int len    = static_cast<int>(_res.size);
   *resultlen = std::min(len, MPI_MAX_ERROR_STRING - 1);
   return MPI_SUCCESS;
 }

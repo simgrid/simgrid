@@ -8,6 +8,7 @@
 #include "src/sthread/sthread.h"
 #include "xbt/config.hpp"
 #include "xbt/log.h"
+#include <format>
 
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/split.hpp>
@@ -449,7 +450,7 @@ public:
               problem = true;
               *pre    = ' ';
               *post   = '\0';
-              snprintf(line, 2048, "addr2line --basenames -Cfpe %s\n", strings[j]);
+              *std::format_to_n(line, 2047, "addr2line --basenames -Cfpe {}\n", strings[j]).out = '\0';
             }
             if (strstr(line, " sthread_impl.cpp:") == nullptr) {
               if (first)

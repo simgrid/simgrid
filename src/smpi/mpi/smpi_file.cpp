@@ -3,6 +3,7 @@
 /* This program is free software; you can redistribute it and/or modify it
  * under the terms of the license (GNU LGPL) which comes with this package. */
 #include "private.hpp"
+#include <format>
 
 #include "smpi_comm.hpp"
 #include "smpi_coll.hpp"
@@ -295,7 +296,7 @@ int File::get_view(MPI_Offset* disp, MPI_Datatype* etype, MPI_Datatype* filetype
   *disp     = disp_;
   *etype    = etype_;
   *filetype = filetype_;
-  snprintf(datarep, MPI_MAX_NAME_STRING + 1, "%s", datarep_.c_str());
+  *std::format_to_n(datarep, MPI_MAX_NAME_STRING, "{}", datarep_.c_str()).out = '\0';
   return MPI_SUCCESS;
 }
 

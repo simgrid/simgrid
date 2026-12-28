@@ -78,6 +78,7 @@
 #include "xbt/log.h"
 
 #include <boost/core/demangle.hpp>
+#include <format>
 #include <jni.h>
 #include <memory>
 #include <stdexcept>
@@ -179,7 +180,7 @@ public:
 static jmethodID init_methodId(JNIEnv* jenv, const char* klassname, const char* methname, const char* signature)
 {
   char buff[1024];
-  snprintf(buff, 1023, "org/simgrid/s4u/%s", klassname);
+  *std::format_to_n(buff, 1022, "org/simgrid/s4u/{}", klassname).out = '\0';
   jclass klass = jenv->FindClass(buff);
   handle_exception(jenv);
   xbt_assert(klass, "Cannot find class %s", klassname);

@@ -494,9 +494,9 @@ double smpi_autobench()
   XBT_INFO("You requested an automatic benchmark of this machine. This may take some time.");
 
   // Allocate matrices
-  auto A = (double*)malloc(SIZE * SIZE * sizeof(double));
-  auto B = (double*)malloc(SIZE * SIZE * sizeof(double));
-  auto C = (double*)malloc(SIZE * SIZE * sizeof(double));
+  std::vector<double> A(SIZE * SIZE);
+  std::vector<double> B(SIZE * SIZE);
+  std::vector<double> C(SIZE * SIZE);
 
   // Fill in matrix values
   for (int i = 0; i < SIZE * SIZE; i++) {
@@ -523,10 +523,6 @@ double smpi_autobench()
   double elapsed     = xbt_os_timer_elapsed(timer);
   // flop count is one add and one mul per element, the final reduction is left out of the bench
   double number_flop = (2.0 * SIZE * SIZE * SIZE);
-
-  free(A);
-  free(B);
-  free(C);
 
   // Print the wall-clock time and the sum (to avoid compiler optimization)
   XBT_INFO("Automatic calibration ended after %lf seconds (for about 24Gflop). Use --cfg=smpi/host-speed:%.3lfGf next "

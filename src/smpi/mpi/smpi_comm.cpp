@@ -176,7 +176,9 @@ void Comm::get_name(char* name, int* len) const
     strncpy(name, "MPI_COMM_WORLD", 15);
     *len = 14;
   } else {
-    *len = snprintf(name, MPI_MAX_NAME_STRING+1, "%s", name_.c_str());
+    auto _res = std::format_to_n(name, MPI_MAX_NAME_STRING, "{}", name_.c_str());
+    *_res.out = '\0';
+    *len      = static_cast<int>(_res.size);
   }
 }
 

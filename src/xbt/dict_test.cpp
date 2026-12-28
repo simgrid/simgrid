@@ -6,6 +6,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 #include "xbt/dict.h"
+#include <format>
 
 #include "simgrid/Exception.hpp"
 #include "xbt/random.hpp"
@@ -289,7 +290,7 @@ TEST_CASE("xbt::dict: dict data container", "dict")
     for (int j = 0; j < NB_ELM; j++) {
       auto* key = static_cast<char*>(xbt_malloc(12));
 
-      snprintf(key, 12, "%d", j);
+      *std::format_to_n(key, 11, "{}", j).out = '\0';
       xbt_dict_set(head, key, key);
     }
 
@@ -300,7 +301,7 @@ TEST_CASE("xbt::dict: dict data container", "dict")
     auto* key = static_cast<char*>(xbt_malloc(12));
     for (int i = 0; i < 20; i++) {
       for (int j = 0; j < NB_ELM; j++) {
-        snprintf(key, 12, "%d", j);
+        *std::format_to_n(key, 11, "{}", j).out = '\0';
         void* data = xbt_dict_get_or_null(head, key);
         REQUIRE((data && not strcmp(key, (char*)data))); // with get, key != data
         data = xbt_dict_get_or_null_ext(head, key, static_cast<int>(strlen(key)));
@@ -312,7 +313,7 @@ TEST_CASE("xbt::dict: dict data container", "dict")
     INFO("Remove my " << NB_ELM << " elements");
     key = (char*)xbt_malloc(12);
     for (int j = 0; j < NB_ELM; j++) {
-      snprintf(key, 12, "%d", j);
+      *std::format_to_n(key, 11, "{}", j).out = '\0';
       xbt_dict_remove_ext(head, key, static_cast<int>(strlen(key)));
     }
     xbt_free(key);

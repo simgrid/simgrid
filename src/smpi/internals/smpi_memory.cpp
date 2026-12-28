@@ -8,6 +8,7 @@
 #include "src/kernel/EngineImpl.hpp"
 #include "src/smpi/include/smpi_actor.hpp"
 #include "src/xbt/memory_map.hpp"
+#include <format>
 
 #include <algorithm>
 #include <deque>
@@ -114,7 +115,7 @@ int smpi_temp_shm_get()
   unsigned limit = index;
   do {
     index = (index + 1) & INDEX_MASK;
-    snprintf(shmname, sizeof(shmname), "/smpi-buffer-%016x", index);
+    *std::format_to_n(shmname, sizeof(shmname) - 1, "/smpi-buffer-{:016x}", index).out = '\0';
     fd = shm_open(shmname, O_RDWR | O_CREAT | O_EXCL, S_IRUSR | S_IWUSR);
   } while (fd == -1 && errno == EEXIST && index != limit);
 
