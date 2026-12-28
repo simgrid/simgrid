@@ -146,7 +146,7 @@ Aid ExplorationStrategy::consider_best_among_set_in(State* state, std::unordered
   return Aid::INVALID;
 }
 
-Aid ExplorationStrategy::ensure_one_considered_among_set_in(State* state, const std::unordered_set<Aid>& E)
+Aid ExplorationStrategy::ensure_one_considered_among_set_in(State* state, const std::unordered_set<Aid>& E) const
 {
   for (auto& actor : state->get_actors_list()) {
     if (not actor.has_value())

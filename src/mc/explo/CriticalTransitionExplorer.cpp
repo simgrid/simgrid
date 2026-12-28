@@ -25,7 +25,7 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(
 
 namespace simgrid::mc {
 
-void CriticalTransitionExplorer::log_end_exploration()
+void CriticalTransitionExplorer::log_end_exploration() const
 {
   XBT_INFO("*********************************");
   XBT_INFO("*** CRITICAL TRANSITION FOUND ***");

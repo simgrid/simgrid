@@ -31,7 +31,7 @@ private:
   void log_stack() const;
 
   // Display information about the exploration after it ended
-  void log_end_exploration();
+  void log_end_exploration() const;
 
 public:
   explicit CriticalTransitionExplorer(std::unique_ptr<RemoteApp> remote_app, std::unique_ptr<Reduction> reduction,

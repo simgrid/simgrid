@@ -350,11 +350,15 @@ void State::remove_ref_in_parent()
 
 void State::PostFixTraversal::garbage_collect()
 {
-  HEAD_.lock_.lock();
-  auto first_state = HEAD_.next_->self_;
-  while (first_state != nullptr and first_state->to_be_deleted_) {
+  while (true) {
+    StatePtr first_state;
+    {
+      const std::lock_guard lock(HEAD_.lock_);
+      first_state = HEAD_.next_->self_;
+      if (first_state == nullptr or not first_state->to_be_deleted_)
+        break;
+    }
 
-    HEAD_.lock_.unlock();
     PostFixTraversal::remove_first();
 
     if (first_state->parent_state_ != nullptr) {
@@ -363,11 +367,7 @@ void State::PostFixTraversal::garbage_collect()
         first_state->parent_state_->to_be_deleted_ = true;
       first_state->reset_parent_state();
     }
-
-    HEAD_.lock_.lock();
-    first_state = HEAD_.next_->self_;
   }
-  HEAD_.lock_.unlock();
 }
 
 void State::garbage_collect()
@@ -380,32 +380,24 @@ void State::PostFixTraversal::remove_first()
 {
 
   while (true) {
-
-    HEAD_.lock_.lock();
+    const std::lock_guard head_lock(HEAD_.lock_);
     auto first = HEAD_.next_;
-    if (not first->lock_.try_lock()) {
-      HEAD_.lock_.unlock();
+    std::unique_lock first_lock(first->lock_, std::try_to_lock);
+    if (not first_lock.owns_lock())
       continue;
-    }
 
     // There should always be something to pop
     assert(first != &TAIL_);
     assert(first->next_ != nullptr);
 
     auto second = first->next_;
-    if (not second->lock_.try_lock()) {
-      first->lock_.unlock();
-      HEAD_.lock_.unlock();
+    std::unique_lock second_lock(second->lock_, std::try_to_lock);
+    if (not second_lock.owns_lock())
       continue;
-    }
 
     HEAD_.next_   = second;
     first->self_  = nullptr;
     second->prev_ = &HEAD_;
-
-    second->lock_.unlock();
-    first->lock_.unlock();
-    HEAD_.lock_.unlock();
 
     break;
   }

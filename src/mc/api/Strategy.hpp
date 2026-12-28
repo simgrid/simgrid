@@ -51,7 +51,7 @@ public:
   /** After the call to this function, at least one transition from set of process E will
    *  be explored at some point, ie. one transition must be marked todo, already been marked
    *  todo, or already been done */
-  Aid ensure_one_considered_among_set_in(State* state, const std::unordered_set<Aid>& E);
+  Aid ensure_one_considered_among_set_in(State* state, const std::unordered_set<Aid>& E) const;
 };
 
 } // namespace simgrid::mc
