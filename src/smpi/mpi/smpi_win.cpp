@@ -226,7 +226,8 @@ int Win::fence(int assert)
 /* Records an access that SMPI does on behalf of the calling actor, for the data race detection of the model checker.
  * The RMA calls record their accesses at the call, as MPI allows the transfer to happen anywhere until the end of the
  * epoch. A non-contiguous datatype is recorded as the whole range of its data, holes included. */
-static void record_rma_access(simgrid::mc::smemory::MemOpType /*type*/, const void* /*addr*/, int /*count*/, MPI_Datatype /*datatype*/)
+static void record_rma_access([[maybe_unused]] simgrid::mc::smemory::MemOpType type, [[maybe_unused]] const void* addr,
+                                 [[maybe_unused]] int count, [[maybe_unused]] MPI_Datatype datatype)
 {
 #if SIMGRID_HAVE_SMEMORY
   if (MC_is_active() && count > 0)
