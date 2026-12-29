@@ -6,6 +6,7 @@
 #ifndef SIMGRID_MC_CHECKER_HPP
 #define SIMGRID_MC_CHECKER_HPP
 
+#include <chrono>
 #include "simgrid/forward.h"
 #include "src/mc/api/RemoteApp.hpp"
 #include "src/mc/api/Strategy.hpp"
@@ -50,7 +51,7 @@ protected:
   std::atomic_ulong backtrack_count_      = 0; // for statistics
   std::atomic_ulong visited_states_count_ = 0; // for statistics
 
-  time_t starting_time_; // For timeouts
+  std::chrono::system_clock::time_point starting_time_; // For timeouts
 
   FILE* dot_output_ = nullptr;
 

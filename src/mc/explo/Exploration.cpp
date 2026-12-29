@@ -70,7 +70,7 @@ Exploration::Exploration()
   xbt_assert(instance_ == nullptr, "Cannot have more than one exploration instance");
   instance_ = this;
 
-  time(&starting_time_);
+  starting_time_ = std::chrono::system_clock::now();
 
   simgrid::xbt::random::set_mersenne_seed(_sg_mc_random_seed);
 
@@ -403,7 +403,8 @@ bool Exploration::soft_timouted() const
   if (_sg_mc_soft_timeout < 0)
     return false;
 
-  return time(nullptr) - starting_time_ > _sg_mc_soft_timeout;
+  return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now() - starting_time_).count() >
+         _sg_mc_soft_timeout;
 }
 
 KnownSequence Exploration::get_known_sequence(State& state, Aid next)
@@ -420,18 +421,22 @@ KnownSequence Exploration::get_known_sequence(State& state, Aid next)
   // ODPOR inserts whole wakeup sequences in the tree, as chains of states that are not initialized yet: the first
   // opened transition of each of them is the next one to be explored. The exploration then goes on from the last state.
   StatePtr child = state.get_children_state_of_aid(next, times);
-  while (child != nullptr && not child->has_been_initialized()) {
+  bool stop = false;
+  while (child != nullptr && not child->has_been_initialized() && not stop) {
     // The application must be idle in the states to checkpoint, to be forked
-    if (_sg_mc_cached_states_interval > 0 && child->get_num() % _sg_mc_cached_states_interval == 0)
-      break;
-    const auto opened = child->get_opened_transitions();
-    if (opened.empty()) {
-      res.then_one_way = static_cast<const SleepSetState*>(child.get())->can_go_one_way();
-      break;
+    if (_sg_mc_cached_states_interval > 0 && child->get_num() % _sg_mc_cached_states_interval == 0) {
+      stop = true;
+    } else {
+      const auto opened = child->get_opened_transitions();
+      if (opened.empty()) {
+        res.then_one_way = static_cast<const SleepSetState*>(child.get())->can_go_one_way();
+        stop = true;
+      } else {
+        next = opened.front()->aid_;
+        res.steps.emplace_back(next, 0); // The variants of a transition are explored in order
+        child = child->get_children_state_of_aid(next, 0);
+      }
     }
-    next = opened.front()->aid_;
-    res.steps.emplace_back(next, 0); // The variants of a transition are explored in order
-    child = child->get_children_state_of_aid(next, 0);
   }
   return res;
 }
