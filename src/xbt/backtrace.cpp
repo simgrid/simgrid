@@ -49,7 +49,7 @@
 #include <elfutils/libdwfl.h>
 
 struct DwelfResolved {
-  std::string module;
+  std::string module_name;
   std::string module_short;
   std::string func;
   std::string location;
@@ -101,7 +101,7 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
   if (mod) {
     const char* path = dwfl_module_info(mod, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
     if (path) {
-      r.module        = path;
+      r.module_name  = path;
       const char* sep = strrchr(path, '/');
       r.module_short  = sep == nullptr ? path : sep + 1;
       if (strncmp(r.module_short.c_str(), "libsthread.so", strlen("libsthread.so")) == 0)
@@ -324,7 +324,7 @@ public:
             r.func.starts_with("sthread_"))
           begin = i + 1;
       }
-      for (unsigned i = nptrs - 1; i > 0; i--) {
+      for (unsigned i = nptrs; i-- > 1; ) {
         Dwarf_Addr addr        = (Dwarf_Addr)buffer[i];
         const DwelfResolved& r = dwelf_resolve_addr(addr);
         if (r.func == "main()")
@@ -342,7 +342,7 @@ public:
         const DwelfResolved& r = dwelf_resolve_addr(addr);
         bool ignored_line      = false;
         for (auto const& ignored : cfg_stacktrace_ignored_elements) {
-          if (strstr(r.module.c_str(), ignored.c_str()) != nullptr) {
+          if (strstr(r.module_name.c_str(), ignored.c_str()) != nullptr) {
             ignored_line = true;
             break;
           }
