@@ -253,7 +253,7 @@ WakeupTreeNode* WakeupTreeNode::recursive_insert_and_get_inserted_seq(WakeupTree
   return father.insert_sequence_after(this, w);
 }
 
-const PartialExecution WakeupTree::insert_and_get_inserted_seq(const PartialExecution& w)
+PartialExecution WakeupTree::insert_and_get_inserted_seq(const PartialExecution& w)
 {
   auto w_copy                   = w;
   const WakeupTreeNode* inserted_node = this->root_->recursive_insert_and_get_inserted_seq(*this, w_copy);

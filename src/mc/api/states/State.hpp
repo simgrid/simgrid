@@ -186,8 +186,8 @@ public:
   unsigned long consider_all();
 
   bool is_actor_done(Aid actor) const { return actors_to_run_.at(actor.value()).value().is_done(); }
-  TransitionPtr const get_transition_out() const { return outgoing_transition_; }
-  TransitionPtr const get_transition_in() const { return incoming_transition_; }
+  TransitionPtr get_transition_out() const { return outgoing_transition_; }
+  TransitionPtr get_transition_in() const { return incoming_transition_; }
   State* get_parent_state() const { return parent_state_.get(); }
   bool are_incoming_races_computed() const { return incoming_races_computed_; }
   void mark_incoming_races_computed() { incoming_races_computed_ = true; }
@@ -268,7 +268,7 @@ public:
 
   void record_child_state(StatePtr child);
 
-  const std::vector<TransitionPtr> get_opened_transitions() const { return opened_; }
+  std::vector<TransitionPtr> get_opened_transitions() const { return opened_; }
 
   xbt::reference_holder<State> reference_holder_;
 

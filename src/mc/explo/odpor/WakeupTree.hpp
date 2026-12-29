@@ -226,7 +226,7 @@ public:
    * @brief Does the same as 'insert' but instead of returning a result type, yield the
    * inserted sequence.
    */
-  const PartialExecution insert_and_get_inserted_seq(const PartialExecution& seq);
+  PartialExecution insert_and_get_inserted_seq(const PartialExecution& seq);
 
   /**
    * @brief The number of children at depth one

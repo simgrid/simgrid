@@ -46,7 +46,7 @@ public:
   /**
    * @brief Retrieves the value mapped to the given actor if it is contained in this clock vector
    */
-  const Clock get(Aid aid) const
+  Clock get(Aid aid) const
   {
     if (not aid.has_value())
       return Clock::INVALID;
