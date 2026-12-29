@@ -36,7 +36,7 @@ public:
   void exec(F&& code)
   {
     try {
-      set_value(code());
+      set_value(std::move(code)());
     } catch (...) {
       value_ = std::move(std::current_exception());
     }
@@ -73,9 +73,9 @@ public:
   void exec(F&& code)
   {
     try {
-      code();
+      std::move(code)();
     } catch (...) {
-      value_ = std::current_exception();
+      value_ = std::move(std::current_exception());
     }
   }
 

@@ -323,17 +323,17 @@ template <class T, class U> intrusive_ptr<T> dynamic_pointer_cast(intrusive_ptr<
 
 template <class T, class U> intrusive_ptr<T> static_pointer_cast(intrusive_ptr<U>&& p) noexcept
 {
-  return intrusive_ptr<T>(static_cast<T*>(p.detach()), false);
+  return intrusive_ptr<T>(static_cast<T*>(std::move(p).detach()), false);
 }
 
 template <class T, class U> intrusive_ptr<T> const_pointer_cast(intrusive_ptr<U>&& p) noexcept
 {
-  return intrusive_ptr<T>(const_cast<T*>(p.detach()), false);
+  return intrusive_ptr<T>(const_cast<T*>(std::move(p).detach()), false);
 }
 
 template <class T, class U> intrusive_ptr<T> dynamic_pointer_cast(intrusive_ptr<U>&& p) noexcept
 {
-  auto p2 = dynamic_cast<T*>(p.get());
+  auto p2 = dynamic_cast<T*>(std::move(p).get());
 
   intrusive_ptr<T> r(p2, false);
 

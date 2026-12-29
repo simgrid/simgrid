@@ -37,8 +37,9 @@ namespace simgrid::mc {
 template <typename T> class ParallelChannel {
 
 public:
-  ParallelChannel()    = default;
-  virtual T pop()      = 0;
+  ParallelChannel()            = default;
+  virtual ~ParallelChannel()    = default;
+  virtual T pop()              = 0;
   virtual void push(T) = 0;
   virtual void sort()  = 0;
 };
@@ -75,7 +76,8 @@ template <typename T> class mutex_channel : public ParallelChannel<T> {
   std::condition_variable cv_;
 
 public:
-  mutex_channel() = default;
+  mutex_channel()            = default;
+  virtual ~mutex_channel()   = default;
   T pop() override
   {
     std::unique_lock lock(m_); // unique lock so we can pass it to cv and it's released at the end of func
