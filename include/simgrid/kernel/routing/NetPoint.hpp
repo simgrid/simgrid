@@ -47,7 +47,7 @@ public:
 
   static xbt::signal<void(NetPoint&)> on_creation;
 
-  bool operator<(const NetPoint& rhs) const { return name_ < rhs.name_; }
+  auto operator<=>(const NetPoint& rhs) const { return name_ <=> rhs.name_; }
 
 private:
   unsigned long id_ = -1;

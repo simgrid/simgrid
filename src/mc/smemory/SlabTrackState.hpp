@@ -114,9 +114,9 @@ public:
       return write_ == other.write_ && reads_ == other.reads_;
     }
     constexpr bool operator==(const Slab& rhs) const noexcept = default; // Default comparison does so on each element
-    constexpr bool operator<(const Slab& rhs) const noexcept             // Comparing the beginning is enough
+    constexpr auto operator<=>(const Slab& rhs) const noexcept             // Comparing the beginning is enough
     {
-      return start_ < rhs.start_;
+      return start_ <=> rhs.start_;
     }
   };
 
