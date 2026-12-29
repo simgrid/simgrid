@@ -70,8 +70,7 @@ static void dwelf_init()
   dwelf_handle = dwfl_begin(&callbacks);
   xbt_assert(dwelf_handle != nullptr, "Failed to init dwfl: %s", dwfl_errmsg(dwfl_errno()));
 
-  int ret = dwfl_linux_proc_report(dwelf_handle, getpid());
-  if (ret != 0)
+  if (int ret = dwfl_linux_proc_report(dwelf_handle, getpid()); ret != 0)
     xbt_die("Failed to feed process pid:%d into dwfl. ret: %d, Error: %s", getpid(), ret, dwfl_errmsg(dwfl_errno()));
 
   dwfl_report_end(dwelf_handle, nullptr, nullptr);
@@ -79,8 +78,7 @@ static void dwelf_init()
 
 static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
 {
-  auto it = dwelf_cache.find(addr);
-  if (it != dwelf_cache.end())
+  if (auto it = dwelf_cache.find(addr); it != dwelf_cache.end())
     return it->second;
 
   DwelfResolved r;
@@ -90,8 +88,7 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
   Dwfl_Module* mod = dwfl_addrmodule(dwelf_handle, addr);
   if (mod == nullptr) {
     // Try to reload the process, just in case there was a recent dlopen
-    int ret = dwfl_linux_proc_report(dwelf_handle, getpid());
-    if (ret != 0)
+    if (int ret = dwfl_linux_proc_report(dwelf_handle, getpid()); ret != 0)
       xbt_die("Failed to feed process pid:%d into dwfl. ret: %d, Error: %s", getpid(), ret, dwfl_errmsg(dwfl_errno()));
     dwfl_report_end(dwelf_handle, nullptr, nullptr);
 
@@ -99,8 +96,7 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
       dwelf_cache.clear();
   }
   if (mod) {
-    const char* path = dwfl_module_info(mod, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
-    if (path) {
+    if (const char* path = dwfl_module_info(mod, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr); path) {
       r.module_name  = path;
       const char* sep = strrchr(path, '/');
       r.module_short  = sep == nullptr ? path : sep + 1;
@@ -109,8 +105,7 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
       if (strncmp(r.module_short.c_str(), "libsimgrid.so", strlen("libsimgrid.so")) == 0)
         r.module_short = "libsimgrid.so";
     }
-    const char* func = dwfl_module_addrname(mod, addr);
-    if (func) {
+    if (const char* func = dwfl_module_addrname(mod, addr); func) {
       r.func = boost::core::demangle(func);
       if (r.func.find('(') == std::string::npos)
         r.func += "()";

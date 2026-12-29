@@ -76,7 +76,7 @@ public:
      *  @return The callback to trigger when the Handler happen.
      *  @note For Battery::Handler objects
      */
-    std::function<void()> get_callback() { return callback_; }
+    std::function<void()> get_callback() const { return callback_; }
     /**
      *  @return true if its a recurrent Handler.
      *  @note For Battery::Handler objects
@@ -111,7 +111,7 @@ private:
                    double initial_capacity_wh, int cycles);
   static void init_plugin();
   void update();
-  double next_occurring_handler();
+  double next_occurring_handler() const;
 
   std::atomic_int_fast32_t refcount_{0};
 #ifndef DOXYGEN
@@ -140,7 +140,7 @@ public:
   double get_energy_stored(const std::string& unit = "J") const;
   std::shared_ptr<Handler> schedule_handler(double threshold, Flow flow, Handler::Persistancy p,
                                             const std::function<void()>& callback);
-  std::vector<std::shared_ptr<Handler>> get_handlers();
+  std::vector<std::shared_ptr<Handler>> get_handlers() const;
   void delete_handler(std::shared_ptr<Handler> handler);
 };
 } // namespace simgrid::plugins

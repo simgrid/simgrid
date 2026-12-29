@@ -248,7 +248,7 @@ public:
   
   template <class F> 
   XBT_ATTRIB_DEPRECATED_v403("Please use Host::add_actor.")
-  ActorPtr add_actor(const std::string& name, s4u::Host* host, F code)
+  ActorPtr add_actor(const std::string& name, s4u::Host* host, F code) const
   {
     return host->add_actor(name, std::function<void()>(std::move(code)));
   }

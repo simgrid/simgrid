@@ -223,7 +223,7 @@ void Battery::update()
   });
 }
 
-double Battery::next_occurring_handler()
+double Battery::next_occurring_handler() const
 {
   double provided_power_w = 0;
   double consumed_power_w = 0;
@@ -447,7 +447,7 @@ std::shared_ptr<Battery::Handler> Battery::schedule_handler(double state_of_char
 }
 
 /** @return A vector containing the Handlers associated to the Battery. */
-std::vector<std::shared_ptr<Battery::Handler>> Battery::get_handlers()
+std::vector<std::shared_ptr<Battery::Handler>> Battery::get_handlers() const
 {
   return handlers_;
 }

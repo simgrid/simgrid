@@ -57,7 +57,7 @@ public:
    */
   void wait_all_for(double timeout) const;
   /** Wait for the completion of all activities in the set. The set is NOT emptied afterward. */
-  void wait_all() { wait_all_for(-1); }
+  void wait_all() const { wait_all_for(-1); }
   /** Returns the first terminated activity if any, or ActivityPtr(nullptr) if no activity is terminated */
   ActivityPtr test_any();
 
