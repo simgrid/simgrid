@@ -331,7 +331,7 @@ public:
             (r.func.find("std::_Bind<sthread_create::") != std::string::npos && i > begin))
           end = i;
       }
-      int frame_count = 0;
+      int dwelf_frame_count = 0;
       for (unsigned i = begin; i < end; ++i) {
         Dwarf_Addr addr        = (Dwarf_Addr)buffer[i];
         const DwelfResolved& r = dwelf_resolve_addr(addr);
@@ -345,7 +345,7 @@ public:
         if (ignored_line)
           continue;
 
-        ss << "  #" << frame_count++ << " " << r.func;
+        ss << "  #" << dwelf_frame_count++ << " " << r.func;
         if (not xbt_log_no_loc)
           ss << " at " << r.location;
         ss << " in " << r.module_short << "\n";

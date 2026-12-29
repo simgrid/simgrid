@@ -454,9 +454,9 @@ void AppSide::pack_actor_status(bool want_transitions)
     if (want_transitions) {
       // Serialize each transition to describe what each actor is doing
       XBT_DEBUG("pack the transitions");
-      for (int i = 0; i < answer.count; i++) {
-        const auto& cur_actor    = actor_list.at(status[i].aid);
-        const int max_considered = status[i].max_considered;
+      for (int actor_idx = 0; actor_idx < answer.count; actor_idx++) {
+        const auto& cur_actor    = actor_list.at(status[actor_idx].aid);
+        const int max_considered = status[actor_idx].max_considered;
 
         for (int times_considered = 0; times_considered < max_considered; times_considered++) {
           cur_actor->simcall_.observer_->prepare(times_considered);

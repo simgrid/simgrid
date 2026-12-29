@@ -24,6 +24,9 @@ namespace simgrid::mc {
 struct KnownSequence {
   std::deque<std::pair<Aid, time_considered_t>> steps;
   bool then_one_way = false; // Whether the application picks the next transitions after these ones
+  KnownSequence() = default;
+  KnownSequence(KnownSequence&&) noexcept = default;
+  KnownSequence& operator=(KnownSequence&&) noexcept = default;
 };
 
 /* CheckerSide: All what the checker needs to interact with a given application process */
