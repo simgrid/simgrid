@@ -232,7 +232,8 @@ public:
       if (not cfg_fullstdstack || // Do not trim the stack end if requested so
           frame_name.rfind("simgrid::xbt::MainFunction", 0) == 0 ||
           frame_name.rfind("simgrid::kernel::context::Context::operator()()", 0) == 0 ||
-          frame_name.find("sthread_create::{lambda") != std::string::npos)
+          frame_name.find("sthread_create::{lambda") != std::string::npos ||
+          frame_name.find("sthread_create::$_") != std::string::npos)
         return true;
       ss << "  ->  #" << frame_count++ << " ";
       if (xbt_log_no_loc) // Don't display file source and line if so
@@ -328,6 +329,8 @@ public:
         if (r.func == "smx_ctx_wrapper()" || r.func == "std::function<void ()>::operator()() const" ||
             // The lambda of sthread_create have complex names, that depend on the compiler
             (r.func.find("sthread_create::{lambda") != std::string::npos) ||
+            (r.func.find("sthread_create::$_") != std::string::npos) ||
+            (r.func.find("std::_Binder") != std::string::npos && r.func.find("sthread_create") != std::string::npos && i > begin) ||
             (r.func.find("std::_Bind<sthread_create::") != std::string::npos && i > begin))
           end = i;
       }
@@ -401,7 +404,8 @@ public:
 
         // Elide the sthread actor-entry wrapper frame (std::_Bind_front::_M_invoke),
         // which only appears as an artifact of std::bind_front and is not informative.
-        if (std::string_view(strings[j]).find("sthread_create::{lambda") != std::string_view::npos)
+        if (std::string_view(strings[j]).find("sthread_create::{lambda") != std::string_view::npos ||
+            std::string_view(strings[j]).find("sthread_create::$_") != std::string_view::npos)
           continue;
 
         char* pre  = strchr(strings[j], '(');
@@ -453,7 +457,8 @@ public:
               *std::format_to_n(line, 2047, "addr2line --basenames -Cfpe {}\n", strings[j]).out = '\0';
             }
             if (strstr(line, " sthread_impl.cpp:") == nullptr &&
-                strstr(line, "sthread_create::{lambda") == nullptr) {
+                strstr(line, "sthread_create::{lambda") == nullptr &&
+                strstr(line, "sthread_create::$_") == nullptr) {
               if (first)
                 ss << "  ";
               first = false;
