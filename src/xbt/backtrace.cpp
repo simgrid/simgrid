@@ -112,7 +112,7 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
     const char* func = dwfl_module_addrname(mod, addr);
     if (func) {
       r.func = boost::core::demangle(func);
-      if (r.func.find('(') == r.func.npos)
+      if (r.func.find('(') == std::string::npos)
         r.func += "()";
     }
 
@@ -130,7 +130,7 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
     }
   }
 
-  auto res = dwelf_cache.emplace(addr, std::move(r));
+  auto res = dwelf_cache.try_emplace(addr, std::move(r));
   return res.first->second;
 }
 #endif
