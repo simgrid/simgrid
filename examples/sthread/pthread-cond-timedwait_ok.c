@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <time.h>
 
 pthread_mutex_t mutex;
 pthread_cond_t cond;
@@ -59,7 +60,10 @@ int main(int argc, char* argv[])
   }
 
   printf("main: sleep 5ms\n");
-  usleep(5 * 1000);
+  {
+    struct timespec ts = { .tv_sec = 0, .tv_nsec = 5000000L };
+    nanosleep(&ts, NULL);
+  }
 
   pthread_mutex_lock(&mutex);
   printf("main: signal the condition\n");

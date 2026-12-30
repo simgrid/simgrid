@@ -60,7 +60,7 @@ inline void lls_set(pybind11::detail::loader_life_support* v)
 }
 
 #else
-// pybind11 2.x: private get_stack_top() / set_stack_top()
+// pybind11 2.x: LLS state accessed via private members
 using LlsGetFn = pybind11::detail::loader_life_support* (*)();
 struct LlsGetTag {
   using type = LlsGetFn;

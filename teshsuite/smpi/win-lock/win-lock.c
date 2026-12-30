@@ -12,6 +12,7 @@
 #include <mpi.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <time.h>
 
 #define RANKS 4
 #define UNIT 0.01    /* In simulated seconds, much more than the duration of the communications */
@@ -21,7 +22,12 @@ static void sleep_until(double date)
 {
   double delay = date - MPI_Wtime();
   if (delay > 0)
-    usleep((useconds_t)(delay * 1e6 + 0.5));
+    {
+      struct timespec ts;
+      ts.tv_sec = (time_t)delay;
+      ts.tv_nsec = (long)((delay - ts.tv_sec) * 1e9);
+      nanosleep(&ts, NULL);
+    }
 }
 
 int main(int argc, char** argv)

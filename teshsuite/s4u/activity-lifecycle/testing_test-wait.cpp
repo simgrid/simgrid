@@ -40,7 +40,7 @@ template <int Duration, typename Activity> bool tester_wait(const Activity& acti
     activity->wait_for(duration);
     XBT_DEBUG("wait_for() returned normally");
     ret = true;
-  } catch (const simgrid::TimeoutException& e) {
+  } catch (const simgrid::TimeoutException&) {
     XBT_DEBUG("wait_for() timed out (%s)", e.what());
     INFO("wait_for() timeout should expire at expected date: " + std::to_string(timeout));
     REQUIRE(sg4::Engine::get_clock() == Approx(timeout));
@@ -71,7 +71,7 @@ template <int Duration, typename Activity> bool tester_wait_any(const Activity& 
     REQUIRE(waited_activity.get() == activity);
     ret = true;
 
-  } catch (const simgrid::TimeoutException& e) {
+  } catch (const simgrid::TimeoutException&) {
     XBT_DEBUG("wait_any_for() timed out");
     INFO("wait_any_for() timeout should expire at expected date: " << timeout);
     REQUIRE(sg4::Engine::get_clock() == Approx(timeout));
