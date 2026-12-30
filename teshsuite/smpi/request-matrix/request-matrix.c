@@ -23,7 +23,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
-#include <time.h>
 
 #define MAX_COUNT 300
 #define DURATION 1.0 /* Of each scenario, in simulated seconds */
@@ -87,12 +86,7 @@ static void sleep_until(double date)
 {
   double delay = date - MPI_Wtime();
   if (delay > 0)
-    {
-      struct timespec ts;
-      ts.tv_sec = (time_t)delay;
-      ts.tv_nsec = (long)((delay - ts.tv_sec) * 1e9);
-      nanosleep(&ts, NULL);
-    }
+    usleep((useconds_t)(delay * 1e6 + 0.5));
 }
 
 static void begin_round()
