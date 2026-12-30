@@ -1,0 +1,56 @@
+#!/usr/bin/env tesh
+
+# The numbers of states and traces are pinned, so that a change of the representation of the exploration tree that
+# changes them is caught.
+
+$ ${clang:=clang} -g -fpass-plugin=${smemory_pass} chains.c ${libsthread} -o ${bindir:=.}/teshsuite/mc/atomics/chains
+> Successfully instrumented 16 read operations and 1 writes operations, and 43 atomic operations
+
+# Two chains of atomics on private counters, around one increment of a shared counter each: the two orders of
+# the shared increments
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains chains --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 31 unique states visited; 2 explored traces (4 transition replays, 35 states visited overall)
+
+# Atomics ordered by a mutex: the two orders of the critical sections
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains mutex --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 41 unique states visited; 2 explored traces (2 transition replays, 43 states visited overall)
+
+# Atomics ordered by the creation and the join of the thread: one trace
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains join --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 9 unique states visited; 1 explored traces (0 transition replays, 9 states visited overall)
+
+# Three stores to a shared variable, one of them inside a chain of atomics: the six orders of the stores
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains split --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 66 unique states visited; 6 explored traces (31 transition replays, 97 states visited overall)
+
+# A store asleep after its first reversal, woken up in the middle of a chain by a load that is not in a race with it
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains sleep --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 29 unique states visited; 3 explored traces (8 transition replays, 37 states visited overall)
+
+# Several reversals starting inside the same chain, at different places
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains multi --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 117 unique states visited; 8 explored traces (52 transition replays, 169 states visited overall)
+
+# Two increments by load and store in each of three threads, inside chains: thousands of traces with deep subtrees
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 99223 unique states visited; 7134 explored traces (164421 transition replays, 263644 states visited overall)
+
+# Increments of a shared counter inside and outside a critical section, around chains
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains mixed --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 89 unique states visited; 6 explored traces (38 transition replays, 127 states visited overall)
