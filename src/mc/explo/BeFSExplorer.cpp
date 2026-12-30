@@ -61,11 +61,14 @@ void BeFSExplorer::restore_stack(StatePtr state)
   // NOTE: The outgoing transition for the top-most state of the  stack refers to that which was taken
   // as part of the last trace explored by the algorithm. Thus, only the sequence of transitions leading up to,
   // but not including, the last state must be included when reconstructing the Exploration for SDPOR.
-  // If we are exploring in a branch BeFS manner (and not a step manner), it is safe to assume that the
-  // races for the state we restore have already been computed once.
+  // If we are exploring in a branch BeFS manner (and not a step manner), the races of the events that were already
+  // explored were computed once. The states that a reduction inserted but that were not explored yet are not: the
+  // uniform strategy may restore the stack down to such a state, and the races of their events remain to compute.
+  // The internal states of a macro-state were all explored before their fusion.
   // A macro-state appears once per position, the first ones being its internal states.
-  const bool races_computed = _sg_mc_befs_threshold == 0;
+  const bool branch_manner = _sg_mc_befs_threshold == 0;
   for (State* s : path) {
+    const bool races_computed = branch_manner and s->are_incoming_races_computed();
     if (s->get_transition_in() != nullptr)
       execution_seq_.push_transition(s->get_transition_in(), races_computed);
     for (auto const& transition : s->get_internal_transitions()) {
