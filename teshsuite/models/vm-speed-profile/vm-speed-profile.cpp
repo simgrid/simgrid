@@ -32,7 +32,7 @@ struct Measure {
 };
 
 /* Run the tasks on 'where', and measure their speeds and the power of 'pm' during both phases */
-static std::pair<Measure, Measure> run_tasks(sg4::Host* pm, sg4::Host* where)
+static std::pair<Measure, Measure> run_tasks(const sg4::Host* pm, sg4::Host* where)
 {
   sg4::ExecPtr unbounded = sg4::Exec::init()->set_flops_amount(FLOPS)->set_host(where)->start();
   sg4::ExecPtr bounded   = sg4::Exec::init()->set_flops_amount(FLOPS)->set_bound(0.8e9)->set_host(where)->start();
