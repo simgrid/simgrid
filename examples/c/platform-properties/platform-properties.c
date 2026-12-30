@@ -18,7 +18,7 @@ XBT_LOG_NEW_DEFAULT_CATEGORY(test, "Property test");
    strcmp(3) arguments are "pointers to char", hence the following cast plus dereference.*/
 static int cmpstringp(const void* p1, const void* p2)
 {
-  return strcmp(*(const char**)p1, *(const char**)p2);
+  return strcmp(*(const char* const*)p1, *(const char* const*)p2);
 }
 
 static void test_host(const char* hostname)
