@@ -132,6 +132,9 @@ class sthread_pause_guard {
   int previous_state_;
 
 public:
+  sthread_pause_guard(const sthread_pause_guard&) = delete;
+  sthread_pause_guard& operator=(const sthread_pause_guard&) = delete;
+
   sthread_pause_guard() : previous_state_(sthread_is_enabled()) { sthread_disable(); }
   ~sthread_pause_guard()
   {
