@@ -110,13 +110,23 @@ Existing Configuration Items
 - **maxmin/concurrency-limit:** :ref:`cfg=maxmin/concurrency-limit`
 
 - **model-check:** :ref:`options_modelchecking`
+- **model-check/autoreplay:** :ref:`cfg=model-check/autoreplay`
+- **model-check/befs-threshold:** :ref:`cfg=model-check/befs-threshold`
 - **model-check/communications-determinism:** :ref:`cfg=model-check/communications-determinism`
 - **model-check/cached-states-interval:** :ref:`cfg=model-check/cached-states-interval`
+- **model-check/debug:** :ref:`cfg=model-check/debug`
+- **model-check/debug-optimality:** :ref:`cfg=model-check/debug-optimality`
 - **model-check/dot-output:** :ref:`cfg=model-check/dot-output`
+- **model-check/eta-steps:** :ref:`cfg=model-check/eta-steps`
+- **model-check/exploration-algo:** :ref:`cfg=model-check/exploration-algo`
+- **model-check/k-alternatives:** :ref:`cfg=model-check/k-alternatives`
 - **model-check/macro-states:** :ref:`cfg=model-check/macro-states`
 - **model-check/max-depth:** :ref:`cfg=model-check/max-depth`
 - **model-check/max-errors:** :ref:`cfg=model-check/max-errors`
 - **model-check/no-fork:** :ref:`cfg=model-check/no-fork`
+- **model-check/output-lts:** :ref:`cfg=model-check/output-lts`
+- **model-check/parallel-thread:** :ref:`cfg=model-check/parallel-thread`
+- **model-check/rand-seed:** :ref:`cfg=model-check/rand-seed`
 - **model-check/reduction:** :ref:`cfg=model-check/reduction`
 - **model-check/replay:** :ref:`cfg=model-check/replay`
 - **model-check/search-critical:** :ref:`cfg=model-check/search-critical`
@@ -126,6 +136,7 @@ Existing Configuration Items
 - **model-check/timeout:** :ref:`cfg=model-check/timeout`
 - **model-check/timeout-soft:** :ref:`cfg=model-check/timeout-soft`
 - **model-check/transition-timeout:** :ref:`cfg=model-check/transition-timeout`
+- **model-check/watch:** :ref:`cfg=model-check/watch`
 
 - **network/bandwidth-factor:** :ref:`cfg=network/bandwidth-factor`
 - **network/crosstraffic:** :ref:`cfg=network/crosstraffic`
@@ -671,6 +682,17 @@ Our current DPOR implementation could be improved in may ways. We are
 currently improving its efficiency (both in term of reduction ability
 and computational speed).
 
+.. _cfg=model-check/k-alternatives:
+
+Alternatives of UDPOR
+.....................
+
+**Option** ``model-check/k-alternatives`` **Default:** -1
+
+With the ``udpor`` reduction, this item bounds the size of the partial alternatives that are searched for. The default
+value -1 searches for full alternatives, which is exact. A smaller value makes each search cheaper, but the exploration
+may then visit more executions.
+
 .. _cfg=model-check/macro-states:
 
 Macro-states
@@ -681,7 +703,8 @@ Macro-states
 When an actor executes a chain of atomic operations and the reduction has nothing else to explore along that chain,
 the states of that chain are fused into a single macro-state, which saves memory. The macro-state is split again
 when the exploration needs one of its inner states. This changes neither the explored traces nor the reported numbers
-of states. It is only used by the BeFS exploration with the ``odpor`` reduction (see :ref:`cfg=model-check/reduction`).
+of states. It is only used by the BeFS exploration (see :ref:`cfg=model-check/exploration-algo`) with the ``odpor``
+reduction (see :ref:`cfg=model-check/reduction`).
 Use ``--cfg=model-check/macro-states:no`` to keep all states separate.
 
 .. _cfg=model-check/dot-output:
@@ -746,6 +769,8 @@ first error (in which case it cannot properly look for the critical transition).
 Setting a timeout upon execution
 ................................
 
+**Option** ``model-check/timeout-soft`` (or ``model-check/soft-timeout``) **Default:** -1 (no timeout)
+
 If you wish to search for bugs in a best effort way, you probably want to explore with the ``uniform`` strategy (see
 :ref:`cfg=model-check/strategy`) and with a soft timeout. If such a timeout expires, the exploration will gracefully terminate
 at the next exploration end, without backtracking to a yet-to-be-explored case. The return code is 0 in this case.
@@ -770,6 +795,40 @@ The ``model-check/communications-determinism`` and
 communication determinism mode of the model checker, which checks
 determinism properties of the communications of an application.
 
+.. _cfg=model-check/exploration-algo:
+
+Exploration algorithm
+.....................
+
+**Option** ``model-check/exploration-algo`` **Default:** "DFS"
+
+This item selects how the model checker walks the tree of states:
+
+ - **DFS**: depth-first search, closest to the classical reduction algorithms.
+ - **BeFS**: best-first search. Any state that remains to be explored can be picked next, which gives more choice to
+   the exploration strategy (see :ref:`cfg=model-check/strategy`).
+ - **parallel**: work in progress that builds on BeFS to explore with several threads, whose number is given by
+   :ref:`cfg=model-check/parallel-thread`.
+
+The ``udpor`` reduction only works with DFS (see :ref:`cfg=model-check/reduction`). Macro-states are only used with BeFS
+(see :ref:`cfg=model-check/macro-states`).
+
+.. _cfg=model-check/parallel-thread:
+
+**Option** ``model-check/parallel-thread`` **Default:** 1
+
+Number of explorer threads started by the ``parallel`` exploration algorithm. It must be at least 1.
+
+.. _cfg=model-check/befs-threshold:
+
+**Option** ``model-check/befs-threshold`` **Default:** 0
+
+Percentage, between 0 and 100, of deviation from the best choice that the BeFS exploration allows. With the default
+value 0, each trace is fully explored before backtracking. Otherwise, the exploration leaves the current trace for the
+best opened state when the value of the current choice, multiplied by the threshold and divided by 100, exceeds the
+value of the best one (lower values are better, see :ref:`cfg=model-check/strategy`). Use 100 to strictly follow the
+strategy.
+
 .. _cfg=model-check/strategy:
 
 Exploration strategies
@@ -780,6 +839,13 @@ incomplete, so you'd better look at the code or speak with us for more informati
 
  - **uniform**: Randomly pick the next branch to explore each time that the exploration reaches an end (i.e., on backtrack).
  - **none**: default value instructing SimGrid to follow a depth-first exploration.
+
+.. _cfg=model-check/rand-seed:
+
+**Option** ``model-check/rand-seed`` **Default:** 0
+
+Seed of the pseudo-random number generators of the model checker (used by the ``uniform`` strategy) and of the verified
+application. Change it to get another exploration order with the ``uniform`` strategy.
 
 .. _cfg=model-check/cached-states-interval:
 
@@ -846,6 +912,38 @@ When compiled against the model checker, the stacks are not
 protected with guards: if the stack size is too small for your
 application, the stack will silently overflow into other parts of the
 memory (see :ref:`contexts/guard-size <cfg=contexts/guard-size>`).
+
+Debugging the model checker
+...........................
+
+These items are mostly useful to the developers of the model checker.
+
+.. _cfg=model-check/debug:
+
+**Option** ``model-check/debug`` **Default:** off
+
+Enables costly runtime verifications of the model checker itself, such as consistency checks of the explored states.
+
+.. _cfg=model-check/debug-optimality:
+
+**Option** ``model-check/debug-optimality`` **Default:** off
+
+Records every explored execution and reports any execution that is equivalent to a previous one (i.e., in the same
+Mazurkiewicz trace), which an optimal reduction such as ``odpor`` must never produce. The number of traces of each size
+is logged at the end. This needs memory and time for every explored execution.
+
+.. _cfg=model-check/eta-steps:
+
+**Option** ``model-check/eta-steps`` **Default:** 0
+
+When set to a non-zero value X, the explorer displays its estimation of the number of states to explore every
+abs(X) explored traces. A negative value changes the estimation of the children that are not explored yet.
+
+.. _cfg=model-check/output-lts:
+
+**Option** ``model-check/output-lts`` **Default:** off
+
+Logs information about the explored labeled transition system, such as the creation and destruction of each state.
 
 .. _cfg=model-check/replay:
 
@@ -966,6 +1064,23 @@ example, ``1/3;1/4``, you can see from the full output that the actor
 1 is doing MC_RANDOM simcalls, so the 3 and 4 simply denote the values
 that these simcall return on the execution branch leading to the
 violation.
+
+.. _cfg=model-check/autoreplay:
+
+**Option** ``model-check/autoreplay`` **Default:** off
+
+When set, the model checker directly replays the execution leading to the detected problem, as with
+``model-check/replay``, instead of only displaying the trace to replay.
+
+.. _cfg=model-check/watch:
+
+**Option** ``model-check/watch`` **Default:** empty
+
+Comma-separated list of hexadecimal addresses to watch, in programs instrumented to detect data races. Each read, write
+or free of a watched address is logged. During a replay, the report of a data race on a watched address also gives the
+source line of each racing access. Since addresses change from one execution to the next when the address space
+randomization (ASLR) is enabled, run your program through ``simgrid-mc``, which disables it, or use ``setarch -R``.
+When a replay reports a data race without any watched address, it replays itself again watching the racing address.
 
 Configuring the User Code Virtualization
 ----------------------------------------
