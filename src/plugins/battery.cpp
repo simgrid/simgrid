@@ -420,7 +420,7 @@ double Battery::get_energy_consumed() const
  *  @param unit Valid units are J (default) and Wh.
  *  @return Energy stored in the Battery.
  */
-double Battery::get_energy_stored(const std::string& unit) const
+double Battery::get_energy_stored(std::string_view unit) const
 {
   if (unit == "J")
     return energy_stored_j_;
