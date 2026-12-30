@@ -125,8 +125,8 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
     }
   }
 
-  auto res = dwelf_cache.try_emplace(addr, std::move(r));
-  return res.first->second;
+  auto [it, inserted] = dwelf_cache.try_emplace(addr, std::move(r));
+  return it->second;
 }
 #endif
 
