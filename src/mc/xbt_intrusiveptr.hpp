@@ -49,7 +49,7 @@ public:
 
   constexpr intrusive_ptr() noexcept : px(0), self(this) {}
 
-  intrusive_ptr(T* p, bool add_ref = true)
+  explicit intrusive_ptr(T* p, bool add_ref = true)
       : px(p), bt(xbt_strdup(simgrid::xbt::Backtrace().resolve().c_str())), self(this)
   {
     if (px != nullptr && add_ref) {
@@ -59,7 +59,7 @@ public:
   }
 
   template <class U>
-  intrusive_ptr(intrusive_ptr<U> const& rhs)
+  explicit intrusive_ptr(intrusive_ptr<U> const& rhs)
       : px(rhs.get()), bt(xbt_strdup(simgrid::xbt::Backtrace().resolve().c_str()))
   {
     if (px != nullptr) {
@@ -138,7 +138,7 @@ public:
 
   template <class U> friend class intrusive_ptr;
 
-  template <class U> intrusive_ptr(intrusive_ptr<U>&& rhs) : px(rhs.px)
+  template <class U> explicit intrusive_ptr(intrusive_ptr<U>&& rhs) : px(rhs.px)
   {
     px->reference_holder_.pop(rhs);
     px->reference_holder_.push(this);
