@@ -42,7 +42,7 @@ public:
 };
 class InvalidAid : public std::logic_error {
 public:
-  explicit InvalidAid(const std::string& reason) : std::logic_error(reason) {}
+  using std::logic_error::logic_error;
 };
 
 // Helper function to prevent assigning a negative value to a Aid. If the value is negative, the code tries to raise an

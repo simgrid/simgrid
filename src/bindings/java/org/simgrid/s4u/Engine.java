@@ -337,7 +337,7 @@ public class Engine {
   {
     Object obj                = new Object();
     WeakReference<Object> ref = new WeakReference<>(obj);
-    obj                       = null;
+    obj                       = null; // keep: required so the object becomes unreachable for GC
     while (ref.get() != null) {
       System.gc();
     }
