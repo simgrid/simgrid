@@ -21,11 +21,11 @@ int colls::ibarrier(MPI_Comm comm, MPI_Request* request, int external)
 
   if (rank > 0) {
     requests.push_back(Request::isend_init (nullptr, 0, MPI_BYTE, 0, system_tag, comm));
-    requests.push_back(Request::irecv_init(nullptr, 0, MPI_BYTE, 0, system_tag, comm));
+    requests.push_back(Request::recv_init(nullptr, 0, MPI_BYTE, 0, system_tag, comm));
   }
   else {
     for (int i = 1; i < 2 * size - 1; i += 2) {
-      requests.push_back(Request::irecv_init(nullptr, 0, MPI_BYTE, MPI_ANY_SOURCE, system_tag, comm));
+      requests.push_back(Request::recv_init(nullptr, 0, MPI_BYTE, MPI_ANY_SOURCE, system_tag, comm));
       requests.push_back(Request::isend_init(nullptr, 0, MPI_BYTE, (i + 1) / 2, system_tag, comm));
     }
   }
@@ -43,7 +43,7 @@ int colls::ibcast(void* buf, int count, MPI_Datatype datatype, int root, MPI_Com
   (*request) = new Request( nullptr, 0, MPI_BYTE,
                          rank,rank, system_tag, comm, MPI_REQ_PERSISTENT|MPI_REQ_NBC);
   if (rank != root) {
-    requests.push_back(Request::irecv_init(buf, count, datatype, root, system_tag, comm));
+    requests.push_back(Request::recv_init(buf, count, datatype, root, system_tag, comm));
   }
   else {
     for (int i = 0; i < size; i++) {
@@ -78,7 +78,7 @@ int colls::iallgather(const void* sendbuf, int sendcount, MPI_Datatype sendtype,
   for (int other = 0; other < size; other++) {
     if(other != rank) {
       requests.push_back(Request::isend_init(sendbuf, sendcount, sendtype, other, system_tag, comm));
-      requests.push_back(Request::irecv_init(static_cast<char*>(recvbuf) + other * recvcount * recvext, recvcount,
+      requests.push_back(Request::recv_init(static_cast<char*>(recvbuf) + other * recvcount * recvext, recvcount,
                                              recvtype, other, system_tag, comm));
     }
   }
@@ -100,7 +100,7 @@ int colls::iscatter(const void* sendbuf, int sendcount, MPI_Datatype sendtype, v
                          rank,rank, system_tag, comm, MPI_REQ_PERSISTENT|MPI_REQ_NBC);
   if(rank != root) {
     // Recv buffer from root
-    requests.push_back(Request::irecv_init(recvbuf, recvcount, recvtype, root, system_tag, comm));
+    requests.push_back(Request::recv_init(recvbuf, recvcount, recvtype, root, system_tag, comm));
   } else {
     sendtype->extent(&lb, &sendext);
     // Local copy from root
@@ -140,7 +140,7 @@ int colls::iallgatherv(const void* sendbuf, int sendcount, MPI_Datatype sendtype
   for (int other = 0; other < size; other++) {
     if(other != rank) {
       requests.push_back(Request::isend_init(sendbuf, sendcount, sendtype, other, system_tag, comm));
-      requests.push_back(Request::irecv_init(static_cast<char *>(recvbuf) + displs[other] * recvext, recvcounts[other],
+      requests.push_back(Request::recv_init(static_cast<char *>(recvbuf) + displs[other] * recvext, recvcounts[other],
                          recvtype, other, system_tag, comm));
     }
   }
@@ -172,7 +172,7 @@ int colls::ialltoall(const void* sendbuf, int sendcount, MPI_Datatype sendtype, 
     /* Initiate all send/recv to/from others. */
     /* Post all receives first -- a simple optimization */
     for (int i = (rank + 1) % size; i != rank; i = (i + 1) % size) {
-      requests.push_back(Request::irecv_init(static_cast<char *>(recvbuf) + i * recvcount * recvext, recvcount,
+      requests.push_back(Request::recv_init(static_cast<char *>(recvbuf) + i * recvcount * recvext, recvcount,
                                         recvtype, i, system_tag, comm));
     }
     /* Now post all sends in reverse order
@@ -215,7 +215,7 @@ int colls::ialltoallv(const void* sendbuf, const int* sendcounts, const int* sen
     /* Create all receives that will be posted first */
     for (int i = 0; i < size; ++i) {
       if (i != rank) {
-        requests.push_back(Request::irecv_init(static_cast<char *>(recvbuf) + recvdisps[i] * recvext,
+        requests.push_back(Request::recv_init(static_cast<char *>(recvbuf) + recvdisps[i] * recvext,
                                           recvcounts[i], recvtype, i, system_tag, comm));
       }else{
         XBT_DEBUG("<%d> skip request creation [src = %d, recvcounts[src] = %d]", rank, i, recvcounts[i]);
@@ -256,7 +256,7 @@ int colls::ialltoallw(const void* sendbuf, const int* sendcounts, const int* sen
     /* Create all receives that will be posted first */
     for (int i = 0; i < size; ++i) {
       if (i != rank) {
-        requests.push_back(Request::irecv_init(static_cast<char *>(recvbuf) + recvdisps[i],
+        requests.push_back(Request::recv_init(static_cast<char *>(recvbuf) + recvdisps[i],
                                           recvcounts[i], recvtypes[i], i, system_tag, comm));
       }else{
         XBT_DEBUG("<%d> skip request creation [src = %d, recvcounts[src] = %d]", rank, i, recvcounts[i]);
@@ -300,7 +300,7 @@ int colls::igather(const void* sendbuf, int sendcount, MPI_Datatype sendtype, vo
     // Receive buffers from senders
     for (int src = 0; src < size; src++) {
       if(src != root) {
-        requests.push_back(Request::irecv_init(static_cast<char*>(recvbuf) + src * recvcount * recvext, recvcount, recvtype,
+        requests.push_back(Request::recv_init(static_cast<char*>(recvbuf) + src * recvcount * recvext, recvcount, recvtype,
                                           src, system_tag, comm));
       }
     }
@@ -333,7 +333,7 @@ int colls::igatherv(const void* sendbuf, int sendcount, MPI_Datatype sendtype, v
     // Receive buffers from senders
     for (int src = 0; src < size; src++) {
       if(src != root) {
-        requests.push_back(Request::irecv_init(static_cast<char*>(recvbuf) + displs[src] * recvext,
+        requests.push_back(Request::recv_init(static_cast<char*>(recvbuf) + displs[src] * recvext,
                           recvcounts[src], recvtype, src, system_tag, comm));
       }
     }
@@ -357,7 +357,7 @@ int colls::iscatterv(const void* sendbuf, const int* sendcounts, const int* disp
                          rank,rank, system_tag, comm, MPI_REQ_PERSISTENT|MPI_REQ_NBC);
   if(rank != root) {
     // Recv buffer from root
-    requests.push_back(Request::irecv_init(recvbuf, recvcount, recvtype, root, system_tag, comm));
+    requests.push_back(Request::recv_init(recvbuf, recvcount, recvtype, root, system_tag, comm));
   } else {
     sendtype->extent(&lb, &sendext);
     // Local copy from root
@@ -419,7 +419,7 @@ int colls::ireduce(const void* sendbuf, void* recvbuf, int count, MPI_Datatype d
     // Receive buffers from senders
     for (int src = 0; src < size; src++) {
       if (src != root) {
-        requests.push_back(Request::irecv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype, src, system_tag, comm));
+        requests.push_back(Request::recv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype, src, system_tag, comm));
       }
     }
   }
@@ -451,7 +451,7 @@ int colls::iallreduce(const void* sendbuf, void* recvbuf, int count, MPI_Datatyp
   for (int other = 0; other < size; other++) {
     if(other != rank) {
       requests.push_back(Request::isend_init(sendbuf, count, datatype, other, system_tag,comm));
-      requests.push_back(Request::irecv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype,
+      requests.push_back(Request::recv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype,
                                         other, system_tag, comm));
     }
   }
@@ -478,7 +478,7 @@ int colls::iscan(const void* sendbuf, void* recvbuf, int count, MPI_Datatype dat
 
   // Send/Recv buffers to/from others
   for (int other = 0; other < rank; other++) {
-    requests.push_back(Request::irecv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype, other, system_tag, comm));
+    requests.push_back(Request::recv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype, other, system_tag, comm));
   }
   for (int other = rank + 1; other < size; other++) {
     requests.push_back(Request::isend_init(sendbuf, count, datatype, other, system_tag, comm));
@@ -506,7 +506,7 @@ int colls::iexscan(const void* sendbuf, void* recvbuf, int count, MPI_Datatype d
 
   // Send/Recv buffers to/from others
   for (int other = 0; other < rank; other++) {
-    requests.push_back(Request::irecv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype, other, system_tag, comm));
+    requests.push_back(Request::recv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype, other, system_tag, comm));
   }
   for (int other = rank + 1; other < size; other++) {
     requests.push_back(Request::isend_init(sendbuf, count, datatype, other, system_tag, comm));
@@ -538,7 +538,7 @@ int colls::ireduce_scatter(const void* sendbuf, void* recvbuf, const int* recvco
     if(other != rank) {
       requests.push_back(Request::isend_init(static_cast<const char *>(sendbuf) + recvdisp * dataext, recvcounts[other], datatype, other, system_tag,comm));
       XBT_VERB("sending with recvdisp %d", recvdisp);
-      requests.push_back(Request::irecv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype,
+      requests.push_back(Request::recv_init(smpi_get_tmp_sendbuffer(count * dataext), count, datatype,
                                         other, system_tag, comm));
     }else{
       Datatype::copy(static_cast<const char *>(sendbuf) + recvdisp * dataext, count, datatype, recvbuf, count, datatype);
