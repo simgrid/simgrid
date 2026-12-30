@@ -11,7 +11,8 @@ FROM simgrid/unstable
 # - Add the clang pass that allows Mc SimGrid to observe memory accesses
 RUN apt install -y clang cmake git libstdc++-15-dev valgrind && \
     git clone --depth=1 https://framagit.org/simgrid/tutorial-model-checking.git /source/tutorial-model-checking.git && \
-    printf "all:\n\t@echo \"Please run the following command before make:\";echo \"    cmake .\"; exit 1" > /source/tutorial-model-checking.git/Makefile && \
+    printf "all:\n\t@echo \"Please run the following command before make:\";echo \"    cmake .\"; exit 1" \
+        > /source/tutorial-model-checking.git/Makefile && \
     apt remove -y git && apt autoremove -y && apt autoclean && apt clean
 
 CMD ["/bin/bash"]
