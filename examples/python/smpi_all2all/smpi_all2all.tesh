@@ -9,12 +9,12 @@ $ ${pythoncmd:=python3} ${PYTHON_TOOL_OPTIONS:=} ${srcdir:=.}/smpi_all2all.py --
 >[  0.000000] (1:pinger#0@Jupiter) ping 0
 >[  0.000000] (2:pinger#1@Tremblay) ping 2
 >[  0.000000] (2:pinger#1@Tremblay) ping 1
->[  0.019025] (1:pinger#0@Jupiter) input first half [99 78 61 16 73]
->[  0.019025] (1:pinger#0@Jupiter) input second half [ 8 62 27 30 80]
->[  0.019025] (1:pinger#0@Jupiter) output first half [99 78 61 16 73]
->[  0.019025] (1:pinger#0@Jupiter) output second half [99 78 61 16 73]
->[  0.019025] (2:pinger#1@Tremblay) input first half [99 78 61 16 73]
->[  0.019025] (2:pinger#1@Tremblay) input second half [ 8 62 27 30 80]
->[  0.019025] (2:pinger#1@Tremblay) output first half [ 8 62 27 30 80]
->[  0.019025] (2:pinger#1@Tremblay) output second half [ 8 62 27 30 80]
+>[  0.019025] (1:pinger#0@Jupiter) input first half [67 80  2 80 46]
+>[  0.019025] (1:pinger#0@Jupiter) input second half [51 63 28 97  5]
+>[  0.019025] (1:pinger#0@Jupiter) output first half [67 80  2 80 46]
+>[  0.019025] (1:pinger#0@Jupiter) output second half [67 80  2 80 46]
+>[  0.019025] (2:pinger#1@Tremblay) input first half [67 80  2 80 46]
+>[  0.019025] (2:pinger#1@Tremblay) input second half [51 63 28 97  5]
+>[  0.019025] (2:pinger#1@Tremblay) output first half [51 63 28 97  5]
+>[  0.019025] (2:pinger#1@Tremblay) output second half [51 63 28 97  5]
 >[  0.019025] (0:maestro@) Total simulation time: 0.019
