@@ -45,22 +45,20 @@ public:
   /** Extract the value from the future. This invalidates the value, as it's moved away. */
   ReturnType get()
   {
-    switch (value_.index()) {
-      case 1: { /* Valid value */
-        auto val = std::move(std::get<ReturnType>(value_));
-        value_   = std::monostate();
-        return val;
-        break;
-      }
-      case 2: { /* Exception */
-        std::exception_ptr exception = std::move(std::get<std::exception_ptr>(value_));
+    return std::visit([this](auto&& val) -> ReturnType {
+      using T = std::decay_t<decltype(val)>;
+      if constexpr (std::is_same_v<T, ReturnType>) {
+        auto v = std::move(val);
+        value_ = std::monostate();
+        return v;
+      } else if constexpr (std::is_same_v<T, std::exception_ptr>) {
+        std::exception_ptr exception = std::move(val);
         value_                       = std::monostate();
         std::rethrow_exception(std::move(exception));
-        break;
-      }
-      default:
+      } else {
         THROW_IMPOSSIBLE;
-    }
+      }
+    }, value_);
   }
 };
 
@@ -83,18 +81,18 @@ public:
   /** Extract the value from the future. This invalidates the value, as it's moved away. */
   void get()
   {
-    switch (value_.index()) {
-      case 0: /* No exception */
-        break;
-      case 1: {
-        std::exception_ptr exception = std::move(std::get<std::exception_ptr>(value_));
+    std::visit([this](auto&& val) {
+      using T = std::decay_t<decltype(val)>;
+      if constexpr (std::is_same_v<T, std::monostate>) {
+        // No exception
+      } else if constexpr (std::is_same_v<T, std::exception_ptr>) {
+        std::exception_ptr exception = std::move(val);
         value_                       = std::monostate();
         std::rethrow_exception(std::move(exception));
-        break;
-      }
-      default:
+      } else {
         THROW_IMPOSSIBLE;
-    }
+      }
+    }, value_);
   }
 };
 
