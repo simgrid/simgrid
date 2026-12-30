@@ -12,7 +12,9 @@ if(enable_testsuite_DRT)
 
   # A single program runs any test, given by its name
   add_executable(data-race-test EXCLUDE_FROM_ALL main.cpp annotations.c ${upstream_sources})
-  target_include_directories(data-race-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/upstream)
+  target_include_directories(data-race-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  # As system headers, to silence their warnings in main.cpp too
+  target_include_directories(data-race-test SYSTEM PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/upstream)
   target_compile_definitions(data-race-test PRIVATE OS_linux DYNAMIC_ANNOTATIONS_ENABLED=1)
   if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
     target_compile_definitions(data-race-test PRIVATE ARCH_amd64) # Enables the tests written in x86 assembly
