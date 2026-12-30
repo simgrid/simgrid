@@ -87,7 +87,8 @@ protected:
   ~DelayedSimcallObserver() = default;
 
 public:
-  explicit DelayedSimcallObserver(ActorImpl* actor) : SimcallObserver(actor) {}
+  using SimcallObserver::SimcallObserver;
+
   void get_result() const
   { /* Nothing to do */
   }
@@ -151,7 +152,7 @@ public:
 /* Dummy observer, not visible by the checker but needed for the template to compile */
 class ActorSuspendSimcall final : public DelayedSimcallObserver<void> {
 public:
-  explicit ActorSuspendSimcall(ActorImpl* actor) : DelayedSimcallObserver<void>(actor) {}
+  using DelayedSimcallObserver<void>::DelayedSimcallObserver;
   [[noreturn]] void serialize(mc::Channel& channel) const override { THROW_UNIMPLEMENTED; }
   [[noreturn]] std::string to_string() const override { THROW_UNIMPLEMENTED; }
   bool is_visible() const override { return false; }
@@ -160,7 +161,7 @@ public:
 class ActorSleepSimcall final : public DelayedSimcallObserver<void> {
 
 public:
-  explicit ActorSleepSimcall(ActorImpl* actor) : DelayedSimcallObserver<void>(actor) {}
+  using DelayedSimcallObserver<void>::DelayedSimcallObserver;
   void serialize(mc::Channel& channel) const override;
   std::string to_string() const override;
 };
@@ -169,7 +170,7 @@ class ActorCreateSimcall final : public SimcallObserver {
   aid_t child_ = -1;
 
 public:
-  explicit ActorCreateSimcall(ActorImpl* actor) : SimcallObserver(actor) {}
+  using SimcallObserver::SimcallObserver;
   void serialize(mc::Channel& channel) const override;
   std::string to_string() const override;
 
