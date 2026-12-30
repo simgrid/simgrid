@@ -372,10 +372,14 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
   XBT_DEBUG("Potential v := \n%s", one_string_textual_trace(v).c_str());
 
   for (auto transition_it = v.begin(); transition_it != v.end(); ++transition_it) {
+    // Only the sleeping actors matter here: don't pay the linear search below for the other ones
+    if (not sleep_E_prime.contains((*transition_it)->aid_))
+      continue;
+
     const bool is_initial = std::none_of(v.begin(), transition_it, [&](const auto& transition_it_prime) {
       return (*transition_it)->dispatch_depends(transition_it_prime.get());
     });
-    if (is_initial && sleep_E_prime.contains((*transition_it)->aid_)) {
+    if (is_initial) {
       // If the sleep set already contains `q`, we're done:
       // we've found an initial contained in the sleep set and
       // so the intersection is non-empty
