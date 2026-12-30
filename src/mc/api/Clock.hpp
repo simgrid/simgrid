@@ -35,7 +35,7 @@ public:
   static const Clock INVALID;                  // Similar to std::nullopt, this represents an invalid value
   constexpr Clock() : value_(INVALID_VALUE) {} // The default constructor gives the invalid value
   // Constructor used for literals and constants
-  explicit constexpr Clock(int val) : value_(static_cast<storage_type>(verify_clock_is_not_negative(val))) {}
+  constexpr Clock(int val) : value_(static_cast<storage_type>(verify_clock_is_not_negative(val))) {}
 
   // The constructor for unsigned variables.
   template <typename T>
