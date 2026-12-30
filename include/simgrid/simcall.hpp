@@ -38,7 +38,7 @@ public:
     try {
       set_value(std::move(code)());
     } catch (...) {
-      value_ = std::move(std::current_exception());
+      value_ = std::current_exception();
     }
   }
 
