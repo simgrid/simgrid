@@ -8,6 +8,7 @@
 
 #include <simgrid/forward.h>
 #include <functional>
+#include <ostream>
 
 namespace simgrid::kernel::profile {
 
@@ -28,9 +29,12 @@ public:
   explicit DatedValue() = default;
   explicit DatedValue(double d, double v) : date_(d), value_(v) {}
   bool operator==(DatedValue const& e2) const;
-};
 
-std::ostream& operator << (std::ostream& out, const DatedValue& dv);
+  friend std::ostream& operator << (std::ostream& out, const DatedValue& dv) {
+    out << "(+" << dv.date_ << ',' << dv.value_ << ')';
+    return out;
+  }
+};
 /**
  * @brief Simple builder for Profile classes.
  *
