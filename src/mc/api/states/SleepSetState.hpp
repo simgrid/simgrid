@@ -25,8 +25,13 @@ protected:
   /* Never modified once built, so that a state shares the sleep set of its parent when they are equal, which is the
    * usual case: no copy of the map nor of its transitions. */
   const std::shared_ptr<const SleepSet> sleep_set_;
+  /* For a macro-state: the sleep set of its top. Those of the internal states are computed from it (sleep_set_at) */
+  std::shared_ptr<const SleepSet> top_sleep_set_;
+
+  SleepSetState(SplitTag tag, const SleepSetState& macro, size_t k);
 
 private:
+  void mark_sleeping_actors_done();
   static std::shared_ptr<const SleepSet> child_sleep_set(const SleepSetState& parent,
                                                          const TransitionPtr& incoming_transition);
 
@@ -42,6 +47,9 @@ public:
   std::vector<Aid> get_enabled_minus_sleep() const;
 
   SleepSet const& get_sleep_set() const { return *sleep_set_; }
+  /** The sleep set of the internal state at position k of this macro-state (its own one for k = its number of internal
+   *  transitions): the sleep set of the top, without the transitions that depend on the internal ones before k */
+  std::shared_ptr<const SleepSet> sleep_set_at(size_t k) const;
   bool is_actor_sleeping(Aid actor) const;
 
   std::string string_of_sleep_set() const

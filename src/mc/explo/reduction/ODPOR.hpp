@@ -20,15 +20,25 @@ public:
   ~ODPOR() override = default;
 
   class RaceUpdate : public Reduction::RaceUpdate {
-    std::vector<std::pair<StatePtr, odpor::PartialExecution>> state_and_seq_;
+  public:
+    /* Where to insert a sequence: in a macro-state, the position is given by its distance to the bottom (0 for a plain
+     * state), which does not change when the macro-state is split (see WutState::insert_into_tree) */
+    struct Insertion {
+      StatePtr state;
+      size_t distance;
+      odpor::PartialExecution sequence;
+    };
+
+  private:
+    std::vector<Insertion> insertions_;
 
   public:
     RaceUpdate() = default;
-    void add_element(StatePtr state, odpor::PartialExecution v)
+    void add_element(StatePtr state, size_t distance, odpor::PartialExecution v)
     {
-      state_and_seq_.emplace_back(std::move(state), std::move(v));
+      insertions_.emplace_back(std::move(state), distance, std::move(v));
     }
-    std::vector<std::pair<StatePtr, odpor::PartialExecution>>& get_value() { return state_and_seq_; }
+    std::vector<Insertion>& get_value() { return insertions_; }
   };
   Reduction::RaceUpdate* empty_race_update() override { return new RaceUpdate(); }
   void delete_race_update(Reduction::RaceUpdate* race_update) override { delete (RaceUpdate*)race_update; }
@@ -37,6 +47,8 @@ public:
   unsigned long apply_race_update(RemoteApp& remote_app, Reduction::RaceUpdate* updates,
                                   std::vector<StatePtr>* opened_states = nullptr) override;
   Aid next_to_explore(odpor::Execution& E, stack_t* S) override;
+  /** Fuses the chains of atomics of one actor into macro-states (see the head of State.cpp) */
+  void compact(stack_t& stack, size_t first, Reduction::RaceUpdate* updates) override;
   StatePtr state_create(RemoteApp& remote_app, StatePtr parent_state, TransitionPtr incoming_transition) override;
   void on_backtrack(State* s) override;
   void consider_best(StatePtr state) override;

@@ -9,6 +9,8 @@
 #include "src/mc/explo/Exploration.hpp"
 #include "xbt/log.h"
 
+#include <algorithm>
+
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_sleepset, mc_state, "DFS exploration algorithm of the model-checker");
 
 namespace simgrid::mc {
@@ -52,15 +54,44 @@ SleepSetState::SleepSetState(const RemoteApp& remote_app, const StatePtr& parent
     : State(remote_app, parent_state, incoming_transition, set_actor_status)
     , sleep_set_(child_sleep_set(*static_cast<SleepSetState*>(parent_state.get()), incoming_transition))
 {
-  // The sleeping actors that are enabled here must not be explored
-  for (auto const& [aid, transition] : *sleep_set_)
-    if (actors_to_run_.size() > aid.value() and actors_to_run_[aid.value()].has_value())
-      actors_to_run_[aid.value()]->mark_done();
+  mark_sleeping_actors_done();
 
   if (not sleep_set_->empty() and parent_state->has_correct_execution())
     this->register_as_correct(); // FIX ME
   // This is only working if the parent has been fully explored when creating this state
   // In other word, if we are doing any sort of BeFS, there are no good reason for this to work as intented
+}
+
+SleepSetState::SleepSetState(SplitTag tag, const SleepSetState& macro, size_t k)
+    : State(tag, macro, k), sleep_set_(macro.sleep_set_at(k)), top_sleep_set_(k > 0 ? macro.top_sleep_set_ : nullptr)
+{
+  mark_sleeping_actors_done();
+}
+
+void SleepSetState::mark_sleeping_actors_done()
+{
+  // The sleeping actors that are enabled here must not be explored
+  for (auto const& [aid, transition] : *sleep_set_)
+    if (actors_to_run_.size() > aid.value() and actors_to_run_[aid.value()].has_value())
+      actors_to_run_[aid.value()]->mark_done();
+}
+
+std::shared_ptr<const SleepSetState::SleepSet> SleepSetState::sleep_set_at(size_t k) const
+{
+  if (k == internal_transitions_.size() or top_sleep_set_ == sleep_set_) // Nothing removed along the chain
+    return sleep_set_;
+  std::shared_ptr<const SleepSet> sleep = top_sleep_set_;
+  for (size_t l = 0; l < k; l++) {
+    const Transition* t = internal_transitions_[l].get();
+    if (std::ranges::none_of(*sleep, [t](auto const& entry) { return t->dispatch_depends(entry.second.get()); }))
+      continue;
+    auto copy = std::make_shared<SleepSet>();
+    for (auto const& [aid, transition] : *sleep)
+      if (not t->dispatch_depends(transition.get()))
+        copy->try_emplace(aid, transition);
+    sleep = std::move(copy);
+  }
+  return sleep;
 }
 
 bool SleepSetState::can_go_one_way() const

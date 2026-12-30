@@ -200,10 +200,11 @@ public:
    * to this execution) that should be inserted into a wakeup tree with
    * respect to this execution if `sleep(E') ∩ WI_[E'](v) = empty`, and
    * `std::nullopt` otherwise
+   *
+   * @param sleep_E_prime the actors sleeping in E', given by WutState::get_sleeping_actors_at()
    */
   std::optional<PartialExecution> get_odpor_extension_from(EventHandle e, EventHandle e_prime,
-                                                           const SleepSetState& state_at_e,
-                                                           Aid actor_after_e = Aid::INVALID) const;
+                                                           const std::unordered_set<Aid>& sleep_E_prime) const;
 
   /**
    * @brief For a given sequence of actors `v` and a sequence of transitions `w`,

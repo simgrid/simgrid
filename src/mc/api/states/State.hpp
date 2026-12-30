@@ -62,6 +62,10 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
     static std::string get_traversal_as_ids();
     unsigned long long leftness_ = std::numeric_limits<unsigned long long>::max();
     static void garbage_collect();
+    // Construct the traversal information of the parent of a state, just at the right of the traversal of that state
+    PostFixTraversal(StatePtr state, PostFixTraversal* left);
+    // Remove this element from the traversal, when its state is fused into a macro-state
+    void unlink();
   };
 
   std::shared_ptr<PostFixTraversal> traversal_;
@@ -111,6 +115,23 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
   void update_opened(TransitionPtr transition);
 
 protected:
+  /* Macro-states (see the head of State.cpp): a chain of states where the same actor executes
+   * atomics, with nothing else to explore, is fused into its last state, its bottom. That object then stands for its
+   * top towards its parent (incoming transition, parent, key in the children of the parent) and for its bottom
+   * towards its children (statuses, sleep set, opened, children). The states in between only exist as the internal
+   * transitions, executed in that order from the top, and their numbers. */
+  std::vector<TransitionPtr> internal_transitions_;
+  std::vector<unsigned long> internal_nums_;
+
+  struct SplitTag {};
+  /** Builds the state at position k (from the top) of the macro-state `macro`, which becomes its child */
+  State(SplitTag, const State& macro, size_t k);
+  /** Fuses the given chain (from the top, without this state) into this state, which is its bottom */
+  void absorb(std::vector<State*> const& chain);
+  /** Makes `parent`, built at the position k of this macro-state, the parent of this state, which keeps the positions
+   *  after k */
+  void move_front_to(const StatePtr& parent, size_t k);
+
   /** State's exploration status by actor. All actors should be present, eventually disabled for now.
    *  Key is aid. */
   std::vector<std::optional<ActorState>> actors_to_run_;
@@ -161,6 +182,8 @@ public:
   TransitionPtr execute_next(Aid next, RemoteApp& app);
 
   unsigned long get_num() const { return num_; }
+  /** The transitions of the internal states of this macro-state, from its top; empty for a plain state */
+  std::vector<TransitionPtr> const& get_internal_transitions() const { return internal_transitions_; }
   unsigned long get_depth() const { return depth_; }
   std::size_t count_todo() const;
 

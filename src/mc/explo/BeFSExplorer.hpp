@@ -34,13 +34,15 @@ public:
   void run() override;
   RecordTrace get_record_trace() override;
   void log_state() override;
-  stack_t get_stack() override { return stack_; }
+  stack_t get_stack() override;
 
 private:
   void backtrack();
 
-  /** Stack representing the position in the exploration graph */
+  /** Stack representing the position in the exploration graph. A macro-state appears once per position. */
   stack_t stack_;
+  /** Position in stack_ of the state where the current branch starts: the states after it can be compacted */
+  size_t compact_from_ = 0;
 
   /**
    * Provides additional metadata about the position in the exploration graph
@@ -58,8 +60,6 @@ private:
    *  had if we executed transition to get to state. This is required when
    *  backtracking, and achieved thanks to the fact states save their parent.*/
   void restore_stack(StatePtr state);
-
-  RecordTrace get_record_trace_of_stack(stack_t stack);
 };
 
 } // namespace simgrid::mc

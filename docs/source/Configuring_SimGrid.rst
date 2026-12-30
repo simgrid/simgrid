@@ -113,6 +113,7 @@ Existing Configuration Items
 - **model-check/communications-determinism:** :ref:`cfg=model-check/communications-determinism`
 - **model-check/cached-states-interval:** :ref:`cfg=model-check/cached-states-interval`
 - **model-check/dot-output:** :ref:`cfg=model-check/dot-output`
+- **model-check/macro-states:** :ref:`cfg=model-check/macro-states`
 - **model-check/max-depth:** :ref:`cfg=model-check/max-depth`
 - **model-check/max-errors:** :ref:`cfg=model-check/max-errors`
 - **model-check/no-fork:** :ref:`cfg=model-check/no-fork`
@@ -669,6 +670,19 @@ configuration variable can take 2 values:
 Our current DPOR implementation could be improved in may ways. We are
 currently improving its efficiency (both in term of reduction ability
 and computational speed).
+
+.. _cfg=model-check/macro-states:
+
+Macro-states
+............
+
+**Option** ``model-check/macro-states`` **Default:** on
+
+When an actor executes a chain of atomic operations and the reduction has nothing else to explore along that chain,
+the states of that chain are fused into a single macro-state, which saves memory. The macro-state is split again
+when the exploration needs one of its inner states. This changes neither the explored traces nor the reported numbers
+of states. It is only used by the BeFS exploration with the ``odpor`` reduction (see :ref:`cfg=model-check/reduction`).
+Use ``--cfg=model-check/macro-states:no`` to keep all states separate.
 
 .. _cfg=model-check/dot-output:
 

@@ -24,6 +24,65 @@
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_state, mc, "Logging specific to MC states");
 
+/* Plain states and macro-states
+ * ==============================
+ *
+ * A State object is either a plain state, i.e. one node of the exploration tree, or a macro-state that stands for a
+ * chain of nodes. Applications that use atomics (instrumented with smemory) create very long branches where an actor
+ * executes atomic after atomic. Most of these states are not involved in any race, so the reduction never explores
+ * anything else from them: storing each of them as a full State (statuses of all actors, sleep set, children, traversal
+ * node, ...) wastes memory. Macro-states (option model-check/macro-states, used by BeFS with ODPOR only) store such a
+ * chain as a list of transitions instead.
+ *
+ * Layout. A macro-state is the bottom of its chain, i.e. its last state, which keeps its identity, its fields and its
+ * children. It also holds the internal transitions (internal_transitions_), executed in that order from its top, and
+ * the numbers of the internal states (internal_nums_). Towards its parent, it stands for its top: its incoming
+ * transition is that of the top, and it replaces the top in the children of the parent. For SleepSetState, it also
+ * keeps the sleep set of its top (top_sleep_set_). With n internal transitions, a macro-state covers n + 1 positions:
+ * position k < n is the internal state before internal_transitions_[k], and position n is the bottom itself.
+ *
+ * Creation. In BeFSExplorer::run, at the end of each explored trace and once its races are computed, ODPOR::compact
+ * walks the states created since the stack was last restored, i.e. below the state from which this trace started. A
+ * state can be fused when its outgoing transition is an atomic and nothing else is to be explored from it: one opened
+ * transition and one child, no todo actor, no state factory, and none of the sequences that the current races will
+ * insert starts there. Each maximal chain of such states with the same actor is fused into the state that follows it
+ * (WutState::fuse, State::absorb). The fused objects leave the tree and the postfix traversal, and die when the stack
+ * forgets them.
+ *
+ * Why internal states can be computed again. An internal state has a single opened transition, which is its internal
+ * transition, and a single child, which is the next position. Its other fields are computed from the macro-state:
+ *  - the other actors did not run between that internal state and the bottom, and the atomics of the chain actor do not
+ *    enable or disable anybody: their statuses are those of the bottom;
+ *  - the chain actor is enabled, its pending transition is the internal transition, and it was explored (done);
+ *  - with a single opened transition, the sleep set of a child is the one of its parent without the transitions that
+ *    depend on the incoming transition of the child (see SleepSetState::child_sleep_set). The sleep set of position k
+ *    is thus the sleep set of the top, filtered by the internal transitions before k (SleepSetState::sleep_set_at).
+ * With model-check/debug, the fused objects are kept, and compared to the values computed from the macro-state.
+ *
+ * Use in the races computation. The stack of BeFS holds a macro-state once per position, so that the stack and the
+ * execution keep the same length. The position of an event in a macro-state is found by counting the copies of that
+ * macro-state before it. The sleeping actors of an internal state are given by WutState::get_sleeping_actors_at. A
+ * sequence to insert in the wakeup tree is recorded with the macro-state and the distance of its position to the bottom
+ * (ODPOR::RaceUpdate::Insertion). That distance does not change when the macro-state is split, whereas its position
+ * from the top does.
+ *
+ * Split. A later race may need to insert a sequence at an internal state, i.e. to give it a second child. Then
+ * WutState::insert_into_tree follows the internal transitions as long as the sequence starts with them (as it does for
+ * the children of plain states), and calls WutState::split_at(k) at the position k where it leaves them. That builds a
+ * new full State for the positions 0..k, whose own state is position k, and that becomes the parent of the macro-state.
+ * The macro-state keeps the positions after k (State::move_front_to). The new state takes the place of the macro-state
+ * in the postfix traversal, just before it. The sequence is then inserted at the new state as usual. Macro-states are
+ * never extended: the states that a trace compacts were all created by that trace.
+ *
+ * Elsewhere, the internal transitions are replayed in order wherever a path is rebuilt from the states: the record
+ * trace (BeFSExplorer::get_record_trace), the restoration of the stack (BeFSExplorer::restore_stack), and the replays
+ * (Exploration::debug_replay, Exploration::backtrack_remote_app_to_state). The search of the critical transition needs
+ * a full state at each position, so BeFSExplorer::get_stack splits all the macro-states of the stack first.
+ *
+ * The explored executions and the numbers of states and traces do not depend on the option: macro-states only change
+ * how the states are stored, not which ones are created.
+ */
+
 namespace simgrid::mc {
 
 std::atomic_ulong State::expended_states_  = 0;
@@ -76,6 +135,78 @@ State::State(const RemoteApp& remote_app, StatePtr parent_state, TransitionPtr i
   if (_sg_mc_output_lts)
     XBT_CRITICAL("State %lu ==> Actor %d: %.60s ==> State %lu", parent_state_->num_, incoming_transition_->aid_.c_val(),
                  incoming_transition_->to_string().c_str(), num_);
+}
+
+State::State(SplitTag, const State& macro, size_t k)
+    : incoming_transition_(macro.incoming_transition_)
+    , outgoing_transition_(macro.internal_transitions_[k])
+    , num_(macro.internal_nums_[k])
+    , depth_(macro.depth_ - macro.internal_transitions_.size() + k)
+    , parent_state_(macro.parent_state_)
+    , has_correct_descendent_(macro.has_correct_descendent_)
+    , incoming_races_computed_(true)
+    , internal_transitions_(macro.internal_transitions_.begin(), macro.internal_transitions_.begin() + k)
+    , internal_nums_(macro.internal_nums_.begin(), macro.internal_nums_.begin() + k)
+{
+  in_memory_states_++;
+  // The other actors do not run inside the macro-state, and the atomics do not change the kernel: they are as in its
+  // bottom. The actor of the chain did execute its atomic from here. The sleeping actors are marked by SleepSetState.
+  const Aid actor = outgoing_transition_->aid_;
+  actors_to_run_.reserve(macro.actors_to_run_.size());
+  for (auto const& status : macro.actors_to_run_) {
+    if (not status.has_value())
+      actors_to_run_.emplace_back();
+    else if (status->get_aid() != actor)
+      actors_to_run_.emplace_back(ActorState(status->get_aid(), status->is_enabled(), status->get_max_considered(),
+                                             status->get_enabled_transitions()));
+    else {
+      std::vector<TransitionPtr> pending;
+      if (Exploration::need_actor_status_transitions())
+        pending.push_back(outgoing_transition_);
+      actors_to_run_.emplace_back(ActorState(actor, true, 1, std::move(pending)));
+      actors_to_run_.back()->do_consider();
+    }
+  }
+  actor_status_set_ = true;
+  is_a_leaf         = false;
+  opened_.push_back(outgoing_transition_);
+  if (_sg_mc_eta_steps != 0)
+    expected_of_children_.resize(std::max(max_actor_encountered_, actors_to_run_.size()), 0);
+}
+
+void State::absorb(std::vector<State*> const& chain)
+{
+  xbt_assert(internal_transitions_.empty() and not chain.empty());
+  for (const State* s : chain) {
+    internal_transitions_.push_back(s->outgoing_transition_);
+    internal_nums_.push_back(s->num_);
+  }
+  incoming_transition_ = chain.front()->incoming_transition_;
+  StatePtr parent      = chain.front()->parent_state_;
+  // Unlink the fused states, so that they die once the explorer forgets them
+  for (State* s : chain) {
+    s->traversal_->unlink();
+    s->children_states_.clear();
+    s->parent_state_ = nullptr;
+  }
+  parent_state_ = std::move(parent);
+  parent_state_->record_child_state(this); // Replaces the top of the chain
+}
+
+void State::move_front_to(const StatePtr& parent, size_t k)
+{
+  parent_state_->record_child_state(parent); // Replaces this state, as they have the same incoming transition
+  incoming_transition_ = internal_transitions_[k];
+  internal_transitions_.erase(internal_transitions_.begin(), internal_transitions_.begin() + k + 1);
+  internal_nums_.erase(internal_nums_.begin(), internal_nums_.begin() + k + 1);
+  parent_state_ = parent;
+  parent->record_child_state(this);
+  parent->traversal_ = std::make_shared<PostFixTraversal>(parent, traversal_.get());
+  if (_sg_mc_eta_steps != 0) {
+    parent->expected_of_children_[incoming_transition_->aid_.value()] =
+        expected_total_children_ + static_cast<double>(internal_transitions_.size());
+    parent->update_expected_total_children(false);
+  }
 }
 
 std::size_t State::count_todo() const
@@ -337,6 +468,28 @@ State::PostFixTraversal::PostFixTraversal(StatePtr state)
   leftness_ = std::midpoint(prev_leftness, next_leftness);
 }
 
+State::PostFixTraversal::PostFixTraversal(StatePtr state, PostFixTraversal* left) : self_(std::move(state))
+{
+  const std::lock_guard lock_left(left->lock_);
+  const std::lock_guard lock_next(left->next_->lock_);
+
+  prev_              = left;
+  next_              = left->next_;
+  left->next_->prev_ = this;
+  left->next_        = this;
+  leftness_          = std::midpoint(prev_->leftness_, next_->leftness_);
+}
+
+void State::PostFixTraversal::unlink()
+{
+  const std::lock_guard lock_prev(prev_->lock_);
+  const std::lock_guard lock(lock_);
+  const std::lock_guard lock_next(next_->lock_);
+  prev_->next_ = next_;
+  next_->prev_ = prev_;
+  self_        = nullptr; // The state is still held by the explorer that fuses it
+}
+
 void State::remove_ref_in_parent()
 {
   const auto new_pair = std::make_pair(incoming_transition_->aid_, incoming_transition_->times_considered_);
@@ -474,7 +627,9 @@ void State::update_expected_total_children(bool is_leaf)
   }
 
   if (parent_state_ != nullptr) {
-    parent_state_->expected_of_children_[incoming_transition_->aid_.value()] = expected_total_children_;
+    // The internal states of a macro-state each have a single child
+    parent_state_->expected_of_children_[incoming_transition_->aid_.value()] =
+        expected_total_children_ + static_cast<double>(internal_transitions_.size());
     parent_state_->update_expected_total_children(false);
   }
 }

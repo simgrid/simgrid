@@ -6,6 +6,7 @@
 #include "src/mc/explo/BeFSExplorer.hpp"
 #include "src/mc/api/RemoteApp.hpp"
 #include "src/mc/api/states/SleepSetState.hpp"
+#include "src/mc/api/states/WutState.hpp"
 #include "src/mc/explo/ReductedExplorer.hpp"
 #include "src/mc/explo/odpor/Execution.hpp"
 #include "src/mc/explo/reduction/Reduction.hpp"
@@ -38,9 +39,13 @@ RecordTrace BeFSExplorer::get_record_trace() // override
 
   if (const auto trans = stack_.back()->get_transition_out(); trans != nullptr)
     res.push_back(trans.get());
-  for (const auto* state = stack_.back().get(); state != nullptr; state = state->get_parent_state())
+  for (const auto* state = stack_.back().get(); state != nullptr; state = state->get_parent_state()) {
+    auto const& internal = state->get_internal_transitions();
+    for (auto it = internal.rbegin(); it != internal.rend(); ++it)
+      res.push_front(it->get());
     if (state->get_transition_in() != nullptr)
       res.push_front(state->get_transition_in().get());
+  }
 
   return res;
 }
@@ -49,23 +54,42 @@ void BeFSExplorer::restore_stack(StatePtr state)
 {
   XBT_DEBUG("Going to restore stack. Current depth is %zu; chosen state is #%lu", stack_.size(), state->get_num());
   stack_.clear();
-  execution_seq_     = odpor::Execution();
-  State* current_state = state.get();
-  stack_.emplace_front(current_state);
-  // condition corresponds to reaching initial state
-  while (current_state->get_parent_state() != nullptr) {
-    current_state = current_state->get_parent_state();
-    stack_.emplace_front(current_state);
-  }
-  XBT_DEBUG("Replaced stack by %s", get_record_trace().to_string().c_str());
+  execution_seq_ = odpor::Execution();
+  std::deque<State*> path;
+  for (State* current_state = state.get(); current_state != nullptr; current_state = current_state->get_parent_state())
+    path.push_front(current_state);
   // NOTE: The outgoing transition for the top-most state of the  stack refers to that which was taken
   // as part of the last trace explored by the algorithm. Thus, only the sequence of transitions leading up to,
   // but not including, the last state must be included when reconstructing the Exploration for SDPOR.
-  for (auto iter = std::next(stack_.begin()); iter != stack_.end(); ++iter) {
-    // if we are exploring in a branch BeFS manner (and not a step manner), it is safe to assume that the
-    // races for the state we restore have already been computed once
-    execution_seq_.push_transition((*iter)->get_transition_in(), _sg_mc_befs_threshold == 0);
+  // If we are exploring in a branch BeFS manner (and not a step manner), it is safe to assume that the
+  // races for the state we restore have already been computed once.
+  // A macro-state appears once per position, the first ones being its internal states.
+  const bool races_computed = _sg_mc_befs_threshold == 0;
+  for (State* s : path) {
+    if (s->get_transition_in() != nullptr)
+      execution_seq_.push_transition(s->get_transition_in(), races_computed);
+    for (auto const& transition : s->get_internal_transitions()) {
+      stack_.emplace_back(s);
+      execution_seq_.push_transition(transition, races_computed);
+    }
+    stack_.emplace_back(s);
   }
+  compact_from_ = stack_.size() - 1;
+  XBT_DEBUG("Replaced stack by %s", get_record_trace().to_string().c_str());
+}
+
+stack_t BeFSExplorer::get_stack()
+{
+  // The critical transition search needs a full state at each position: split the macro-states of the stack
+  bool split = false;
+  for (auto const& state : stack_)
+    while (not state->get_internal_transitions().empty()) {
+      static_cast<WutState*>(state.get())->split_at(0);
+      split = true;
+    }
+  if (split)
+    restore_stack(stack_.back());
+  return stack_;
 }
 
 void BeFSExplorer::log_state() // override
@@ -136,6 +160,7 @@ void BeFSExplorer::run()
       if (state->get_actor_count() == 0) {
         // Compute the race when reaching a leaf, and apply them immediately
         Reduction::RaceUpdate* todo_updates = reduction_->races_computation(execution_seq_, &stack_, &opened_states_);
+        reduction_->compact(stack_, compact_from_, todo_updates);
         reduction_->apply_race_update(get_remote_app(), todo_updates, &opened_states_);
         reduction_->delete_race_update(todo_updates);
         state->on_branch_completion();

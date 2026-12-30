@@ -271,6 +271,9 @@ void Exploration::debug_replay(uintptr_t location)
     if (state->get_transition_in() != nullptr) { // The root has no transition_in
       xbt_assert(state->has_been_initialized());
 
+      auto const& internal = state->get_internal_transitions();
+      for (auto it = internal.rbegin(); it != internal.rend(); ++it)
+        recipe.push_front({(*it)->aid_, (*it)->times_considered_});
       recipe.push_front({state->get_transition_in()->aid_, state->get_transition_in()->times_considered_});
     } else
       root_state = state;
@@ -460,6 +463,12 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
             {state->get_transition_in()->aid_, state->get_transition_in()->times_considered_});
         state_needing_actor_status.push_front(state);
       } else {
+        // The internal transitions of a macro-state, then its incoming one
+        auto const& internal = state->get_internal_transitions();
+        for (auto it = internal.rbegin(); it != internal.rend(); ++it) {
+          replayed_transitions.push_front(it->get());
+          recipe.push_front({(*it)->aid_, (*it)->times_considered_});
+        }
         replayed_transitions.push_front(state->get_transition_in().get());
         recipe.push_front({state->get_transition_in()->aid_, state->get_transition_in()->times_considered_});
       }

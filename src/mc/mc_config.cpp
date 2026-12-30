@@ -221,6 +221,12 @@ simgrid::config::Flag<bool> _sg_mc_debug{
     "Whether to enable advance runtime verification. Those may be costly and therefore are desactivated by default.",
     false, [](bool) { _mc_cfg_cb_check("value to enable/disable advance runtime verification"); }};
 
+simgrid::config::Flag<bool> _sg_mc_macro_states{
+    "model-check/macro-states",
+    "Whether BeFS with ODPOR fuses the chains of states of the atomics of one actor where nothing remains to explore "
+    "into single states, to save memory. Only used by the sequential BeFS with ODPOR.",
+    true, [](bool) { _mc_cfg_cb_check("value to enable/disable the macro-states"); }};
+
 simgrid::config::Flag<bool> _sg_mc_debug_optimality{
     "model-check/debug-optimality",
     "Whether to enable advance runtime verification. Those may be costly and therefore are desactivated by default.",

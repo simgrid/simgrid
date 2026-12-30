@@ -13,6 +13,7 @@
 #include "src/mc/mc_forward.hpp"
 #include <memory>
 #include <mutex>
+#include <unordered_map>
 #include <vector>
 
 namespace simgrid::mc {
@@ -30,6 +31,11 @@ class XBT_PRIVATE WutState : public SleepSetState {
 
   bool owned_by_the_explorers_ = false;
 
+  WutState(SplitTag tag, const WutState& macro, size_t k) : SleepSetState(tag, macro, k) {}
+
+  // With model-check/debug, the states fused into macro-states are kept here, to check the states computed from them
+  static std::unordered_map<unsigned long, StatePtr> fused_states_;
+
 public:
   explicit WutState(RemoteApp& remote_app) : SleepSetState(remote_app) {}
   explicit WutState(RemoteApp& remote_app, const StatePtr& parent_state, const TransitionPtr& incoming_transition,
@@ -45,7 +51,15 @@ public:
    * w is modified during the insertion. Returns the last state of the added sequence, or nullptr if nothing was added
    * (possibly because the insertion is postponed until the end of an ongoing exploration).
    */
-  StatePtr insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app);
+  StatePtr insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app, size_t distance = 0);
+
+  /** Fuses the chain of states, from the top, into its bottom (see State::internal_transitions_) */
+  static void fuse(std::vector<WutState*> const& chain, WutState& bottom);
+  /** Builds the internal state at position k of this macro-state as a full state, between the positions before k and
+   *  this state, which keeps the positions after k. Returns the new state. */
+  WutState* split_at(size_t k);
+  /** The sleeping actors of the internal state at position k (see get_sleeping_actors) */
+  std::unordered_set<Aid> get_sleeping_actors_at(size_t k, Aid after_actor) const;
 
   unsigned int direct_children() const { return static_cast<unsigned int>(opened_.size() - closed_.size()); }
 

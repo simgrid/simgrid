@@ -51,12 +51,17 @@ Reduction::RaceUpdate* ODPOR::races_computation(odpor::Execution& E, stack_t* S,
                 E.get_transition_for_handle(e)->to_string().c_str());
 
       auto prev_state = static_cast<WutState*>((*S)[e].get());
+      // A macro-state appears once per position in the stack: find the position of e in it
+      size_t position = 0;
+      while (position < e && (*S)[e - position - 1].get() == prev_state)
+        position++;
 
-      auto actor_after_e = ((*S)[e + 1].get())->get_transition_in()->aid_;
+      auto actor_after_e = E.get_transition_for_handle(e)->aid_;
+      auto sleeping      = prev_state->get_sleeping_actors_at(position, actor_after_e);
 
-      if (auto v = E.get_odpor_extension_from(e, e_prime, *prev_state, actor_after_e); v.has_value()) {
-        updates->add_element(prev_state, std::move(*v));
-        XBT_DEBUG("... ... work will be added at state #%lu", prev_state->get_num());
+      if (auto v = E.get_odpor_extension_from(e, e_prime, sleeping); v.has_value()) {
+        updates->add_element(prev_state, prev_state->get_internal_transitions().size() - position, std::move(*v));
+        XBT_DEBUG("... ... work will be added at state #%lu (position %zu)", prev_state->get_num(), position);
       }
     }
     E.get_event_with_handle(e_prime).consider_races();
@@ -74,10 +79,10 @@ unsigned long ODPOR::apply_race_update(RemoteApp& remote_app, Reduction::RaceUpd
   unsigned long nb_updates = 0;
   auto odpor_updates       = static_cast<RaceUpdate*>(updates);
   XBT_DEBUG("Applying the %zu received race updates", odpor_updates->get_value().size());
-  for (auto& [state, seq] : odpor_updates->get_value()) {
+  for (auto& [state, distance, seq] : odpor_updates->get_value()) {
     XBT_DEBUG("Going to insert sequence\n%s", odpor::one_string_textual_trace(seq).c_str());
-    XBT_DEBUG("... at state #%lu", state->get_num());
-    const auto inserted_state = static_cast<WutState*>(state.get())->insert_into_tree(seq, remote_app);
+    XBT_DEBUG("... at state #%lu (distance %zu to its bottom)", state->get_num(), distance);
+    const auto inserted_state = static_cast<WutState*>(state.get())->insert_into_tree(seq, remote_app, distance);
     if (inserted_state != nullptr) {
       XBT_DEBUG("... ended up adding work to do at state #%lu", inserted_state->get_num());
 
@@ -87,6 +92,43 @@ unsigned long ODPOR::apply_race_update(RemoteApp& remote_app, Reduction::RaceUpd
     }
   }
   return nb_updates;
+}
+
+/* A state of the branch is fused into a macro-state when its outgoing transition is an atomic, and nothing else is to
+ * be explored from it: no other child, no todo actor, no sequence of the current races to insert there. */
+static bool is_fusable(const WutState* s, std::vector<ODPOR::RaceUpdate::Insertion> const& insertions)
+{
+  const auto out = s->get_transition_out();
+  return out != nullptr && out->type_ == Transition::Type::ATOMIC && s->get_opened_transitions().size() == 1 &&
+         s->direct_children() == 1 && not s->has_todo_actors() && not s->has_state_factory() &&
+         s->get_parent_state() != nullptr && s->get_internal_transitions().empty() &&
+         std::ranges::none_of(insertions, [s](auto const& insertion) { return insertion.state.get() == s; });
+}
+
+void ODPOR::compact(stack_t& stack, size_t first, Reduction::RaceUpdate* updates)
+{
+  if (not _sg_mc_macro_states)
+    return;
+  auto const& insertions = static_cast<RaceUpdate*>(updates)->get_value();
+  // The bottom of a macro-state can be any state, the last one of the stack included
+  for (size_t k = first + 1; k + 1 < stack.size();) {
+    auto* top = static_cast<WutState*>(stack[k].get());
+    if (not is_fusable(top, insertions)) {
+      k++;
+      continue;
+    }
+    const Aid actor = top->get_transition_out()->aid_;
+    std::vector<WutState*> chain;
+    size_t j = k;
+    for (; j + 1 < stack.size(); j++) {
+      auto* s = static_cast<WutState*>(stack[j].get());
+      if (not is_fusable(s, insertions) || s->get_transition_out()->aid_ != actor)
+        break;
+      chain.push_back(s);
+    }
+    WutState::fuse(chain, *static_cast<WutState*>(stack[j].get()));
+    k = j + 1;
+  }
 }
 
 Aid ODPOR::next_to_explore(odpor::Execution& E, stack_t* S)

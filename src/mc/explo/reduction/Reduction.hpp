@@ -57,6 +57,9 @@ public:
   // Return the next aid to be explored from the E. If Aid::INVALID is returned, then the
   // reduction assumes no more traces need to be explored from E.
   virtual Aid next_to_explore(odpor::Execution& E, stack_t* S) = 0;
+  /** Called by BeFS once the races of a branch are computed, before they are applied: the reduction may compact the
+   *  states of the branch created after the position first of the stack */
+  virtual void compact(stack_t& /*stack*/, size_t /*first*/, RaceUpdate* /*updates*/) {}
   // Update the state s field according to the reduction.
   // The base case is to only do the Sleep-Set procedure since most of the
   // algorithm are based on sleep sets anyway.

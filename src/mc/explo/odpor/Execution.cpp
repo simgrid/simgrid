@@ -6,7 +6,6 @@
 #include "src/mc/explo/odpor/Execution.hpp"
 #include "src/mc/api/Aid.hpp"
 #include "src/mc/api/ClockVector.hpp"
-#include "src/mc/api/states/SleepSetState.hpp"
 #include "src/mc/api/static_config.hpp"
 #include "src/mc/explo/odpor/odpor_forward.hpp"
 #include "src/mc/mc_config.hpp"
@@ -21,6 +20,7 @@
 #include <iterator>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <vector>
@@ -314,11 +314,10 @@ Execution::get_missing_source_set_actors_from(EventHandle e, const std::unordere
 }
 
 std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle e, EventHandle e_prime,
-                                                                    const SleepSetState& state_at_e,
-                                                                    Aid actor_after_e) const
+                                                                    const std::unordered_set<Aid>& sleep_E_prime) const
 {
-  XBT_VERB("Calling odpor extension from with parameters e:%u ; e_prime:%u ; actor_after_e:%d\n sequence:<%s>", e,
-           e_prime, actor_after_e.c_val(), get_one_string_textual_trace().c_str());
+  XBT_VERB("Calling odpor extension from with parameters e:%u ; e_prime:%u\n sequence:<%s>", e, e_prime,
+           get_one_string_textual_trace().c_str());
   if (XBT_LOG_ISENABLED(mc_odpor_execution, xbt_log_priority_verbose))
     for (auto const& s : this->get_textual_trace())
       XBT_VERB("... %s", s.c_str());
@@ -337,7 +336,6 @@ std::optional<PartialExecution> Execution::get_odpor_extension_from(EventHandle 
 
   PartialExecution v;
   std::unordered_set<Aid> disqualified_actors = {get_actor_with_handle(e)};
-  const std::unordered_set<Aid> sleep_E_prime = state_at_e.get_sleeping_actors(actor_after_e);
 
   XBT_DEBUG("... Sleepinging set at E_prime containing %s",
             std::accumulate(sleep_E_prime.begin(), sleep_E_prime.end(), std::string(), [](std::string a, Aid b) {

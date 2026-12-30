@@ -26,23 +26,93 @@ std::set<unsigned long> WutState::state_with_remaining_work = {};
 
 WutState::~WutState() = default;
 
-StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app)
+/* Whether the next transition of the current position covers the beginning of w: either it is an initial of w, which
+ * is then removed from w, or it is independent of w */
+static bool covers(odpor::PartialExecution& w, const TransitionPtr& next_E_p)
 {
+  const Aid p = next_E_p->aid_;
+  XBT_DEBUG("... considering state after transition Actor %d:%s as a candidate", p.c_val(),
+            next_E_p->to_string().c_str());
+
+  const auto action_by_p_in_w = std::ranges::find_if(w, [p](const auto& action) { return action->aid_ == p; });
+
+  // Is `p in `I_[E](w)`?
+  if (odpor::Execution::is_initial_after_execution_of(w, p)) {
+    // Remove `p` from w and continue with this node
+
+    // INVARIANT: If `p` occurs in `w`, it had better refer to the same
+    // transition referenced by `v`. Unfortunately, we have two
+    // sources of truth here which can be manipulated at the same
+    // time as arguments to the function. If ODPOR works correctly,
+    // they should always refer to the same value; but as a sanity check,
+    // we have an assert that tests that at least the types are the same.
+    xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
+                                            "is claimed to be an initial after `w` but is "
+                                            "not actually contained in `w`. This indicates that there "
+                                            "is a bug computing initials");
+    xbt_assert((*action_by_p_in_w)->type_ == next_E_p->type_,
+               "Invariant violated: `v` claims that actor `%d` executes '%s' while "
+               "`w` claims that it executes '%s'. These two partial executions both "
+               "refer to `next_[E](p)`, which should be the same",
+               p.c_val(), next_E_p->to_string(false).c_str(), (*action_by_p_in_w)->to_string(false).c_str());
+    w.erase(action_by_p_in_w);
+    return true;
+  }
+
+  // Is `E ⊢ p ◇ w`?
+  if (odpor::Execution::is_independent_with_execution_of(w, next_E_p)) {
+    // Nothing to remove, we simply move on
+
+    // INVARIANT: Note that it is impossible for `p` to be
+    // excluded from the set `I_[E](w)` BUT ALSO be contained in
+    // `w` itself if `E ⊢ p ◇ w` (intuitively, the fact that `E ⊢ p ◇ w`
+    // means that are able to move `p` anywhere in `w` IF it occurred, so
+    // if it really does occur we know it must then be an initial).
+    // We assert this is the case here
+    xbt_assert(action_by_p_in_w == w.end(),
+               "Invariant violated: We claimed that actor `%d` is not an initial "
+               "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
+               "This indicates that there is a bug computing initials",
+               p.c_val());
+    return true;
+  }
+  return false;
+}
+
+StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app, size_t distance)
+{
+  // The insertion point is given by its distance to the bottom of this macro-state (0 for a plain state), which does
+  // not change when the macro-state is split: the positions moved to a new parent are found again by going up.
+  WutState* state = this;
+  while (distance > state->internal_transitions_.size()) {
+    distance -= state->internal_transitions_.size() + 1;
+    state = static_cast<WutState*>(state->get_parent_state());
+  }
+  size_t k = state->internal_transitions_.size() - distance; // Position in state, from its top
+
   // Go down the tree as long as an existing child covers the beginning of w. The states are not copied to smart
   // pointers on the way, as only the thread that inserts the sequences removes states from the tree.
-  WutState* state = this;
-  for (WutState* next = this; next != nullptr;) {
-    state = next;
-    next  = nullptr;
-    XBT_DEBUG("Inserting at state #%lu sequence\n%s", state->get_num(), odpor::one_string_textual_trace(w).c_str());
+  while (true) {
+    XBT_DEBUG("Inserting at state #%lu (position %zu) sequence\n%s", state->get_num(), k,
+              odpor::one_string_textual_trace(w).c_str());
 
     if (w.empty())
       return nullptr;
 
     // If we exceeded the max depth, we won't explore anyway so skip this race
-    if (size_t max = _sg_mc_max_depth; max > 0 && state->get_depth() >= max) {
+    if (size_t max = _sg_mc_max_depth; max > 0 && state->get_depth() - state->internal_transitions_.size() + k >= max) {
       XBT_DEBUG("Don't insert TODO work since it would exceed the depth");
       return nullptr;
+    }
+
+    // Inside a macro-state, the only child of an internal state is its internal transition
+    if (k < state->internal_transitions_.size()) {
+      if (covers(w, state->internal_transitions_[k])) {
+        k++;
+        continue;
+      }
+      state = state->split_at(k);
+      break;
     }
 
     // We want to insert something in a subtree currently being explored.
@@ -53,62 +123,19 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       return nullptr;
     }
 
+    WutState* next = nullptr;
     for (const auto& t : state->opened_) {
       auto* child = static_cast<WutState*>(state->children_states_[t->aid_.value()][t->times_considered_].get());
-      if (child == nullptr)
-        continue;
-
-      // Hold the transition, as an explorer may replace it in the child
-      const TransitionPtr next_E_p = child->get_transition_in();
-      const Aid p                  = next_E_p->aid_;
-      XBT_DEBUG("... considering state after transition Actor %d:%s as a candidate", p.c_val(),
-                next_E_p->to_string().c_str());
-
-      const auto action_by_p_in_w = std::ranges::find_if(w, [p](const auto& action) { return action->aid_ == p; });
-
-      // Is `p in `I_[E](w)`?
-      if (odpor::Execution::is_initial_after_execution_of(w, p)) {
-        // Remove `p` from w and continue with this node
-
-        // INVARIANT: If `p` occurs in `w`, it had better refer to the same
-        // transition referenced by `v`. Unfortunately, we have two
-        // sources of truth here which can be manipulated at the same
-        // time as arguments to the function. If ODPOR works correctly,
-        // they should always refer to the same value; but as a sanity check,
-        // we have an assert that tests that at least the types are the same.
-        xbt_assert(action_by_p_in_w != w.end(), "Invariant violated: actor `p` "
-                                                "is claimed to be an initial after `w` but is "
-                                                "not actually contained in `w`. This indicates that there "
-                                                "is a bug computing initials");
-        xbt_assert((*action_by_p_in_w)->type_ == next_E_p->type_,
-                   "Invariant violated: `v` claims that actor `%d` executes '%s' while "
-                   "`w` claims that it executes '%s'. These two partial executions both "
-                   "refer to `next_[E](p)`, which should be the same",
-                   p.c_val(), next_E_p->to_string(false).c_str(), (*action_by_p_in_w)->to_string(false).c_str());
-        w.erase(action_by_p_in_w);
-        next = child;
-        break;
-      }
-
-      // Is `E ⊢ p ◇ w`?
-      if (odpor::Execution::is_independent_with_execution_of(w, next_E_p)) {
-        // Nothing to remove, we simply move on
-
-        // INVARIANT: Note that it is impossible for `p` to be
-        // excluded from the set `I_[E](w)` BUT ALSO be contained in
-        // `w` itself if `E ⊢ p ◇ w` (intuitively, the fact that `E ⊢ p ◇ w`
-        // means that are able to move `p` anywhere in `w` IF it occurred, so
-        // if it really does occur we know it must then be an initial).
-        // We assert this is the case here
-        xbt_assert(action_by_p_in_w == w.end(),
-                   "Invariant violated: We claimed that actor `%d` is not an initial "
-                   "after `w`, yet it's independent with all actions of `w` AND occurs in `w`."
-                   "This indicates that there is a bug computing initials",
-                   p.c_val());
+      // get_transition_in() returns a copy, which holds the transition, as an explorer may replace it in the child
+      if (child != nullptr && covers(w, child->get_transition_in())) {
         next = child;
         break;
       }
     }
+    if (next == nullptr)
+      break;
+    state = next;
+    k     = 0;
   }
 
   // No child covers the beginning of w: create a chain of states for it, each of them being owned by its parent
@@ -126,6 +153,70 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
 
   last->give_ownership_to_explorers();
   return last;
+}
+
+std::unordered_map<unsigned long, StatePtr> WutState::fused_states_;
+
+void WutState::fuse(std::vector<WutState*> const& chain, WutState& bottom)
+{
+  XBT_DEBUG("Fusing the %zu states from state #%lu into state #%lu", chain.size(), chain.front()->get_num(),
+            bottom.get_num());
+  bottom.top_sleep_set_ = chain.front()->sleep_set_;
+  if (_sg_mc_debug)
+    for (WutState* s : chain)
+      fused_states_.try_emplace(s->get_num(), s);
+  bottom.absorb(std::vector<State*>(chain.begin(), chain.end()));
+}
+
+/* With model-check/debug, compares a state computed from a macro-state to the one that it replaces */
+static void check_against_fused(const WutState& computed, unsigned long num,
+                                std::unordered_map<unsigned long, StatePtr> const& fused)
+{
+  auto it = fused.find(num);
+  if (it == fused.end())
+    return;
+  const auto* original = static_cast<const WutState*>(it->second.get());
+  xbt_assert(original->get_sleeping_actors(Aid::INVALID) == computed.get_sleeping_actors(Aid::INVALID),
+             "The sleep set computed for state #%lu differs from the one of the fused state", num);
+  auto const& a = original->get_actors_list();
+  auto const& b = computed.get_actors_list();
+  for (size_t i = 0; i < std::max(a.size(), b.size()); i++) {
+    const bool in_a = i < a.size() and a[i].has_value();
+    const bool in_b = i < b.size() and b[i].has_value();
+    xbt_assert(in_a == in_b, "Actor %zu exists in only one of the computed and fused states #%lu", i, num);
+    if (in_a)
+      xbt_assert(a[i]->is_enabled() == b[i]->is_enabled() and a[i]->is_done() == b[i]->is_done() and
+                     a[i]->is_todo() == b[i]->is_todo(),
+                 "The status of actor %zu differs between the computed and fused states #%lu", i, num);
+  }
+}
+
+WutState* WutState::split_at(size_t k)
+{
+  xbt_assert(k < internal_transitions_.size());
+  XBT_DEBUG("Splitting the macro-state #%lu at position %zu (state #%lu)", get_num(), k, internal_nums_[k]);
+  auto lower_top_sleep_set = sleep_set_at(k + 1);
+  StatePtr upper(new WutState(SplitTag{}, *this, k), true);
+  if (_sg_mc_debug)
+    check_against_fused(*static_cast<WutState*>(upper.get()), upper->get_num(), fused_states_);
+  move_front_to(upper, k);
+  top_sleep_set_ = internal_transitions_.empty() ? nullptr : std::move(lower_top_sleep_set);
+  return static_cast<WutState*>(upper.get()); // Owned by its parent
+}
+
+std::unordered_set<Aid> WutState::get_sleeping_actors_at(size_t k, Aid after_actor) const
+{
+  if (k == internal_transitions_.size())
+    return get_sleeping_actors(after_actor);
+  // The opened transitions of an internal state are its internal transition, of after_actor: none is before it
+  std::unordered_set<Aid> actors;
+  for (const auto& [aid, _] : *sleep_set_at(k))
+    actors.insert(aid);
+  if (_sg_mc_debug)
+    if (auto it = fused_states_.find(internal_nums_[k]); it != fused_states_.end())
+      xbt_assert(static_cast<const WutState*>(it->second.get())->get_sleeping_actors(after_actor) == actors,
+                 "The sleeping actors computed for state #%lu differ from those of the fused state", internal_nums_[k]);
+  return actors;
 }
 
 std::unordered_set<Aid> WutState::get_sleeping_actors(Aid after_actor) const
