@@ -535,7 +535,9 @@ void State::PostFixTraversal::remove_first()
   while (true) {
     const std::lock_guard head_lock(HEAD_.lock_);
     auto first = HEAD_.next_;
-    if (std::unique_lock first_lock(first->lock_, std::try_to_lock); not first_lock.owns_lock())
+    // Both locks must be held until the end of the iteration, so they cannot be declared in the conditions
+    std::unique_lock first_lock(first->lock_, std::try_to_lock);
+    if (not first_lock.owns_lock())
       continue;
 
     // There should always be something to pop
@@ -543,7 +545,8 @@ void State::PostFixTraversal::remove_first()
     assert(first->next_ != nullptr);
 
     auto second = first->next_;
-    if (std::unique_lock second_lock(second->lock_, std::try_to_lock); not second_lock.owns_lock())
+    std::unique_lock second_lock(second->lock_, std::try_to_lock);
+    if (not second_lock.owns_lock())
       continue;
 
     HEAD_.next_   = second;
