@@ -67,7 +67,7 @@ def convert_trace(trace_path, base_path, output_path, trace_version="1.0"):
                     # print("found wait call in line: "+ str(line_num))
                     if (last_async_call_src is None
                             or last_async_call_dst is None):
-                        raise Exception("Invalid traces: No Isend or Irecv "
+                        raise ValueError("Invalid traces: No Isend or Irecv "
                                         "found before the wait in line " +
                                         str(line_num) + " in file " + old_file_path)
                     insert_elem(split_line, 2, last_async_call_src)

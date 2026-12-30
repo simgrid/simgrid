@@ -32,9 +32,8 @@ def pinger():
     this_actor.info(f"ping {rank}")
     input_size = 10
     root = 0
-    np.random.seed(5)
-    if rank == root:
-        np_in = np.random.randint(100, size=input_size, dtype=np.int32)
+        if rank == root:
+    np_in = np.random.default_rng(5).integers(100, size=input_size, dtype=np.int32)
         this_actor.info(f"input buffer {np_in}")
     else:
         np_in = np.zeros(input_size, dtype=np.int32)

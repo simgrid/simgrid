@@ -34,7 +34,7 @@ static void test_host(const char* hostname)
   qsort(propnames, propcount, sizeof(char*), cmpstringp);
   for (int cpt = 0; cpt < propcount; cpt++)
     XBT_INFO("  Host property: '%s' -> '%s'", propnames[cpt],
-             (char*)sg_host_get_property_value(thehost, propnames[cpt]));
+             sg_host_get_property_value(thehost, propnames[cpt]));
   free(propnames);
 
   XBT_INFO("== Try to get a host property that does not exist");
@@ -48,7 +48,7 @@ static void test_host(const char* hostname)
   XBT_INFO("   Property: %s old value: %s", exist, value);
 
   XBT_INFO("== Trying to modify a host property");
-  sg_host_set_property_value(thehost, exist, (char*)"250");
+  sg_host_set_property_value(thehost, exist, "250");
 
   /* Test if we have changed the value */
   value = sg_host_get_property_value(thehost, exist);
@@ -57,7 +57,7 @@ static void test_host(const char* hostname)
   XBT_INFO("   Property: %s old value: %s", exist, value);
 
   /* Restore the value for the next test */
-  sg_host_set_property_value(thehost, exist, (char*)"180");
+  sg_host_set_property_value(thehost, exist, "180");
 }
 
 static void alice(int argc, char* argv[])
@@ -91,7 +91,7 @@ static void bob(int argc, char* argv[])
   XBT_INFO("== Print the properties of the actor");
   for (int cpt = 0; propnames[cpt] != NULL; cpt++)
     XBT_INFO("   Actor property: %s -> %s", propnames[cpt],
-             (char*)sg_actor_get_property_value(sg_actor_self(), propnames[cpt]));
+             sg_actor_get_property_value(sg_actor_self(), propnames[cpt]));
   free(propnames);
 
   XBT_INFO("== Try to get an actor property that does not exist");

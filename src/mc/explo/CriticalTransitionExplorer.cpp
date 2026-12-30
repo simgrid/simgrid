@@ -119,9 +119,9 @@ CriticalTransitionExplorer::CriticalTransitionExplorer(std::unique_ptr<RemoteApp
 {
   race_detector_.reset(); // The data races are not searched while looking for the critical transition
   stack_ = stack;
-  for (auto const& state : this->get_stack())
+  for (auto const& state : DFSExplorer::get_stack())
     initial_bugged_stack.emplace_back(state, state->get_transition_out());
-  this->run();
+  CriticalTransitionExplorer::run();
 }
 
 } // namespace simgrid::mc

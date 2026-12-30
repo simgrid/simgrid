@@ -400,7 +400,7 @@ int check_collectives_ordering(MPI_Comm comm, const std::string& call, std::vect
   return ret;
 }
 
-std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* displs, MPI_Datatype datatype)
+std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* displs, MPI_Datatype const datatype)
 {
   if (datatype->size() != static_cast<size_t>(datatype->get_extent()))
     return {-1, -1};
@@ -426,7 +426,7 @@ std::vector<size_t> bytes_with(int n, int peer, size_t bytes)
   return res;
 }
 
-std::vector<size_t> bytes_with_each(int n, const int* counts, MPI_Datatype datatype)
+std::vector<size_t> bytes_with_each(int n, const int* counts, MPI_Datatype const datatype)
 {
   std::vector<size_t> res(n);
   for (int i = 0; i < n; i++)
