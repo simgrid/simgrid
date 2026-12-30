@@ -613,7 +613,7 @@ PYBIND11_MODULE(simgrid, m)
                // Set the state of maestro now (it was created before on_creation_cb was registered).
                e->get_impl()->get_maestro()->py_state = std::make_shared<simgrid::python::PythonActorState>();
                 swapped->register_before_context_switch_hook(
-                    [](simgrid::kernel::context::SwappedContext const* from, simgrid::kernel::context::SwappedContext const* to) {
+                    [](simgrid::kernel::context::SwappedContext* from, simgrid::kernel::context::SwappedContext* to) {
                      auto* from_state = from->get_actor()->py_state.get();
                      auto* to_state   = to->get_actor()->py_state.get();
                      if (from_state && to_state)
