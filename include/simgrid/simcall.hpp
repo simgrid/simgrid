@@ -58,8 +58,9 @@ public:
         std::rethrow_exception(std::move(exception));
         break;
       }
+      default:
+        THROW_IMPOSSIBLE;
     }
-    THROW_IMPOSSIBLE;
   }
 };
 
@@ -91,6 +92,8 @@ public:
         std::rethrow_exception(std::move(exception));
         break;
       }
+      default:
+        THROW_IMPOSSIBLE;
     }
   }
 };

@@ -1984,6 +1984,8 @@ long sthread_syscall(int number, long a1, long a2, long a3, long a4, long a5, lo
 #endif
     case SYS_close:
       return a1 < STHREAD_FIRST_VIRTUAL_FD ? syscall(number, a1) : sthread_close(static_cast<int>(a1));
+    default:
+      break;
   }
   const char* name = "unknown syscall";
   for (auto [code, n] : table) {
