@@ -838,14 +838,19 @@ By default, the model checker follows a depth-first exploration, but several oth
 incomplete, so you'd better look at the code or speak with us for more information.
 
  - **uniform**: Randomly pick the next branch to explore each time that the exploration reaches an end (i.e., on backtrack).
+   With the BeFS exploration, the states that remain to be explored pile up all over the tree, and each one keeps its
+   path from the root in memory, so the memory grows with the number of explored traces.
+ - **random-dfs**: Make the same random choices as **uniform** within each state, but backtrack as a depth-first
+   exploration, to the deepest state that has something left to explore. Each run starts with a random trace, and the
+   memory stays as low as with a depth-first exploration.
  - **none**: default value instructing SimGrid to follow a depth-first exploration.
 
 .. _cfg=model-check/rand-seed:
 
 **Option** ``model-check/rand-seed`` **Default:** 0
 
-Seed of the pseudo-random number generators of the model checker (used by the ``uniform`` strategy) and of the verified
-application. Change it to get another exploration order with the ``uniform`` strategy.
+Seed of the pseudo-random number generators of the model checker (used by the ``uniform`` and ``random-dfs``
+strategies) and of the verified application. Change it to get another exploration order with these strategies.
 
 .. _cfg=model-check/cached-states-interval:
 

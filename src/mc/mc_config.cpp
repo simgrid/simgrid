@@ -195,6 +195,8 @@ simgrid::config::Flag<std::string> _sg_mc_strategy{
     {
         {"none", "No specific strategy: simply pick the first available transition and act as a DFS."},
         {"uniform", "No specific strategy: choices are made randomly based on a uniform sampling."},
+        {"random-dfs", "Random choices as with uniform, but the BeFS exploration backtracks as a DFS, to the deepest "
+                       "state that has something left to explore. Its memory then stays bounded as with a DFS."},
     }};
 
 simgrid::config::Flag<int> _sg_mc_random_seed{"model-check/rand-seed",

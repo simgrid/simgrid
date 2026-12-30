@@ -54,3 +54,14 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt
 $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains mixed --log=xbt_cfg.thresh:critical --log=no_loc
 > [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
 > [0.000000] [mc_befs/INFO] BeFS exploration ended. 89 unique states visited; 6 explored traces (38 transition replays, 127 states visited overall)
+
+# With the random-dfs strategy, the random choices change the explored states but ODPOR still explores every trace
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:random-dfs --cfg=model-check/rand-seed:1 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains split --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 72 unique states visited; 6 explored traces (25 transition replays, 97 states visited overall)
+
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:random-dfs --cfg=model-check/rand-seed:1 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 100981 unique states visited; 7134 explored traces (158850 transition replays, 259831 states visited overall)

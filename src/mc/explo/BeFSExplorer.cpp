@@ -271,8 +271,9 @@ void BeFSExplorer::run()
 
 StatePtr BeFSExplorer::best_opened_state()
 {
-  // If we work in a DFS like manner, just forget about the opened_states
-  if (_sg_mc_strategy == "none") {
+  // If we work in a DFS like manner, just forget about the opened_states. The random choices of random-dfs are made
+  // within each state, by the strategy.
+  if (_sg_mc_strategy != "uniform") {
     opened_states_.clear();
     State* candidate = stack_.back().get();
     while (not candidate->next_transition_guided().first.has_value()) {

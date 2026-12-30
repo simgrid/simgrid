@@ -648,7 +648,7 @@ s_mc_message_one_way_t CheckerSide::get_one_way_message()
   s_mc_message_one_way_t msg{};
   msg.type             = MessageType::GO_ONE_WAY;
   msg.want_transitions = Exploration::need_actor_status_transitions();
-  msg.is_random        = (_sg_mc_strategy == "uniform");
+  msg.is_random        = (_sg_mc_strategy != "none");
   msg.random_seed      = _sg_mc_random_seed;
   return msg;
 }
