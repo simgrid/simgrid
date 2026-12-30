@@ -95,7 +95,7 @@ static ExecPtr current_job;
  *
  * See https://github.com/wfcommons/wfformat for more details. We support wfformat 1.4.
  */
-std::vector<ActivityPtr> create_DAG_from_json(std::string_view filename)
+std::vector<ActivityPtr> create_DAG_from_json([[maybe_unused]] std::string_view filename)
 {
 #if SIMGRID_HAVE_JSON
   std::ifstream f(filename.data());

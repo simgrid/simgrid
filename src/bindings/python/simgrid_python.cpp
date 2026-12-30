@@ -607,13 +607,13 @@ PYBIND11_MODULE(simgrid, m)
                  swapped != nullptr) {
                // Raw or Boost factory: allocate PythonActorState per actor and register the
                // context-switch hook to save/restore Python interpreter state on each switch.
-               simgrid::s4u::Actor::on_creation_cb([](simgrid::s4u::Actor& actor) {
+               simgrid::s4u::Actor::on_creation_cb([](simgrid::s4u::Actor const& actor) {
                  actor.get_impl()->py_state = std::make_shared<simgrid::python::PythonActorState>();
                });
                // Set the state of maestro now (it was created before on_creation_cb was registered).
                e->get_impl()->get_maestro()->py_state = std::make_shared<simgrid::python::PythonActorState>();
-               swapped->register_before_context_switch_hook(
-                   [](simgrid::kernel::context::SwappedContext* from, simgrid::kernel::context::SwappedContext* to) {
+                swapped->register_before_context_switch_hook(
+                    [](simgrid::kernel::context::SwappedContext const* from, simgrid::kernel::context::SwappedContext const* to) {
                      auto* from_state = from->get_actor()->py_state.get();
                      auto* to_state   = to->get_actor()->py_state.get();
                      if (from_state && to_state)

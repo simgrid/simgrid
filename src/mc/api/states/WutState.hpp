@@ -40,7 +40,7 @@ public:
    * w is modified during the insertion. Returns the last state of the added sequence, or nullptr if nothing was added
    * (possibly because the insertion is postponed until the end of an ongoing exploration).
    */
-  StatePtr insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app);
+  StatePtr insert_into_tree(odpor::PartialExecution& w, RemoteApp const& remote_app);
 
   unsigned int direct_children() const { return static_cast<unsigned int>(opened_.size() - closed_.size()); }
 

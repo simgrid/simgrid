@@ -26,7 +26,7 @@ std::set<unsigned long> WutState::state_with_remaining_work = {};
 
 WutState::~WutState() = default;
 
-StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remote_app)
+StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp const& remote_app)
 {
   // Go down the tree as long as an existing child covers the beginning of w. The states are not copied to smart
   // pointers on the way, as only the thread that inserts the sequences removes states from the tree.

@@ -416,7 +416,7 @@ class Generator:
             die('%s has no SMPI kernel; add it to the mapping of %s' % (name, self.coll))
         template, honoured = entry
         params = [k for k in node[leaf] if not k.startswith(ALGORITHM_KW)]
-        values = dict(p.split('=', 1) for p in params if '=' in p)
+        values = {k: v for p in params if '=' in p for k, v in [p.split('=', 1)]}
         ignored = [p for p in params if p.split('=')[0] not in honoured]
         kernel = re.sub(r'%\(([a-z_0-9]+)(?:\|([^)]*))?\)s',
                         lambda m: values.get(m.group(1), m.group(2) or '0'), template)
