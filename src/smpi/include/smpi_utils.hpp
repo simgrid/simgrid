@@ -43,11 +43,11 @@ XBT_PUBLIC int check_collectives_ordering(MPI_Comm comm, const std::string& call
                                           std::vector<size_t> recvs = {});
 /* Two overlapping blocks of a v-collective buffer, or {-1, -1}. Only contiguous datatypes are checked, as the blocks of
  * other datatypes may legally interleave. */
-XBT_PUBLIC std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* displs, MPI_Datatype datatype);
+XBT_PUBLIC std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* displs, simgrid::smpi::Datatype const* datatype);
 /* Bytes exchanged with each of the n ranks, when only peer is concerned */
 XBT_PUBLIC std::vector<size_t> bytes_with(int n, int peer, size_t bytes);
 /* Bytes exchanged with each of the n ranks, given as counts of datatype */
-XBT_PUBLIC std::vector<size_t> bytes_with_each(int n, const int* counts, MPI_Datatype datatype);
+XBT_PUBLIC std::vector<size_t> bytes_with_each(int n, const int* counts, simgrid::smpi::Datatype const* datatype);
 
 } // namespace simgrid::smpi::utils
 #endif

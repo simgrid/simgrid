@@ -103,7 +103,6 @@ class CpuTi : public CpuImpl {
 public:
   CpuTi(s4u::Host* host, const std::vector<double>& speed_per_pstate);
   CpuTi(const CpuTi&)            = delete;
-  friend CpuTi& operator&(const CpuTi&) = delete;
   ~CpuTi() override;
 
   CpuImpl* set_speed_profile(profile::Profile* profile) override;
