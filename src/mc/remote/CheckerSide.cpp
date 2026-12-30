@@ -16,12 +16,11 @@
 #include "xbt/log.h"
 #include "xbt/system_error.hpp"
 
+#include <array>
 #include <atomic>
-#include <format>
 #include <cerrno>
 #include <cstdio>
 #include <cstring>
-#include <filesystem>
 #include <fstream>
 #include <unistd.h>
 #include <utility>
@@ -33,6 +32,7 @@
 
 #include <boost/tokenizer.hpp>
 #include <csignal>
+#include <dirent.h>
 #include <fcntl.h>
 #include <sys/ptrace.h>
 #include <sys/socket.h>
@@ -280,12 +280,22 @@ CheckerSide::~CheckerSide()
 
 std::string CheckerSide::get_foreign_children() const
 {
+  // The paths are built in fixed buffers: in a std::string, a pid with one more digit could exceed the small string
+  // optimization and allocate once more, and the allocations of a model checker verified by another one must not
+  // depend on the pids
   std::vector<pid_t> children;
-  std::error_code ec; // Without /proc (not on Linux), no child is seen
-  for (auto const& task : std::filesystem::directory_iterator(std::format("/proc/{}/task", pid_), ec)) {
-    std::ifstream file(task.path() / "children");
-    for (pid_t child; file >> child;)
-      children.push_back(child);
+  std::array<char, 64> path;
+  snprintf(path.data(), path.size(), "/proc/%d/task", static_cast<int>(pid_));
+  if (DIR* tasks = opendir(path.data())) { // Without /proc (not on Linux), no child is seen
+    while (const dirent* task = readdir(tasks)) {
+      if (task->d_name[0] == '.')
+        continue;
+      snprintf(path.data(), path.size(), "/proc/%d/task/%s/children", static_cast<int>(pid_), task->d_name);
+      std::ifstream file(path.data());
+      for (pid_t child; file >> child;)
+        children.push_back(child);
+    }
+    closedir(tasks);
   }
 
   std::string res;
@@ -295,7 +305,8 @@ std::string CheckerSide::get_foreign_children() const
       continue;
     // Skip the processes that are gone or zombies (such as dead applications that are not reaped yet). The state
     // follows the command name, which is in parentheses and may contain spaces and parentheses.
-    std::ifstream stat_file(std::format("/proc/{}/stat", child));
+    snprintf(path.data(), path.size(), "/proc/%d/stat", static_cast<int>(child));
+    std::ifstream stat_file(path.data());
     std::string stat;
     std::getline(stat_file, stat);
     auto name_start = stat.find('(');
