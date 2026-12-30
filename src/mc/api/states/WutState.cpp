@@ -53,7 +53,10 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       return nullptr;
     }
 
+    bool handled = false;
     for (const auto& t : state->opened_) {
+      if (handled)
+        break;
       auto* child = static_cast<WutState*>(state->children_states_[t->aid_.value()][t->times_considered_].get());
       if (child == nullptr)
         continue;
@@ -87,11 +90,11 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
                    p.c_val(), next_E_p->to_string(false).c_str(), (*action_by_p_in_w)->to_string(false).c_str());
         w.erase(action_by_p_in_w);
         next = child;
-        break;
+        handled = true;
       }
 
       // Is `E ⊢ p ◇ w`?
-      if (odpor::Execution::is_independent_with_execution_of(w, next_E_p)) {
+      if (!handled && odpor::Execution::is_independent_with_execution_of(w, next_E_p)) {
         // Nothing to remove, we simply move on
 
         // INVARIANT: Note that it is impossible for `p` to be
@@ -106,7 +109,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
                    "This indicates that there is a bug computing initials",
                    p.c_val());
         next = child;
-        break;
+        handled = true;
       }
     }
   }
