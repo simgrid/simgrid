@@ -178,16 +178,24 @@ static void check_against_fused(const WutState& computed, unsigned long num,
   const auto* original = static_cast<const WutState*>(it->second.get());
   xbt_assert(original->get_sleeping_actors(Aid::INVALID) == computed.get_sleeping_actors(Aid::INVALID),
              "The sleep set computed for state #%lu differs from the one of the fused state", num);
-  auto const& a = original->get_actors_list();
-  auto const& b = computed.get_actors_list();
+  // A state created uninitialized by insert_into_tree gets its statuses in initialize(), which does not mark its
+  // sleeping actors done, unlike the constructors of SleepSetState: their done flag is not compared
+  const auto sleeping = computed.get_sleeping_actors(Aid::INVALID);
+  auto const& a       = original->get_actors_list();
+  auto const& b       = computed.get_actors_list();
   for (size_t i = 0; i < std::max(a.size(), b.size()); i++) {
     const bool in_a = i < a.size() and a[i].has_value();
     const bool in_b = i < b.size() and b[i].has_value();
     xbt_assert(in_a == in_b, "Actor %zu exists in only one of the computed and fused states #%lu", i, num);
-    if (in_a)
-      xbt_assert(a[i]->is_enabled() == b[i]->is_enabled() and a[i]->is_done() == b[i]->is_done() and
-                     a[i]->is_todo() == b[i]->is_todo(),
-                 "The status of actor %zu differs between the computed and fused states #%lu", i, num);
+    if (not in_a)
+      continue;
+    const bool asleep = sleeping.contains(a[i]->get_aid());
+    xbt_assert(a[i]->is_enabled() == b[i]->is_enabled() and (asleep or a[i]->is_done() == b[i]->is_done()) and
+                   a[i]->is_todo() == b[i]->is_todo(),
+               "The status of actor %zu differs between the computed and fused states #%lu (enabled/done/todo: %d%d%d "
+               "computed, %d%d%d fused)",
+               i, num, b[i]->is_enabled(), b[i]->is_done(), b[i]->is_todo(), a[i]->is_enabled(), a[i]->is_done(),
+               a[i]->is_todo());
   }
 }
 
