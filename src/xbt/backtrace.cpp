@@ -302,9 +302,9 @@ public:
       const sthread_pause_guard guard;
       dwelf_init();
 
-      unsigned begin = 0;
-      unsigned end   = nptrs;
-      for (unsigned i = 0; i < nptrs; i++) {
+      std::size_t begin = 0;
+      std::size_t end   = nptrs;
+      for (std::size_t i = 0; i < nptrs; i++) {
         // The address points to the instruction after the current one, so use addr -1
         // https://stackoverflow.com/questions/11579509/wrong-line-numbers-from-addr2line
 
@@ -320,7 +320,7 @@ public:
             r.func.starts_with("sthread_"))
           begin = i + 1;
       }
-      for (unsigned i = nptrs; i-- > 1; ) {
+      for (std::size_t i = nptrs; i-- > 1; ) {
         Dwarf_Addr addr        = (Dwarf_Addr)buffer[i];
         const DwelfResolved& r = dwelf_resolve_addr(addr);
         if (r.func == "main()")
