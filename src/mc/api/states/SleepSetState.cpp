@@ -13,37 +13,51 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_sleepset, mc_state, "DFS exploration algorith
 
 namespace simgrid::mc {
 
-SleepSetState::SleepSetState(const RemoteApp& remote_app) : State(remote_app) {}
+SleepSetState::SleepSetState(const RemoteApp& remote_app)
+    : State(remote_app), sleep_set_(std::make_shared<const SleepSet>())
+{
+}
+
+/* The sleep set of a child: the transitions explored from the parent before the incoming one, and those of the sleep
+ * set of the parent, that are independent of the incoming transition. The map of the parent is shared when nothing
+ * changes, and only copied at the first difference. */
+std::shared_ptr<const SleepSetState::SleepSet> SleepSetState::child_sleep_set(const SleepSetState& parent,
+                                                                              const TransitionPtr& incoming_transition)
+{
+  std::shared_ptr<SleepSet> copy;
+  for (auto const& transition : parent.opened_) {
+    if (transition->aid_ == incoming_transition->aid_)
+      break; // The same actor: dependent, and the transitions explored after it are not asleep
+    if (not incoming_transition->dispatch_depends(transition.get())) {
+      if (not copy)
+        copy = std::make_shared<SleepSet>();
+      copy->try_emplace(transition->aid_, transition);
+    }
+  }
+  for (auto it = parent.sleep_set_->begin(); it != parent.sleep_set_->end(); ++it) {
+    if (incoming_transition->dispatch_depends(it->second.get())) {
+      if (not copy) // The entries before this one are kept
+        copy = std::make_shared<SleepSet>(parent.sleep_set_->begin(), it);
+    } else if (copy) {
+      copy->try_emplace(it->first, it->second);
+    }
+  }
+  if (copy)
+    return copy;
+  return parent.sleep_set_;
+}
 
 SleepSetState::SleepSetState(const RemoteApp& remote_app, const StatePtr& parent_state,
                              const TransitionPtr& incoming_transition, bool set_actor_status)
     : State(remote_app, parent_state, incoming_transition, set_actor_status)
+    , sleep_set_(child_sleep_set(*static_cast<SleepSetState*>(parent_state.get()), incoming_transition))
 {
-  /* Copy the sleep set and eventually removes things from it: */
-  /* For each actor in the previous sleep set, keep it if it is not dependent with current transition.
-   * And if we kept it and the actor is enabled in this state, mark the actor as already done, so that
-   * it is not explored*/
-  for (auto const& transition : static_cast<SleepSetState*>(parent_state.get())->opened_) {
-    XBT_DEBUG("At state #%lu, transition <Actor %d: %s> is contained in parent opened", get_num(),
-              transition->aid_.c_val(), transition->to_string().c_str());
-    if (not incoming_transition->dispatch_depends(transition.get())) {
-      XBT_DEBUG("sleep set @ state #%lu: transition <Actor %d: %s> added from parent opened set", get_num(),
-                transition->aid_.c_val(), transition->to_string().c_str());
-      sleep_add_and_mark(transition);
-    }
-    if (transition->aid_ == incoming_transition->aid_)
-      break;
-  }
+  // The sleeping actors that are enabled here must not be explored
+  for (auto const& [aid, transition] : *sleep_set_)
+    if (actors_to_run_.size() > aid.value() and actors_to_run_[aid.value()].has_value())
+      actors_to_run_[aid.value()]->mark_done();
 
-  for (const auto& [aid, transition] : static_cast<SleepSetState*>(parent_state.get())->get_sleep_set()) {
-    if (not incoming_transition->dispatch_depends(transition.get())) {
-      XBT_DEBUG("sleep set @ state #%lu: transition <Actor %d: %s> added from parent sleep set", get_num(),
-                transition->aid_.c_val(), transition->to_string().c_str());
-      sleep_add_and_mark(transition);
-    }
-  }
-
-  if (not sleep_set_.empty() and parent_state->has_correct_execution())
+  if (not sleep_set_->empty() and parent_state->has_correct_execution())
     this->register_as_correct(); // FIX ME
   // This is only working if the parent has been fully explored when creating this state
   // In other word, if we are doing any sort of BeFS, there are no good reason for this to work as intented
@@ -51,7 +65,7 @@ SleepSetState::SleepSetState(const RemoteApp& remote_app, const StatePtr& parent
 
 bool SleepSetState::can_go_one_way() const
 {
-  return sleep_set_.empty() and Exploration::can_go_one_way();
+  return sleep_set_->empty() and Exploration::can_go_one_way();
 }
 
 void SleepSetState::add_arbitrary_transition(RemoteApp& remote_app)
@@ -74,16 +88,6 @@ void SleepSetState::add_arbitrary_transition(RemoteApp& remote_app)
   }
 }
 
-void SleepSetState::sleep_add_and_mark(const TransitionPtr& transition)
-{
-  XBT_DEBUG("Adding transition Actor %d:%s to the sleep set from parent state", transition->aid_.c_val(),
-            transition->to_string().c_str());
-  sleep_set_.try_emplace(transition->aid_, transition);
-  if (actors_to_run_.size() > transition->aid_.value() and actors_to_run_[transition->aid_.value()].has_value()) {
-    actors_to_run_[transition->aid_.value()]->mark_done();
-  }
-}
-
 std::unordered_set<Aid> SleepSetState::get_sleeping_actors(Aid) const
 {
   std::unordered_set<Aid> actors;
@@ -98,7 +102,7 @@ std::vector<Aid> SleepSetState::get_enabled_minus_sleep() const
   for (const auto& state : actors_to_run_) {
     if (not state.has_value())
       continue;
-    if (state->is_enabled() && not sleep_set_.contains(state->get_aid())) {
+    if (state->is_enabled() && not sleep_set_->contains(state->get_aid())) {
       actors.insert(actors.begin(), state->get_aid());
     }
   }
@@ -107,8 +111,7 @@ std::vector<Aid> SleepSetState::get_enabled_minus_sleep() const
 
 bool SleepSetState::is_actor_sleeping(Aid actor) const
 {
-  return std::ranges::find_if(sleep_set_, [=](const auto& pair) { return pair.first == actor; }) !=
-         sleep_set_.end();
+  return sleep_set_->contains(actor);
 }
 
 } // namespace simgrid::mc

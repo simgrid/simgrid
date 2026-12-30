@@ -9,16 +9,26 @@
 #include "src/mc/api/RemoteApp.hpp"
 #include "src/mc/api/states/State.hpp"
 #include <format>
+#include <memory>
 #include <string>
 
 namespace simgrid::mc {
 
 class XBT_PUBLIC SleepSetState : public State {
-protected:
+public:
   /* Sleep sets are composed of the actor and the corresponding transition that made it being added to the sleep
    * set. With this information, it is check whether it should be removed from it or not when exploring a new
    * transition */
-  std::map<Aid, TransitionPtr> sleep_set_;
+  using SleepSet = std::map<Aid, TransitionPtr>;
+
+protected:
+  /* Never modified once built, so that a state shares the sleep set of its parent when they are equal, which is the
+   * usual case: no copy of the map nor of its transitions. */
+  const std::shared_ptr<const SleepSet> sleep_set_;
+
+private:
+  static std::shared_ptr<const SleepSet> child_sleep_set(const SleepSetState& parent,
+                                                         const TransitionPtr& incoming_transition);
 
 public:
   explicit SleepSetState(const RemoteApp& remote_app);
@@ -31,19 +41,17 @@ public:
   virtual std::unordered_set<Aid> get_sleeping_actors(Aid) const;
   std::vector<Aid> get_enabled_minus_sleep() const;
 
-  std::map<Aid, TransitionPtr> const& get_sleep_set() const { return sleep_set_; }
-  void add_sleep_set(TransitionPtr t) { sleep_set_.insert_or_assign(t->aid_, std::move(t)); }
-  void sleep_add_and_mark(const TransitionPtr& t);
+  SleepSet const& get_sleep_set() const { return *sleep_set_; }
   bool is_actor_sleeping(Aid actor) const;
 
   std::string string_of_sleep_set() const
   {
-    if (sleep_set_.empty())
+    if (sleep_set_->empty())
       return "[]";
     else
-      return std::format("[{}]", std::accumulate(std::next(sleep_set_.begin()), sleep_set_.end(),
-                                                 std::format("<{},{}", sleep_set_.begin()->first.c_val(),
-                                                             sleep_set_.begin()->second->to_string()),
+      return std::format("[{}]", std::accumulate(std::next(sleep_set_->begin()), sleep_set_->end(),
+                                                 std::format("<{},{}", sleep_set_->begin()->first.c_val(),
+                                                             sleep_set_->begin()->second->to_string()),
                                                  [](std::string a, auto b) {
                                                    return std::format("{};<{},{}", a, b.first.c_val(),
                                                                       b.second->to_string());

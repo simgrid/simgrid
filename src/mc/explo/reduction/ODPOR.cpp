@@ -137,10 +137,7 @@ StatePtr ODPOR::state_create(RemoteApp& remote_app, StatePtr parent_state, Trans
   return new_state;
 }
 
-void ODPOR::on_backtrack(State* s)
-{
-  // static_cast<SleepSetState*>(s->get_parent_state())->add_sleep_set(s->get_transition_in());
-}
+void ODPOR::on_backtrack(State*) {}
 
 void ODPOR::consider_best(StatePtr state)
 {
