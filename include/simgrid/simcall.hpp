@@ -45,16 +45,14 @@ public:
   /** Extract the value from the future. This invalidates the value, as it's moved away. */
   ReturnType get()
   {
-    return std::visit([this](auto&& val) -> ReturnType {
-      using T = std::decay_t<decltype(val)>;
+    return std::visit([this]<typename T>(T val) -> ReturnType {
       if constexpr (std::is_same_v<T, ReturnType>) {
         auto v = std::move(val);
         value_ = std::monostate();
         return v;
       } else if constexpr (std::is_same_v<T, std::exception_ptr>) {
-        std::exception_ptr exception = std::move(val);
-        value_                       = std::monostate();
-        std::rethrow_exception(std::move(exception));
+        value_ = std::monostate();
+        std::rethrow_exception(val);
       } else {
         THROW_IMPOSSIBLE;
       }
@@ -81,14 +79,12 @@ public:
   /** Extract the value from the future. This invalidates the value, as it's moved away. */
   void get()
   {
-    std::visit([this](auto&& val) {
-      using T = std::decay_t<decltype(val)>;
+    std::visit([this]<typename T>(T val) {
       if constexpr (std::is_same_v<T, std::monostate>) {
         // No exception
       } else if constexpr (std::is_same_v<T, std::exception_ptr>) {
-        std::exception_ptr exception = std::move(val);
-        value_                       = std::monostate();
-        std::rethrow_exception(std::move(exception));
+        value_ = std::monostate();
+        std::rethrow_exception(val);
       } else {
         THROW_IMPOSSIBLE;
       }
