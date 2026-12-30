@@ -546,7 +546,7 @@ TEST_CASE("kernel::bmf Loop", "[kernel-bmf-loop]")
       sys_cnst.push_back(Sys.constraint_new(nullptr, c));
     }
     std::vector<lmm::Variable*> vars;
-    std::for_each(A[0].begin(), A[0].end(),
+    std::ranges::for_each(A[0],
                   [&vars, &Sys, &A](const auto&) { vars.push_back(Sys.variable_new(nullptr, 1, -1, A.size())); });
     for (size_t j = 0; j < A.size(); j++) {
       for (size_t i = 0; i < A[j].size(); i++) {
