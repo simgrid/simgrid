@@ -110,6 +110,23 @@ public:
                        EventHandle other_handle) const override;
 
   const smemory::Location& get_location() const { return location_; }
+  /** Whether this operation writes the location (a store or a read-modify-write) */
+  bool is_write() const { return kind_ != smemory::AtomicKind::LOAD; }
+  /** Whether this operation can acquire: a load or a read-modify-write, ordered acquire or stronger */
+  bool is_acquire() const
+  {
+    return kind_ != smemory::AtomicKind::STORE &&
+           (order_ == smemory::AtomicOrder::ACQUIRE || order_ == smemory::AtomicOrder::ACQ_REL ||
+            order_ == smemory::AtomicOrder::SEQ_CST);
+  }
+  /** Whether this operation can release: a store or a read-modify-write, ordered release or stronger */
+  bool is_release() const
+  {
+    return is_write() && (order_ == smemory::AtomicOrder::RELEASE || order_ == smemory::AtomicOrder::ACQ_REL ||
+                          order_ == smemory::AtomicOrder::SEQ_CST);
+  }
+  /** Whether this operation is a read-modify-write, which continues the release sequences */
+  bool is_rmw() const { return kind_ == smemory::AtomicKind::RMW; }
   /** Whether both operations touch a common byte and one of them writes it */
   bool conflicts_with(const AtomicTransition& other) const
   {

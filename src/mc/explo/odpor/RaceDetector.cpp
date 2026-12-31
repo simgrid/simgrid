@@ -159,7 +159,8 @@ void RaceDetector::apply(const Execution& exec, Execution::EventHandle e, const 
 
   smemory::VectorClock thread_vc; // Every component is (u, 0) by default
   if (auto predecessor = event.get_predecessor(); predecessor.has_value()) {
-    const ClockVector& cv = exec.get_event_with_handle(*predecessor).get_clock_vector();
+    // The happens-before of the C++ memory model: the atomics only synchronize from a release to an acquire
+    const ClockVector& cv = exec.get_event_with_handle(*predecessor).get_sync_clock_vector();
     for (unsigned u = 0; u < static_config::max_threads - 1; u++)
       if (Clock c = cv.get(Aid(u)); c.has_value())
         thread_vc.clocks[u] = Epoch(Aid(u), Clock(c.value() + 1));

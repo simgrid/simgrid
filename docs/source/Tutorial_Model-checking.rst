@@ -780,6 +780,12 @@ one of the variable in the replayed execution.
 This output shows that the bug comes from two WRITE accesses, both occurring at line ``plusplus.c:8`` (the ``i++``) in
 the function ``thread_code`` of the provided example, done by two threads that never synchronize with each other.
 
+Atomic variables synchronize threads as in C++20: an atomic load or read-modify-write ordered ``acquire`` (or
+stronger) synchronizes with the store it reads from when that store is ordered ``release`` (or stronger), and also with
+the release that heads the release sequence of that store (the release followed by read-modify-writes of the same
+variable). Relaxed accesses and fences do not synchronize anything, and ``seq_cst`` acts as ``acq_rel``. So publishing
+data through a relaxed flag is reported as a race.
+
 Races on heap blocks
 ^^^^^^^^^^^^^^^^^^^^
 

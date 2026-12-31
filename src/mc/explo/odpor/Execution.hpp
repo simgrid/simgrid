@@ -17,6 +17,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <unordered_set>
 #include <vector>
 
@@ -35,6 +36,9 @@ std::string one_string_textual_trace(const PartialExecution& w);
 class Event {
   TransitionPtr transition_;
   ClockVector clock_vector_;
+  /* The happens-before of the C++ memory model, for the race detector: the same as clock_vector_, except that two
+   * atomic operations only order their actors when an acquire reads from a release (see Execution::push_transition) */
+  ClockVector sync_clock_vector_;
   std::optional<uint32_t> predecessor_; // Previous event of the same actor, or the event that created that actor
 
   // Have reversible races between this event and its prefix already been computed ?
@@ -45,13 +49,14 @@ public:
   Event(Event&&)                 = default;
   Event(const Event&)            = default;
   Event& operator=(const Event&) = default;
-  explicit Event(TransitionPtr transition, ClockVector vc, std::optional<uint32_t> predecessor)
-      : transition_(transition), clock_vector_(vc), predecessor_(predecessor)
+  explicit Event(TransitionPtr transition, ClockVector vc, ClockVector sync_vc, std::optional<uint32_t> predecessor)
+      : transition_(transition), clock_vector_(vc), sync_clock_vector_(sync_vc), predecessor_(predecessor)
   {
   }
 
   Transition* get_transition() const { return transition_.get(); }
   const ClockVector& get_clock_vector() const { return clock_vector_; }
+  const ClockVector& get_sync_clock_vector() const { return sync_clock_vector_; }
   /** Handle of the previous event of the same actor, or of the event that created that actor (if any) */
   std::optional<uint32_t> get_predecessor() const { return predecessor_; }
 
@@ -106,6 +111,9 @@ public:
 private:
   std::vector<Event> contents_;
   std::vector<std::vector<EventHandle>> skip_list_ = {{}};
+  /* The atomic stores and read-modify-writes of each location, in the order of the execution, to find the release
+   * sequence that an acquire reads from. Locations are told apart by their exact start. */
+  std::map<std::tuple<long, unsigned long, uintptr_t>, std::vector<EventHandle>> atomic_writes_;
   explicit Execution(std::vector<Event>&& contents) : contents_(std::move(contents)) {}
 
   /** @brief returns the eventhandle corresponding to:

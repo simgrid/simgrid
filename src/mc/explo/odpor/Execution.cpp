@@ -11,6 +11,7 @@
 #include "src/mc/mc_config.hpp"
 #include "src/mc/transition/Transition.hpp"
 #include "src/mc/transition/TransitionActor.hpp"
+#include "src/mc/transition/TransitionSynchro.hpp"
 
 #include <algorithm>
 #include <cstddef>
@@ -104,9 +105,50 @@ void Execution::push_transition(TransitionPtr t, bool are_we_restoring_execution
     if (aid != actor)
       merge_last_dependent(aid);
   max_clock_vector[t->aid_] = this->size();
+
+  // The happens-before of the race detector: the same edges, except between two atomics, which only order their actors
+  // when an acquire reads from a release, or from the release sequence that a release heads (C++20: the release, then
+  // the read-modify-writes of the same location). The interleaving being sequentially consistent, an atomic read reads
+  // from the last write of its location. A seq_cst operation acquires and releases like an acq_rel one.
+  ClockVector sync_clock_vector;
+  const bool t_atomic           = t->type_ == Transition::Type::ATOMIC;
+  auto merge_last_synchronizing = [this, &t, t_atomic, &sync_clock_vector](int aid) {
+    const auto& events = skip_list_[aid];
+    const Clock known  = sync_clock_vector.get(Aid(aid));
+    for (auto event_it = events.crbegin(); event_it != events.crend() && Clock(*event_it) > known; ++event_it) {
+      const Transition* other = contents_[*event_it].get_transition();
+      if (other->aid_ == t->aid_ ||
+          (not(t_atomic && other->type_ == Transition::Type::ATOMIC) && other->dispatch_depends(t.get()))) {
+        ClockVector::max_emplace_left(sync_clock_vector, contents_[*event_it].get_sync_clock_vector());
+        return;
+      }
+    }
+  };
+  if (static_cast<size_t>(actor) < skip_list_.size())
+    merge_last_synchronizing(actor);
+  for (int aid = 0; static_cast<size_t>(aid) < skip_list_.size(); aid++)
+    if (aid != actor)
+      merge_last_synchronizing(aid);
+  if (t_atomic) {
+    const auto* atomic   = static_cast<const AtomicTransition*>(t.get());
+    const auto& location = atomic->get_location();
+    auto& writes         = atomic_writes_[{location.actor, location.block, location.offset}];
+    if (atomic->is_acquire())
+      for (auto write = writes.crbegin(); write != writes.crend(); ++write) {
+        const auto* written = static_cast<const AtomicTransition*>(contents_[*write].get_transition());
+        if (written->is_release())
+          ClockVector::max_emplace_left(sync_clock_vector, contents_[*write].get_sync_clock_vector());
+        if (not written->is_rmw()) // A plain store heads or ends the release sequence
+          break;
+      }
+    if (atomic->is_write())
+      writes.push_back(static_cast<EventHandle>(this->size()));
+  }
+  sync_clock_vector[t->aid_] = this->size();
+
   if (skip_list_.size() <= t->aid_.value())
     skip_list_.resize(t->aid_.value() + 1, {});
-  contents_.emplace_back(t, std::move(max_clock_vector), find_pre_event_of_aid(t->aid_));
+  contents_.emplace_back(t, std::move(max_clock_vector), std::move(sync_clock_vector), find_pre_event_of_aid(t->aid_));
   skip_list_[t->aid_.value()].emplace_back(static_cast<unsigned int>(this->size() - 1));
 
   if (are_we_restoring_execution)
@@ -116,7 +158,15 @@ void Execution::push_transition(TransitionPtr t, bool are_we_restoring_execution
 void Execution::remove_last_event()
 {
   xbt_assert(!contents_.empty(), "Tried to remove an element from an empty Execution");
-  auto aid = contents_.back().get_transition()->aid_;
+  const Transition* last = contents_.back().get_transition();
+  auto aid               = last->aid_;
+  if (last->type_ == Transition::Type::ATOMIC) {
+    const auto* atomic = static_cast<const AtomicTransition*>(last);
+    if (atomic->is_write()) {
+      const auto& location = atomic->get_location();
+      atomic_writes_[{location.actor, location.block, location.offset}].pop_back();
+    }
+  }
   contents_.pop_back();
   skip_list_[aid.value()].pop_back();
 }
