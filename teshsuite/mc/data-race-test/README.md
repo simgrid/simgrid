@@ -128,8 +128,9 @@ work on SimGrid (see the work to do below), except the stress tests that are too
 
 ## Status
 
-On November 2026, 149 tests give the outcome that they announce: 65 races and 84 correct programs. The 8 others are
-listed in `deviations.txt`: small fixes in sthread would make them pass.
+On December 2026, 147 tests give the outcome that they announce: 64 races and 83 correct programs. The 10 others are
+listed in `deviations.txt`: small fixes in sthread would make 8 of them pass, the 2 others need the model checker to
+handle spin loops on atomics.
 
 ### Tests that pass
 
@@ -153,6 +154,16 @@ listed in `deviations.txt`: small fixes in sthread would make them pass.
 - **Barriers initialized before `main` (4 tests).** `NegativeTests.Barrier`, test76, test77 and test78 use a global
   `Barrier`, initialized in a static constructor. sthread is not started yet, so it lets the libc initialize it, and
   crashes when the barrier is then used within the simulation.
+- **Spin loops on atomics (2 tests).** Each atomic operation of the application is a transition, so a thread that
+  waits by polling an atomic makes a new transition at each iteration, and the exploration has a trace for each number
+  of iterations: it never ends. In test57, two readers poll `AtomicLoad()` (with `usleep()`, also a transition) until
+  two writers have incremented a counter 20 times; `simgrid-mc` runs out of memory after about 30 seconds. In test84,
+  a thread polls `AtomicIncrement(&s_x, 0)` until another one increments `s_x`, and then reads `s_y`, which the other
+  thread wrote before its increment; it reaches the timeout. Once the exploration ends, test84 should even report no
+  race, although it announces one: its increments are sequentially consistent read-modify-writes (`__sync_*`), so the
+  one that reads 1 synchronizes with the one that wrote it, and the write of `s_y` happens before its read in the C++
+  memory model. The race that test84 announces comes from Helgrind, which did not consider that the bus lock of these
+  instructions orders the threads. `model-check/spin-trylock` handles such loops on mutexes, not yet on atomics.
 
 ### Work to do, by component
 
@@ -160,7 +171,8 @@ listed in `deviations.txt`: small fixes in sthread would make them pass.
   - The depth-first exploration recurses once per transition, so unbounded or long executions overflow the stack of
     `simgrid-mc` instead of reaching a timeout or a depth limit (the polling loops and the long executions).
   - The detection of spin loops, which make the program run forever with or without transitions (the polling loops,
-    test58, and the tests using `StealthNotification` once sthread intercepts `sched_yield()`).
+    test58, the tests using `StealthNotification` once sthread intercepts `sched_yield()`, and the spin loops on
+    atomics of test57 and test84). `model-check/spin-trylock` only detects the loops on a failed trylock.
   - The limit of 31 threads (8 tests).
   - The timed waits that expire whatever their duration (3 tests).
 - **sthread.**

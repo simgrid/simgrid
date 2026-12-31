@@ -13,3 +13,8 @@ NegativeTests.Barrier crash Barrier initialized before main
 test76 crash Barrier initialized before main
 test77 crash Barrier initialized before main
 test78 crash Barrier initialized before main
+
+# Spin loops on atomic operations: the exploration never ends (test57 waits on an atomic load and usleep(), test84 on an
+# atomic increment of 0). test57 eventually exhausts the memory of simgrid-mc, test84 reaches the timeout.
+test57 timeout Spin loop on an atomic
+test84 timeout Spin loop on an atomic
