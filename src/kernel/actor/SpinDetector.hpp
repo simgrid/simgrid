@@ -29,7 +29,8 @@ namespace simgrid::kernel::actor {
  *  - it took no mutex last released by another actor, which could make it see what that actor did.
  * It is then made to lock and unlock the mutex of the anchors, at the point of its next iteration where it holds the
  * fewest mutexes (so as not to hold the ones that the owner may need). It thus waits for the mutex with transitions
- * that the reduction already knows, instead of retrying.
+ * that the reduction already knows, instead of retrying. Sleeping does not count as an effect, as the time does not
+ * pass under the model checker.
  *
  * This assumes that the loop only waits for that mutex: a loop that also stops on a flag set by another actor under
  * another mutex would wait for the mutex instead. The locals kept in registers are not observed either: a loop bounded

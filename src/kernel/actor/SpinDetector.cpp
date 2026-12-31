@@ -72,17 +72,17 @@ void SpinDetector::before_simcall(ActorImpl* self, const SimcallObserver* observ
   if (waiting_for_ != nullptr || anchor_ == nullptr)
     return;
   auto* mutex = get_mutex(observer);
-  if (mutex == nullptr)
-    clean_ = false;
-  else
+  if (mutex != nullptr)
     used_.insert(mutex);
+  else if (dynamic_cast<const ActorSleepSimcall*>(observer) == nullptr) // Sleeping changes nothing under the checker
+    clean_ = false;
   size_t held  = count_held(self);
   fewest_held_ = std::min(fewest_held_, held);
 
   if (to_wait_ != nullptr && held <= wait_held_) {
     if (not told_)
       XBT_INFO("Actor %ld spins on a trylock of mutex %u: it waits for the mutex instead (model-check/spin-trylock). "
-               "Further spins are not reported.",
+               "The next spins of this process are only logged at verbose level.",
                self->get_pid(), to_wait_->get_id());
     else
       XBT_VERB("Actor %ld spins on a trylock of mutex %u: it waits for the mutex instead", self->get_pid(),

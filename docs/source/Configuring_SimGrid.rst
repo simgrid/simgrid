@@ -1014,8 +1014,11 @@ operations in between, took no mutex last released by another actor, and restore
 next attempt would fail the same way. Once it holds no more mutexes than at the start of its loop, it then locks and
 unlocks the mutex, and retries.
 
-The first spin is reported (later ones are logged on ``ker_spin``, at verbose level), and a deadlock report marks the
-actors that wait for a mutex this way. This assumes that the loop waits for that mutex only: a loop that would also stop
+Sleeping in the loop does not count as doing something, as the time does not pass under the model checker. The first
+spin of each application process is reported, the next ones are logged on ``ker_spin`` at verbose level (each explored
+trace may run in a process of its own, so this can still give one line per trace that spins). A deadlock report marks
+the actors that wait for a mutex this way, and replaying a trace (see :ref:`cfg=model-check/replay`) waits the same way
+when the option is passed again. This assumes that the loop waits for that mutex only: a loop that would also stop
 on a flag that another actor sets under another mutex waits for the mutex instead, and may block forever, which is
 reported as a deadlock. Local variables that the compiler keeps in registers are not observed either: a loop that gives
 up after a number of attempts counted in such a variable is taken for a spin, and the traces where it gives up are not

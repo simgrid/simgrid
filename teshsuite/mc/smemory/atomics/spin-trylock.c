@@ -8,12 +8,14 @@
  *          exploration tree is infinite unless the spin is turned into a wait for the mutex;
  *  - bounded: it also counts its attempts in a global variable, and gives up after 3 of them. Its iterations change
  *             that variable, so they are not taken for a spin, and the traces where it gives up are explored;
+ *  - sleep: same as spin, but it sleeps between its attempts, which changes nothing under the model checker;
  *  - flag: it also stops when the owner sets a flag under the second mutex, and the owner never releases the first
  *          one. When the spin is turned into a wait before the flag is set, the wait never ends: the deadlock does not
  *          exist in the program, and its report says so. */
 
 #include <pthread.h>
 #include <string.h>
+#include <unistd.h>
 
 static pthread_mutex_t outer = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t inner = PTHREAD_MUTEX_INITIALIZER;
@@ -21,6 +23,7 @@ static int data;
 static int attempts;
 static int bounded;
 static int with_flag;
+static int sleeping;
 static int stop;
 
 static void* owner(void* arg)
@@ -54,6 +57,8 @@ static void* spinner(void* arg)
       return (void*)(long)seen;
     }
     pthread_mutex_unlock(&outer);
+    if (sleeping)
+      usleep(1000);
   }
   return NULL;
 }
@@ -62,6 +67,7 @@ int main(int argc, char* argv[])
 {
   bounded   = argc > 1 && strcmp(argv[1], "bounded") == 0;
   with_flag = argc > 1 && strcmp(argv[1], "flag") == 0;
+  sleeping  = argc > 1 && strcmp(argv[1], "sleep") == 0;
   pthread_t t1;
   pthread_t t2;
   pthread_create(&t1, NULL, owner, NULL);

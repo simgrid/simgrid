@@ -189,6 +189,9 @@ void RecordTrace::replay() const
 
 void simgrid::mc::RecordTrace::replay(const std::string& path_string)
 {
+  // The application received the options of simgrid-mc: spin the same way as during the exploration
+  if (_sg_mc_spin_trylock)
+    kernel::actor::SpinDetector::enable();
   simgrid::mc::processes_time.resize(kernel::actor::ActorImpl::get_maxpid());
   simgrid::mc::RecordTrace trace(path_string);
   trace.replay();
