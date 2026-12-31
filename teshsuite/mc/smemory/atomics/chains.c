@@ -15,14 +15,16 @@
  *            middle of the chain, without being in a race with it (the store of the first lies in between).
  *  - multi:  the first thread makes a long chain touching three shared variables at different places, the second
  *            stores to two of them and the third to the last one: several reversals start inside the same chain.
- *  - counter: three threads increment a shared counter twice with a load then a store, inside chains on their own
- *            counter: thousands of traces, with deep subtrees below the places where the reversals start.
+ *  - counter: three threads increment a shared counter twice (or as many times as the second argument says) with a
+ *            load then a store, inside chains on their own counter: thousands of traces, with deep subtrees below the
+ *            places where the reversals start.
  *  - mixed:  two threads increment a shared counter inside a critical section, then make a chain on their own counter
  *            around another increment of the shared counter, outside of the critical section. */
 
 #include <pthread.h>
 #include <stdatomic.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 atomic_int own[3];
@@ -30,6 +32,7 @@ atomic_int shared;
 atomic_int others[3];
 pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
 const char* scenario;
+int increments = 2;
 
 static void* worker(void* arg)
 {
@@ -85,7 +88,7 @@ static void* worker(void* arg)
       atomic_store(&others[2], 2);
     }
   } else if (strcmp(scenario, "counter") == 0) {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < increments; i++) {
       atomic_fetch_add(&own[id], 1);
       int value = atomic_load(&shared);
       atomic_fetch_add(&own[id], 1);
@@ -106,10 +109,12 @@ static void* worker(void* arg)
 int main(int argc, char* argv[])
 {
   if (argc < 2) {
-    fprintf(stderr, "Usage: %s chains|mutex|join|split|sleep|multi|counter|mixed\n", argv[0]);
+    fprintf(stderr, "Usage: %s chains|mutex|join|split|sleep|multi|counter [increments]|mixed\n", argv[0]);
     return 1;
   }
   scenario  = argv[1];
+  if (argc > 2)
+    increments = atoi(argv[2]);
   int count = 2;
   if (strcmp(scenario, "split") == 0 || strcmp(scenario, "multi") == 0 || strcmp(scenario, "counter") == 0)
     count = 3;
