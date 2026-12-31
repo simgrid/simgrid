@@ -101,3 +101,10 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt
 $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:pct --cfg=model-check/pct-steps:-2 --cfg=model-check/rand-seed:1 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
 > [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
 > [0.000000] [mc_befs/INFO] BeFS exploration ended. 98691 unique states visited; 7134 explored traces (164755 transition replays, 263446 states visited overall)
+
+# max-traces stops the exploration normally after the given number of traces
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:pct --cfg=model-check/pct-steps:-2 --cfg=model-check/rand-seed:1 --cfg=model-check/max-traces:3 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] Stopping after 3 explored traces, as requested with model-check/max-traces.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 81 unique states visited; 3 explored traces (48 transition replays, 112 states visited overall)

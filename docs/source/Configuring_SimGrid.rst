@@ -122,6 +122,7 @@ Existing Configuration Items
 - **model-check/k-alternatives:** :ref:`cfg=model-check/k-alternatives`
 - **model-check/macro-states:** :ref:`cfg=model-check/macro-states`
 - **model-check/max-depth:** :ref:`cfg=model-check/max-depth`
+- **model-check/max-traces:** :ref:`cfg=model-check/max-traces`
 - **model-check/max-errors:** :ref:`cfg=model-check/max-errors`
 - **model-check/no-fork:** :ref:`cfg=model-check/no-fork`
 - **model-check/one-way:** :ref:`cfg=model-check/one-way`
@@ -766,6 +767,18 @@ When it finds a failure, SimGrid automatically searches for the so-called critic
 one exploration is correct; After it, all explorations are faulty. We hope that exhibiting critical transition will help you
 understanding the error. This option is enabled by default, unless when the model-checker is instructed to continue after the
 first error (in which case it cannot properly look for the critical transition).
+
+.. _cfg=model-check/max-traces:
+
+Limiting the number of traces
+.............................
+
+**Option** ``model-check/max-traces`` **Default:** 0 (no limit)
+
+The BeFS exploration stops normally after that many explored traces, the last one included. With a random strategy
+such as ``pct`` (see :ref:`cfg=model-check/strategy`), only the first trace of an exploration is drawn independently,
+the next ones being variations around it: to sample many independent traces, start many explorations with different
+seeds (see :ref:`cfg=model-check/rand-seed`) and ``--cfg=model-check/max-traces:1``.
 
 .. _cfg=model-check/timeout-soft:
 

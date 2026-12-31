@@ -178,6 +178,10 @@ void BeFSExplorer::run()
         report_correct_execution(state);
 
         state->mark_to_delete(); // This state is fully explored, let's suppress it when we can
+        if (_sg_mc_max_traces > 0 && explored_traces_ >= static_cast<unsigned long>(_sg_mc_max_traces.get())) {
+          XBT_INFO("Stopping after %lu explored traces, as requested with model-check/max-traces.", explored_traces_);
+          break;
+        }
       }
 
       if (_sg_mc_eta_steps != 0 and explored_traces_ % abs(_sg_mc_eta_steps) == 0) {

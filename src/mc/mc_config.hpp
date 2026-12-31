@@ -35,6 +35,7 @@ extern XBT_PUBLIC simgrid::config::Flag<bool> _sg_mc_output_lts;
 extern XBT_PRIVATE simgrid::config::Flag<bool> _sg_mc_autoreplay;
 extern XBT_PRIVATE simgrid::config::Flag<bool> _sg_mc_timeout;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_max_depth;
+extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_max_traces;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_transition_timeout;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_max_errors;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_befs_threshold;

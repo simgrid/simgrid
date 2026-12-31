@@ -272,6 +272,12 @@ simgrid::config::Flag<std::string> _sg_mc_buffering{
      {"infty", "Infinite system buffering: MPI_Send returns immediately"}},
     [](std::string_view) { _mc_cfg_cb_check("buffering mode"); }};
 
+simgrid::config::Flag<int> _sg_mc_max_traces{"model-check/max-traces",
+                                             "Stop the BeFS exploration after that many explored traces (0: no limit)",
+                                             0, [](int value) {
+                                               _mc_cfg_cb_check("max traces");
+                                               xbt_assert(value >= 0, "model-check/max-traces cannot be negative");
+                                             }};
 simgrid::config::Flag<int> _sg_mc_max_depth{"model-check/max-depth", "Maximal exploration depth (default: 100000)",
                                             100000, [](int) { _mc_cfg_cb_check("max depth value"); }};
 
