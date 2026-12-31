@@ -340,6 +340,8 @@ set(KERNEL_SRC
   src/kernel/actor/Simcall.cpp
   src/kernel/actor/SimcallObserver.cpp
   src/kernel/actor/SimcallObserver.hpp
+  src/kernel/actor/SpinDetector.cpp
+  src/kernel/actor/SpinDetector.hpp
   src/kernel/actor/SynchroObserver.cpp
   src/kernel/actor/SynchroObserver.hpp
   src/kernel/actor/WaitTestObserver.cpp

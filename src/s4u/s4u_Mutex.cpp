@@ -8,6 +8,7 @@
 #include <simgrid/s4u/Mutex.hpp>
 
 #include "src/kernel/activity/MutexImpl.hpp"
+#include "src/kernel/actor/ActorImpl.hpp"
 #include "src/kernel/actor/SynchroObserver.hpp"
 #include "src/mc/mc_replay.hpp"
 
@@ -54,8 +55,11 @@ bool Mutex::try_lock()
 {
   kernel::actor::ActorImpl* issuer = kernel::actor::ActorImpl::self();
   kernel::actor::MutexObserver observer{issuer, mc::Transition::Type::MUTEX_TRYLOCK, pimpl_};
-  return kernel::actor::simcall_answered([&observer] { return observer.get_mutex()->try_lock(observer.get_issuer()); },
-                                         &observer);
+  bool success = kernel::actor::simcall_answered(
+      [&observer] { return observer.get_mutex()->try_lock(observer.get_issuer()); }, &observer);
+  if (kernel::actor::SpinDetector::is_enabled())
+    issuer->spin_detector_.on_trylock(issuer, pimpl_, success);
+  return success;
 }
 
 /** @brief Create a new mutex

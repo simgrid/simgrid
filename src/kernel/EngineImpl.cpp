@@ -522,6 +522,10 @@ void EngineImpl::display_all_actor_status() const
                  synchro->get_state_str());
       }
     }
+    if (const auto* mutex = actor->spin_detector_.get_waiting_for())
+      XBT_INFO("   This actor spins on a trylock of mutex %u, so it waits for that mutex instead "
+               "(model-check/spin-trylock). If its loop also waits for something else, this deadlock may not exist.",
+               mutex->get_id());
   }
 }
 

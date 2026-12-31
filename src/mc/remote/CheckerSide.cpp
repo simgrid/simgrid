@@ -92,6 +92,9 @@ static std::vector<std::pair<std::string, std::string>> get_application_env(int 
     vars.emplace_back(token.substr(0, equal), token.substr(equal + 1));
   }
 
+  if (_sg_mc_spin_trylock)
+    vars.emplace_back(MC_ENV_SPIN_TRYLOCK, "1");
+
   // The application watches the same addresses as the checker
   if (auto watch = simgrid::config::get_value<std::string>("model-check/watch"); not watch.empty())
     vars.emplace_back(MC_ENV_WATCH, watch);

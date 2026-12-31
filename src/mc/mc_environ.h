@@ -22,6 +22,9 @@
 /** Environment variable passing the value of model-check/transition-timeout to the application */
 #define MC_ENV_TRANSITION_TIMEOUT "SIMGRID_MC_TRANSITION_TIMEOUT"
 
+/** Environment variable set when model-check/spin-trylock is on */
+#define MC_ENV_SPIN_TRYLOCK "SIMGRID_MC_SPIN_TRYLOCK"
+
 /** Environment variable used to request additional system statistics.
  */
 #define MC_ENV_SYSTEM_STATISTICS "SIMGRID_MC_SYSTEM_STATISTICS"

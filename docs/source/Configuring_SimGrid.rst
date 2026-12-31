@@ -136,6 +136,7 @@ Existing Configuration Items
 - **model-check/search-critical:** :ref:`cfg=model-check/search-critical`
 - **model-check/send-determinism:** :ref:`cfg=model-check/send-determinism`
 - **model-check/setenv:** :ref:`cfg=model-check/setenv`
+- **model-check/spin-trylock:** :ref:`cfg=model-check/spin-trylock`
 - **model-check/strategy:** :ref:`cfg=model-check/strategy`
 - **model-check/timeout:** :ref:`cfg=model-check/timeout`
 - **model-check/timeout-soft:** :ref:`cfg=model-check/timeout-soft`
@@ -998,6 +999,30 @@ Whenever the exploration has nothing to impose, as at the start of a new branch,
 transitions by itself and sends them to the model checker without waiting for its answers, which saves a round trip
 per transition. The application then makes the same choices as the model checker would, so turning this off changes
 the speed but not the explored states.
+
+.. _cfg=model-check/spin-trylock:
+
+**Option** ``model-check/spin-trylock`` **Default:** on
+
+Turns the loops that retry a failed trylock without doing anything into waits for the mutex. Without it, such a loop
+has a trace with each number of failed attempts, so the exploration never ends, and :ref:`PCT
+<cfg=model-check/strategy>` keeps running the actor that retries when the owner of the mutex has a lower priority, in a
+trace that never ends either.
+
+The application watches each actor between two failed trylocks of the same mutex. If the actor did nothing but mutex
+operations in between, took no mutex last released by another actor, and restored every location that it wrote, its
+next attempt would fail the same way. Once it holds no more mutexes than at the start of its loop, it then locks and
+unlocks the mutex, and retries.
+
+The first spin is reported (later ones are logged on ``ker_spin``, at verbose level), and a deadlock report marks the
+actors that wait for a mutex this way. This assumes that the loop waits for that mutex only: a loop that would also stop
+on a flag that another actor sets under another mutex waits for the mutex instead, and may block forever, which is
+reported as a deadlock. Local variables that the compiler keeps in registers are not observed either: a loop that gives
+up after a number of attempts counted in such a variable is taken for a spin, and the traces where it gives up are not
+explored. Finally, locking the mutex makes the actor synchronize with its last owner, while the real loop only does so
+if its next attempt succeeds: if a third actor takes the mutex in between, this synchronization does not exist, and it
+may hide a data race between the accesses of the last owner and the next ones of the actor. Turn this option off when
+any of these matters, at the price of explorations that never end on such loops.
 
 .. _cfg=model-check/output-lts:
 

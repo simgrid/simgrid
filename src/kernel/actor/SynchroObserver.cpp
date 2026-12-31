@@ -83,6 +83,11 @@ std::string MutexAcquisitionObserver::to_string() const
     return std::string(mc::Transition::to_c_str(type_)) + "(mutex_id:null)";
   }
 }
+activity::MutexImpl* MutexAcquisitionObserver::get_mutex() const
+{
+  return acquisition_->get_mutex().get();
+}
+
 void MutexAcquisitionObserver::serialize(mc::Channel& channel) const
 {
   const auto* owner = acquisition_->get_mutex()->get_owner();

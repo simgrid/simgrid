@@ -47,7 +47,10 @@ void ObjectAccessSimcallItem::take_ownership()
 static void simcall(simgrid::kernel::actor::Simcall::Type call, std::function<void()> const& code,
                     simgrid::kernel::actor::SimcallObserver* observer)
 {
-  auto* self               = simgrid::kernel::actor::ActorImpl::self();
+  auto* self = simgrid::kernel::actor::ActorImpl::self();
+  if (simgrid::kernel::actor::SpinDetector::is_enabled() &&
+      not simgrid::kernel::EngineImpl::get_instance()->is_maestro(self))
+    self->spin_detector_.before_simcall(self, observer); // May first lock and unlock a mutex that the actor spins on
   self->simcall_.call_     = call;
   self->simcall_.code_     = &code;
   self->simcall_.observer_ = observer;

@@ -1097,6 +1097,8 @@ include teshsuite/mc/smemory/atomics/refcount.c
 include teshsuite/mc/smemory/atomics/refcount.tesh
 include teshsuite/mc/smemory/atomics/shared-ptr.cpp
 include teshsuite/mc/smemory/atomics/shared-ptr.tesh
+include teshsuite/mc/smemory/atomics/spin-trylock.c
+include teshsuite/mc/smemory/atomics/spin-trylock.tesh
 include teshsuite/mc/smemory/atomics/synchronizes-with.c
 include teshsuite/mc/smemory/atomics/synchronizes-with.tesh
 include teshsuite/mc/smemory/free-race.c
@@ -2706,6 +2708,8 @@ include src/kernel/actor/Simcall.cpp
 include src/kernel/actor/Simcall.hpp
 include src/kernel/actor/SimcallObserver.cpp
 include src/kernel/actor/SimcallObserver.hpp
+include src/kernel/actor/SpinDetector.cpp
+include src/kernel/actor/SpinDetector.hpp
 include src/kernel/actor/SynchroObserver.cpp
 include src/kernel/actor/SynchroObserver.hpp
 include src/kernel/actor/WaitTestObserver.cpp

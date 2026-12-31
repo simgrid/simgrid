@@ -527,6 +527,7 @@ void create_maestro(const std::function<void()>& code)
 void ActorImpl::record_allocation(uintptr_t where, size_t size)
 {
   memory_accesses_trace_->create_allocation(where, size);
+  spin_detector_.on_effect();
   mc::smemory::LiveBlocks::add(where, size, get_pid(), ++allocation_count_);
 }
 
@@ -547,6 +548,8 @@ void ActorImpl::simcall_handle(int times_considered)
   if (simcall_.observer_ != nullptr)
     simcall_.observer_->prepare(times_considered);
   release_delayed_frees(); // The segment of this actor ends with this transition
+  if (SpinDetector::is_enabled())
+    SpinDetector::on_execute(this, simcall_.observer_);
   if (wannadie())
     return;
 

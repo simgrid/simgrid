@@ -59,6 +59,12 @@ static void create_memory_access(MemOpType type, uintptr_t where, uint64_t size)
     }
   }
 
+  if (issuer != nullptr && simgrid::kernel::actor::SpinDetector::is_enabled()) {
+    if (type == MemOpType::Write)
+      issuer->spin_detector_.on_write(where, size);
+    else if (type == MemOpType::Free)
+      issuer->spin_detector_.on_effect();
+  }
   if (issuer != nullptr && type == MemOpType::Free)
     issuer->get_memory_trace()->create_free(where, size);
   else if (issuer != nullptr)

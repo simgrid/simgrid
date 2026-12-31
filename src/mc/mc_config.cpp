@@ -227,6 +227,12 @@ simgrid::config::Flag<bool> _sg_mc_one_way{
     "Let the application choose the next transitions by itself whenever the exploration allows it (debugging option)",
     true, [](bool) { _mc_cfg_cb_check("one-way"); }};
 
+simgrid::config::Flag<bool> _sg_mc_spin_trylock{
+    "model-check/spin-trylock",
+    "Make the actors that retry a failed trylock without any effect wait for the mutex instead (assumes that the loop "
+    "waits for nothing else)",
+    true, [](bool) { _mc_cfg_cb_check("spin-trylock"); }};
+
 simgrid::config::Flag<int> _sg_mc_k_alternatives{"model-check/k-alternatives",
                                                  "value of k to be used for k-alternatives UDPOR algorithm", -1,
                                                  [](int) { _mc_cfg_cb_check("k-Alternatives"); }};

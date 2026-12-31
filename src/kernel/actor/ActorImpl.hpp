@@ -10,6 +10,7 @@
 #include "simgrid/kernel/Timer.hpp"
 #include "simgrid/s4u/Actor.hpp"
 #include "src/kernel/actor/Simcall.hpp"
+#include "src/kernel/actor/SpinDetector.hpp"
 #include "xbt/PropertyHolder.hpp"
 
 #include <atomic>
@@ -106,6 +107,7 @@ public:
   bool suspended_ = false;
 
   std::unique_ptr<mc::smemory::MemoryAccessTrace> memory_accesses_trace_;
+  SpinDetector spin_detector_;         // Used with model-check/spin-trylock
   unsigned long allocation_count_ = 0; // Number of the blocks recorded by record_allocation()
   /* The blocks that the application freed since the last transition of this actor, only freed by its next one (see
    * delay_free()) */

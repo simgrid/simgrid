@@ -31,6 +31,7 @@ public:
   bool is_enabled() override;
 
   activity::MutexImpl* get_mutex() const { return mutex_; }
+  mc::Transition::Type get_type() const { return type_; }
 };
 
 /* This observer is used for SEM_LOCK and SEM_UNLOCK (only) */
@@ -62,6 +63,7 @@ public:
   bool is_enabled() override;
 
   double get_timeout() const { return timeout_; }
+  activity::MutexImpl* get_mutex() const;
 };
 
 /* This observer is used for SEM_WAIT, that is returning and needs the acquisition (in MC mode) */

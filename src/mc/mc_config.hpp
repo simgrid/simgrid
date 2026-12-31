@@ -43,6 +43,7 @@ extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_random_seed;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_pct_depth;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_pct_steps;
 extern XBT_PRIVATE simgrid::config::Flag<bool> _sg_mc_one_way;
+extern XBT_PRIVATE simgrid::config::Flag<bool> _sg_mc_spin_trylock;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_parallel_thread;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_eta_steps;
 extern XBT_PRIVATE simgrid::config::Flag<int> _sg_mc_k_alternatives;

@@ -73,6 +73,11 @@ AppSide* AppSide::get()
 #endif
 
   simgrid::mc::set_model_checking_mode(ModelCheckingMode::APP_SIDE);
+  // Not inherited by the processes of the application, which may run a checker of their own
+  if (std::getenv(MC_ENV_SPIN_TRYLOCK) != nullptr) {
+    simgrid::kernel::actor::SpinDetector::enable();
+    unsetenv(MC_ENV_SPIN_TRYLOCK);
+  }
 
   setvbuf(stdout, nullptr, _IOLBF, 0);
 
