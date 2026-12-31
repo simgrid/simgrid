@@ -100,9 +100,9 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
       r.module_name  = path;
       const char* sep = strrchr(path, '/');
       r.module_short  = sep == nullptr ? path : sep + 1;
-      if (strncmp(r.module_short.c_str(), "libsthread.so", strlen("libsthread.so")) == 0)
+      if (r.module_short.starts_with("libsthread.so"))
         r.module_short = "libsthread.so";
-      if (strncmp(r.module_short.c_str(), "libsimgrid.so", strlen("libsimgrid.so")) == 0)
+      if (r.module_short.starts_with("libsimgrid.so"))
         r.module_short = "libsimgrid.so";
     }
     if (const char* func = dwfl_module_addrname(mod, addr); func) {
@@ -125,8 +125,8 @@ static const DwelfResolved& dwelf_resolve_addr(Dwarf_Addr addr)
     }
   }
 
-  auto res = dwelf_cache.try_emplace(addr, std::move(r));
-  return res.first->second;
+  auto [it, inserted] = dwelf_cache.try_emplace(addr, std::move(r));
+  return it->second;
 }
 #endif
 
@@ -302,13 +302,13 @@ public:
       const sthread_pause_guard guard;
       dwelf_init();
 
-      unsigned begin = 0;
-      unsigned end   = nptrs;
-      for (unsigned i = 0; i < nptrs; i++) {
+      std::size_t begin = 0;
+      std::size_t end   = nptrs;
+      for (std::size_t i = 0; i < nptrs; i++) {
         // The address points to the instruction after the current one, so use addr -1
         // https://stackoverflow.com/questions/11579509/wrong-line-numbers-from-addr2line
 
-        Dwarf_Addr addr        = (Dwarf_Addr)((long)buffer[i] - 1);
+        auto addr        = (Dwarf_Addr)((long)buffer[i] - 1);
         const DwelfResolved& r = dwelf_resolve_addr(addr);
         if (r.func == "__mcsimgrid_write()" || r.func == "__mcsimgrid_read()" ||
             r.func.starts_with("create_memory_access(")) { // Called by the above, maybe as a tail call
@@ -320,8 +320,8 @@ public:
             r.func.starts_with("sthread_"))
           begin = i + 1;
       }
-      for (unsigned i = nptrs; i-- > 1; ) {
-        Dwarf_Addr addr        = (Dwarf_Addr)buffer[i];
+      for (std::size_t i = nptrs; i-- > 1; ) {
+        auto addr        = (Dwarf_Addr)buffer[i];
         const DwelfResolved& r = dwelf_resolve_addr(addr);
         if (r.func == "main()")
           end = i + 1;
@@ -335,12 +335,12 @@ public:
           end = i;
       }
       int dwelf_frame_count = 0;
-      for (unsigned i = begin; i < end; ++i) {
-        Dwarf_Addr addr        = (Dwarf_Addr)buffer[i];
+      for (std::size_t i = begin; i < end; ++i) {
+        auto addr        = (Dwarf_Addr)buffer[i];
         const DwelfResolved& r = dwelf_resolve_addr(addr);
         bool ignored_line      = false;
         for (auto const& ignored : cfg_stacktrace_ignored_elements) {
-          if (strstr(r.module_name.c_str(), ignored.c_str()) != nullptr) {
+          if (r.module_name.find(ignored) != std::string::npos) {
             ignored_line = true;
             break;
           }

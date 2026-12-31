@@ -52,7 +52,7 @@ int alltoallv__ompi_basic_linear(const void *sbuf, const int *scounts, const int
 
     prcv = ((char*)rbuf) + (rdisps[i] * rext);
 
-    *preq = Request::irecv_init(prcv, rcounts[i], rdtype, i, COLL_TAG_ALLTOALLV, comm);
+    *preq = Request::recv_init(prcv, rcounts[i], rdtype, i, COLL_TAG_ALLTOALLV, comm);
     preq++;
     ++nreqs;
   }

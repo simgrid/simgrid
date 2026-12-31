@@ -44,9 +44,9 @@ class XBT_PUBLIC Activity : public xbt::Extendable<Activity> {
   friend Io;
   friend Mess;
   friend kernel::activity::ActivityImpl;
-  friend std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename);
-  friend std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename);
-  friend std::vector<ActivityPtr> create_DAG_from_json(const std::string& filename);
+  friend std::vector<ActivityPtr> create_DAG_from_dot(std::string_view filename);
+  friend std::vector<ActivityPtr> create_DAG_from_DAX(std::string_view filename);
+  friend std::vector<ActivityPtr> create_DAG_from_json(std::string_view filename);
 #endif
 
 public:

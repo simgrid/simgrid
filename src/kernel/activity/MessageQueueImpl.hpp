@@ -27,6 +27,8 @@ class MessageQueueImpl {
   static unsigned next_id_; // Next ID to be given
   const unsigned id_ = next_id_++;
   explicit MessageQueueImpl(const std::string& name) : piface_(this), name_(name) {}
+  MessageQueueImpl(const MessageQueueImpl&) = delete;
+  MessageQueueImpl& operator=(const MessageQueueImpl&) = delete;
   MessageQueueImpl(const MailboxImpl&) = delete;
   MessageQueueImpl& operator=(const MailboxImpl&) = delete;
 

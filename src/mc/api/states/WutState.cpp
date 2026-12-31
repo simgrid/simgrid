@@ -123,13 +123,16 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
       return nullptr;
     }
 
+    bool handled   = false;
     WutState* next = nullptr;
     for (const auto& t : state->opened_) {
+      if (handled)
+        break;
       auto* child = static_cast<WutState*>(state->children_states_[t->aid_.value()][t->times_considered_].get());
       // get_transition_in() returns a copy, which holds the transition, as an explorer may replace it in the child
       if (child != nullptr && covers(w, child->get_transition_in())) {
         next = child;
-        break;
+        handled = true;
       }
     }
     if (next == nullptr)

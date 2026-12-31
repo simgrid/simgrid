@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cctype>
 
 static constexpr const char* ERRMSG =
     "Unknown %%%c sequence in layout format (%s).\n"
@@ -93,6 +94,10 @@ static bool xbt_log_layout_format_doit(const s_xbt_log_layout_t* l, xbt_log_even
     do {
       int sz;
       int len;
+      if (std::isdigit(static_cast<unsigned char>(*q))) {
+        length = static_cast<int>(strtol(q, &q, 10));
+        continue;
+      }
       switch (*q) {
         case '\0':
           fprintf(stderr, "Layout format (%s) ending with %%\n", (char*)l->data);
@@ -111,18 +116,6 @@ static bool xbt_log_layout_format_doit(const s_xbt_log_layout_t* l, xbt_log_even
           break;
         case '.': /* precision specifier */
           precision = static_cast<int>(strtol(q + 1, &q, 10));
-          continue; /* conversion specifier still not found, continue reading */
-        case '0':
-        case '1':
-        case '2':
-        case '3':
-        case '4':
-        case '5':
-        case '6':
-        case '7':
-        case '8':
-        case '9': /* length modifier */
-          length = static_cast<int>(strtol(q, &q, 10));
           continue; /* conversion specifier still not found, continue reading */
         case 'c':   /* category name; LOG4J compliant
                        should accept a precision postfix to show the hierarchy */

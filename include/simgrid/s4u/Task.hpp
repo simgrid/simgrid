@@ -93,7 +93,7 @@ protected:
 
 public:
   /** @param name The new name of this Task */
-  void set_name(const std::string& name);
+  void set_name(std::string_view name);
   /** Retrieves the name of that Task as a C++ string */
   const std::string& get_name() const { return name_; }
   /** Retrieves the name of that Task as a C string */

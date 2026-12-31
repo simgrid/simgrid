@@ -449,7 +449,7 @@ int Win::start(MPI_Group group, int /*assert*/)
     int src = comm_->group()->rank(group->actor(i));
     xbt_assert(src != MPI_UNDEFINED);
     if (src != rank_)
-      reqs.emplace_back(Request::irecv_init(nullptr, 0, MPI_CHAR, src, SMPI_RMA_TAG + 4, comm_));
+      reqs.emplace_back(Request::recv_init(nullptr, 0, MPI_CHAR, src, SMPI_RMA_TAG + 4, comm_));
   }
   int size = static_cast<int>(reqs.size());
 
@@ -525,7 +525,7 @@ int Win::wait(){
     int src = comm_->group()->rank(src_group_->actor(i));
     xbt_assert(src != MPI_UNDEFINED);
     if (src != rank_)
-      reqs.emplace_back(Request::irecv_init(nullptr, 0, MPI_CHAR, src, SMPI_RMA_TAG + 5, comm_));
+      reqs.emplace_back(Request::recv_init(nullptr, 0, MPI_CHAR, src, SMPI_RMA_TAG + 5, comm_));
   }
   int size = static_cast<int>(reqs.size());
 

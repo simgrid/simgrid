@@ -12,6 +12,9 @@
 namespace simgrid::xbt {
 class XBT_PUBLIC OsSemaphore {
 public:
+  OsSemaphore(const OsSemaphore&) = delete;
+  OsSemaphore& operator=(const OsSemaphore&) = delete;
+
   explicit inline OsSemaphore(unsigned int capa) : capa_(capa)
   {
     sthread_pause_guard guard; // Put sthread on pause during this call on need

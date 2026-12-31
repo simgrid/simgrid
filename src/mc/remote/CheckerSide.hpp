@@ -143,8 +143,11 @@ public:
   /** To be called after receiving each actor status */
   void on_actors_status_received()
   {
-    if (remaining_in_sequence_ > 0 && --remaining_in_sequence_ == 0)
-      is_one_way = false;
+    if (remaining_in_sequence_ > 0) {
+      --remaining_in_sequence_;
+      if (remaining_in_sequence_ == 0)
+        is_one_way = false;
+    }
   }
 
   bool get_one_way() const { return is_one_way; }

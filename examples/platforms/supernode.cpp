@@ -89,8 +89,8 @@ static sg4::NetZone* create_cluster(const sg4::Engine& e, const std::string& clu
   return cluster;
 }
 
-extern "C" void load_platform(sg4::Engine& e);
-void load_platform(sg4::Engine& e)
+extern "C" void load_platform(const sg4::Engine& e);
+void load_platform(const sg4::Engine& e)
 {
   create_cluster(e, "cluster", 4, 6, 2)->seal();
 }

@@ -607,13 +607,13 @@ PYBIND11_MODULE(simgrid, m)
                  swapped != nullptr) {
                // Raw or Boost factory: allocate PythonActorState per actor and register the
                // context-switch hook to save/restore Python interpreter state on each switch.
-               simgrid::s4u::Actor::on_creation_cb([](simgrid::s4u::Actor& actor) {
+               simgrid::s4u::Actor::on_creation_cb([](simgrid::s4u::Actor const& actor) {
                  actor.get_impl()->py_state = std::make_shared<simgrid::python::PythonActorState>();
                });
                // Set the state of maestro now (it was created before on_creation_cb was registered).
                e->get_impl()->get_maestro()->py_state = std::make_shared<simgrid::python::PythonActorState>();
-               swapped->register_before_context_switch_hook(
-                   [](simgrid::kernel::context::SwappedContext* from, simgrid::kernel::context::SwappedContext* to) {
+                swapped->register_before_context_switch_hook(
+                    [](simgrid::kernel::context::SwappedContext* from, simgrid::kernel::context::SwappedContext* to) {
                      auto* from_state = from->get_actor()->py_state.get();
                      auto* to_state   = to->get_actor()->py_state.get();
                      if (from_state && to_state)
@@ -691,7 +691,7 @@ PYBIND11_MODULE(simgrid, m)
           "Registers the main function of an actor (used for the deployment file)")
       .def(
           "add_actor", // XBT_ATTRIB_DEPRECATED_v403
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "add_actor) is deprecated, use Host.add_actor().", 2);
             throw std::logic_error("Please call Host.add_actor() instead");
           },
@@ -702,25 +702,25 @@ PYBIND11_MODULE(simgrid, m)
   netzone
       .def_static(
           "create_full_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_full_zone() is deprecated, use Netzone.add_netzone_full().",
                          2);
             throw std::logic_error("Please call Netzone.add_netzone_full() instead");
           },
           "Creates a zone of type FullZone") // XBT_ATTRIB_DEPRECATED_v401
-      .def_static("create_torus_zone", [](std::string const& name) {
+      .def_static("create_torus_zone", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_torus_zone() is deprecated, use Netzone.add_netzone_fatTree().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_torus() instead");
         },
         "Creates a cluster of type Torus") // XBT_ATTRIB_DEPRECATED_v401
-      .def_static("create_fatTree_zone", [](std::string const& name) {
+      .def_static("create_fatTree_zone", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_fatTree_zone() is deprecated, use Netzone.add_netzone_fatTree().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_fatTree() instead");
           },
           "Creates a cluster of type Fat-Tree") // XBT_ATTRIB_DEPRECATED_v401
-      .def_static("create_dragonfly_zone", [](std::string const& name) {
+      .def_static("create_dragonfly_zone", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_dragonfly_zone() is deprecated, use Netzone.add_netzone_dragonfly().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_dragonfly() instead");
@@ -728,7 +728,7 @@ PYBIND11_MODULE(simgrid, m)
           "Creates a cluster of type Dragonfly")
       .def_static(
           "create_star_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_star_zone() is deprecated, use Netzone.add_netzone_star().",
                          2);
             throw std::logic_error("Please call Netzone.add_netzone_star() instead");
@@ -736,7 +736,7 @@ PYBIND11_MODULE(simgrid, m)
           "Creates a zone of type Star") // XBT_ATTRIB_DEPRECATED_v401
       .def_static(
           "create_floyd_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_floyd_zone() is deprecated, use Netzone.add_netzone_floyd().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_floyd() instead");
@@ -744,7 +744,7 @@ PYBIND11_MODULE(simgrid, m)
           "Creates a zone of type Floyd") // XBT_ATTRIB_DEPRECATED_v401
       .def_static(
           "create_dijkstra_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_dijkstra_zone() is deprecated, use Netzone.add_netzone_dijkstra().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_dijkstra() instead");
@@ -752,7 +752,7 @@ PYBIND11_MODULE(simgrid, m)
           "Creates a zone of type Dijkstra") // XBT_ATTRIB_DEPRECATED_v401
       .def_static(
           "create_vivaldi_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_vivaldi_zone() is deprecated, use Netzone.add_netzone_vivaldi().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_vivaldi() instead");
@@ -760,7 +760,7 @@ PYBIND11_MODULE(simgrid, m)
           "Creates a zone of type Vivaldi") // XBT_ATTRIB_DEPRECATED_v401
       .def_static(
           "create_empty_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_empty_zone() is deprecated, use Netzone.add_netzone_empty().", 2);
             throw std::logic_error("Please call Netzone.add_netzone_empty() instead");
@@ -768,7 +768,7 @@ PYBIND11_MODULE(simgrid, m)
           "Creates a zone of type Empty") // XBT_ATTRIB_DEPRECATED_v401
       .def_static(
           "create_wifi_zone",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_wifi_zone() is deprecated, use Netzone.add_netzone_wifi().",
                          2);
             throw std::logic_error("Please call Netzone.add_netzone_wifi() instead");
@@ -891,7 +891,7 @@ PYBIND11_MODULE(simgrid, m)
            "Adds a host")
       .def("add_host", py::overload_cast<const std::string&, const std::vector<std::string>&>(&simgrid::s4u::NetZone::add_host),
            "Adds a host")
-      .def("create_host", [](std::string const& name) {
+      .def("create_host", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_host() is deprecated, use Netzone.add_host().", 2);
             throw std::logic_error("Please call Netzone.add_host() instead");
             },
@@ -907,7 +907,7 @@ PYBIND11_MODULE(simgrid, m)
       .def("add_link",
            py::overload_cast<const std::string&, const std::vector<std::string>&>(&simgrid::s4u::NetZone::add_link),
            "Adds a network link")
-      .def("create_link", [](std::string const& name) {
+      .def("create_link", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_link() is deprecated, use Netzone.add_link().", 2);
             throw std::logic_error("Please call Netzone.add_link() instead");
             },
@@ -929,14 +929,14 @@ PYBIND11_MODULE(simgrid, m)
             return net.add_split_duplex_link(name, bw);
           },
           "Adds a split-duplex link")
-      .def("create_split_duplex_link", [](std::string const& name) {
+      .def("create_split_duplex_link", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning,
                          "create_split_duplex_link() is deprecated, use Netzone.add_split_duplex_link().", 2);
             throw std::logic_error("Please call Netzone.add_split_duplex_link() instead");
           },
           "Creates a split-duplex link") // XBT_ATTRIB_DEPRECATED_v401 
       .def("add_router", &simgrid::s4u::NetZone::add_router, "Adds a router")
-      .def("create_router", [](std::string const& name) {
+      .def("create_router", [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_router() is deprecated, use Netzone.add_router().", 2);
             throw std::logic_error("Please call Netzone.add_router() instead");
           },
@@ -1136,7 +1136,7 @@ PYBIND11_MODULE(simgrid, m)
            "Add a disk to this host")
       .def(
           "create_disk",
-          [](std::string const& name) {
+          [](std::string_view name) {
             PyErr_WarnEx(PyExc_DeprecationWarning, "create_disk) is deprecated, use Host.add_disk().", 2);
             throw std::logic_error("Please call Host.add_disk() instead");
           },

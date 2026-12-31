@@ -30,7 +30,7 @@ namespace simgrid::mc {
 //                         [31       31|30                               0]
 
 struct EpochIsNotPureIndex : public std::logic_error {
-  explicit EpochIsNotPureIndex(const std::string& reason) : std::logic_error(reason) {}
+  using std::logic_error::logic_error;
 };
 
 struct Epoch {
@@ -87,7 +87,6 @@ public:
 
   // Comparisons between epochs
   constexpr auto operator<=>(const Epoch& rhs) const = default;
-  constexpr bool operator==(const Epoch& rhs) const = default;
   // Forbids comparison with integer types
   template <typename T>
     requires std::is_integral_v<T>

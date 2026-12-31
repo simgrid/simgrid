@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 pthread_mutex_t mutex;
@@ -59,7 +60,8 @@ int main(int argc, char* argv[])
   }
 
   printf("main: sleep 5ms\n");
-  usleep(5 * 1000);
+  struct timespec ts = {0, 5 * 1000 * 1000};
+  nanosleep(&ts, NULL);
 
   pthread_mutex_lock(&mutex);
   printf("main: signal the condition\n");

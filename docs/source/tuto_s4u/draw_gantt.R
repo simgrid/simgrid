@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 library(tidyverse)
-args = commandArgs(trailingOnly=TRUE)
 library(pajengr)
+args = commandArgs(trailingOnly=TRUE)
 
 # Load and relabel the data
 df = pajeng_read(args[1])

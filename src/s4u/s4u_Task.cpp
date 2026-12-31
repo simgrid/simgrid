@@ -152,7 +152,7 @@ void Task::enqueue_firings(int n)
 /** @param name The new name to set.
  *  @brief Set the name of the Task.
  */
-void Task::set_name(const std::string& name)
+void Task::set_name(std::string_view name)
 {
   name_ = name;
 }

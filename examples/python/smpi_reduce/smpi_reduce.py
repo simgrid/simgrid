@@ -32,8 +32,7 @@ def pinger():
     rank = simgrid.smpi.MPI.Comm.rank(MPI_COMM_WORLD)
     this_actor.info(f"ping {rank}")
     input_size = 10
-    np.random.seed(5)
-    np_in = np.random.randint(100, size=input_size, dtype=np.int32)
+    np_in = np.random.default_rng(5).integers(100, size=input_size, dtype=np.int32)
     this_actor.info(f"input buffer {np_in}")
     op = simgrid.smpi.MPI.Op.SUM
     np_out = np_in.copy()  # Only the root receives the result

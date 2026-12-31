@@ -137,7 +137,7 @@ public:
   double get_capacity() const;
   double get_energy_provided() const;
   double get_energy_consumed() const;
-  double get_energy_stored(const std::string& unit = "J") const;
+  double get_energy_stored(std::string_view unit = "J") const;
   std::shared_ptr<Handler> schedule_handler(double threshold, Flow flow, Handler::Persistancy p,
                                             const std::function<void()>& callback);
   std::vector<std::shared_ptr<Handler>> get_handlers() const;

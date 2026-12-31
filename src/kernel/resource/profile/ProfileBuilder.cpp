@@ -25,11 +25,6 @@ bool DatedValue::operator==(DatedValue const& e2) const
   return (fabs(date_ - e2.date_) < 0.0001) && (fabs(value_ - e2.value_) < 0.0001);
 }
 
-std::ostream& operator << (std::ostream& out, const DatedValue& dv) {
-  out<<"(+"<<dv.date_<<','<<dv.value_<<')';
-  return out;
-}
-
 /** @brief This callback implements the support for legacy profile syntax
  *
  * These profiles support two orthogonal concepts:

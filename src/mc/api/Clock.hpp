@@ -14,7 +14,7 @@
 namespace simgrid::mc {
 class InvalidClock : public std::logic_error {
 public:
-  explicit InvalidClock(const std::string& reason) : std::logic_error(reason) {}
+  using std::logic_error::logic_error;
 };
 
 // Helper function to prevent assigning a negative value to a Clock variable. If the value is negative, the code tries

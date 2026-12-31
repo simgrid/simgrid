@@ -34,8 +34,8 @@ public:
   ClockVector(const ClockVector&)            = default;
   ClockVector& operator=(ClockVector const&) = default;
   ClockVector(ClockVector&&)                 = default;
-  ClockVector(std::vector<Clock> init) : contents_(std::move(init)) {}
-  ClockVector(Clock initial_value) : contents_(std::vector<Clock>(static_config::max_threads, initial_value)) {}
+  explicit ClockVector(std::vector<Clock> init) : contents_(std::move(init)) {}
+  explicit ClockVector(Clock initial_value) : contents_(std::vector<Clock>(static_config::max_threads, initial_value)) {}
 
   bool empty() const { return this->contents_.empty(); }
   auto begin() const { return this->contents_.begin(); }

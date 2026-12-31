@@ -95,10 +95,10 @@ static ExecPtr current_job;
  *
  * See https://github.com/wfcommons/wfformat for more details. We support wfformat 1.4.
  */
-std::vector<ActivityPtr> create_DAG_from_json(const std::string& filename)
+std::vector<ActivityPtr> create_DAG_from_json([[maybe_unused]] std::string_view filename)
 {
 #if SIMGRID_HAVE_JSON
-  std::ifstream f(filename);
+  std::ifstream f(filename.data());
   auto data = nlohmann::json::parse(f);
   std::vector<ActivityPtr> dag = {};
   std::map<std::string, std::vector<ActivityPtr>, std::less<>> successors = {};
@@ -170,10 +170,10 @@ std::vector<ActivityPtr> create_DAG_from_json(const std::string& filename)
  *
  * See https://confluence.pegasus.isi.edu/display/pegasus/WorkflowGenerator for more details.
  */
-std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
+std::vector<ActivityPtr> create_DAG_from_DAX(std::string_view filename)
 {
-  FILE* in_file = fopen(filename.c_str(), "r");
-  xbt_assert(in_file, "Unable to open \"%s\"\n", filename.c_str());
+  FILE* in_file = fopen(filename.data(), "r");
+  xbt_assert(in_file, "Unable to open \"%s\"\n", filename.data());
   input_buffer = dax__create_buffer(in_file, 10);
   dax__switch_to_buffer(input_buffer);
   dax_lineno = 1;
@@ -186,7 +186,7 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
   auto end_task = Exec::init()->set_name("end")->set_flops_amount(0);
   end_task->start();
 
-  xbt_assert(dax_lex() == 0, "Parse error in %s: %s", filename.c_str(), dax__parse_err_msg());
+  xbt_assert(dax_lex() == 0, "Parse error in %s: %s", filename.data(), dax__parse_err_msg());
   dax__delete_buffer(input_buffer);
   fclose(in_file);
   dax_lex_destroy();
@@ -260,7 +260,7 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
 
   if (not check_for_cycle(result)) {
     XBT_ERROR("The DAX described in %s is not a DAG. It contains a cycle.",
-              simgrid::xbt::Path(filename).get_base_name().c_str());
+              simgrid::xbt::Path(std::string(filename)).get_base_name().c_str());
     for (const auto& a : result)
       a->destroy();
     result.clear();
@@ -270,10 +270,10 @@ std::vector<ActivityPtr> create_DAG_from_DAX(const std::string& filename)
 }
 
 #if HAVE_GRAPHVIZ
-std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
+std::vector<ActivityPtr> create_DAG_from_dot(std::string_view filename)
 {
-  FILE* in_file = fopen(filename.c_str(), "r");
-  xbt_assert(in_file != nullptr, "Failed to open file: %s", filename.c_str());
+  FILE* in_file = fopen(filename.data(), "r");
+  xbt_assert(in_file != nullptr, "Failed to open file: %s", filename.data());
 
   Agraph_t* dag_dot = agread(in_file, nullptr);
 
@@ -366,7 +366,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
   fclose(in_file);
 
   if (not check_for_cycle(dag)) {
-    std::string base = simgrid::xbt::Path(filename).get_base_name();
+    std::string base = simgrid::xbt::Path(std::string(filename)).get_base_name();
     XBT_ERROR("The DOT described in %s is not a DAG. It contains a cycle.", base.c_str());
     for (const auto& a : dag)
       a->destroy();
@@ -377,7 +377,7 @@ std::vector<ActivityPtr> create_DAG_from_dot(const std::string& filename)
   return dag;
 }
 #else
-std::vector<ActivityPtr> create_DAG_from_dot(const std::string& /*filename*/)
+std::vector<ActivityPtr> create_DAG_from_dot(std::string_view /*filename*/)
 {
   xbt_die("create_DAG_from_dot() is not usable because graphviz was not found.\n"
           "Please install graphviz, graphviz-dev, and libgraphviz-dev (and erase CMakeCache.txt) before recompiling.");

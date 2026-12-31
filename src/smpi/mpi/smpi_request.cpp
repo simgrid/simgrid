@@ -381,18 +381,6 @@ MPI_Request Request::rma_recv_init(void *buf, int count, MPI_Datatype datatype, 
   return request;
 }
 
-MPI_Request Request::irecv_init(void *buf, int count, MPI_Datatype datatype, int src, int tag, MPI_Comm comm)
-{
-  aid_t source = MPI_PROC_NULL;
-  if (src == MPI_ANY_SOURCE)
-    source = MPI_ANY_SOURCE;
-  else if (src != MPI_PROC_NULL)
-    source = comm->group()->actor(src);
-  return new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype,
-                     source, simgrid::s4u::this_actor::get_pid(), tag, comm,
-                     MPI_REQ_PERSISTENT | MPI_REQ_RECV | MPI_REQ_PREPARED);
-}
-
 MPI_Request Request::ibsend(const void *buf, int count, MPI_Datatype datatype, int dst, int tag, MPI_Comm comm)
 {
   auto* request = new Request(buf == MPI_BOTTOM ? nullptr : buf, count, datatype, simgrid::s4u::this_actor::get_pid(),
@@ -493,7 +481,7 @@ void Request::sendrecv(const void *sendbuf, int sendcount, MPI_Datatype sendtype
     return;
   }
   requests[0] = isend_init(sendbuf, sendcount, sendtype, dst, sendtag, comm);
-  requests[1] = irecv_init(recvbuf, recvcount, recvtype, src, recvtag, comm);
+  requests[1] = recv_init(recvbuf, recvcount, recvtype, src, recvtag, comm);
   startall(2, requests.data());
   waitall(2, requests.data(), stats.data());
   unref(&requests[0]);
@@ -523,7 +511,7 @@ void Request::isendrecv(const void *sendbuf, int sendcount, MPI_Datatype sendtyp
     return;
   }
   requests.push_back(isend_init(sendbuf, sendcount, sendtype, dst, sendtag, comm));
-  requests.push_back(irecv_init(recvbuf, recvcount, recvtype, src, recvtag, comm));
+  requests.push_back(recv_init(recvbuf, recvcount, recvtype, src, recvtag, comm));
   (*request)->start_nbc_requests(requests);
 }
 

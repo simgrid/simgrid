@@ -377,7 +377,9 @@ int check_collectives_ordering(MPI_Comm comm, const std::string& call, std::vect
         "  Otherwise, the received data is truncated or incomplete. Check the counts and datatypes given on both\n"
         "  ranks (in v-collectives, the entry of the other rank in the counts array). ";
     // The block exchanged with oneself is checked locally, and peers that did not arrive yet will check against us
-    for (int peer = 0; peer < size && ret == MPI_SUCCESS; peer++) {
+    for (int peer = 0; peer < size; peer++) {
+      if (ret != MPI_SUCCESS)
+        break;
       if (peer == rank || coll.sends[peer].empty())
         continue;
       if (sends[peer] != coll.recvs[peer][rank]) {
@@ -398,7 +400,7 @@ int check_collectives_ordering(MPI_Comm comm, const std::string& call, std::vect
   return ret;
 }
 
-std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* displs, MPI_Datatype datatype)
+std::pair<int, int> overlapping_blocks(int n, const int* counts, const int* displs, simgrid::smpi::Datatype const* datatype)
 {
   if (datatype->size() != static_cast<size_t>(datatype->get_extent()))
     return {-1, -1};
@@ -424,7 +426,7 @@ std::vector<size_t> bytes_with(int n, int peer, size_t bytes)
   return res;
 }
 
-std::vector<size_t> bytes_with_each(int n, const int* counts, MPI_Datatype datatype)
+std::vector<size_t> bytes_with_each(int n, const int* counts, simgrid::smpi::Datatype const* datatype)
 {
   std::vector<size_t> res(n);
   for (int i = 0; i < n; i++)

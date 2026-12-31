@@ -488,7 +488,7 @@ class Cmd:
                     file=FileReader().filename, cmd=cmd_name))
 
                 # Also report any failed return code and/or signal we got in case of output mismatch
-                if not proc.returncode in self.expect_return:
+                if proc.returncode not in self.expect_return:
                     if proc.returncode >= 0:
                         logs.append("In addition, <{cmd}> returned code {code}.".format(
                             cmd=cmd_name, code=proc.returncode))
@@ -519,7 +519,7 @@ class Cmd:
             print('\n'.join(logs))
             return
 
-        if not proc.returncode in self.expect_return:
+        if proc.returncode not in self.expect_return:
             if proc.returncode >= 0:
                 logs.append("Test suite `{file}': NOK (<{cmd}> returned code {code})".format(
                     file=FileReader().filename, cmd=cmd_name, code=proc.returncode))

@@ -30,6 +30,9 @@ namespace simgrid {
 struct SimGridGilGuard {
   PyThreadState* saved_ = nullptr;
 
+  SimGridGilGuard(const SimGridGilGuard&) = delete;
+  SimGridGilGuard& operator=(const SimGridGilGuard&) = delete;
+
   SimGridGilGuard()
   {
     static int s_mode = 0; // 0=unchecked, 1=no-GIL needed, 2=GIL needed

@@ -38,28 +38,25 @@ public:
     try {
       set_value(std::move(code)());
     } catch (...) {
-      value_ = std::move(std::current_exception());
+      value_ = std::current_exception();
     }
   }
 
   /** Extract the value from the future. This invalidates the value, as it's moved away. */
   ReturnType get()
   {
-    switch (value_.index()) {
-      case 1: { /* Valid value */
-        auto val = std::move(std::get<ReturnType>(value_));
-        value_   = std::monostate();
-        return val;
-        break;
+    return std::visit([this]<typename T>(T val) -> ReturnType {
+      if constexpr (std::is_same_v<T, ReturnType>) {
+        auto v = std::move(val);
+        value_ = std::monostate();
+        return v;
+      } else if constexpr (std::is_same_v<T, std::exception_ptr>) {
+        value_ = std::monostate();
+        std::rethrow_exception(val);
+      } else {
+        THROW_IMPOSSIBLE;
       }
-      case 2: { /* Exception */
-        std::exception_ptr exception = std::move(std::get<std::exception_ptr>(value_));
-        value_                       = std::monostate();
-        std::rethrow_exception(std::move(exception));
-        break;
-      }
-    }
-    THROW_IMPOSSIBLE;
+    }, value_);
   }
 };
 
@@ -82,16 +79,16 @@ public:
   /** Extract the value from the future. This invalidates the value, as it's moved away. */
   void get()
   {
-    switch (value_.index()) {
-      case 0: /* No exception */
-        break;
-      case 1: {
-        std::exception_ptr exception = std::move(std::get<std::exception_ptr>(value_));
-        value_                       = std::monostate();
-        std::rethrow_exception(std::move(exception));
-        break;
+    std::visit([this]<typename T>(T val) {
+      if constexpr (std::is_same_v<T, std::monostate>) {
+        // No exception
+      } else if constexpr (std::is_same_v<T, std::exception_ptr>) {
+        value_ = std::monostate();
+        std::rethrow_exception(val);
+      } else {
+        THROW_IMPOSSIBLE;
       }
-    }
+    }, value_);
   }
 };
 

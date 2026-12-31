@@ -101,7 +101,7 @@ bool VectorClockPool::is_past(index_t index, const VectorClock& global_min) cons
   // An unsigned accumulator and no early exit let the compiler vectorize the loop
   unsigned greater = 0;
   for (std::size_t i = 0; i < static_config::max_threads; ++i)
-    greater |= global_min.clocks[i] < vc.clocks[i];
+    greater |= (global_min.clocks[i] < vc.clocks[i]) ? 1 : 0;
   return greater == 0;
 #endif
 }

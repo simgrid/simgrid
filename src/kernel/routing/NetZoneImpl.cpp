@@ -520,7 +520,7 @@ static void find_common_ancestors(const NetPoint* src, const NetPoint* dst,
 }
 
 /* Compute the route between a leaf NetPoint and an upper router */
-void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint* gateway, const bool gateway_to_netpoint,
+void NetZoneImpl::get_interzone_route(const NetPoint* netpoint, NetPoint const* gateway, const bool gateway_to_netpoint,
                                       std::vector<kernel::resource::StandardLinkImpl*>& links, double* latency,
                                       std::vector<NetZoneImpl*>* zones_path)
 {

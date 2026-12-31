@@ -233,7 +233,7 @@ def handle_doxygen(files, is_java):
                 if elem.attrib["prot"] != "public":
                     continue
                 if "compoundname" in elem:
-                    raise Exception("Compound {} has no 'compoundname' child tag.".format(elem))
+                    raise ValueError("Compound {} has no compoundname child tag.".format(elem))
                 compoundname = elem.find("compoundname").text
                 if is_java:
                     compoundname = compoundname.replace('::', '.')
