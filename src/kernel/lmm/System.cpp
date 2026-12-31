@@ -347,8 +347,6 @@ void System::expand(Constraint* cnst, Variable* var, double consumption_weight, 
     if (cnst->get_concurrency_slack() < 0) {
       double penalty = var->sharing_penalty_;
       disable_var(var);
-      for (Element const& elem2 : var->cnsts_)
-        on_disabled_var(elem2.constraint);
       var->staged_sharing_penalty_ = penalty;
       xbt_assert(not var->sharing_penalty_);
     }
@@ -626,6 +624,8 @@ void System::disable_var(Variable* var)
   var->sharing_penalty_ = 0.0;
   var->staged_sharing_penalty_ = 0.0;
   var->value_          = 0.0;
+  for (Element const& elem : var->cnsts_)
+    on_disabled_var(elem.constraint);
   check_concurrency();
 }
 
@@ -680,8 +680,11 @@ void System::on_disabled_var(Constraint* cnstr)
 void System::update_variable_penalty(Variable* var, double penalty)
 {
   xbt_assert(penalty >= 0, "Variable penalty should not be negative!");
-  if (penalty == var->sharing_penalty_)
+  if (penalty == var->sharing_penalty_) {
+    if (penalty == 0.0)
+      var->staged_sharing_penalty_ = 0.0;
     return;
+  }
 
   bool enabling_var  = (penalty > 0 && var->sharing_penalty_ <= 0);
   bool disabling_var = (penalty <= 0 && var->sharing_penalty_ > 0);

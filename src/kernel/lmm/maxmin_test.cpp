@@ -10,6 +10,52 @@
 
 namespace lmm = simgrid::kernel::lmm;
 
+TEST_CASE("LMM explicit suspension and concurrency limits", "[kernel-lmm-concurrency]")
+{
+  lmm::MaxMin system(false);
+  auto* cpu = system.constraint_new(nullptr, 10);
+  cpu->set_concurrency_limit(1);
+  auto* running = system.variable_new(nullptr, 1);
+  auto* waiting = system.variable_new(nullptr, 2, -1, 2);
+  system.expand(cpu, running, 1);
+  system.expand(cpu, waiting, 1);
+  REQUIRE(waiting->get_penalty() == 0);
+
+  SECTION("an explicitly disabled waiter needs an explicit resume")
+  {
+    system.update_variable_penalty(waiting, 0);
+    system.variable_free(running);
+    system.solve();
+    REQUIRE(waiting->get_value() == 0);
+    system.update_variable_penalty(waiting, 2);
+    system.solve();
+    REQUIRE(waiting->get_value() == Approx(10));
+  }
+
+  SECTION("disabling the running variable admits a waiter")
+  {
+    system.update_variable_penalty(running, 0);
+    system.solve();
+    REQUIRE(waiting->get_penalty() == 2);
+    REQUIRE(waiting->get_value() == Approx(10));
+  }
+
+  SECTION("all constraints must have capacity")
+  {
+    auto* link = system.constraint_new(nullptr, 5);
+    link->set_concurrency_limit(1);
+    auto* transfer = system.variable_new(nullptr, 1);
+    system.expand(link, transfer, 1);
+    system.expand(link, waiting, 1);
+    system.update_variable_penalty(running, 0);
+    REQUIRE(waiting->get_penalty() == 0);
+    system.update_variable_penalty(transfer, 0);
+    system.solve();
+    REQUIRE(waiting->get_value() == Approx(5));
+  }
+  system.variable_free_all();
+}
+
 TEST_CASE("kernel::lmm Single constraint shared systems", "[kernel-lmm-shared-single-sys]")
 {
   lmm::MaxMin Sys(false);
