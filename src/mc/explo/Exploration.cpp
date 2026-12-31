@@ -501,8 +501,8 @@ void Exploration::backtrack_remote_app_to_state(RemoteApp& remote_app, State* ta
         target_state->get_opened_transitions().empty() && static_cast<SleepSetState*>(target_state)->can_go_one_way();
   }
   const auto& steps_with_status = next_steps.steps.empty() ? recipe_needing_actor_status : next_steps.steps;
-  auto atomics =
-      remote_app.replay_sequence(recipe, steps_with_status, state == nullptr ? 0 : state->get_depth(), then_one_way);
+  auto atomics = remote_app.replay_sequence(recipe, steps_with_status, state == nullptr ? 0 : state->get_depth(),
+                                            then_one_way, false, 0, next_steps.steps.empty() ? target_state : nullptr);
   // The dependencies between atomics compare their locations, which may come from different processes: the
   // transitions of the prefix keep the ones of the process that first executed them
   for (unsigned i = 0; i < atomics.size(); i++) {

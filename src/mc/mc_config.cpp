@@ -6,6 +6,7 @@
 #include "src/mc/mc_config.hpp"
 #include "src/mc/mc_environ.h"
 #include "src/mc/mc_replay.hpp"
+#include "src/mc/remote/mc_protocol.h"
 #include "src/simgrid/sg_config.hpp"
 #include "xbt/asserts.h"
 #include "xbt/config.hpp"
@@ -197,11 +198,34 @@ simgrid::config::Flag<std::string> _sg_mc_strategy{
         {"uniform", "No specific strategy: choices are made randomly based on a uniform sampling."},
         {"random-dfs", "Random choices as with uniform, but the BeFS exploration backtracks as a DFS, to the deepest "
                        "state that has something left to explore. Its memory then stays bounded as with a DFS."},
+        {"pct", "Probabilistic Concurrency Testing: the actor with the highest random priority runs, and the priority "
+                "of the running actor drops at a few random steps. Backtracks as random-dfs."},
     }};
 
 simgrid::config::Flag<int> _sg_mc_random_seed{"model-check/rand-seed",
                                               "give a specific random seed to initialize the uniform distribution", 0,
                                               [](int) { _mc_cfg_cb_check("Random seed"); }};
+
+simgrid::config::Flag<int> _sg_mc_pct_depth{
+    "model-check/pct-depth", "Depth of the bugs targeted by the pct strategy: it changes priorities at depth-1 steps",
+    3, [](int value) {
+      _mc_cfg_cb_check("PCT depth");
+      xbt_assert(value >= 1 && value <= static_cast<int>(MC_PCT_MAX_LOWERED) + 1,
+                 "model-check/pct-depth must be between 1 and %u", MC_PCT_MAX_LOWERED + 1);
+    }};
+simgrid::config::Flag<int> _sg_mc_pct_steps{
+    "model-check/pct-steps",
+    "Expected number of transitions of a trace, among which the pct strategy draws its steps. A negative value -p "
+    "selects the simple variant of POS instead, which draws all the priorities again with probability 1/p at each step",
+    1000, [](int value) {
+      _mc_cfg_cb_check("PCT steps");
+      xbt_assert(value != 0, "model-check/pct-steps cannot be 0");
+    }};
+
+simgrid::config::Flag<bool> _sg_mc_one_way{
+    "model-check/one-way",
+    "Let the application choose the next transitions by itself whenever the exploration allows it (debugging option)",
+    true, [](bool) { _mc_cfg_cb_check("one-way"); }};
 
 simgrid::config::Flag<int> _sg_mc_k_alternatives{"model-check/k-alternatives",
                                                  "value of k to be used for k-alternatives UDPOR algorithm", -1,

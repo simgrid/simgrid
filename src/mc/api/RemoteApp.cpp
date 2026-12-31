@@ -263,10 +263,11 @@ Transition* RemoteApp::handle_simcall(Aid aid, int times_considered, bool new_tr
 std::vector<smemory::Location>
 RemoteApp::replay_sequence(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
                            const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
-                           unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location)
+                           unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location,
+                           const State* one_way_start)
 {
-  return checker_side_->handle_replay(to_replay, to_replay_and_actor_status, start_depth, then_one_way, debug,
-                                      location);
+  return checker_side_->handle_replay(to_replay, to_replay_and_actor_status, start_depth, then_one_way, debug, location,
+                                      one_way_start);
 }
 
 void RemoteApp::finalize_app(bool terminate_asap)

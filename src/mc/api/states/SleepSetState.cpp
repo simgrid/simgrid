@@ -107,7 +107,7 @@ void SleepSetState::add_arbitrary_transition(RemoteApp& remote_app)
     xbt_assert(not next_transition().has_value(),
                "State #%lu already has something to explore, why are we adding an arbitrary transition there?",
                get_num());
-    remote_app.go_one_way();
+    remote_app.go_one_way(this);
     Aid aid = remote_app.get_aid_of_next_transition();
     if (not aid.has_value()) {
       xbt_assert(not Exploration::get_strategy()->best_transition_in(this, false).first.has_value());

@@ -76,11 +76,27 @@ struct s_mc_message_actors_status_answer_t {
   int count;
 };
 
+/* With the pct strategy, what the application needs to choose the next transitions as the checker would do (see the
+ * namespace pct in Strategy.hpp): the parameters, the depth of the state where it starts choosing, and the actors whose
+ * priority dropped on the path to that state */
+constexpr unsigned MC_PCT_MAX_LOWERED = 15; // pct-depth is at most MC_PCT_MAX_LOWERED + 1
+struct s_mc_pct_t {
+  uint64_t seed;
+  uint64_t bug_depth;
+  int64_t steps;
+  uint64_t state_depth;
+  uint32_t lowered_count;
+  std::array<simgrid::mc::Aid::storage_type, MC_PCT_MAX_LOWERED> lowered_aid;
+  std::array<uint32_t, MC_PCT_MAX_LOWERED> lowered_priority;
+};
+
 struct s_mc_message_one_way_t {
   simgrid::mc::MessageType type;
   bool want_transitions;
   bool is_random;
   int random_seed;
+  bool is_pct;
+  s_mc_pct_t pct;
 };
 
 struct s_mc_message_replay_t {

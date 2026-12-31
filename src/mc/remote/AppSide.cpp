@@ -8,6 +8,7 @@
 #include "src/kernel/EngineImpl.hpp"
 #include "src/kernel/actor/ActorImpl.hpp"
 #include "src/kernel/actor/SimcallObserver.hpp"
+#include "src/mc/api/Strategy.hpp"
 #include "src/mc/mc_base.hpp"
 #include "src/mc/mc_config.hpp"
 #include "src/mc/mc_environ.h"
@@ -281,6 +282,14 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
     initialized_random = true;
   }
 
+  // With pct, the choices follow the priorities, as the checker would make them from the same state (see Strategy.hpp)
+  const bool is_pct = msg->is_pct;
+  mc::pct::Params pct_params{msg->pct.seed, msg->pct.bug_depth, msg->pct.steps};
+  unsigned long depth = msg->pct.state_depth;
+  mc::pct::Lowered lowered;
+  for (unsigned i = 0; i < msg->pct.lowered_count; i++)
+    lowered.emplace_back(mc::Aid(msg->pct.lowered_aid[i]), msg->pct.lowered_priority[i]);
+
   std::vector<aid_t> fireables;
   for (auto const& [aid, actor] : engine->get_actor_list())
     if (mc::actor_is_enabled(actor))
@@ -290,8 +299,19 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
   while (not fireables.empty()) {
     XBT_DEBUG("App<%d> is now going one way! There are %zu actors to run here", getpid(), fireables.size());
 
-    unsigned long chosen = is_random ? xbt::random::uniform_int(0, static_cast<int>(fireables.size() - 1))
-                                     : 0; // The first aid since fireables is sorted
+    unsigned long chosen = 0; // The first aid since fireables is sorted, unless random
+    if (is_random) {
+      chosen = xbt::random::uniform_int(0, static_cast<int>(fireables.size() - 1));
+    } else if (is_pct) { // The highest priority, the smallest aid on ties as in the checker
+      unsigned long best = 0;
+      for (unsigned long i = 0; i < fireables.size(); i++)
+        if (auto prio =
+                mc::pct::priority(mc::Aid(static_cast<unsigned long>(fireables[i])), lowered, pct_params, depth);
+            i == 0 || prio > best) {
+          chosen = i;
+          best   = prio;
+        }
+    }
 
     XBT_DEBUG("Picked actor %ld to run", fireables[chosen]);
     aid_t chosen_aid = engine->get_actor_by_pid(fireables[chosen])->get_pid();
@@ -308,6 +328,8 @@ void AppSide::handle_one_way(const s_mc_message_one_way_t* msg)
     // Since the AppSide is allowed to decide what to pick, this means this is the first time we come here
     // hence, let's play the transition with considered_times = 0
     actor->simcall_handle(0);
+    if (is_pct)
+      mc::pct::lower(lowered, ++depth, mc::Aid(static_cast<unsigned long>(chosen_aid)), pct_params);
 
     // This also sends the actor status packed by the previous iteration: nothing may remain unsent while the
     // application runs, as it may crash

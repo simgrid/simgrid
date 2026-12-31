@@ -208,7 +208,7 @@ public:
   static bool can_go_one_way()
   {
     return _sg_mc_befs_threshold == 0 and _sg_mc_send_determinism == false and _sg_mc_comms_determinism == false and
-           not get_instance()->one_way_disabled_;
+           _sg_mc_one_way and not get_instance()->one_way_disabled_;
   }
 
   /** Print something to the dot output file*/

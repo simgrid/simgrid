@@ -83,7 +83,8 @@ public:
   std::vector<smemory::Location>
   replay_sequence(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
                   const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
-                  unsigned long start_depth, bool then_one_way = false, bool debug = false, uintptr_t location = 0);
+                  unsigned long start_depth, bool then_one_way = false, bool debug = false, uintptr_t location = 0,
+                  const State* one_way_start = nullptr);
 
   /** The memory accesses of the transitions replayed by the current application process (see CheckerSide) */
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
@@ -96,7 +97,7 @@ public:
 
   /** Tell the checker side that the application should now pick transitions, execute them, send the reply and actor
    *  status until reaching a leaf or a problem */
-  void go_one_way() { checker_side_->go_one_way(); }
+  void go_one_way(const State* start) { checker_side_->go_one_way(start); }
   /** Ask the application to execute that sequence, whose answers are then read as in one way (see CheckerSide) */
   void execute_sequence(const KnownSequence& sequence) { checker_side_->execute_sequence(sequence); }
   bool is_one_way() const { return checker_side_->get_one_way(); }

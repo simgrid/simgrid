@@ -6,6 +6,7 @@
 #include "src/mc/api/states/State.hpp"
 #include "src/mc/api/ActorState.hpp"
 #include "src/mc/api/RemoteApp.hpp"
+#include "src/mc/api/Strategy.hpp"
 #include "src/mc/explo/Exploration.hpp"
 #include "src/mc/mc_config.hpp"
 #include "xbt/asserts.h"
@@ -126,6 +127,10 @@ State::State(const RemoteApp& remote_app, StatePtr parent_state, TransitionPtr i
   parent_state_        = std::move(parent_state);
   incoming_transition_ = std::move(incoming_transition);
   depth_               = parent_state_->depth_ + 1;
+  if (_sg_mc_strategy == "pct") {
+    pct_lowered_ = parent_state_->pct_lowered_;
+    pct::lower(pct_lowered_, depth_, incoming_transition_->aid_, pct::params_from_config());
+  }
 
   parent_state_->update_opened(incoming_transition_);
   parent_state_->record_child_state(this);
@@ -149,6 +154,14 @@ State::State(SplitTag, const State& macro, size_t k)
     , internal_nums_(macro.internal_nums_.begin(), macro.internal_nums_.begin() + k)
 {
   in_memory_states_++;
+  if (_sg_mc_strategy == "pct") { // Follow the path from the parent: the incoming transition, then the internal ones
+    pct_lowered_        = parent_state_->pct_lowered_;
+    unsigned long depth = macro.depth_ - macro.internal_transitions_.size();
+    auto params         = pct::params_from_config();
+    pct::lower(pct_lowered_, depth, incoming_transition_->aid_, params);
+    for (size_t j = 0; j < k; j++)
+      pct::lower(pct_lowered_, ++depth, internal_transitions_[j]->aid_, params);
+  }
   // The other actors do not run inside the macro-state, and the atomics do not change the kernel: they are as in its
   // bottom. The actor of the chain did execute its atomic from here. The sleeping actors are marked by SleepSetState.
   const Aid actor = outgoing_transition_->aid_;

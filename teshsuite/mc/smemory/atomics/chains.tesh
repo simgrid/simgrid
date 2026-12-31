@@ -78,3 +78,26 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt
 $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:uniform --cfg=model-check/rand-seed:1 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
 > [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
 > [0.000000] [mc_befs/INFO] BeFS exploration ended. 101023 unique states visited; 7134 explored traces (163481 transition replays, 246514 states visited overall)
+
+# With the pct strategy, the first trace follows the random priorities, and ODPOR still explores every trace
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:pct --cfg=model-check/pct-steps:20 --cfg=model-check/rand-seed:0 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains split --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 70 unique states visited; 6 explored traces (27 transition replays, 97 states visited overall)
+
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:pct --cfg=model-check/pct-steps:20 --cfg=model-check/rand-seed:1 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 100746 unique states visited; 7134 explored traces (163021 transition replays, 263767 states visited overall)
+
+# The application makes the same pct choices as the checker when it goes one way: the same states without one-way
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:pct --cfg=model-check/pct-steps:20 --cfg=model-check/rand-seed:1 --cfg=model-check/one-way:no --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 100746 unique states visited; 7134 explored traces (162625 transition replays, 263371 states visited overall)
+
+# A negative pct-steps gives the simple variant of POS: the priorities are drawn again with probability 1/2 at each step
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --log=xbt_cfg.thresh:critical --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/strategy:pct --cfg=model-check/pct-steps:-2 --cfg=model-check/rand-seed:1 --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/chains counter --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 98691 unique states visited; 7134 explored traces (164755 transition replays, 263446 states visited overall)

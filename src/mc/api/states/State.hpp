@@ -123,6 +123,9 @@ protected:
   std::vector<TransitionPtr> internal_transitions_;
   std::vector<unsigned long> internal_nums_;
 
+  /** With the pct strategy, the actors whose priority dropped on the path from the root, with their new priority */
+  std::vector<std::pair<Aid, unsigned>> pct_lowered_;
+
   struct SplitTag {};
   /** Builds the state at position k (from the top) of the macro-state `macro`, which becomes its child */
   State(SplitTag, const State& macro, size_t k);
@@ -185,6 +188,7 @@ public:
   /** The transitions of the internal states of this macro-state, from its top; empty for a plain state */
   std::vector<TransitionPtr> const& get_internal_transitions() const { return internal_transitions_; }
   unsigned long get_depth() const { return depth_; }
+  std::vector<std::pair<Aid, unsigned>> const& get_pct_lowered() const { return pct_lowered_; }
   std::size_t count_todo() const;
 
   virtual bool has_more_to_be_explored() const;

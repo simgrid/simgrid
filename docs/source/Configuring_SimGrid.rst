@@ -124,8 +124,11 @@ Existing Configuration Items
 - **model-check/max-depth:** :ref:`cfg=model-check/max-depth`
 - **model-check/max-errors:** :ref:`cfg=model-check/max-errors`
 - **model-check/no-fork:** :ref:`cfg=model-check/no-fork`
+- **model-check/one-way:** :ref:`cfg=model-check/one-way`
 - **model-check/output-lts:** :ref:`cfg=model-check/output-lts`
 - **model-check/parallel-thread:** :ref:`cfg=model-check/parallel-thread`
+- **model-check/pct-depth:** :ref:`cfg=model-check/pct-depth`
+- **model-check/pct-steps:** :ref:`cfg=model-check/pct-steps`
 - **model-check/rand-seed:** :ref:`cfg=model-check/rand-seed`
 - **model-check/reduction:** :ref:`cfg=model-check/reduction`
 - **model-check/replay:** :ref:`cfg=model-check/replay`
@@ -843,6 +846,14 @@ incomplete, so you'd better look at the code or speak with us for more informati
  - **random-dfs**: Make the same random choices as **uniform** within each state, but backtrack as a depth-first
    exploration, to the deepest state that has something left to explore. Each run starts with a random trace, and the
    memory stays as low as with a depth-first exploration.
+ - **pct**: Probabilistic Concurrency Testing (Burckhardt et al., ASPLOS 2010). Each actor gets a random priority, and
+   the enabled actor with the highest priority runs. At a few random steps (see :ref:`cfg=model-check/pct-depth`), the
+   actor that runs gets a priority lower than all the others. A bug that needs d ordering constraints between n actors
+   is found in a single trace with a probability of at least 1/(n·k\ :sup:`d-1`), for traces of k steps, which random
+   choices do not guarantee. It backtracks as **random-dfs**, so that its first trace follows the priorities and the
+   next ones explore around it. The priorities only depend on the seed (see :ref:`cfg=model-check/rand-seed`): to draw
+   many such traces, start many short explorations with different seeds. A negative
+   :ref:`cfg=model-check/pct-steps` selects a simple variant of Partial Order Sampling instead.
  - **none**: default value instructing SimGrid to follow a depth-first exploration.
 
 .. _cfg=model-check/rand-seed:
@@ -851,6 +862,28 @@ incomplete, so you'd better look at the code or speak with us for more informati
 
 Seed of the pseudo-random number generators of the model checker (used by the ``uniform`` and ``random-dfs``
 strategies) and of the verified application. Change it to get another exploration order with these strategies.
+
+.. _cfg=model-check/pct-depth:
+
+**Option** ``model-check/pct-depth`` **Default:** 3
+
+Depth d of the bugs that the ``pct`` strategy targets: it drops the priority of the running actor at d-1 random steps.
+A depth of 1 never changes the priorities. Most concurrency bugs have a depth of 1 to 3.
+
+.. _cfg=model-check/pct-steps:
+
+**Option** ``model-check/pct-steps`` **Default:** 1000
+
+Expected number of transitions in a trace: the ``pct`` strategy draws its d-1 steps between 1 and this value. If it is
+much larger than the actual traces, most steps are never reached; if it is smaller, the end of the traces never gets
+any change.
+
+A negative value -p selects the simple variant of Partial Order Sampling (POS, Yuan et al., CAV 2018) instead: before
+each step, all the priorities are drawn again with probability 1/p, and ``model-check/pct-depth`` is unused. -2 gives
+the usual probability of 1/2, and -1 draws them at every step, which amounts to choosing uniformly at random. The full
+POS also draws again the priorities of the transitions that race with the executed one; this needs the dependencies
+between transitions, which the application does not know when it chooses its transitions by itself (see
+:ref:`cfg=model-check/one-way`), so it is not available.
 
 .. _cfg=model-check/cached-states-interval:
 
@@ -943,6 +976,15 @@ is logged at the end. This needs memory and time for every explored execution.
 
 When set to a non-zero value X, the explorer displays its estimation of the number of states to explore every
 abs(X) explored traces. A negative value changes the estimation of the children that are not explored yet.
+
+.. _cfg=model-check/one-way:
+
+**Option** ``model-check/one-way`` **Default:** on
+
+Whenever the exploration has nothing to impose, as at the start of a new branch, the application chooses its next
+transitions by itself and sends them to the model checker without waiting for its answers, which saves a round trip
+per transition. The application then makes the same choices as the model checker would, so turning this off changes
+the speed but not the explored states.
 
 .. _cfg=model-check/output-lts:
 

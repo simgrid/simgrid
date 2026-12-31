@@ -8,12 +8,44 @@
 
 #include "simgrid/forward.h"
 #include "src/mc/api/states/State.hpp"
+#include "src/mc/remote/mc_protocol.h"
 
 #include <map>
 #include <utility>
 #include <vector>
 
 namespace simgrid::mc {
+
+/* Probabilistic Concurrency Testing (Burckhardt et al., ASPLOS 2010), used by the pct strategy. Each actor gets a
+ * random priority, all of them at least pct-depth, and the enabled actor with the highest priority runs. pct-depth - 1
+ * change points are drawn among the first pct-steps transitions: the actor that executes the i-th one then gets the
+ * priority i, lower than all the initial ones. A bug that needs d ordering constraints is then found by a single trace
+ * with probability at least 1/(n * k^(d-1)), for n actors and k steps.
+ * The priorities only depend on the seed and on the path from the root: each state stores the actors whose priority
+ * dropped on its path (see State::pct_lowered_), so that any state, replayed or split, makes the same choice.
+ *
+ * With a negative pct-steps -p, the strategy is instead the simple variant of POS (Yuan et al., CAV 2018): before each
+ * step, all the priorities are drawn again with probability 1/p, and pct-depth is unused. The full POS also redraws
+ * the priorities of the events that race with the executed one, which the application cannot know when it goes one
+ * way. The priorities of a state then only depend on the seed and on its depth: on the last depth where they were
+ * drawn again. */
+namespace pct {
+using Lowered = std::vector<std::pair<Aid, unsigned>>;
+/** The seed, the depth of the targeted bugs and the number of steps: the configuration in the checker, and the values
+ *  sent by the checker in the application when it chooses the transitions by itself (one way) */
+struct Params {
+  unsigned long seed;
+  unsigned long bug_depth;
+  long steps; // Negative for the simple variant of POS
+};
+Params params_from_config();
+/** The priority of the actor in a state of the given depth, whose actors with a dropped priority are given */
+unsigned long priority(Aid aid, const Lowered& lowered, const Params& params, unsigned long depth);
+/** Updates the actors with a dropped priority after the transition of that actor that leads to the given depth */
+void lower(Lowered& lowered, unsigned long depth, Aid aid, const Params& params);
+/** What the application needs to go one way from the given state */
+s_mc_pct_t one_way_start(const State& state);
+} // namespace pct
 
 class ExplorationStrategy {
 

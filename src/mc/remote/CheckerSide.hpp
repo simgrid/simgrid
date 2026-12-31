@@ -62,7 +62,8 @@ class CheckerSide {
   /* Handles one waitpid() status of our ptraced child: resumes it if stopped, reports its crash if any (noreturn).
    * Returns whether the child is still alive, i.e. whether more statuses are to come. */
   bool handle_dead_child(int status) const;
-  static s_mc_message_one_way_t get_one_way_message();
+  /** The request to go one way from the given state (needed by the pct strategy) */
+  static s_mc_message_one_way_t get_one_way_message(const State* start);
 
 public:
   /* Called when the application closed its socket or was asked to terminate, so it is dying. SIGCHLD is left to its
@@ -108,13 +109,14 @@ public:
   /** Ask the application to run a full sequence of transition, starting from the state of depth start_depth. The
    *  memory accesses of to_replay are stored in replayed_traces_. The checker will receive
    *  |to_replay_and_actor_status| answers of type actor_status, to be read as in one way. If then_one_way, the
-   *  application then picks the next transitions by itself. If the last transition of the sequence is disabled, the
-   *  application skips it and stops there. Returns the location of the atomic operation of each
-   *  transition of to_replay in this process, or a default one for the transitions that are not atomics. */
+   *  application then picks the next transitions by itself, from the state one_way_start. If the last transition of the
+   * sequence is disabled, the application skips it and stops there. Returns the location of the atomic operation of
+   * each transition of to_replay in this process, or a default one for the transitions that are not atomics. */
   std::vector<smemory::Location>
   handle_replay(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
                 const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
-                unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location);
+                unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location,
+                const State* one_way_start = nullptr);
   const std::vector<std::shared_ptr<const smemory::MemoryAccessTrace>>& get_replayed_traces() const
   {
     return replayed_traces_;
@@ -130,7 +132,8 @@ public:
   /* Interacting with the application process */
   pid_t get_pid() const { return pid_; }
 
-  void go_one_way();
+  /** Lets the application pick the next transitions by itself, from the given state */
+  void go_one_way(const State* start);
 
   /** Ask the application to execute this sequence from its current state, without waiting for the answers. They are
    * read as in one way by the next calls to handle_simcall() and RemoteApp::get_actors_status(), which must follow

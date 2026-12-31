@@ -6,6 +6,7 @@
 #include "src/mc/remote/CheckerSide.hpp"
 #include "simgrid/Exception.hpp"
 #include "src/mc/api/Aid.hpp"
+#include "src/mc/api/Strategy.hpp"
 #include "src/mc/explo/Exploration.hpp"
 #include "src/mc/mc_config.hpp"
 #include "src/mc/mc_environ.h"
@@ -439,7 +440,8 @@ Transition* CheckerSide::handle_simcall(Aid aid, int times_considered, bool new_
 std::vector<smemory::Location>
 CheckerSide::handle_replay(const std::deque<std::pair<Aid, time_considered_t>>& to_replay,
                            const std::deque<std::pair<Aid, time_considered_t>>& to_replay_and_actor_status,
-                           unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location)
+                           unsigned long start_depth, bool then_one_way, bool debug, uintptr_t location,
+                           const State* one_way_start)
 {
   long unsigned msg_length = to_replay.size() + to_replay_and_actor_status.size() + 1;
 
@@ -449,7 +451,9 @@ CheckerSide::handle_replay(const std::deque<std::pair<Aid, time_considered_t>>& 
   replay_msg.watch                 = location;
   replay_msg.length                = msg_length;
   replay_msg.then_one_way          = then_one_way;
-  replay_msg.one_way               = get_one_way_message();
+  xbt_assert(not then_one_way or _sg_mc_strategy != "pct" or one_way_start != nullptr,
+             "The pct strategy needs the state where the application goes one way");
+  replay_msg.one_way = get_one_way_message(then_one_way ? one_way_start : nullptr);
 
   auto aids = (Aid::storage_type*)alloca(sizeof(Aid::storage_type) * msg_length);
   auto times = (time_considered_t*)alloca(sizeof(time_considered_t) * msg_length);
@@ -643,21 +647,26 @@ void CheckerSide::handle_waitpid()
   }
 }
 
-s_mc_message_one_way_t CheckerSide::get_one_way_message()
+s_mc_message_one_way_t CheckerSide::get_one_way_message(const State* start)
 {
   s_mc_message_one_way_t msg{};
   msg.type             = MessageType::GO_ONE_WAY;
   msg.want_transitions = Exploration::need_actor_status_transitions();
-  msg.is_random        = (_sg_mc_strategy != "none");
+  msg.is_pct           = (_sg_mc_strategy == "pct");
+  msg.is_random        = (_sg_mc_strategy != "none" and not msg.is_pct);
   msg.random_seed      = _sg_mc_random_seed;
+  if (msg.is_pct && start != nullptr)
+    msg.pct = pct::one_way_start(*start);
   return msg;
 }
 
-void CheckerSide::go_one_way()
+void CheckerSide::go_one_way(const State* start)
 {
   if (!is_one_way) {
+    xbt_assert(_sg_mc_strategy != "pct" or start != nullptr,
+               "The pct strategy needs the state where the application goes one way");
     is_one_way = true;
-    auto msg   = get_one_way_message();
+    auto msg   = get_one_way_message(start);
     xbt_assert(get_channel().send(msg) == 0, "Could not ask the application to go one way: %s", strerror(errno));
   }
 }
