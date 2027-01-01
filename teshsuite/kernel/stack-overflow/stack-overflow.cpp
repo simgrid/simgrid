@@ -47,7 +47,12 @@ int main(int argc, char* argv[])
   xbt_assert(argc == 2, "Usage: %s platform.xml\n", argv[0]);
 
   e.load_platform(argv[1]);
-  e.host_by_name("Tremblay")->add_actor("master", master);
+  // The master gets the stack of a terminated actor, kept by the context factory: its guard page must still be there
+  e.host_by_name("Tremblay")->add_actor("starter", [] {
+    auto host = simgrid::s4u::this_actor::get_host();
+    host->add_actor("short", [] { /* terminates right away */ })->join();
+    host->add_actor("master", master);
+  });
   e.run();
 
   return 0;

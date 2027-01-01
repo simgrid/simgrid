@@ -13,6 +13,7 @@
 
 #include "src/kernel/context/ContextSwapped.hpp"
 
+#include <algorithm>
 #include <boost/core/demangle.hpp>
 #include <memory>
 #include <sys/mman.h>
@@ -73,44 +74,14 @@ SwappedContext::SwappedContext(std::function<void()>&& code, actor::ActorImpl* a
 
   if (has_code()) {
     xbt_assert((actor->get_stacksize() & 0xf) == 0, "Actor stack size should be multiple of 16");
-    if (guard_size > 0 && not MC_is_active()) {
-#if PTH_STACKGROWTH != -1
-      xbt_die(
-          "Stack overflow protection is known to be broken on your system: you stacks grow upwards (or detection is "
-          "broken). "
-          "Please disable stack guards with --cfg=contexts:guard-size:0");
-      /* Current code for stack overflow protection assumes that stacks are growing downward (PTH_STACKGROWTH == -1).
-       * Protected pages need to be put after the stack when PTH_STACKGROWTH == 1. */
-#endif
-
-      size_t size = actor->get_stacksize() + guard_size;
-      void* alloc;
-      xbt_assert(posix_memalign(&alloc, xbt_pagesize, size) == 0, "Failed to allocate stack.");
-      this->stack_ = static_cast<unsigned char*>(alloc);
-
-      /* This is fatal. We are going to fail at some point when we try reusing this. */
-      xbt_assert(
-          mprotect(this->stack_, guard_size, PROT_NONE) != -1,
-          "Failed to protect stack: %s.\n"
-          "If you are running a lot of actors, you may be exceeding the amount of mappings allowed per process.\n"
-          "On Linux systems, change this value with sudo sysctl -w vm.max_map_count=newvalue (default value: 65536)\n"
-          "Please see https://simgrid.org/doc/latest/Configuring_SimGrid.html#configuring-the-user-code-virtualization "
-          "for more information.",
-          strerror(errno));
-
-      this->stack_ = this->stack_ + guard_size;
-#ifdef __linux__
-    } else if (MC_is_active()) {
-      /* Each explored trace runs in a new process, which creates its actors again but only touches a few kB of each
-       * stack. In the heap, the kernel would often back them with huge pages, and clear 2 MB each time. */
-      void* alloc = mmap(nullptr, actor->get_stacksize(), PROT_READ | PROT_WRITE,
-                         MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_STACK, -1, 0);
-      xbt_assert(alloc != MAP_FAILED, "Failed to allocate stack: %s.", strerror(errno));
-      madvise(alloc, actor->get_stacksize(), MADV_NOHUGEPAGE); // Implied by MAP_STACK since Linux 6.7
-      this->stack_ = static_cast<unsigned char*>(alloc);
-#endif
+    auto& cache = factory_.stack_cache_;
+    auto cached = std::ranges::find(cache, actor->get_stacksize(), &SwappedContextFactory::CachedStack::size);
+    if (cached != cache.end()) {
+      this->stack_ = cached->stack;
+      *cached      = cache.back();
+      cache.pop_back();
     } else {
-      this->stack_ = static_cast<unsigned char*>(xbt_malloc(actor->get_stacksize()));
+      this->stack_ = allocate_stack(actor->get_stacksize());
     }
 
 #if SIMGRID_HAVE_SMEMORY
@@ -150,24 +121,83 @@ SwappedContext::~SwappedContext()
     VALGRIND_STACK_DEREGISTER(valgrind_stack_id_);
 #endif
 
+#if SIMGRID_HAVE_SMEMORY
+  mc::smemory::LiveBlocks::remove(reinterpret_cast<uintptr_t>(stack_));
+#endif
+  // Not during the shutdown of the engine (or after it, when an ActorPtr kept by the user outlives it), which deletes
+  // the factory and its cache. Not with ASan, which could see the poisoned memory left on the stack by the former
+  // actor.
+#if !HAVE_SANITIZER_ADDRESS_FIBER_SUPPORT
+  if (EngineImpl::has_instance() && factory_.stack_cache_.size() < SwappedContextFactory::stack_cache_capacity_) {
+    factory_.stack_cache_.push_back({stack_, get_actor()->get_stacksize()});
+    return;
+  }
+#endif
+  release_stack(stack_, get_actor()->get_stacksize());
+}
+
+SwappedContextFactory::~SwappedContextFactory()
+{
+  for (auto const& [stack, size] : stack_cache_)
+    SwappedContext::release_stack(stack, size);
+}
+
+unsigned char* SwappedContext::allocate_stack(size_t size)
+{
   if (guard_size > 0 && not MC_is_active()) {
-    stack_ = stack_ - guard_size;
-    if (mprotect(stack_, guard_size, PROT_READ | PROT_WRITE) == -1) {
+#if PTH_STACKGROWTH != -1
+    xbt_die("Stack overflow protection is known to be broken on your system: you stacks grow upwards (or detection is "
+            "broken). "
+            "Please disable stack guards with --cfg=contexts:guard-size:0");
+    /* Current code for stack overflow protection assumes that stacks are growing downward (PTH_STACKGROWTH == -1).
+     * Protected pages need to be put after the stack when PTH_STACKGROWTH == 1. */
+#endif
+
+    void* alloc;
+    xbt_assert(posix_memalign(&alloc, xbt_pagesize, size + guard_size) == 0, "Failed to allocate stack.");
+
+    /* This is fatal. We are going to fail at some point when we try reusing this. */
+    xbt_assert(
+        mprotect(alloc, guard_size, PROT_NONE) != -1,
+        "Failed to protect stack: %s.\n"
+        "If you are running a lot of actors, you may be exceeding the amount of mappings allowed per process.\n"
+        "On Linux systems, change this value with sudo sysctl -w vm.max_map_count=newvalue (default value: 65536)\n"
+        "Please see https://simgrid.org/doc/latest/Configuring_SimGrid.html#configuring-the-user-code-virtualization "
+        "for more information.",
+        strerror(errno));
+
+    return static_cast<unsigned char*>(alloc) + guard_size;
+  }
+#ifdef __linux__
+  if (MC_is_active()) {
+    /* Each explored trace runs in a new process, which creates its actors again but only touches a few kB of each
+     * stack. In the heap, the kernel would often back them with huge pages, and clear 2 MB each time. */
+    void* alloc =
+        mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_STACK, -1, 0);
+    xbt_assert(alloc != MAP_FAILED, "Failed to allocate stack: %s.", strerror(errno));
+    madvise(alloc, size, MADV_NOHUGEPAGE); // Implied by MAP_STACK since Linux 6.7
+    return static_cast<unsigned char*>(alloc);
+  }
+#endif
+  return static_cast<unsigned char*>(xbt_malloc(size));
+}
+
+void SwappedContext::release_stack(unsigned char* stack, size_t size)
+{
+  if (guard_size > 0 && not MC_is_active()) {
+    stack = stack - guard_size;
+    if (mprotect(stack, guard_size, PROT_READ | PROT_WRITE) == -1) {
       XBT_WARN("Failed to remove page protection: %s", strerror(errno));
       /* try to pursue anyway */
     }
   }
-
-#if SIMGRID_HAVE_SMEMORY
-  mc::smemory::LiveBlocks::remove(reinterpret_cast<uintptr_t>(stack_));
-#endif
 #ifdef __linux__
   if (MC_is_active()) {
-    munmap(stack_, get_actor()->get_stacksize());
+    munmap(stack, size);
     return;
   }
 #endif
-  xbt_free(stack_);
+  xbt_free(stack);
 }
 
 unsigned char* SwappedContext::get_stack_bottom() const

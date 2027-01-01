@@ -11,6 +11,7 @@
 #include "src/xbt/parmap.hpp"
 
 #include <memory>
+#include <vector>
 
 namespace simgrid::kernel::context {
 class SwappedContext;
@@ -27,6 +28,7 @@ public:
   SwappedContextFactory()                             = default;
   SwappedContextFactory(const SwappedContextFactory&) = delete;
   SwappedContextFactory& operator=(const SwappedContextFactory&) = delete;
+  ~SwappedContextFactory() override;
   void run_all(std::vector<actor::ActorImpl*> const& actors) override;
 
   void register_before_context_switch_hook(void (*fn)(SwappedContext*, SwappedContext*)) { before_context_switch_hook_ = fn; }
@@ -41,10 +43,22 @@ private:
 
   /* For the parallel execution, will be created lazily with the right parameters if needed (ie, in parallel) */
   std::unique_ptr<simgrid::xbt::Parmap<actor::ActorImpl*>> parmap_{nullptr};
+
+  /* The stacks of the terminated actors, kept for the next ones: a new stack costs its allocation (a system call and a
+   * guard page to protect when the stacks are guarded), the zeroing of each page that it touches, and its release.
+   * Short-lived actors pay it again and again. The stacks keep their guard page. The contexts are only created and
+   * destroyed by maestro, so this needs no lock. */
+  struct CachedStack {
+    unsigned char* stack;
+    size_t size;
+  };
+  static constexpr size_t stack_cache_capacity_ = 16;
+  std::vector<CachedStack> stack_cache_;
 };
 
 class SwappedContext : public Context {
   friend void ::smx_ctx_wrapper(simgrid::kernel::context::SwappedContext*);
+  friend SwappedContextFactory; // Releases the cached stacks
 
 public:
   SwappedContext(std::function<void()>&& code, actor::ActorImpl* get_actor, SwappedContextFactory* factory);
@@ -68,6 +82,9 @@ protected:
 
 private:
   static thread_local SwappedContext* worker_context_;
+
+  static unsigned char* allocate_stack(size_t size);
+  static void release_stack(unsigned char* stack, size_t size);
 
   unsigned char* stack_ = nullptr; // the thread stack
   SwappedContextFactory& factory_; // for sequential and parallel run_all()
