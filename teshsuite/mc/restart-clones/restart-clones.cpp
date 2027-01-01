@@ -4,7 +4,7 @@
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
 /* Each trace must start from the memory of the clone when it was forked, even when the clone is restored in place
- * (model-check/restart-clones). The workers change a global variable and a heap object, and leak memory that calloc()
+ * (model-check/restart:reuse). The workers change a global variable and a heap object, and leak memory that calloc()
  * must see zeroed in the next trace. With "grow", a worker grows the heap, which the clone must shrink back when
  * restarting. With "map", a worker maps anonymous memory and creates an actor (whose stack is mapped as well), which
  * the clone must unmap when restarting. With "open", a worker leaks a file descriptor: the clone must refuse to

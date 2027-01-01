@@ -2,28 +2,28 @@
 
 # The clone is restored in place at the end of each trace: the second trace must not see the memory changes of the
 # first one (the test asserts it), and the exploration is the same as with new clones.
-$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart-clones:on --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml --log=xbt_cfg.thresh:warning --log=no_loc
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart:reuse --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml --log=xbt_cfg.thresh:warning --log=no_loc
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [0.000000] [mc_session/VERBOSE] The application restarted in place
 > [0.000000] [mc_session/VERBOSE] The application restarted in place
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 14 unique states visited; 2 explored traces (0 transition replays, 13 states visited overall)
 
 # A worker grows the heap by 100 MB: the clone shrinks it back, and restarts.
-$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart-clones:on --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml grow --log=xbt_cfg.thresh:warning --log=no_loc
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart:reuse --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml grow --log=xbt_cfg.thresh:warning --log=no_loc
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [0.000000] [mc_session/VERBOSE] The application restarted in place
 > [0.000000] [mc_session/VERBOSE] The application restarted in place
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 14 unique states visited; 2 explored traces (0 transition replays, 13 states visited overall)
 
 # A worker maps anonymous memory and creates an actor (whose stack is mapped): the clone unmaps them, and restarts.
-$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart-clones:on --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml map --log=xbt_cfg.thresh:warning --log=no_loc
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart:reuse --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml map --log=xbt_cfg.thresh:warning --log=no_loc
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [0.000000] [mc_session/VERBOSE] The application restarted in place
 > [0.000000] [mc_session/VERBOSE] The application restarted in place
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 16 unique states visited; 2 explored traces (0 transition replays, 15 states visited overall)
 
 # A worker leaks a file descriptor: the clone refuses to restart, and a new one is forked.
-$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart-clones:on --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml open --log=xbt_cfg.thresh:warning --log=no_loc
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/restart:reuse --log=mc_session.thres:verbose ${bindir:=.}/restart-clones ${platfdir}/small_platform.xml open --log=xbt_cfg.thresh:warning --log=no_loc
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [0.000000] [mc_session/VERBOSE] The application refused to restart in place
 > [0.000000] [mc_session/VERBOSE] The application refused to restart in place

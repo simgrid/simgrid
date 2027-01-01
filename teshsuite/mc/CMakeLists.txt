@@ -11,7 +11,7 @@ endforeach()
 set(simgrid-templates_ext cpp)
 
 # forked-child relies on Linux (prctl, /proc): the detection of the child processes of the application reads /proc
-# restart-clones tests model-check/restart-clones, which is only implemented on Linux (/proc/self/pagemap)
+# restart-clones tests model-check/restart:reuse, which is only implemented on Linux (/proc/self/pagemap)
 # thread-local and thread-local-dlopen test the thread-local storage of sthread, which is only built on Linux
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(forked-child_disable 1)

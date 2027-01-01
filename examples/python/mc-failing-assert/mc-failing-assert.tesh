@@ -2,8 +2,8 @@
 
 ! expect return 1
 ! timeout 20
-$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --cfg=model-check/no-fork:1 ${pythoncmd:=python3} ${PYTHON_TOOL_OPTIONS:=} ${srcdir:=.}/mc-failing-assert.py ${platfdir}/small_platform.xml "--log=root.fmt:[%10.6r]%e[%a]%e%m%n"
-> [  0.000000] [maestro] Configuration change: Set 'model-check/no-fork' to '1'
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --cfg=model-check/restart:exec ${pythoncmd:=python3} ${PYTHON_TOOL_OPTIONS:=} ${srcdir:=.}/mc-failing-assert.py ${platfdir}/small_platform.xml "--log=root.fmt:[%10.6r]%e[%a]%e%m%n"
+> [  0.000000] [maestro] Configuration change: Set 'model-check/restart' to 'exec'
 > [  0.000000] [maestro] Start a DFS exploration. Reduction is: dpor.
 > [  0.000000] [client1] Sent!
 > [  0.000000] [server] OK

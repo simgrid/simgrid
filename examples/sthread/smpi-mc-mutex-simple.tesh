@@ -1,7 +1,7 @@
 
 # We ignore the LD_PRELOAD lines from the expected output because they contain the build path
 ! ignore .*LD_PRELOAD.*
-# These lines are displayed more often in no-fork mode, so ignore all occurence of them
+# These lines are displayed more often with model-check/restart:exec, so ignore all occurence of them
 ! ignore .*Create thread 1
 ! ignore sthread intercepts pthreads in your SMPI application.
 

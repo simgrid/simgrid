@@ -66,6 +66,9 @@ Model-Checker:
  - Add a spin detector on mutex_trylock, using the memory that is used for data races to detect whether the actor
    did something between the trylocks (AI-assisted). It may fail if it loops in a loop as the loop indice will remain in
    register, invisible from our memory observer, and it will also fail if it loops on a flag set by another actor.
+ - New option model-check/restart, telling how the application is restarted to explore another trace: 'fork' (the
+   default), 'exec' (formerly model-check/no-fork:on, which is now deprecated) or 'reuse', which restores the memory of
+   the clone in place instead of forking a new one (Linux only) (AI-assisted).
 
 Core:
  - Allow to switch dynamically the stacktrace backend. --cfg=debug/stacktrace:addr2line is super slow but very robust [Mt].

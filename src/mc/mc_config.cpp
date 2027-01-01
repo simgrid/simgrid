@@ -353,18 +353,42 @@ simgrid::config::Flag<int> _sg_mc_befs_threshold{
     "Must be a floating point value between 0 and 100",
     0, [](int val) { xbt_assert(0 <= val and val <= 100); }};
 
-simgrid::config::Flag<bool> _sg_mc_restart_clones{
-    "model-check/restart-clones",
-    "Restore the clones of the application in place when the exploration restarts from the root, instead of forking "
-    "new ones (Linux only; a clone that cannot be restored is replaced by a new one)",
-    false};
-
-simgrid::config::Flag<bool> _sg_mc_nofork{
-    "model-check/no-fork", "Forbids the use of forks to allow the verification of multithreaded applications.", false,
-    [](bool val) {
-      if (val) {
+simgrid::config::Flag<std::string> _sg_mc_restart{
+    "model-check/restart",
+    "How the application is restarted to explore another trace",
+    "fork",
+    {{"exec", "Start a new application for each trace, without fork (needed by the multithreaded applications, such "
+              "as Python and Java programs)"},
+     {"fork", "Fork a new clone of the application, taken after its initialization"},
+     {"reuse", "Restore the memory of the current clone in place, and fork a new one only when that cannot be done "
+               "safely (Linux only)"}},
+    [](std::string const& val) {
+      if (val == "exec")
         _sg_mc_cached_states_interval = 0;
-      }
+    }};
+
+// XBT_ATTRIB_DEPRECATED_v405: the old names of model-check/restart, to remove after v4.5. Their callbacks also run when
+// they are registered, with their default value: only the later calls come from the user.
+static void deprecated_restart_option(const char* name, bool& registered, const char* value)
+{
+  if (not registered) {
+    registered = true;
+    return;
+  }
+  // XBT_ATTRIB_DEPRECATED_v405
+  XBT_WARN("Option %s is deprecated and will be removed after v4.5: use --cfg=model-check/restart:%s instead", name,
+           value);
+  simgrid::config::set_value("model-check/restart", std::string(value));
+}
+static simgrid::config::Flag<bool> _sg_mc_nofork{
+    "model-check/no-fork", "Deprecated: use model-check/restart:exec instead", false, [](bool val) {
+      static bool registered = false;
+      deprecated_restart_option("model-check/no-fork", registered, val ? "exec" : "fork");
+    }};
+static simgrid::config::Flag<bool> _sg_mc_restart_clones{
+    "model-check/restart-clones", "Deprecated: use model-check/restart:reuse instead", false, [](bool val) {
+      static bool registered = false;
+      deprecated_restart_option("model-check/restart-clones", registered, val ? "reuse" : "fork");
     }};
 
 simgrid::config::Flag<bool> _sg_mc_search_critical_transition{

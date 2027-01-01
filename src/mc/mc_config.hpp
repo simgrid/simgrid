@@ -51,8 +51,7 @@ extern XBT_PRIVATE simgrid::config::Flag<std::string> _sg_mc_dot_output_file;
 extern XBT_PUBLIC simgrid::config::Flag<std::string> _sg_mc_strategy;
 extern XBT_PUBLIC simgrid::config::Flag<std::string> _sg_mc_explore_algo;
 extern XBT_PUBLIC simgrid::config::Flag<int> _sg_mc_cached_states_interval;
-extern XBT_PUBLIC simgrid::config::Flag<bool> _sg_mc_nofork;
-extern XBT_PUBLIC simgrid::config::Flag<bool> _sg_mc_restart_clones;
+extern XBT_PUBLIC simgrid::config::Flag<std::string> _sg_mc_restart;
 extern XBT_PUBLIC simgrid::config::Flag<bool> _sg_mc_search_critical_transition;
 extern XBT_PUBLIC simgrid::config::Flag<int> _sg_mc_soft_timeout;
 /** The addresses watched with model-check/watch, or with the environment variable MC_ENV_WATCH. They are kept in a

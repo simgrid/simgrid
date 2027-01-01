@@ -124,7 +124,6 @@ Existing Configuration Items
 - **model-check/max-depth:** :ref:`cfg=model-check/max-depth`
 - **model-check/max-traces:** :ref:`cfg=model-check/max-traces`
 - **model-check/max-errors:** :ref:`cfg=model-check/max-errors`
-- **model-check/no-fork:** :ref:`cfg=model-check/no-fork`
 - **model-check/one-way:** :ref:`cfg=model-check/one-way`
 - **model-check/output-lts:** :ref:`cfg=model-check/output-lts`
 - **model-check/parallel-thread:** :ref:`cfg=model-check/parallel-thread`
@@ -133,7 +132,7 @@ Existing Configuration Items
 - **model-check/rand-seed:** :ref:`cfg=model-check/rand-seed`
 - **model-check/reduction:** :ref:`cfg=model-check/reduction`
 - **model-check/replay:** :ref:`cfg=model-check/replay`
-- **model-check/restart-clones:** :ref:`cfg=model-check/restart-clones`
+- **model-check/restart:** :ref:`cfg=model-check/restart`
 - **model-check/search-critical:** :ref:`cfg=model-check/search-critical`
 - **model-check/send-determinism:** :ref:`cfg=model-check/send-determinism`
 - **model-check/setenv:** :ref:`cfg=model-check/setenv`
@@ -923,36 +922,46 @@ exploration. This is not true when the randomized exploration strategy is used, 
 be stored, while branches can only removed once every branches on their left was explored. A random exploration results in
 sparsly explored trees where no memory can be reclaimed.
 
-.. _cfg=model-check/no-fork:
+.. _cfg=model-check/restart:
 
-Verifying Python/Java or multitheaded codes
-...........................................
+Restarting the application
+..........................
 
-By default, the model checker relies on system forks to speed-up the exploration but POSIX forbids the use of this system call
-in multithreaded applications. So, you cannot verify an application with :ref:`cfg=contexts/factory` set to ``thread``. Since
-our Python and Java bindings unfortunately require the threaded contexts, this makes it impossible to use forks to speed up the
-verification of Python and Java programs. In this case, use ``--cfg=model-check/no-fork:on`` to go for the somewhat slower
-exploration without forks. With this option, a brand new Python interpreter or JVM will be started when the model checker needs
-to rollback the application to explore another execution branch. This is a bit slower, but actually the restart operation is not
-the most time consuming step. Using the fork system call to avoid initialization is merely an optimisation, not a game changer.
-The biggest problem comes from the fact that fully restarting the application will only work if your code is perfectly
-reproducible.
+**Option** ``model-check/restart`` **Default:** fork
 
-.. _cfg=model-check/restart-clones:
+Each time the exploration needs to explore another trace, it restarts the application from its initial state (or from a
+checkpoint, see :ref:`cfg=model-check/cached-states-interval`). This option tells how:
 
-Restoring the application in place
-..................................
+- ``exec``: the model checker starts a brand new application, without any fork. This is the most robust approach, but not as
+  efficient as the ``fork`` mode.
+- ``fork`` (default): the model checker forks a new clone of the application, taken once its initialization is done. When the
+  explorations begins, this mode starts a new application as the ``exec`` mode would, but stops it right before the first
+  transition. To restart the application, this ``fork`` mode forks that process, and drives it through one execution. This is
+  faster because the application initialization up to the first transition is only executed once.
 
-**Option** ``model-check/restart-clones`` **Default:** off (Linux only)
+  Unfortunately, POSIX forbids the use of ``fork()`` in multithreaded applications, so you cannot verify an application with
+  :ref:`cfg=contexts/factory` set to ``thread`` otherwise. Since our Python and Java bindings unfortunately require the threaded
+  contexts, use ``--cfg=model-check/restart:exec`` to verify Python and Java programs: a brand new Python interpreter or JVM
+  will be started when the model checker needs to rollback the application to explore another execution branch. The ``exec``
+  mode is a bit slower, but actually the restart operation is not the most time consuming step. The ``fork`` mode is merely an
+  optimisation, not a game changer. 
+  
+  The biggest problem with the ``fork`` mode comes from the fact that fully restarting the application will only work if your
+  code is perfectly reproducible.
 
-Each time the exploration restarts from the initial state, the model checker forks a new clone of the application and
-kills the previous one. With this option, the previous clone instead restores the memory that it had when it was
-forked, which saves the fork, its copy-on-write page faults and the teardown of the process. The clone refuses to
-restart (and gets replaced by a new one, as without this option) when the memory cannot be restored safely: when it
-unmapped memory, mapped files or shared memory, opened or closed a file descriptor, or has child processes. The new
-private anonymous memory (such as the stacks of new actors) and the growth of the heap are released by the restore.
-SMPI applications never restart, as they are analyzed at the end of each trace, and the model checker stops trying
-when most of the first restarts are refused. This option is ignored with :ref:`cfg=model-check/no-fork`.
+- ``reuse`` (Linux only): the previous clone restores in place the memory that it had when it was forked, which saves the fork,
+  its copy-on-write page faults and the teardown of the process. It costs the time to snapshot the initial state and to restore
+  it before reusing the process. The clone refuses to restart (and gets replaced by a new one, as with ``fork``) when the memory
+  cannot be restored safely: when it unmapped memory, mapped files or shared memory, opened or closed a file descriptor, or has
+  child processes. The new private anonymous memory (such as the stacks of new actors) and the growth of the heap are released
+  by the restore. SMPI applications never restart, as they are analyzed at the end of each trace, and the model checker goes
+  back to ``fork`` when most of the first restarts are refused.
+
+  The performance gain from the ``reuse`` mode over the ``fork`` mode depends on the application. It tend to be better for very
+  short applications that explore many executions, as the typical benchmarks are. The performance gain is lower or even negative
+  for applications with longer executions, as the fork/exit performance penalty is often negligible in the verification of
+  long-lived applications. In addition, such application often leave the process in a state that cannot be reused (new memory
+  maps, or child processes).
 
 .. _cfg=model-check/setenv:
 

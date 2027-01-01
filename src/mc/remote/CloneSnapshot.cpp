@@ -3,7 +3,7 @@
 /* This program is free software; you can redistribute it and/or modify it
  * under the terms of the license (GNU LGPL) which comes with this package. */
 
-/* Restoring a clone of the application in place (model-check/restart-clones)
+/* Restoring a clone of the application in place (model-check/restart:reuse)
  *
  * Without this, each exploration from the initial state costs a process: the checker asks the application factory to
  * fork a clone, replays the trace in it, and kills it. The fork, the copy-on-write faults of the trace and the teardown

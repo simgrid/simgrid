@@ -102,8 +102,8 @@ foreach(x
     
     if(SIMGRID_HAVE_MC)
       add_dependencies(tests-mc smpi-${x})
-      ADD_TESH_FACTORIES(smpi-mc-${x} "^thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "extraparam=--cfg=model-check/no-fork:off" --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/smpi-mc-${x}.tesh)
-      ADD_TESH_FACTORIES(smpi-mc-${x}  "thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "extraparam=--cfg=model-check/no-fork:on" --setenv "libsthread=$<TARGET_FILE:sthread>"  ${CMAKE_CURRENT_SOURCE_DIR}/smpi-mc-${x}.tesh)
+      ADD_TESH_FACTORIES(smpi-mc-${x} "^thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "extraparam=--cfg=model-check/restart:fork" --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/smpi-mc-${x}.tesh)
+      ADD_TESH_FACTORIES(smpi-mc-${x}  "thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --cd ${CMAKE_BINARY_DIR}/examples/sthread --setenv "extraparam=--cfg=model-check/restart:exec" --setenv "libsthread=$<TARGET_FILE:sthread>"  ${CMAKE_CURRENT_SOURCE_DIR}/smpi-mc-${x}.tesh)
     endif()
   endif()
   
@@ -129,8 +129,8 @@ foreach(example)
 
     if(SIMGRID_HAVE_MC)
       add_dependencies(tests-mc ${example})
-      ADD_TESH_FACTORIES(sthread-mc-${example} "^thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread/${example} --setenv "extraparam=--cfg=model-check/no-fork:off" --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/${example}/${example}.tesh)
-      ADD_TESH_FACTORIES(sthread-mc-${example}  "thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread/${example} --setenv "extraparam=--cfg=model-check/no-fork:on"  --setenv "libsthread=$<TARGET_FILE:sthread>"  ${CMAKE_CURRENT_SOURCE_DIR}/${example}/${example}.tesh)
+      ADD_TESH_FACTORIES(sthread-mc-${example} "^thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread/${example} --setenv "extraparam=--cfg=model-check/restart:fork" --setenv "libsthread=$<TARGET_FILE:sthread>" ${CMAKE_CURRENT_SOURCE_DIR}/${example}/${example}.tesh)
+      ADD_TESH_FACTORIES(sthread-mc-${example}  "thread" --setenv libdir=${CMAKE_BINARY_DIR}/lib --cd ${CMAKE_BINARY_DIR}/examples/sthread/${example} --setenv "extraparam=--cfg=model-check/restart:exec"  --setenv "libsthread=$<TARGET_FILE:sthread>"  ${CMAKE_CURRENT_SOURCE_DIR}/${example}/${example}.tesh)
     endif()
   endif()
 

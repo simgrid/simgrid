@@ -28,7 +28,7 @@ private:
   std::unique_ptr<CheckerSide> application_factory_; // create checker_side_ by cloning this one
   // Whether finalize_app() restarted the current clone in place, for the next restore from the root
   bool restarted_ = false;
-  // The restarts asked so far and the ones refused: model-check/restart-clones is given up when most are refused
+  // The restarts asked so far and the ones refused: model-check/restart:reuse is given up when most are refused
   unsigned restarts_asked_   = 0;
   unsigned restarts_refused_ = 0;
   bool restart_wanted() const;

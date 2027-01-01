@@ -11,7 +11,7 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-c
 # The child process exists before the first transition, so the application is restarted for each trace instead of
 # being forked. The process names are truncated to 15 characters by the kernel.
 $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc ${bindir:=.}/forked-child-early ${platfdir}/small_platform.xml --log=xbt_cfg.thresh:warning --log=no_loc
-> [0.000000] [mc_session/WARNING] The application has child processes before its first transition: (forked-child-ea). Each fork of the application would share them with the others instead of copying them, so the application gets restarted for each explored trace instead, as with --cfg=model-check/no-fork:on.
+> [0.000000] [mc_session/WARNING] The application has child processes before its first transition: (forked-child-ea). Each fork of the application would share them with the others instead of copying them, so the application gets restarted for each explored trace instead, as with --cfg=model-check/restart:exec.
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 65 unique states visited; 6 explored traces (19 transition replays, 79 states visited overall)
 

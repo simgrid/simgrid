@@ -12,7 +12,7 @@
 namespace simgrid::mc {
 
 /** The memory of a clone of the application, saved when it starts, to restore it in place instead of forking a new
- *  clone (model-check/restart-clones).
+ *  clone (model-check/restart:reuse).
  *
  *  A clone of the root factory of the application explores a trace, then gets killed, and another clone is forked.
  *  When the checker restarts from the root, the clone can instead restore the memory that it had when it was forked,

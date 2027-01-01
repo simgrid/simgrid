@@ -96,7 +96,7 @@ AppSide* AppSide::get()
 
   instance_ = std::make_unique<simgrid::mc::AppSide>(fd);
 
-  if (not _sg_mc_nofork) {
+  if (_sg_mc_restart != "exec") {
     // If we plan to fork, remove the SIGINT handler that would get messed up by all the forked childs
     std::signal(SIGINT, SIG_DFL);
 
@@ -392,7 +392,7 @@ void AppSide::handle_fork(const s_mc_message_fork_t* msg)
 
     xbt_die("The SimGrid model-checker cannot handle the threaded context factory because it relies on forking the "
             "application, which is not possible with multi-threaded applications. Please remove the "
-            "--cfg=contexts/factory:thread parameter to the application, or add --cfg=model-check/no-fork:on to "
+            "--cfg=contexts/factory:thread parameter to the application, or add --cfg=model-check/restart:exec to "
             "simgrid-mc. The second option results in slightly slower explorations, but it is the only option when "
             "verifying programs that mandate threads (such as Python and Java).");
     // See also commit c2c077dc7edb4a4217610dbaf675f414cbf6f09f for the reason why Python needs threads

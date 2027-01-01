@@ -7,7 +7,7 @@
 
 #$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../bin/simgrid-mc --cfg=model-check/setenv:LD_PRELOAD=${libsthread} ${bindir:=.}/pthread-mutex-simpledeadlock
 
-# These lines are displayed more often in no-fork mode, so ignore all occurence of them
+# These lines are displayed more often with model-check/restart:exec, so ignore all occurence of them
 ! ignore .*Create thread 1
 ! ignore sthread intercepts pthreads in your SMPI application.
 
