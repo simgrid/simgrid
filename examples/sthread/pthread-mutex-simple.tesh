@@ -21,3 +21,11 @@ $ env ASAN_OPTIONS=verify_asan_link_order=0:$ASAN_OPTIONS LD_PRELOAD=${libsthrea
 > The thread 1 is terminating.
 > User's main is terminating.
 > [0.000000] [sthread/INFO] All threads exited. Terminating the simulation.
+
+# Several binaries can be given, separated by ';'
+! output sort
+$ env ASAN_OPTIONS=verify_asan_link_order=0:$ASAN_OPTIONS LD_PRELOAD=${libsthread} "STHREAD_IGNORE_BINARY=make;pthread-mutex-simple;cmake" ./pthread-mutex-simple
+> All threads are started.
+> The thread 0 is terminating.
+> The thread 1 is terminating.
+> User's main is terminating.

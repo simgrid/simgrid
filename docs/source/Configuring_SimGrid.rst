@@ -950,6 +950,13 @@ If you are using simgrid-mc to start your program, you can also use the ``--sthr
 load the sthread.so library through LD_PRELOAD. If SimGrid was compiled with ``enable_lib_in_sthread``, this flag loads
 libsthread-bundled.so instead (but for SMPI programs), which contains its own SimGrid and makes the exploration faster.
 
+Once preloaded, sthread intercepts every program started in that environment, including the tools that your program or
+its scripts start. It lets a few usual tools run without it (shells, ``env``, ``gdb``, ``valgrind``, ``grep``...), and
+you can name other binaries to leave alone in the ``STHREAD_IGNORE_BINARY`` environment variable, separated by ``;``
+(for instance ``STHREAD_IGNORE_BINARY='make;cmake'``). A name matches a binary if it is equal to the path with which the
+binary is started, or to its last components: ``make`` matches ``/usr/bin/make``, but not ``cmake``. Set
+``STHREAD_QUIET`` to hide the message that sthread prints when it intercepts a program.
+
 .. _options_mc_perf:
 
 Verification Performance Considerations

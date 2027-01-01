@@ -104,11 +104,16 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
                                        "wc"};
   for (int i = 0; envp[i] != nullptr; i++) {
     auto view = std::string_view(envp[i]);
-    /* If you want to ignore more than one binary, export STHREAD_IGNORE_BINARY1=toto STHREAD_IGNORE_BINARY2=tutu */
-    /* Note that this cannot be configured with --cfg because we are before the main() */
-    if (view.rfind("STHREAD_IGNORE_BINARY", 0) == 0) {
-      view.remove_prefix(std::min(view.rfind("=") + 1, view.size()));
-      binaries.emplace_back(view);
+    /* Several binaries can be ignored, separated by ';' (STHREAD_IGNORE_BINARY='toto;tutu').
+     * Note that this cannot be configured with --cfg because we are before the main() */
+    if (constexpr std::string_view prefix = "STHREAD_IGNORE_BINARY="; view.starts_with(prefix)) {
+      view.remove_prefix(prefix.size());
+      while (not view.empty()) {
+        auto end = std::min(view.find(';'), view.size());
+        if (end > 0)
+          binaries.emplace_back(view.substr(0, end));
+        view.remove_prefix(std::min(end + 1, view.size()));
+      }
     }
   }
   for (const auto& binary : binaries)
