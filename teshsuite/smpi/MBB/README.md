@@ -54,10 +54,11 @@ Some generated cases are then removed at configure time (counts at level 2):
   are instrumented (`-O0` keeps the accesses whose result is unused). SMPI records the accesses that the RMA calls do
   on behalf of the application, the model-checker reports the data races, and `MBB.py` classifies them as concurrency
   errors.
-- The cases using an uninitialized pointer (30 cases, named `not_allocated` by the generators). This is undefined
-  behavior that no runtime can reliably detect, so their outcome depends on the garbage left on the stack. The
-  `InvalidParam-*` case calling `MPI_Win_fence` on an uninitialized `MPI_Win` is not removed, and currently passes only
-  by chance.
+- The cases using an uninitialized pointer (30 cases, named `not_allocated` by the generators), and the one calling
+  `MPI_Win_fence` on an uninitialized `MPI_Win` (`errors/rma/InvalidWin.py`, found by its description "RMA on
+  non-initialized window", as the window keeps its usual name). This is undefined behavior that no runtime can reliably
+  detect, so their outcome depends on the garbage left on the stack. Clang also refuses to compile the latter with
+  `-Werror`. If the generators are updated, check that these names and this description still match.
 
 The following cases are commented out in the upstream generators, so they are never generated:
 

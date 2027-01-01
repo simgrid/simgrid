@@ -62,18 +62,19 @@ if (enable_testsuite_smpi_MBB)
   message(STATUS "Removed ${len} concurrency tests that SimGrid cannot detect in this configuration.")
   unset(len)
 
-  # Remove the tests using an uninitialized pointer (named not_allocated by the generators): this is undefined behavior
-  # that no runtime can reliably detect, so their outcome depends on the garbage left on the stack.
+  # Remove the tests using an uninitialized pointer (named not_allocated by the generators) or window (found by the
+  # description of the case): this is undefined behavior that no runtime can reliably detect, so their outcome depends
+  # on the garbage left on the stack.
   file(GLOB_RECURSE cfiles ${CMAKE_BINARY_DIR}/MBB/tmp/*.c)
   set(len 0)
   foreach(cfile ${cfiles})
-    file(STRINGS ${cfile} uninitialized REGEX "not_allocated" LIMIT_COUNT 1)
+    file(STRINGS ${cfile} uninitialized REGEX "not_allocated|RMA on non-initialized window" LIMIT_COUNT 1)
     if (uninitialized)
       file(REMOVE ${cfile})
       math(EXPR len "${len} + 1")
     endif()
   endforeach()
-  message(STATUS "Removed ${len} tests using an uninitialized pointer, as their outcome is random.")
+  message(STATUS "Removed ${len} tests using an uninitialized pointer or window, as their outcome is random.")
   unset(len)
 
   # The generator sorts the cases in subdirectories, but their names are unique
