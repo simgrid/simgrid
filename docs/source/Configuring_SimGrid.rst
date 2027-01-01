@@ -1011,8 +1011,12 @@ trace that never ends either.
 
 The application watches each actor between two failed trylocks of the same mutex. If the actor did nothing but mutex
 operations in between, took no mutex last released by another actor, and restored every location that it wrote, its
-next attempt would fail the same way. Once it holds no more mutexes than at the start of its loop, it then locks and
-unlocks the mutex, and retries.
+next attempt would fail the same way. Once it holds no more mutexes than at the start of its loop, it then locks the
+mutex. If it takes no other mutex before its next trylock, it keeps the mutex and that trylock succeeds right away.
+Otherwise, it unlocks the mutex and retries: holding it while taking the others could create a deadlock that the program
+avoids with its trylock. Keeping the mutex avoids another endless exploration: when several actors spin on the same
+mutex, a lock and unlock that does nothing in between can make the trylock of another one fail, which then waits the
+same way, and so on.
 
 Sleeping in the loop does not count as doing something, as the time does not pass under the model checker. The first
 spin of each application process is reported, the next ones are logged on ``ker_spin`` at verbose level (each explored

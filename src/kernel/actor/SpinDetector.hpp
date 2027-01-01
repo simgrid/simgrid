@@ -27,10 +27,16 @@ namespace simgrid::kernel::actor {
  *  - it only did mutex operations (any other simcall, allocation or free counts as an effect);
  *  - each location that it wrote holds the value that it had at the first anchor;
  *  - it took no mutex last released by another actor, which could make it see what that actor did.
- * It is then made to lock and unlock the mutex of the anchors, at the point of its next iteration where it holds the
- * fewest mutexes (so as not to hold the ones that the owner may need). It thus waits for the mutex with transitions
- * that the reduction already knows, instead of retrying. Sleeping does not count as an effect, as the time does not
- * pass under the model checker.
+ * It is then made to lock the mutex of the anchors, at the point of its next iteration where it holds the fewest
+ * mutexes (so as not to hold the ones that the owner may need). It thus waits for the mutex with transitions that the
+ * reduction already knows, instead of retrying. If it takes no other mutex between that point and its trylock, it keeps
+ * the mutex, and its trylock succeeds without a transition. Otherwise, it unlocks the mutex right away and retries: it
+ * may not hold the mutex while taking the others in another order than the actors that hold them. Sleeping does not
+ * count as an effect, as the time does not pass under the model checker.
+ *
+ * Keeping the mutex matters when several actors spin on it: a lock and unlock without anything in between can make the
+ * trylock of another spinning actor fail, which then waits the same way, and so on forever, which the program cannot
+ * do (it only holds the mutex when its trylock succeeds, and then makes progress).
  *
  * This assumes that the loop only waits for that mutex: a loop that also stops on a flag set by another actor under
  * another mutex would wait for the mutex instead. The locals kept in registers are not observed either: a loop bounded
@@ -45,9 +51,13 @@ class XBT_PUBLIC SpinDetector {
   std::unordered_set<activity::MutexImpl*> previous_used_; // The ones that it used between the two previous anchors
   std::unordered_map<uintptr_t, std::vector<unsigned char>> written_; // Values before the writes since the anchor
   size_t fewest_held_ = std::numeric_limits<size_t>::max(); // The fewest mutexes held at a simcall since the anchor
+  bool took_since_fewest_ = false; // Whether the actor took a mutex since the first simcall where it held the fewest
+  bool taking_            = false; // Whether its last simcall takes a mutex (counted at the next one, if any)
 
   activity::MutexImpl* to_wait_     = nullptr; // The mutex to wait for, once the actor holds no more than wait_held_
   size_t wait_held_                 = 0;
+  bool keep_                        = false;   // Whether the actor keeps to_wait_ until its trylock, once locked
+  activity::MutexImpl* kept_        = nullptr; // The mutex that the actor keeps for its next trylock, if any
   activity::MutexImpl* waiting_for_ = nullptr; // The mutex that the actor is locking and unlocking, if any
   static bool told_;                           // Whether the application already said that an actor spins
 
@@ -65,6 +75,8 @@ public:
   static void on_execute(ActorImpl* self, const SimcallObserver* observer);
   /** Called when the actor issues a simcall, with its observer (or nullptr) */
   void before_simcall(ActorImpl* self, const SimcallObserver* observer);
+  /** Called before each trylock of the actor: true if it already holds the mutex for it, which then succeeds */
+  bool take_kept(activity::MutexImpl* mutex);
   /** Called after each trylock of the actor */
   void on_trylock(const ActorImpl* self, activity::MutexImpl* mutex, bool success);
   /** Called before the actor writes this location */

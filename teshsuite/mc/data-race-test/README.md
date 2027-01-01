@@ -84,23 +84,25 @@ work on SimGrid (see the work to do below), except the stress tests that are too
     the operations on sockets and pipes (`socket`, `socketpair`, `pipe`, `read`, `write`, `recv`, `send`, `accept`,
     `connect`, `poll`, `select`, `epoll_wait`) as simcalls that block the actor until its peer acts.
   - test58 synchronizes two threads by spinning on two flags, without any synchronization primitive.
-- **Polling loops (12 tests).** These tests poll a condition in a loop: test22 (with timed waits), test61, test68,
-  test69, `HarmfulRaceInDtorA` and `BenignRaceTest`; test23 retries `TryLock` until it succeeds; test53 and test54
+- **Polling loops (11 tests).** These tests poll a condition in a loop: test22 (with timed waits), test61, test68,
+  test69, `HarmfulRaceInDtorA` and `BenignRaceTest`; test53 and test54
   read a flag under a mutex until it is set; test92, `PublisherReader` and `PublisherAccessor` read a pointer under a
   mutex until it is published. Their executions are unbounded: the exploration does not complete, or its depth-first
   search overflows the stack of `simgrid-mc`.
 - **Long executions (11 tests).** Stress tests (test35, test62, test82, test154, test400, test502, test503, test510,
   `ManyLockSetsTest`, `ManyLocksUnlocks` and `ManyLocksUnlocks2`) do so many operations that the depth-first
   exploration overflows the stack of `simgrid-mc`.
-- **Explorations too large (12 tests).** test38 and test40 have 4 threads synchronizing through mutexes and two
-  producer-consumer queues, like test29, which passes but takes about 25 seconds: removing a thread or a queue would
-  remove what they check, and their sleeps do not matter (test29 explores the same 11616 traces without them).
-  `ThreadPoolFNTests.TwoProducersOneConsumer` has two producer pools and one consumer pool, the minimum to have two
-  closures run on the same thread: this hides the race on `RACEY` to any detector (hence its FN label), and leaves no
-  race for a happens-before detector either. The stress and performance tests test72, test509, test512, test513 and
-  `ManySmallObjectsTwoThreadsTest` do not complete in 20 seconds, and `ManyAccessesNoRace2Test`,
-  `ManyAccessesNoRace4Test`, `ManyAccessesNoRace8Test` and `ManyAccessesNoRace16Test` are only larger variants of
-  `ManyAccessesNoRace1Test` (2 to 16 threads instead of 1), which passes in about 9 seconds.
+- **Explorations too large (13 tests).** test23 has 4 threads that each take a mutex 20 times, two of them by retrying
+  `TryLock` with a `usleep` between attempts: `model-check/spin-trylock` turns these retries into waits, so the
+  exploration is finite, but even with 2 iterations per thread it has more than 400,000 traces. test38 and test40 have 4
+  threads synchronizing through mutexes and two producer-consumer queues, like test29, which passes but takes about 25
+  seconds: removing a thread or a queue would remove what they check, and their sleeps do not matter (test29 explores
+  the same 11616 traces without them). `ThreadPoolFNTests.TwoProducersOneConsumer` has two producer pools and one
+  consumer pool, the minimum to have two closures run on the same thread: this hides the race on `RACEY` to any detector
+  (hence its FN label), and leaves no race for a happens-before detector either. The stress and performance tests
+  test72, test509, test512, test513 and `ManySmallObjectsTwoThreadsTest` do not complete in 20 seconds, and
+  `ManyAccessesNoRace2Test`, `ManyAccessesNoRace4Test`, `ManyAccessesNoRace8Test` and `ManyAccessesNoRace16Test` are
+  only larger variants of `ManyAccessesNoRace1Test` (2 to 16 threads instead of 1), which passes in about 9 seconds.
 - **More than 31 threads (8 tests).** test33, test109, test112, test151, test506, `MmapTest`,
   `StartAndJoinManyThreads` and `ThreadTree7` exceed the limit of the model checker.
 - **Timed waits (3 tests).** The exploration considers that any timed wait may expire, whatever its duration. test19

@@ -1,7 +1,7 @@
 #!/usr/bin/env tesh
 
 $ ${clang:=clang} -g -fpass-plugin=${smemory_pass} spin-trylock.c ${libsthread} -o ${bindir:=.}/teshsuite/mc/atomics/spin-trylock
-> Successfully instrumented 13 read operations and 6 writes operations
+> Successfully instrumented 19 read operations and 8 writes operations
 
 # The loop that counts its attempts is not taken for a spin: the option changes nothing
 ! ignore .*LD_PRELOAD.*
@@ -28,6 +28,13 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=mod
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [Lilibeth:thread 2:(3) 0.000000] [ker_spin/INFO] Actor 3 spins on a trylock of mutex 0: it waits for the mutex instead (model-check/spin-trylock). The next spins of this process are only logged at verbose level.
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 69 unique states visited; 4 explored traces (13 transition replays, 79 states visited overall)
+
+# Two threads spinning on the same mutex keep it after their wait (the exploration never ends if they release it). Each
+# explored trace runs in a process of its own, which reports its first spin: hide these reports.
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/atomics/spin-trylock pair --log=xbt_cfg.thresh:critical --log=ker_spin.thres:warning --log=no_loc
+> [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
+> [0.000000] [mc_dfs/INFO] DFS exploration ended. 1486 unique states visited; 100 explored traces (963 transition replays, 2348 states visited overall)
 
 # Same with ODPOR and PCT, which kept running the spinning actor when the owner of the mutex had a lower priority
 ! ignore .*LD_PRELOAD.*

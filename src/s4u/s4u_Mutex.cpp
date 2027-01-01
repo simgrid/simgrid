@@ -54,6 +54,8 @@ void Mutex::unlock()
 bool Mutex::try_lock()
 {
   kernel::actor::ActorImpl* issuer = kernel::actor::ActorImpl::self();
+  if (kernel::actor::SpinDetector::is_enabled() && issuer->spin_detector_.take_kept(pimpl_))
+    return true; // It took the mutex instead of spinning on it
   kernel::actor::MutexObserver observer{issuer, mc::Transition::Type::MUTEX_TRYLOCK, pimpl_};
   bool success = kernel::actor::simcall_answered(
       [&observer] { return observer.get_mutex()->try_lock(observer.get_issuer()); }, &observer);

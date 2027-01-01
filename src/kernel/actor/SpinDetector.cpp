@@ -47,7 +47,26 @@ void SpinDetector::restart(activity::MutexImpl* anchor)
   previous_used_ = std::move(used_);
   used_.clear();
   written_.clear();
-  fewest_held_ = std::numeric_limits<size_t>::max();
+  fewest_held_       = std::numeric_limits<size_t>::max();
+  took_since_fewest_ = false;
+  taking_            = false;
+}
+
+// Whether a simcall takes a mutex (or tries to)
+static bool takes_mutex(const SimcallObserver* observer)
+{
+  const auto* mutex_observer = dynamic_cast<const MutexObserver*>(observer);
+  return mutex_observer != nullptr && (mutex_observer->get_type() == mc::Transition::Type::MUTEX_ASYNC_LOCK ||
+                                       mutex_observer->get_type() == mc::Transition::Type::MUTEX_TRYLOCK);
+}
+
+bool SpinDetector::take_kept(activity::MutexImpl* mutex)
+{
+  if (kept_ == nullptr || kept_ != mutex)
+    return false;
+  kept_   = nullptr;
+  anchor_ = nullptr; // The loop is over
+  return true;
 }
 
 void SpinDetector::on_execute(ActorImpl* self, const SimcallObserver* observer)
@@ -71,13 +90,25 @@ void SpinDetector::before_simcall(ActorImpl* self, const SimcallObserver* observ
 {
   if (waiting_for_ != nullptr || anchor_ == nullptr)
     return;
+  if (kept_ != nullptr && takes_mutex(observer)) { // Not the expected iteration: do not hold the mutex any longer
+    waiting_for_ = kept_;
+    kept_        = nullptr;
+    waiting_for_->get_iface().unlock();
+    waiting_for_ = nullptr;
+  }
   auto* mutex = get_mutex(observer);
   if (mutex != nullptr)
     used_.insert(mutex);
   else if (dynamic_cast<const ActorSleepSimcall*>(observer) == nullptr) // Sleeping changes nothing under the checker
     clean_ = false;
-  size_t held  = count_held(self);
-  fewest_held_ = std::min(fewest_held_, held);
+  if (taking_)
+    took_since_fewest_ = true;
+  taking_     = takes_mutex(observer);
+  size_t held = count_held(self);
+  if (held < fewest_held_) {
+    fewest_held_       = held;
+    took_since_fewest_ = false;
+  }
 
   if (to_wait_ != nullptr && held <= wait_held_) {
     if (not told_)
@@ -92,7 +123,10 @@ void SpinDetector::before_simcall(ActorImpl* self, const SimcallObserver* observ
     to_wait_      = nullptr;
     auto& to_wait = waiting_for_->get_iface();
     to_wait.lock();
-    to_wait.unlock();
+    if (keep_)
+      kept_ = waiting_for_;
+    else
+      to_wait.unlock();
     waiting_for_ = nullptr;
   }
 }
@@ -113,6 +147,7 @@ void SpinDetector::on_trylock(const ActorImpl* self, activity::MutexImpl* mutex,
       })) {
     to_wait_   = mutex;
     wait_held_ = fewest_held_;
+    keep_      = not took_since_fewest_;
   }
   restart(mutex);
 }
