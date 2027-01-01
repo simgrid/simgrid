@@ -42,8 +42,11 @@ with open(deviations, encoding="utf-8") as infile:
         if fields and fields[0] == test:
             expected = fields[1]
 
-cmd = [simgrid_mc, "--cfg=model-check/reduction:odpor", f"--cfg=model-check/setenv:LD_PRELOAD={libsthread}",
-       "--log=no_loc", "--", binary, test]
+# The stress tests run for seconds between two transitions (ManyAccessesNoRace1Test about 9 s in one loop), close to
+# the default limit of model-check/transition-timeout on a loaded machine. The limit stays below TIMEOUT, so that an
+# actor that never reaches its next transition is still reported as such.
+cmd = [simgrid_mc, "--cfg=model-check/reduction:odpor", "--cfg=model-check/transition-timeout:50",
+       f"--cfg=model-check/setenv:LD_PRELOAD={libsthread}", "--log=no_loc", "--", binary, test]
 print("$ " + " ".join(cmd), flush=True)
 # Run in a new session, to kill the whole process tree on timeout and not only simgrid-mc
 proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
