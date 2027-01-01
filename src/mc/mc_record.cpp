@@ -141,11 +141,18 @@ void RecordTrace::replay() const
       log_access(lines[2], e.second_mem_op_, e.second_mem_type_);
       for (size_t i = 3; i < lines.size(); i++)
         XBT_INFO("%s", lines[i].c_str());
-      if (not xbt_log_no_loc && get_mc_watch_addresses().empty()) {
-        // Rerun this replay once, watching the racing address to show where each access was done. The address is
-        // only known now: the replay does not have the same memory layout as the exploration that found the race. It
-        // goes through the environment, which does not change the memory layout, unlike a command-line option.
-        auto watch = xbt::string_printf("%p", reinterpret_cast<void*>(e.location_));
+      if (not xbt_log_no_loc && get_mc_watch_addresses().empty() && get_mc_watch_blocks().empty()) {
+        // Rerun this replay once, watching the racing location to show where each access was done. It goes through the
+        // environment, which does not change the memory layout, unlike a command-line option. The location is given by
+        // the blocks that held it when there are some: the memory layout may still change from one run to the next
+        // (when the application is itself a model checker, its allocations depend on the processes that it starts).
+        std::string watch;
+        for (auto const& block : e.blocks_)
+          if (block.allocation_rank != 0)
+            watch += xbt::string_printf("%s%d:%u+%zu", watch.empty() ? "" : ",", block.allocator, block.allocation,
+                                        block.offset);
+        if (watch.empty()) // A global variable, or a block allocated before the observed execution
+          watch = xbt::string_printf("%p", reinterpret_cast<void*>(e.location_));
         XBT_INFO("Replaying again, watching %s to see the source line of each access", watch.c_str());
         setenv(MC_ENV_WATCH, watch.c_str(), 1);
         std::vector<std::string> args;

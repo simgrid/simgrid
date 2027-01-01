@@ -93,6 +93,8 @@ simgrid::mc::ReductionMode simgrid::mc::get_model_checking_reduction()
 
 static std::array<uintptr_t, 16> watched_addresses;
 static size_t watched_count = 0;
+static std::array<WatchedBlock, 16> watched_blocks;
+static size_t watched_blocks_count = 0;
 
 void add_mc_watch_address(uintptr_t address)
 {
@@ -101,20 +103,65 @@ void add_mc_watch_address(uintptr_t address)
   watched_addresses[watched_count++] = address;
 }
 
-std::span<const uintptr_t> get_mc_watch_addresses()
+/* Adds the item of a watch list that starts at item: a hexadecimal address, or actor:allocation+offset for the offset
+ * in a block of the application (decimal numbers). Returns the end of the item, or nullptr if it is invalid. */
+static const char* add_mc_watch_item(const char* item)
+{
+  char* end;
+  unsigned long first = std::strtoul(item, &end, *item == '0' && (item[1] == 'x' || item[1] == 'X') ? 16 : 10);
+  if (end == item)
+    return nullptr;
+  if (*end != ':') {
+    if (item[0] != '0' || (item[1] != 'x' && item[1] != 'X')) // A decimal number alone is not a block
+      return nullptr;
+    add_mc_watch_address(first);
+    return end;
+  }
+  const char* allocation = end + 1;
+  unsigned long number   = std::strtoul(allocation, &end, 10);
+  if (end == allocation || *end != '+')
+    return nullptr;
+  const char* offset = end + 1;
+  unsigned long off  = std::strtoul(offset, &end, 10);
+  if (end == offset)
+    return nullptr;
+  xbt_assert(watched_blocks_count < watched_blocks.size(), "Cannot watch more than %zu blocks", watched_blocks.size());
+  watched_blocks[watched_blocks_count++] = {static_cast<aid_t>(first), number, off};
+  return end;
+}
+
+// The environment is parsed without allocating memory, so that watching does not change the memory layout
+static void parse_watch_environment()
 {
   if (static bool environment_parsed = false; not environment_parsed) {
     environment_parsed = true;
-    const char* value  = getenv(MC_ENV_WATCH); // Comma-separated hexadecimal addresses
+    const char* value  = getenv(MC_ENV_WATCH); // Comma-separated items
     while (value != nullptr && *value != '\0') {
-      char* end;
-      add_mc_watch_address(std::strtoul(value, &end, 16));
-      xbt_assert(end != value && (*end == ',' || *end == '\0'), "Invalid value of %s: %s", MC_ENV_WATCH,
+      const char* end = add_mc_watch_item(value);
+      xbt_assert(end != nullptr && (*end == ',' || *end == '\0'), "Invalid value of %s: %s", MC_ENV_WATCH,
                  getenv(MC_ENV_WATCH));
       value = *end == ',' ? end + 1 : end;
     }
   }
+}
+
+std::span<const uintptr_t> get_mc_watch_addresses()
+{
+  parse_watch_environment();
   return {watched_addresses.data(), watched_count};
+}
+
+std::span<const WatchedBlock> get_mc_watch_blocks()
+{
+  parse_watch_environment();
+  return {watched_blocks.data(), watched_blocks_count};
+}
+
+void watch_mc_allocation(aid_t actor, unsigned long allocation, uintptr_t where)
+{
+  for (auto const& block : get_mc_watch_blocks())
+    if (block.actor == actor && block.allocation == allocation)
+      add_mc_watch_address(where + block.offset);
 }
 
 std::vector<WatchedAccess>& get_mc_watched_accesses()
@@ -137,22 +184,23 @@ static bool address_randomization_is_enabled()
 #endif
 }
 static simgrid::config::Flag<std::string> _cfg_mc_watch{
-    "model-check/watch", "List of addresses to watch during exploration, comma-separated.", "",
-    [](std::string_view value) {
+    "model-check/watch",
+    "List of locations to watch during exploration, comma-separated: hexadecimal addresses, or actor:allocation+offset "
+    "for an offset in a block of the application.",
+    "", [](std::string_view value) {
       std::vector<std::string> result;
       if (value.empty())
         return;
-      try {
-        boost::algorithm::split(result, value, boost::is_any_of(","));
-        for (const auto& s : result) {
-          auto addr = std::stoul(s, nullptr, 16);
-          add_mc_watch_address(addr);
-        }
-      } catch (const std::exception& e) {
-        throw std::string("Invalid value for model-check/watch: ") + e.what();
+      boost::algorithm::split(result, value, boost::is_any_of(","));
+      bool addresses = false;
+      for (const auto& s : result) {
+        const char* end = add_mc_watch_item(s.c_str());
+        if (end == nullptr || *end != '\0')
+          throw std::invalid_argument("Invalid value for model-check/watch: " + s);
+        addresses = addresses || s.find(':') == std::string::npos;
       }
       // The checker itself does not watch anything: it starts the application without address randomization
-      if (simgrid::mc::get_model_checking_mode() != simgrid::mc::ModelCheckingMode::CHECKER_SIDE &&
+      if (addresses && simgrid::mc::get_model_checking_mode() != simgrid::mc::ModelCheckingMode::CHECKER_SIDE &&
           address_randomization_is_enabled())
         XBT_WARN("The address space randomization (ASLR) is enabled, so the addresses given to model-check/watch "
                  "probably do not match this execution. Run your program through simgrid-mc, which disables it "

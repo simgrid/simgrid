@@ -11,6 +11,7 @@
 
 #include "src/internal_config.h"
 #include "src/kernel/EngineImpl.hpp"
+#include "src/mc/mc_config.hpp"
 #include "src/sthread/sthread.h"
 #if HAVE_SMPI
 #include "src/smpi/include/private.hpp"
@@ -529,6 +530,8 @@ void ActorImpl::record_allocation(uintptr_t where, size_t size)
   memory_accesses_trace_->create_allocation(where, size);
   spin_detector_.on_effect();
   mc::smemory::LiveBlocks::add(where, size, get_pid(), ++allocation_count_);
+  if (not get_mc_watch_blocks().empty())
+    watch_mc_allocation(get_pid(), allocation_count_, where);
 }
 
 /** (in kernel mode) unpack the simcall and activate the handler */

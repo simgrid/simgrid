@@ -1170,11 +1170,16 @@ When set, the model checker directly replays the execution leading to the detect
 
 **Option** ``model-check/watch`` **Default:** empty
 
-Comma-separated list of hexadecimal addresses to watch, in programs instrumented to detect data races. Each read, write
-or free of a watched address is logged. During a replay, the report of a data race on a watched address also gives the
-source line of each racing access. Since addresses change from one execution to the next when the address space
-randomization (ASLR) is enabled, run your program through ``simgrid-mc``, which disables it, or use ``setarch -R``.
-When a replay reports a data race without any watched address, it replays itself again watching the racing address.
+Comma-separated list of locations to watch, in programs instrumented to detect data races. Each read, write or free of
+a watched location is logged. During a replay, the report of a data race on a watched location also gives the source
+line of each racing access. A location is either a hexadecimal address, or ``actor:allocation+offset`` for an offset in
+a block of the application, designated as in the reports of data races: ``2:224+264`` is the byte at offset 264 of the
+224th block allocated by actor 2. Since addresses change from one execution to the next when the address space
+randomization (ASLR) is enabled, run your program through ``simgrid-mc``, which disables it, or use ``setarch -R``. The
+blocks do not depend on the memory layout: they also work when the addresses change for other reasons, for instance
+when the allocations of the program depend on the identifiers of the processes that it starts. When a replay reports a
+data race without any watched location, it replays itself again watching the blocks that held the racing location, or
+its address if there is none (for a global variable, or a block allocated before the observed execution).
 
 Configuring the User Code Virtualization
 ----------------------------------------

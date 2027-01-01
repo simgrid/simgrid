@@ -60,6 +60,18 @@ extern XBT_PUBLIC simgrid::config::Flag<int> _sg_mc_soft_timeout;
 XBT_PUBLIC std::span<const uintptr_t> get_mc_watch_addresses();
 XBT_PUBLIC void add_mc_watch_address(uintptr_t address);
 
+/** A location given by its block, which does not depend on the memory layout: the offset in the given allocation of the
+ *  given actor (numbered from 1, in the order of its allocations). Its address is watched once this block is allocated.
+ */
+struct WatchedBlock {
+  aid_t actor;
+  unsigned long allocation;
+  size_t offset;
+};
+XBT_PUBLIC std::span<const WatchedBlock> get_mc_watch_blocks();
+/** Watches the location of a watched block, if where is the given allocation of the given actor */
+XBT_PUBLIC void watch_mc_allocation(aid_t actor, unsigned long allocation, uintptr_t where);
+
 /** An access to a watched address, recorded during the replay to show where it was done if it races */
 struct WatchedAccess {
   aid_t actor;
