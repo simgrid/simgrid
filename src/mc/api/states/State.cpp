@@ -392,8 +392,7 @@ void State::reset_parent_state()
 
 void State::initialize(const RemoteApp& remote_app)
 {
-  if (_sg_mc_explore_algo != "parallel")
-    xbt_assert(not actor_status_set_, "State #%lu is already initialized!", get_num());
+  xbt_assert(not actor_status_set_, "State #%lu is already initialized!", get_num());
   remote_app.get_actors_status(actors_to_run_); // We tell the remote app to get the transitions this time
   actor_status_set_ = true;
 
@@ -419,8 +418,13 @@ void State::initialize(const RemoteApp& remote_app)
 
 void State::update_incoming_transition_with_remote_app(const RemoteApp& remote_app, Aid aid, int times_considered)
 {
-  Aid previous_incoming_aid   = incoming_transition_->aid_;
-  incoming_transition_        = TransitionPtr(remote_app.handle_simcall(aid, times_considered, true));
+  Aid previous_incoming_aid = incoming_transition_->aid_;
+  TransitionPtr transition(remote_app.handle_simcall(aid, times_considered, true));
+  {
+    // The thread inserting the races reads the incoming transitions of the children of the states it goes through
+    std::lock_guard lock(opened_mutex_);
+    incoming_transition_ = std::move(transition);
+  }
   xbt_assert(previous_incoming_aid == incoming_transition_->aid_,
              "Update should only update the type of the exact transition type, not the actor. FixMe!");
   if (_sg_mc_output_lts)

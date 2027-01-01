@@ -144,10 +144,13 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
   }
 
   // No child covers the beginning of w: create a chain of states for it, each of them being owned by its parent
-  WutState* last = state;
+  WutState* last  = state;
+  WutState* first = nullptr;
   for (const auto& transition : w) {
     XBT_DEBUG("Creating state after actor %d in parent state %lu", transition->aid_.c_val(), last->get_num());
     last = new WutState(remote_app, last, transition, false);
+    if (first == nullptr)
+      first = last;
   }
 
   // We need to mark the option of the first state as TODO in order to take this branch at some point
@@ -156,7 +159,10 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
   if (state->actor_status_set_)
     state->actors_to_run_[w.front()->aid_.value()]->mark_todo();
 
-  last->give_ownership_to_explorers();
+  // The explorer taking the last state initializes the whole chain: the later insertions reaching the chain wait for
+  // the end of its exploration, instead of creating another branch that a second explorer would initialize at the same
+  // time
+  first->give_ownership_to_explorers();
   return last;
 }
 

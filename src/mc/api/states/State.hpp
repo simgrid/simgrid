@@ -150,7 +150,8 @@ protected:
   std::vector<TransitionPtr> opened_;
   /** Protects the opened_ of all the states: the parallel explorer reads those of the ancestors of its explorers while
    *  it adds children to them (from its explorers and from the thread that applies the races). Hold it only while
-   *  accessing opened_, without calling anything that may take it again. */
+   *  accessing opened_, without calling anything that may take it again. An explorer also holds it while replacing the
+   *  incoming transition of a state, which the thread that applies the races reads in the children it goes through. */
   static std::mutex opened_mutex_;
 
   size_t get_opened_size()
