@@ -64,6 +64,14 @@
 
 #define XBT_ATTRIB_NOINLINE __attribute__((noinline))
 
+/* A thread-local variable read without calling __tls_get_addr(), for the ones that the malloc() and free() of sthread
+ * read: after a dlopen(), __tls_get_addr() may free and allocate memory, and would call itself forever otherwise. */
+#if defined(__ELF__)
+#define XBT_ATTRIB_TLS_INITIAL_EXEC __attribute__((tls_model("initial-exec")))
+#else
+#define XBT_ATTRIB_TLS_INITIAL_EXEC
+#endif
+
 #if defined(__GNUC__)
 #define XBT_ALWAYS_INLINE inline __attribute__((always_inline))
 #else

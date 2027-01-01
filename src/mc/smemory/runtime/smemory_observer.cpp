@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <climits>
 #include <cstdint>
 #include <cstring>
 #include <link.h>
@@ -33,37 +34,84 @@ static bool in_observer = false;
 /* The thread-local storage of the system thread that runs the actors. sthread runs all of them on one system thread, so
  * they share its thread-local variables (errno, the thread_local variables of the application and of the libraries):
  * real threads cannot race on these variables, so their accesses are not recorded. The range of each module is its TLS
- * segment (PT_TLS), placed at the address of its block in this thread. The ranges are computed at the first access, so
- * the blocks that a module loaded later by dlopen() allocates on their first use are not known. */
-static bool is_thread_local(uintptr_t where)
-{
-  struct Ranges {
-    std::vector<std::pair<uintptr_t, uintptr_t>> blocks;
-    uintptr_t low  = UINTPTR_MAX; // Bounds of all the blocks, to quickly dismiss the other addresses
-    uintptr_t high = 0;
-  };
-  static thread_local Ranges ranges;
-  static thread_local bool computed = false;
-  if (not computed) {
+ * segment (PT_TLS), placed at the address of its block in this thread. The modules loaded or unloaded by dlopen() and
+ * dlclose() change these blocks, and so does the first use in this thread of a variable of a module loaded by dlopen(),
+ * whose block is allocated then: the ranges are checked again at the first access after each transition. */
+namespace {
+struct ThreadLocalBlocks {
+  std::vector<std::pair<uintptr_t, uintptr_t>> ranges;
+  uintptr_t low           = UINTPTR_MAX; // Bounds of all the blocks, to quickly dismiss the other addresses
+  uintptr_t high          = 0;
+  unsigned long long adds = 0; // Counts of the modules loaded and unloaded so far, when the ranges were computed
+  unsigned long long subs = 0;
+  bool missing            = false; // Whether a module had no block yet in this thread
+  bool computed           = false;
+
+  void compute()
+  {
+    ranges.clear();
+    low      = UINTPTR_MAX;
+    high     = 0;
+    missing  = false;
     computed = true;
     dl_iterate_phdr(
         [](dl_phdr_info* info, size_t, void* data) {
-          auto* r = static_cast<Ranges*>(data);
-          for (int i = 0; i < info->dlpi_phnum; i++)
-            if (info->dlpi_phdr[i].p_type == PT_TLS && info->dlpi_tls_data != nullptr) {
-              auto start = reinterpret_cast<uintptr_t>(info->dlpi_tls_data);
-              auto end   = start + info->dlpi_phdr[i].p_memsz;
-              r->blocks.emplace_back(start, end);
-              r->low  = std::min(r->low, start);
-              r->high = std::max(r->high, end);
+          auto* self = static_cast<ThreadLocalBlocks*>(data);
+          self->adds = info->dlpi_adds;
+          self->subs = info->dlpi_subs;
+          for (int i = 0; i < info->dlpi_phnum; i++) {
+            if (info->dlpi_phdr[i].p_type != PT_TLS)
+              continue;
+            if (info->dlpi_tls_data == nullptr) { // Not allocated in this thread yet
+              self->missing = true;
+              continue;
             }
+            auto start = reinterpret_cast<uintptr_t>(info->dlpi_tls_data);
+            auto end   = start + info->dlpi_phdr[i].p_memsz;
+            self->ranges.emplace_back(start, end);
+            self->low  = std::min(self->low, start);
+            self->high = std::max(self->high, end);
+          }
           return 0;
         },
-        &ranges);
+        this);
   }
-  if (where < ranges.low || where >= ranges.high)
-    return false;
-  return std::ranges::any_of(ranges.blocks, [where](auto const& b) { return b.first <= where && where < b.second; });
+
+  // Computes the ranges again if a module was loaded or unloaded, or if a block may have been allocated
+  void update()
+  {
+    if (computed && not missing) {
+      std::pair<unsigned long long, unsigned long long> counts;
+      dl_iterate_phdr(
+          [](dl_phdr_info* info, size_t, void* data) {
+            *static_cast<std::pair<unsigned long long, unsigned long long>*>(data) = {info->dlpi_adds, info->dlpi_subs};
+            return 1; // The counters are the same in all the modules
+          },
+          &counts);
+      if (counts == std::make_pair(adds, subs))
+        return;
+    }
+    compute();
+  }
+
+  bool contains(uintptr_t where) const
+  {
+    if (where < low || where >= high)
+      return false;
+    return std::ranges::any_of(ranges, [where](auto const& r) { return r.first <= where && where < r.second; });
+  }
+};
+thread_local ThreadLocalBlocks thread_local_blocks;
+thread_local unsigned long thread_local_blocks_checked = ULONG_MAX; // transition_count when they were last checked
+} // namespace
+
+static bool is_thread_local(uintptr_t where)
+{
+  if (thread_local_blocks_checked != simgrid::mc::smemory::transition_count) {
+    thread_local_blocks_checked = simgrid::mc::smemory::transition_count;
+    thread_local_blocks.update();
+  }
+  return thread_local_blocks.contains(where);
 }
 
 // Only the accesses of the application are observed. SimGrid runs with sthread disabled, also when the application

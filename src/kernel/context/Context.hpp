@@ -48,7 +48,7 @@ class XBT_PUBLIC Context {
   friend ContextFactory;
 
   static int parallel_contexts;
-  static thread_local Context* current_context_;
+  static thread_local Context* current_context_ XBT_ATTRIB_TLS_INITIAL_EXEC;
 
   std::function<void()> code_;
   actor::ActorImpl* actor_ = nullptr;

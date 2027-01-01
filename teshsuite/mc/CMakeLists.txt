@@ -4,7 +4,7 @@
 set(plusplus_directory smemory)
 set(plusplus_ext c)
 foreach(x free-race large-transition late-heap main-last-access read-then-write replayed-race reused-block same-offset
-         shared-stack simgrid-templates struct-copy thread-local write-before-create)
+         shared-stack simgrid-templates struct-copy thread-local thread-local-dlopen write-before-create)
   set(${x}_directory smemory)
   set(${x}_ext c)
 endforeach()
@@ -17,7 +17,7 @@ endif()
 
 foreach(x barrier-last forked-child max-depth random-bug mutex-handling transition-timeout plusplus free-race
          large-transition late-heap main-last-access read-then-write replayed-race reused-block same-offset
-         shared-stack simgrid-templates struct-copy thread-local write-before-create)
+         shared-stack simgrid-templates struct-copy thread-local thread-local-dlopen write-before-create)
 
   if(NOT DEFINED ${x}_directory)
     set(${x}_directory ${x})
@@ -82,7 +82,7 @@ IF(SIMGRID_HAVE_MC)
 ENDIF()
 if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY)
   foreach(x plusplus free-race large-transition late-heap main-last-access read-then-write replayed-race reused-block
-            same-offset shared-stack simgrid-templates struct-copy thread-local write-before-create)
+            same-offset shared-stack simgrid-templates struct-copy thread-local thread-local-dlopen write-before-create)
     ADD_TESH(mc-mem-${x} --setenv bindir=${CMAKE_BINARY_DIR} --setenv libdir=${CMAKE_BINARY_DIR}/lib --setenv "clang=${CMAKE_C_COMPILER}" --setenv "clangxx=${CMAKE_CXX_COMPILER}" --setenv "smemory_pass=$<TARGET_FILE:smemory_pass>" --setenv "libsthread=$<TARGET_FILE:sthread>" --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/smemory ${x}.tesh)
   endforeach()
   add_dependencies(tests-mc smemory_pass)
@@ -96,6 +96,8 @@ foreach(x ${atomics_tests})
   set(tesh_files    ${tesh_files}    ${CMAKE_CURRENT_SOURCE_DIR}/smemory/atomics/${x}.tesh)
 endforeach()
 set(teshsuite_src ${teshsuite_src} ${CMAKE_CURRENT_SOURCE_DIR}/smemory/atomics/shared-ptr.cpp)
+# Loaded by thread-local-dlopen
+set(teshsuite_src ${teshsuite_src} ${CMAKE_CURRENT_SOURCE_DIR}/smemory/thread-local-lib.c)
 set(tesh_files    ${tesh_files}    ${CMAKE_CURRENT_SOURCE_DIR}/smemory/atomics/shared-ptr.tesh)
 list(APPEND atomics_tests shared-ptr)
 if(SIMGRID_HAVE_MC AND SIMGRID_HAVE_SMEMORY)

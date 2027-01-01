@@ -35,7 +35,7 @@ e_xbt_parmap_mode_t Context::parallel_mode = XBT_PARMAP_DEFAULT;
 int Context::parallel_contexts             = 1;
 unsigned Context::stack_size;
 unsigned Context::guard_size;
-thread_local Context* Context::current_context_ = nullptr;
+thread_local Context* Context::current_context_ XBT_ATTRIB_TLS_INITIAL_EXEC = nullptr;
 
 /* Install or disable alternate signal stack, for SIGSEGV handler. */
 int Context::install_sigsegv_stack(bool enable)

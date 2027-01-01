@@ -1,0 +1,13 @@
+#!/usr/bin/env tesh
+
+$ ${clang:=clang} -g -fPIC -shared -fpass-plugin=${smemory_pass} thread-local-lib.c -o ${bindir:=.}/teshsuite/mc/thread-local-dlopen/libthread-local-lib.so
+> Successfully instrumented 0 read operations and 1 writes operations
+
+$ ${clang:=clang} -g -fpass-plugin=${smemory_pass} thread-local-dlopen.c ${libsthread} -ldl -o ${bindir:=.}/teshsuite/mc/thread-local-dlopen/thread-local-dlopen
+> Successfully instrumented 6 read operations and 2 writes operations
+
+# mine is thread-local, in a library loaded after the first access: no data race
+! ignore .*LD_PRELOAD.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=model-check/setenv:LD_PRELOAD=${libsthread} -- ${bindir:=.}/teshsuite/mc/thread-local-dlopen/thread-local-dlopen ${bindir:=.}/teshsuite/mc/thread-local-dlopen/libthread-local-lib.so --log=xbt_cfg.thresh:critical --log=no_loc
+> [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
+> [0.000000] [mc_dfs/INFO] DFS exploration ended. 8 unique states visited; 1 explored traces (0 transition replays, 8 states visited overall)

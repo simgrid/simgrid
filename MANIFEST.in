@@ -1131,6 +1131,9 @@ include teshsuite/mc/smemory/struct-copy.c
 include teshsuite/mc/smemory/struct-copy.tesh
 include teshsuite/mc/smemory/thread-local.c
 include teshsuite/mc/smemory/thread-local.tesh
+include teshsuite/mc/smemory/thread-local-dlopen.c
+include teshsuite/mc/smemory/thread-local-dlopen.tesh
+include teshsuite/mc/smemory/thread-local-lib.c
 include teshsuite/mc/smemory/write-before-create.c
 include teshsuite/mc/smemory/write-before-create.tesh
 include teshsuite/mc/transition-timeout/transition-timeout.cpp

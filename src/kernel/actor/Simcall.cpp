@@ -11,6 +11,7 @@
 #include "src/kernel/actor/SimcallObserver.hpp"
 #include "src/kernel/context/Context.hpp"
 #include "src/mc/mc_replay.hpp"
+#include "src/mc/smemory/MemoryAccessTrace.hpp"
 #include "xbt/log.h"
 
 #include <boost/core/demangle.hpp>
@@ -51,6 +52,7 @@ static void simcall(simgrid::kernel::actor::Simcall::Type call, std::function<vo
   if (simgrid::kernel::actor::SpinDetector::is_enabled() &&
       not simgrid::kernel::EngineImpl::get_instance()->is_maestro(self))
     self->spin_detector_.before_simcall(self, observer); // May first lock and unlock a mutex that the actor spins on
+  simgrid::mc::smemory::transition_count++;
   self->simcall_.call_     = call;
   self->simcall_.code_     = &code;
   self->simcall_.observer_ = observer;

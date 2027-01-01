@@ -77,7 +77,7 @@ extern "C" {
 // When sthread is not loaded in memory, using these functions is useless and harmless.  Only sthread_is_initialized()
 // is called anyway, here and there to detect that sthread is or is not loaded in memory, to adapt the library
 // initialization code.
-static thread_local int sthread_inside_simgrid = 1;
+static thread_local int sthread_inside_simgrid XBT_ATTRIB_TLS_INITIAL_EXEC = 1;
 void sthread_enable(void)
 { // Start intercepting all pthread calls
   sthread_inside_simgrid = 0;

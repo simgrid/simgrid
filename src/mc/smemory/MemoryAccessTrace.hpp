@@ -241,6 +241,10 @@ struct Location {
   std::string to_string() const;
 };
 
+/** The number of simcalls issued so far by the actors: the thread-local storage of the application may have changed
+ * since the previous one, if it loaded or unloaded a module */
+XBT_PUBLIC extern unsigned long transition_count;
+
 /** The blocks of the application that are alive in this process, to compute the Location of its atomic operations */
 class LiveBlocks {
 public:

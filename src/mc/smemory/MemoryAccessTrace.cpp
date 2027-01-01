@@ -209,6 +209,8 @@ std::map<uintptr_t, LiveBlock>& live_blocks()
 }
 } // namespace
 
+unsigned long transition_count = 0;
+
 void LiveBlocks::add(uintptr_t start, size_t size, long actor, unsigned long block)
 {
   live_blocks().insert_or_assign(start, LiveBlock{size, actor, block});
