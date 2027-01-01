@@ -15,9 +15,9 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(forked-child_disable 1)
 endif()
 
-foreach(x barrier-last forked-child random-bug mutex-handling transition-timeout plusplus free-race large-transition
-         late-heap main-last-access read-then-write replayed-race reused-block same-offset shared-stack simgrid-templates
-         struct-copy write-before-create)
+foreach(x barrier-last forked-child max-depth random-bug mutex-handling transition-timeout plusplus free-race
+         large-transition late-heap main-last-access read-then-write replayed-race reused-block same-offset
+         shared-stack simgrid-templates struct-copy write-before-create)
 
   if(NOT DEFINED ${x}_directory)
     set(${x}_directory ${x})
@@ -73,6 +73,7 @@ IF(SIMGRID_HAVE_MC)
   ADD_TESH(tesh-mc-mutex-handling-dpor         --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/mutex-handling --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/mutex-handling mutex-handling.tesh --cfg=model-check/reduction:dpor)
   ADD_TESH(tesh-mc-without-mutex-handling-dpor --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/mutex-handling --setenv srcdir=${CMAKE_HOME_DIRECTORY} --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/mutex-handling without-mutex-handling.tesh --cfg=model-check/reduction:dpor)
   ADD_TESH(mc-transition-timeout               --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/transition-timeout --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/transition-timeout transition-timeout.tesh)
+  ADD_TESH(mc-max-depth                        --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/max-depth --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/max-depth max-depth.tesh)
   ADD_TESH(mc-barrier-last                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/barrier-last --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/barrier-last barrier-last.tesh)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     ADD_TESH(mc-forked-child                   --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/forked-child --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/forked-child forked-child.tesh)

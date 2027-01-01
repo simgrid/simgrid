@@ -1,0 +1,37 @@
+#!/usr/bin/env tesh
+
+# BeFS ends each trace at model-check/max-depth as if no actor could run, computes its races, and goes on. It used to
+# backtrack to the state that it had just cut: that state was chosen again (looping, with model-check/strategy:none),
+# or replayed from a wrong path (executing a disabled transition, or crashing in one-way mode).
+
+! ignore .*Max depth of 12 reached.*
+! ignore .*Any bug you may find are real.*
+! ignore .*consider changing the depth limit.*
+! ignore .*the trace ends here as if no actor could run.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg.thresh:warning --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/max-depth:12 ${bindir:=.}/max-depth ${platfdir}/small_platform.xml
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 40 unique states visited; 4 explored traces (9 transition replays, 49 states visited overall)
+
+! ignore .*Max depth of 12 reached.*
+! ignore .*Any bug you may find are real.*
+! ignore .*consider changing the depth limit.*
+! ignore .*the trace ends here as if no actor could run.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg.thresh:warning --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/max-depth:12 --cfg=model-check/one-way:no ${bindir:=.}/max-depth ${platfdir}/small_platform.xml
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 40 unique states visited; 4 explored traces (9 transition replays, 49 states visited overall)
+
+! ignore .*Max depth of 12 reached.*
+! ignore .*Any bug you may find are real.*
+! ignore .*consider changing the depth limit.*
+! ignore .*the trace ends here as if no actor could run.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg.thresh:warning --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/max-depth:12 --cfg=model-check/strategy:random-dfs ${bindir:=.}/max-depth ${platfdir}/small_platform.xml
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 80 unique states visited; 10 explored traces (41 transition replays, 121 states visited overall)
+
+! ignore .*Max depth of 12 reached.*
+! ignore .*Any bug you may find are real.*
+! ignore .*consider changing the depth limit.*
+! ignore .*the trace ends here as if no actor could run.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg.thresh:warning --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/max-depth:12 --cfg=model-check/strategy:pct ${bindir:=.}/max-depth ${platfdir}/small_platform.xml
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 40 unique states visited; 4 explored traces (9 transition replays, 49 states visited overall)

@@ -142,11 +142,11 @@ void BeFSExplorer::run()
       XBT_WARN("/!\\ Max depth of %d reached! THIS WILL PROBABLY BREAK the reduction /!\\", _sg_mc_max_depth.get());
       XBT_WARN("/!\\ Any bug you may find are real, but not finding bug doesn't mean anything /!\\");
       XBT_WARN("/!\\ You should consider changing the depth limit with --cfg=model-check/max-depth /!\\");
-      XBT_WARN("/!\\ Asumming you know what you are doing, the programm will now backtrack /!\\");
+      XBT_WARN("/!\\ Asumming you know what you are doing, the trace ends here as if no actor could run /!\\");
 
-      state->mark_to_delete(); // We won't explore further this state, even if it's not fully explored. Suppress it.
-      this->backtrack();
-      continue;
+      // As in DFS: nothing is explored below this state. Marking it to delete instead left its actors to explore, so
+      // the backtrack chose it again, after the garbage collection had cut it from its parents.
+      state->mark_as_leaf();
     }
 
     // Search for the next transition
