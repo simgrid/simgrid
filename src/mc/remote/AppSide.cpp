@@ -181,10 +181,11 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     ::_Exit(0); // Nobody's listening to that process anymore => exit as quickly as possible.
 
   // The memory accesses of the transitions of the first part. This process may not do the same accesses as the one that
-  // first executed them, for instance if its memory layout differs, so they are sent back once all are replayed. So are
-  // the locations of their atomic operations (a default one for the other transitions), which the checker compares to
-  // the first execution.
-  std::vector<smemory::MemoryAccessTrace> traces;
+  // first executed them, for instance if its memory layout differs, so they are sent back. Each trace is packed as soon
+  // as its transition is replayed, which also flushes the channel when it is full: the checker reads them while the
+  // replay goes on, and the trace of the actor keeps its capacity for the next transition instead of being moved away.
+  // Then come the locations of their atomic operations (a default one for the other transitions), which the checker
+  // compares to the first execution.
   std::vector<smemory::Location> atomics;
   XBT_DEBUG("Going to replay %u transitions", replay_size - 1);
   unsigned i = 0;
@@ -224,14 +225,12 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
     const auto* atomic = dynamic_cast<const kernel::actor::AtomicSimcall*>(actor->simcall_.observer_);
     atomics.push_back(atomic == nullptr ? smemory::Location() : atomic->get_location());
     actor->simcall_handle(times_considered);
-    traces.push_back(std::move(*actor->get_memory_trace()));
-    actor->get_memory_trace()->clear(); // A moved-from map is valid but unspecified
+    actor->get_memory_trace()->serialize(channel_);
+    actor->get_memory_trace()->clear();
     simgrid::mc::execute_actors();
   }
   i++;
-  for (const auto& trace : traces)
-    trace.serialize(channel_);
-  if (not traces.empty()) {
+  if (not atomics.empty()) {
     // One by one, as a long replay has more of them than the buffer of the channel can hold
     for (const auto& location : atomics)
       channel_.pack(location);
