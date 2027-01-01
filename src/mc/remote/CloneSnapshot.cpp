@@ -91,7 +91,9 @@ struct Region { // A writable mapping, saved and restored
 
 /* Everything lives in one anonymous mapping, outside of the heap: the header, then the arrays, then the saved pages */
 struct Arena {
-  char maps_text[maps_text_max]; // The text of /proc/self/maps, read without the libc buffers
+  char maps_text[maps_text_max];       // The text of /proc/self/maps, read without the libc buffers
+  char saved_maps_text[maps_text_max]; // That text at the snapshot: when unchanged, the mappings need no parsing
+  long saved_maps_len;
   Mapping mappings[max_mappings];
   size_t mapping_count;
   Region regions[max_regions];
@@ -110,8 +112,8 @@ struct Arena {
 };
 Arena* arena = nullptr;
 
-/* Reads /proc/self/maps into the arena, and parses it into `out`. Returns the number of mappings, or -1. */
-long read_mappings(Mapping* out, size_t capacity)
+/* Reads /proc/self/maps into the arena. Returns its length, or -1. */
+long read_maps_text()
 {
   int fd = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
   if (fd < 0)
@@ -124,7 +126,12 @@ long read_mappings(Mapping* out, size_t capacity)
   if (len >= maps_text_max - 1)
     return -1;
   arena->maps_text[len] = '\0';
+  return static_cast<long>(len);
+}
 
+/* Parses the text read by read_maps_text() into `out` (and modifies it). Returns the number of mappings, or -1. */
+long parse_mappings(Mapping* out, size_t capacity)
+{
   size_t count = 0;
   for (char* line = arena->maps_text; *line != '\0';) {
     char* next = strchr(line, '\n');
@@ -209,6 +216,61 @@ bool has_children()
   close(fd);
   return res;
 }
+
+/* Compares the mappings parsed from the text read by read_maps_text() to the saved ones, and lists in the arena the
+ * memory to unmap at restore. Returns false if the clone cannot restart. */
+bool compare_mappings(uintptr_t current_brk)
+{
+  // Each saved mapping must still be there, with the same permissions. The memory mapped since, which the restored
+  // memory cannot refer to, is unmapped by restore(): the growth of the heap (the kernel extends the heap mapping, or
+  // adds new ones after it in a forked process), and the new private anonymous memory (such as the stacks of the actors
+  // created by the trace), possibly merged by the kernel with a saved mapping. Other new mappings (files, shared
+  // memory) may have effects that the restore cannot undo. The stack of the main thread may have grown: it stays.
+  static Mapping current[max_mappings]; // Not on the stack of maestro, which is small
+  long count = parse_mappings(current, max_mappings);
+  if (count < 0) {
+    XBT_VERB("Cannot restart: cannot parse /proc/self/maps");
+    return false;
+  }
+  const uintptr_t grown     = (arena->brk + page_size - 1) & ~(page_size - 1);
+  const uintptr_t grown_end = (current_brk + page_size - 1) & ~(page_size - 1);
+  auto unmap_later          = [](const Mapping& m, uintptr_t start, uintptr_t end) {
+    if (not m.anonymous || m.perms[3] != 'p' || arena->unmapped_count == max_mappings) {
+      XBT_VERB("Cannot restart: new mapping %lx-%lx %.4s", start, end, m.perms);
+      return false;
+    }
+    arena->unmapped[arena->unmapped_count++] = {start, end};
+    return true;
+  };
+  size_t next = 0; // The next saved mapping to find
+  for (long i = 0; i < count; i++) {
+    const Mapping& m = current[i];
+    if (m.start >= grown && m.end <= grown_end) // Growth of the heap, undone with brk()
+      continue;
+    if (next == arena->mapping_count || arena->mappings[next].start >= m.end) { // Mapped since the snapshot
+      if (not unmap_later(m, m.start, m.end))
+        return false;
+      continue;
+    }
+    const Mapping& saved = arena->mappings[next];
+    if (m.start > saved.start || memcmp(m.perms, saved.perms, 4) != 0 ||
+        (next + 1 < arena->mapping_count && arena->mappings[next + 1].start < m.end)) {
+      XBT_VERB("Cannot restart: mapping %lx-%lx %.4s became %lx-%lx %.4s", saved.start, saved.end, saved.perms, m.start,
+               m.end, m.perms);
+      return false;
+    }
+    uintptr_t end = saved.end == grown ? std::max(saved.end, std::min(m.end, grown_end)) : saved.end;
+    if ((m.start < saved.start && not saved.special && not unmap_later(m, m.start, saved.start)) ||
+        (m.end > end && not unmap_later(m, end, m.end)))
+      return false;
+    next++;
+  }
+  if (next != arena->mapping_count) {
+    XBT_VERB("Cannot restart: mapping %lx-%lx was unmapped", arena->mappings[next].start, arena->mappings[next].end);
+    return false;
+  }
+  return true;
+}
 } // namespace
 
 bool CloneSnapshot::take()
@@ -234,7 +296,10 @@ bool CloneSnapshot::take()
   next             = reinterpret_cast<char*>((reinterpret_cast<uintptr_t>(next) + page_size - 1) & ~(page_size - 1));
   arena->page_data = next;
 
-  long count             = read_mappings(arena->mappings, max_mappings);
+  arena->saved_maps_len = read_maps_text();
+  if (arena->saved_maps_len >= 0)
+    memcpy(arena->saved_maps_text, arena->maps_text, arena->saved_maps_len);
+  long count             = arena->saved_maps_len < 0 ? -1 : parse_mappings(arena->mappings, max_mappings);
   long fds               = list_fds(arena->fds, max_fds); // Before opening the pagemap
   int pagemap            = open("/proc/self/pagemap", O_RDONLY | O_CLOEXEC);
   bool ok                = count > 0 && pagemap >= 0 && fds >= 0;
@@ -310,55 +375,16 @@ bool CloneSnapshot::can_restore()
     return false;
   }
 
-  // Each saved mapping must still be there, with the same permissions. The memory mapped since, which the restored
-  // memory cannot refer to, is unmapped by restore(): the growth of the heap (the kernel extends the heap mapping, or
-  // adds new ones after it in a forked process), and the new private anonymous memory (such as the stacks of the actors
-  // created by the trace), possibly merged by the kernel with a saved mapping. Other new mappings (files, shared
-  // memory) may have effects that the restore cannot undo. The stack of the main thread may have grown: it stays.
-  static Mapping current[max_mappings]; // Not on the stack of maestro, which is small
-  long count = read_mappings(current, max_mappings);
-  if (count < 0) {
+  // The mappings, unless their text did not change since the snapshot
+  arena->unmapped_count = 0;
+  long len              = read_maps_text();
+  if (len < 0) {
     XBT_VERB("Cannot restart: cannot read /proc/self/maps");
     return false;
   }
-  const uintptr_t grown     = (arena->brk + page_size - 1) & ~(page_size - 1);
-  const uintptr_t grown_end = (current_brk + page_size - 1) & ~(page_size - 1);
-  arena->unmapped_count     = 0;
-  auto unmap_later          = [](const Mapping& m, uintptr_t start, uintptr_t end) {
-    if (not m.anonymous || m.perms[3] != 'p' || arena->unmapped_count == max_mappings) {
-      XBT_VERB("Cannot restart: new mapping %lx-%lx %.4s", start, end, m.perms);
-      return false;
-    }
-    arena->unmapped[arena->unmapped_count++] = {start, end};
-    return true;
-  };
-  size_t next = 0; // The next saved mapping to find
-  for (long i = 0; i < count; i++) {
-    const Mapping& m = current[i];
-    if (m.start >= grown && m.end <= grown_end) // Growth of the heap, undone with brk()
-      continue;
-    if (next == arena->mapping_count || arena->mappings[next].start >= m.end) { // Mapped since the snapshot
-      if (not unmap_later(m, m.start, m.end))
-        return false;
-      continue;
-    }
-    const Mapping& saved = arena->mappings[next];
-    if (m.start > saved.start || memcmp(m.perms, saved.perms, 4) != 0 ||
-        (next + 1 < arena->mapping_count && arena->mappings[next + 1].start < m.end)) {
-      XBT_VERB("Cannot restart: mapping %lx-%lx %.4s became %lx-%lx %.4s", saved.start, saved.end, saved.perms, m.start,
-               m.end, m.perms);
-      return false;
-    }
-    uintptr_t end = saved.end == grown ? std::max(saved.end, std::min(m.end, grown_end)) : saved.end;
-    if ((m.start < saved.start && not saved.special && not unmap_later(m, m.start, saved.start)) ||
-        (m.end > end && not unmap_later(m, end, m.end)))
-      return false;
-    next++;
-  }
-  if (next != arena->mapping_count) {
-    XBT_VERB("Cannot restart: mapping %lx-%lx was unmapped", arena->mappings[next].start, arena->mappings[next].end);
+  if ((len != arena->saved_maps_len || memcmp(arena->maps_text, arena->saved_maps_text, len) != 0) &&
+      not compare_mappings(current_brk))
     return false;
-  }
 
   // The same file descriptors
   static int fds[max_fds];
@@ -388,7 +414,10 @@ void CloneSnapshot::restore()
       for (size_t j = 0; j < n; j++) {
         uintptr_t page = chunk + j * page_size;
         if (saved < end && arena->page_addresses[saved] == page) {
-          memcpy(reinterpret_cast<void*>(page), arena->page_data + saved * page_size, page_size);
+          // Only the pages that changed are written: writing a page still shared with the factory copies it
+          const char* data = arena->page_data + saved * page_size;
+          if (memcmp(reinterpret_cast<void*>(page), data, page_size) != 0)
+            memcpy(reinterpret_cast<void*>(page), data, page_size);
           saved++;
         } else if (is_present(arena->pagemap_buffer[j])) {
           memset(reinterpret_cast<void*>(page), 0, page_size);

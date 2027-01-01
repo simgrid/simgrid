@@ -488,10 +488,12 @@ void AppSide::handle_restart(const s_mc_message_int_t* msg)
   }
   std::fflush(nullptr); // Keep the output of the trace, which the restore would drop from the buffers
   coverage_checkpoint();
+  // The restore cannot fail anymore: answer first, so that the checker goes on while this clone restores its memory.
+  // The answer is on the stack, which the restore does not change, and the next messages wait in the socket.
+  xbt_assert(channel_.send(answer) == 0, "Could not answer to RESTART: %s", strerror(errno));
   stop_transition_watchdog();
   CloneSnapshot::restore(); // Back in the message loop of the clone, right after its fork
   start_transition_watchdog();
-  xbt_assert(channel_.send(answer) == 0, "Could not answer to RESTART: %s", strerror(errno));
 }
 
 void AppSide::handle_wait_child(const s_mc_message_int_t* msg)
