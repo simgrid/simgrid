@@ -17,7 +17,9 @@
 #include "xbt/log.h"
 #include "xbt/log.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <string>
+#include <string_view>
 
 #if HAVE_SMPI
 #include "smpi/smpi.h"
@@ -111,7 +113,26 @@ int main(int argc, char** argv)
     }
     params.push_back(nullptr);
 
-    // Honor sthread
+    // Apply model-check/setenv to the replayed program, as the exploration does (the configuration is not parsed here)
+    const std::string setenv_arg = "--cfg=model-check/setenv:";
+    for (i = 1; argv_copy[i] != nullptr && argv_copy[i][0] == '-'; i++) {
+      std::string_view vars(argv_copy[i]);
+      if (not vars.starts_with(setenv_arg))
+        continue;
+      vars.remove_prefix(setenv_arg.size());
+      while (not vars.empty()) {
+        auto end   = std::min(vars.find(';'), vars.size());
+        auto var   = vars.substr(0, end);
+        auto equal = var.find('=');
+        xbt_assert(equal != std::string_view::npos,
+                   "The 'model-check/setenv' parameter must be like 'AZE=aze', but '%.*s' contains no equal sign.",
+                   static_cast<int>(var.size()), var.data());
+        setenv(std::string(var.substr(0, equal)).c_str(), std::string(var.substr(equal + 1)).c_str(), 1);
+        vars.remove_prefix(std::min(end + 1, vars.size()));
+      }
+    }
+
+    // Honor sthread, after model-check/setenv so that both preloads are kept
 #ifdef STHREAD_PATH /* only on Linux for now */
     if (want_sthread) {
       const char* env   = getenv("LD_PRELOAD");
