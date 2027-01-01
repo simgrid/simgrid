@@ -7,6 +7,7 @@
 #include "src/kernel/resource/models/cpu_ti.hpp"
 #include "src/kernel/resource/profile/Profile.hpp"
 #include "src/simgrid/math_utils.h"
+#include <stdexcept>
 
 XBT_LOG_NEW_DEFAULT_SUBCATEGORY(res_cpu, ker_resource, "CPU resource, fueling execution activites");
 
@@ -142,14 +143,40 @@ CpuImpl* CpuImpl::set_speed_profile(kernel::profile::Profile* profile)
   return this;
 }
 
+void CpuImpl::set_concurrency_limit(int limit) const
+{
+  if (get_constraint() != nullptr) {
+    Resource_T<CpuImpl>::set_concurrency_limit(limit);
+  } else if (dynamic_cast<CpuTiModel*>(get_model()) != nullptr) {
+    if (limit != -1)
+      throw std::invalid_argument("The TI CPU model does not support concurrency limits");
+  } else {
+    pending_concurrency_limit_ = limit;
+  }
+}
+
+int CpuImpl::get_concurrency_limit() const
+{
+  if (get_constraint() != nullptr)
+    return Resource_T<CpuImpl>::get_concurrency_limit();
+  if (dynamic_cast<CpuTiModel*>(get_model()) != nullptr)
+    return -1;
+  return pending_concurrency_limit_.value_or(sg_concurrency_limit);
+}
+
 void CpuImpl::seal()
 {
   if (is_sealed()) {
     return;
   }
   lmm::System* lmm = get_model()->get_maxmin_system();
-  if (dynamic_cast<CpuTiModel*>(get_model()) == nullptr)
+  if (dynamic_cast<CpuTiModel*>(get_model()) == nullptr) {
     this->set_constraint(lmm->constraint_new(this, core_count_ * speed_per_pstate_.front()));
+    if (pending_concurrency_limit_) {
+      set_concurrency_limit(*pending_concurrency_limit_);
+      pending_concurrency_limit_.reset();
+    }
+  }
   apply_sharing_policy_cfg();
   Resource::seal();
 }

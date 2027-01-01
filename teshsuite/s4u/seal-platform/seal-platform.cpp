@@ -66,6 +66,8 @@ static sg4::NetZone* create_zone(sg4::NetZone* root, const std::string& id)
   for (int i = 0; i < n_host; i++) {
     std::string hostname = std::format("{}-cpu-{}", id, i);
     auto* host           = zone->add_host(hostname, 1e9);
+    host->set_concurrency_limit(2)->set_concurrency_limit(1);
+    xbt_assert(host->get_concurrency_limit() == 1);
     host->add_disk("disk-" + hostname, 1e9, 1e6);
     const auto* link = zone->add_link("link-" + hostname, 1e9);
     zone->add_route(host, nullptr, {link});
@@ -96,6 +98,12 @@ int main(int argc, char* argv[])
 
   /* runs the simulation */
   e.run();
+
+  for (auto* host : host_list) {
+    xbt_assert(host->get_concurrency_limit() == 1);
+    host->set_concurrency_limit(-1);
+    xbt_assert(host->get_concurrency_limit() == -1);
+  }
 
   return 0;
 }

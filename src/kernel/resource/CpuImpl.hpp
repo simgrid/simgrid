@@ -12,6 +12,7 @@
 #include "xbt/ex.h"
 
 #include <list>
+#include <optional>
 
 namespace simgrid::kernel::resource {
 
@@ -56,6 +57,7 @@ class XBT_PUBLIC CpuImpl : public Resource_T<CpuImpl> {
                                             get modified on migration */
   s4u::Host::SharingPolicy sharing_policy_ = s4u::Host::SharingPolicy::LINEAR;
   s4u::NonLinearResourceCb sharing_policy_cb_;
+  mutable std::optional<int> pending_concurrency_limit_;
 
   void apply_sharing_policy_cfg() const;
 
@@ -76,6 +78,8 @@ public:
 
   CpuImpl* set_core_count(int core_count);
   virtual int get_core_count() const { return core_count_; }
+  void set_concurrency_limit(int limit) const override;
+  int get_concurrency_limit() const override;
 
   void turn_off() override;
 

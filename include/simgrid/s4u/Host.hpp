@@ -169,7 +169,8 @@ public:
   /**
    * @brief Set the max amount of executions that can take place on this host at the same time
    *
-   * Use -1 to set no limit.
+   * The limit can be set before or after seal(). Use -1 to set no limit.
+   * The TI CPU model only supports the unlimited setting.
    *
    * @param limit  Number of concurrent executions
    */
