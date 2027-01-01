@@ -232,7 +232,9 @@ void AppSide::handle_replay(const s_mc_message_replay_t* msg)
   for (const auto& trace : traces)
     trace.serialize(channel_);
   if (not traces.empty()) {
-    channel_.pack(atomics.data(), sizeof(smemory::Location) * atomics.size());
+    // One by one, as a long replay has more of them than the buffer of the channel can hold
+    for (const auto& location : atomics)
+      channel_.pack(location);
     xbt_assert(channel_.send() == 0, "Could not send the memory traces of the replay to model-checker: %s",
                strerror(errno));
   }

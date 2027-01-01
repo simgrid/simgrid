@@ -89,7 +89,7 @@ ENDIF()
 
 ### Atomics of the applications instrumented by smemory, as transitions of the model checker. The tesh files compile
 ### their program with the pass, into teshsuite/mc/atomics of the build tree.
-set(atomics_tests chains dependencies lost-update message-passing moving refcount spin-trylock synchronizes-with)
+set(atomics_tests chains dependencies long-replay lost-update message-passing moving refcount spin-trylock synchronizes-with)
 foreach(x ${atomics_tests})
   set(teshsuite_src ${teshsuite_src} ${CMAKE_CURRENT_SOURCE_DIR}/smemory/atomics/${x}.c)
   set(tesh_files    ${tesh_files}    ${CMAKE_CURRENT_SOURCE_DIR}/smemory/atomics/${x}.tesh)

@@ -501,11 +501,11 @@ CheckerSide::handle_replay(const std::deque<std::pair<Aid, time_considered_t>>& 
     replayed_traces_.push_back(std::move(trace));
   }
   std::vector<smemory::Location> atomics(to_replay.size());
-  if (not to_replay.empty()) {
-    auto [more, data] = get_channel().receive(sizeof(smemory::Location) * atomics.size());
+  for (auto& location : atomics) { // One by one, as a long replay has more of them than the buffer can hold
+    auto [more, data] = get_channel().receive(sizeof(smemory::Location));
     if (not more)
       get_channel().peer_closed("Could not receive the locations of the atomics of the replay");
-    memcpy(atomics.data(), data, sizeof(smemory::Location) * atomics.size());
+    memcpy(&location, data, sizeof(smemory::Location));
   }
 
   if (then_one_way || not to_replay_and_actor_status.empty()) {
