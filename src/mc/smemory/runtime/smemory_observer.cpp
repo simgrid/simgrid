@@ -19,7 +19,9 @@
 #include <climits>
 #include <cstdint>
 #include <cstring>
-#include <link.h>
+#ifdef __linux__
+#include <link.h> // dl_iterate_phdr() and the TLS block of each module: glibc and musl
+#endif
 #include <malloc.h>
 #include <utility>
 #include <vector>
@@ -37,6 +39,7 @@ static bool in_observer = false;
  * segment (PT_TLS), placed at the address of its block in this thread. The modules loaded or unloaded by dlopen() and
  * dlclose() change these blocks, and so does the first use in this thread of a variable of a module loaded by dlopen(),
  * whose block is allocated then: the ranges are checked again at the first access after each transition. */
+#ifdef __linux__
 namespace {
 struct ThreadLocalBlocks {
   std::vector<std::pair<uintptr_t, uintptr_t>> ranges;
@@ -113,6 +116,12 @@ static bool is_thread_local(uintptr_t where)
   }
   return thread_local_blocks.contains(where);
 }
+#else
+static bool is_thread_local(uintptr_t)
+{
+  return false; // dl_iterate_phdr() does not give the TLS blocks elsewhere, but sthread is only built on Linux anyway
+}
+#endif
 
 // Only the accesses of the application are observed. SimGrid runs with sthread disabled, also when the application
 // calls it, and it may still run instrumented code: the dynamic linker binds its calls to the template functions

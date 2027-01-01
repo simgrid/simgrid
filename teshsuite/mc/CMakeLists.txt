@@ -11,8 +11,11 @@ endforeach()
 set(simgrid-templates_ext cpp)
 
 # forked-child relies on Linux (prctl, /proc): the detection of the child processes of the application reads /proc
+# thread-local and thread-local-dlopen test the thread-local storage of sthread, which is only built on Linux
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(forked-child_disable 1)
+  set(thread-local_disable 1)
+  set(thread-local-dlopen_disable 1)
 endif()
 
 foreach(x barrier-last forked-child max-depth random-bug mutex-handling transition-timeout plusplus free-race
@@ -50,6 +53,9 @@ foreach(x barrier-last forked-child max-depth random-bug mutex-handling transiti
   unset(${x}_disable)
 
 endforeach()
+if(TARGET thread-local-dlopen)
+  target_link_libraries(thread-local-dlopen ${CMAKE_DL_LIBS}) # dlopen() is in libdl before glibc 2.34
+endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_executable       (forked-child-early EXCLUDE_FROM_ALL forked-child/forked-child.cpp)
