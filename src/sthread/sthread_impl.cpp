@@ -548,3 +548,12 @@ int sthread_usleep(double seconds)
   simgrid::s4u::this_actor::sleep_for(seconds);
   return 0;
 }
+int sthread_nanosleep(const struct timespec* req)
+{
+  if (req->tv_sec < 0 || req->tv_nsec < 0 || req->tv_nsec >= 1000000000) {
+    errno = EINVAL;
+    return -1;
+  }
+  // The simulated sleep is never interrupted by a signal, so the remaining time is never written
+  return sthread_usleep(static_cast<double>(req->tv_sec) + static_cast<double>(req->tv_nsec) / 1e9);
+}

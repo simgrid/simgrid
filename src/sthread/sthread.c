@@ -90,6 +90,7 @@ static int (*raw_pthread_cond_destroy)(pthread_cond_t*);
 
 static unsigned int (*raw_sleep)(unsigned int);
 static int (*raw_usleep)(useconds_t);
+static int (*raw_nanosleep)(const struct timespec*, struct timespec*);
 static int (*raw_time)(time_t*);
 static int (*raw_gettimeofday)(struct timeval*, void*);
 
@@ -153,6 +154,7 @@ static void intercepter_init()
 
   raw_sleep        = dlsym(RTLD_NEXT, "sleep");
   raw_usleep       = dlsym(RTLD_NEXT, "usleep");
+  raw_nanosleep    = dlsym(RTLD_NEXT, "nanosleep");
   raw_time         = dlsym(RTLD_NEXT, "time");
   raw_gettimeofday = dlsym(RTLD_NEXT, "gettimeofday");
 
@@ -333,6 +335,7 @@ intercepted_call(int, gettimeofday, (struct timeval * tv, XBT_ATTRIB_UNUSED TIME
 intercepted_call(time_t, time, (time_t * t), (t), (t));
 intercepted_call(unsigned int, sleep, (unsigned int seconds), (seconds), (seconds));
 intercepted_call(int, usleep, (useconds_t usec), (usec), (((double)usec) / 1000000.));
+intercepted_call(int, nanosleep, (const struct timespec* req, struct timespec* rem), (req, rem), (req));
 
 /* ---- Intercept the main symbol ---- */
 

@@ -104,6 +104,7 @@ int sthread_gettimeofday(struct timeval* tv);
 time_t sthread_time(time_t* time);
 unsigned int sthread_sleep(double seconds);
 int sthread_usleep(double seconds);
+int sthread_nanosleep(const struct timespec* req);
 
 /* File descriptors below this value are native (opened by the OS) and never virtualized by sthread */
 #define STHREAD_FIRST_VIRTUAL_FD 1000

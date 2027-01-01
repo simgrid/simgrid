@@ -51,6 +51,7 @@ Python:
    trace-host-user-variables, trace-link-user-variables and trace-route-user-variables.
 
 Model-Checker:
+ - [sthread] Intercept nanosleep(), like sleep() and usleep() (AI-assisted).
  - [sthread] Implement an intercepter of the disk basic disk operations. They are not connected to the simulator yet,
    but allow programs requiring the disk to run in sthread (AI-assisted).
  - Merge the support to observe the race conditions into our code base rather than relying on an external repository [Mt].
