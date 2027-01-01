@@ -133,6 +133,7 @@ Existing Configuration Items
 - **model-check/rand-seed:** :ref:`cfg=model-check/rand-seed`
 - **model-check/reduction:** :ref:`cfg=model-check/reduction`
 - **model-check/replay:** :ref:`cfg=model-check/replay`
+- **model-check/restart-clones:** :ref:`cfg=model-check/restart-clones`
 - **model-check/search-critical:** :ref:`cfg=model-check/search-critical`
 - **model-check/send-determinism:** :ref:`cfg=model-check/send-determinism`
 - **model-check/setenv:** :ref:`cfg=model-check/setenv`
@@ -936,6 +937,22 @@ to rollback the application to explore another execution branch. This is a bit s
 the most time consuming step. Using the fork system call to avoid initialization is merely an optimisation, not a game changer.
 The biggest problem comes from the fact that fully restarting the application will only work if your code is perfectly
 reproducible.
+
+.. _cfg=model-check/restart-clones:
+
+Restoring the application in place
+..................................
+
+**Option** ``model-check/restart-clones`` **Default:** off (Linux only)
+
+Each time the exploration restarts from the initial state, the model checker forks a new clone of the application and
+kills the previous one. With this option, the previous clone instead restores the memory that it had when it was
+forked, which saves the fork, its copy-on-write page faults and the teardown of the process. The clone refuses to
+restart (and gets replaced by a new one, as without this option) when the memory cannot be restored safely: when it
+unmapped memory, mapped files or shared memory, opened or closed a file descriptor, or has child processes. The new
+private anonymous memory (such as the stacks of new actors) and the growth of the heap are released by the restore.
+SMPI applications never restart, as they are analyzed at the end of each trace, and the model checker stops trying
+when most of the first restarts are refused. This option is ignored with :ref:`cfg=model-check/no-fork`.
 
 .. _cfg=model-check/setenv:
 

@@ -603,6 +603,8 @@ set(MC_SRC_STATELESS
 
   src/mc/remote/AppSide.cpp
   src/mc/remote/AppSide.hpp
+  src/mc/remote/CloneSnapshot.cpp
+  src/mc/remote/CloneSnapshot.hpp
   src/mc/remote/CheckerSide.cpp
   src/mc/remote/CheckerSide.hpp
   src/mc/remote/mc_protocol.h

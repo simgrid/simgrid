@@ -88,7 +88,7 @@ RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string& addition
   } else {
     application_factory_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
     // The application refuses to fork when it has child processes of its own, even dead ones
-    checker_side_ = application_factory_->clone(master_socket_, master_socket_name);
+    checker_side_ = application_factory_->clone(master_socket_, master_socket_name, restart_wanted());
     if (checker_side_ == nullptr) {
       auto children = application_factory_->get_foreign_children(); // The dead ones are not listed
       XBT_WARN("The application has child processes before its first transition: %s. Each fork of the application "
@@ -108,6 +108,17 @@ void RemoteApp::restore_checker_side(CheckerSide* from, bool finalize_app)
 {
   XBT_DEBUG("Restore the checker side");
 
+  // A clone that finalize_app() restarted at the end of its trace is ready for a restore from the root, and gets
+  // finalized for a restore from elsewhere. Otherwise, a clone of the factory restarts in place for a restore from the
+  // root; if it refuses, it finalizes, and a new clone is forked below.
+  if (restarted_) {
+    restarted_ = false;
+    if (from == nullptr)
+      return;
+    checker_side_->finalize(true);
+  } else if (from == nullptr && can_restart() && restart_in_place(true))
+    return;
+
   if (checker_side_ and finalize_app)
     checker_side_->finalize(true);
   if (_sg_mc_nofork) {
@@ -120,7 +131,7 @@ void RemoteApp::restore_checker_side(CheckerSide* from, bool finalize_app)
       checker_side_->terminate();
     checker_side_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
   } else if (from == nullptr) {
-    checker_side_ = application_factory_->clone(master_socket_, master_socket_name);
+    checker_side_ = application_factory_->clone(master_socket_, master_socket_name, restart_wanted());
   } else {
     checker_side_ = from->clone(master_socket_, master_socket_name);
   }
@@ -276,8 +287,41 @@ RemoteApp::replay_sequence(const std::deque<std::pair<Aid, time_considered_t>>& 
                                       one_way_start);
 }
 
+bool RemoteApp::restart_wanted() const
+{
+  // The snapshot of each clone is wasted if it cannot restart: give up when most of the first restarts are refused
+  return _sg_mc_restart_clones && not _sg_mc_nofork &&
+         (restarts_asked_ < 10 || 2 * restarts_refused_ <= restarts_asked_);
+}
+
+bool RemoteApp::can_restart() const
+{
+  return restart_wanted() && application_factory_ != nullptr && checker_side_ != nullptr &&
+         checker_side_->can_restart_from(application_factory_.get());
+}
+
+bool RemoteApp::restart_in_place(bool terminate_asap)
+{
+  restarts_asked_++;
+  if (checker_side_->restart(terminate_asap)) {
+    XBT_VERB("The application restarted in place");
+    return true;
+  }
+  restarts_refused_++;
+  XBT_VERB("The application refused to restart in place");
+  if (not restart_wanted())
+    XBT_VERB("%u restarts refused out of %u: stop restarting the clones in place", restarts_refused_, restarts_asked_);
+  return false;
+}
+
 void RemoteApp::finalize_app(bool terminate_asap)
 {
+  // Restart the clone right away, for the next trace: if it refuses, it finalizes with its post-mortem analysis now,
+  // as without model-check/restart-clones (the exploration may end here)
+  if (not terminate_asap && can_restart()) {
+    restarted_ = restart_in_place(false);
+    return;
+  }
   XBT_DEBUG("Finalize the application");
   checker_side_->finalize(terminate_asap);
 }

@@ -76,8 +76,17 @@ public:
   ~CheckerSide();
 
   // No copy:
-  /* Create a new CheckerSide by forking the currently existing one, and connect it through the master_socket */
-  std::unique_ptr<CheckerSide> clone(int master_socket, const std::string& master_socket_name);
+  /* Create a new CheckerSide by forking the currently existing one, and connect it through the master_socket. With
+   * snapshot, the clone saves its memory when it starts, so that restart() can bring it back to that state. */
+  std::unique_ptr<CheckerSide> clone(int master_socket, const std::string& master_socket_name, bool snapshot = false);
+  /** Whether this application is a clone of that factory, idle in its message loop, that restart() can restore */
+  bool can_restart_from(const CheckerSide* factory) const
+  {
+    return child_checker_ == factory && not is_one_way && remaining_in_sequence_ == 0 && not finalized_ && not reaped_;
+  }
+  /** Ask a clone saved by clone(..., true) to restore its memory, to explore a new trace from where it was forked.
+   *  Returns false if the application refused: it then finalizes, as with finalize(terminate_asap). */
+  bool restart(bool terminate_asap);
 
   CheckerSide(CheckerSide const&) = delete;
   CheckerSide& operator=(CheckerSide const&) = delete;

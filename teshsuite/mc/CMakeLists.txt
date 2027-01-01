@@ -11,15 +11,17 @@ endforeach()
 set(simgrid-templates_ext cpp)
 
 # forked-child relies on Linux (prctl, /proc): the detection of the child processes of the application reads /proc
+# restart-clones tests model-check/restart-clones, which is only implemented on Linux (/proc/self/pagemap)
 # thread-local and thread-local-dlopen test the thread-local storage of sthread, which is only built on Linux
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
   set(forked-child_disable 1)
+  set(restart-clones_disable 1)
   set(thread-local_disable 1)
   set(thread-local-dlopen_disable 1)
 endif()
 
-foreach(x barrier-last forked-child max-depth random-bug mutex-handling transition-timeout plusplus free-race
-         large-transition late-heap main-last-access read-then-write replayed-race reused-block same-offset
+foreach(x barrier-last forked-child max-depth random-bug mutex-handling restart-clones transition-timeout plusplus
+         free-race large-transition late-heap main-last-access read-then-write replayed-race reused-block same-offset
          shared-stack simgrid-templates struct-copy thread-local thread-local-dlopen write-before-create)
 
   if(NOT DEFINED ${x}_directory)
@@ -90,6 +92,7 @@ IF(SIMGRID_HAVE_MC)
   ADD_TESH(mc-barrier-last                     --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/barrier-last --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/barrier-last barrier-last.tesh)
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     ADD_TESH(mc-forked-child                   --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/forked-child --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/forked-child forked-child.tesh)
+    ADD_TESH(mc-restart-clones                 --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/restart-clones --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/restart-clones restart-clones.tesh)
   endif()
   ADD_TESH(mc-random-bug                       --setenv platfdir=${CMAKE_HOME_DIRECTORY}/examples/platforms --setenv bindir=${CMAKE_BINARY_DIR}/teshsuite/mc/random-bug --cd ${CMAKE_HOME_DIRECTORY}/teshsuite/mc/random-bug random-bug.tesh)
 ENDIF()

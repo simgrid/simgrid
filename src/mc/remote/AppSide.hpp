@@ -43,6 +43,7 @@ private:
   [[noreturn]] void handle_finalize(const s_mc_message_int_t* msg);
   void handle_fork(const s_mc_message_fork_t* msg);
   void handle_wait_child(const s_mc_message_int_t* msg);
+  void handle_restart(const s_mc_message_int_t* msg);
   /** Whether the application has child processes of its own (not our clones), even dead ones */
   bool has_foreign_children() const;
   void pack_actor_status(bool want_transitions); // To be sent by the caller

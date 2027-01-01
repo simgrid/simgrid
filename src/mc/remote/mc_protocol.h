@@ -22,7 +22,7 @@ XBT_DECLARE_ENUM_CLASS(MessageType, NONE, FORK, FORK_REPLY, WAIT_CHILD, WAIT_CHI
                        DISPLAY_DEADLOCK_REPLY, WAITING, SIMCALL_EXECUTE, SIMCALL_EXECUTE_REPLY, ASSERTION_FAILED,
                        ACTORS_STATUS, ACTORS_STATUS_REPLY_COUNT, ACTORS_STATUS_REPLY_SIMCALL,
                        ACTORS_STATUS_REPLY_TRANSITION, ACTORS_MAXPID, ACTORS_MAXPID_REPLY, FINALIZE, FINALIZE_REPLY,
-                       REPLAY, GO_ONE_WAY);
+                       REPLAY, GO_ONE_WAY, RESTART, RESTART_REPLY);
 } // namespace simgrid::mc
 
 constexpr unsigned MC_MESSAGE_LENGTH  = 1 * 1024 * 1024;
@@ -56,6 +56,7 @@ struct s_mc_message_int_t {
 struct s_mc_message_fork_t {
   simgrid::mc::MessageType type;
   std::array<char, MC_SOCKET_NAME_LEN> socket_name;
+  bool snapshot; // Whether the clone saves its memory when it starts, to be restarted in place later
 };
 
 struct s_mc_message_simcall_execute_t {

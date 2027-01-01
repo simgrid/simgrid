@@ -1085,6 +1085,8 @@ include teshsuite/mc/mutex-handling/without-mutex-handling.tesh
 include teshsuite/mc/random-bug/random-bug-replay.tesh
 include teshsuite/mc/random-bug/random-bug.cpp
 include teshsuite/mc/random-bug/random-bug.tesh
+include teshsuite/mc/restart-clones/restart-clones.cpp
+include teshsuite/mc/restart-clones/restart-clones.tesh
 include teshsuite/mc/smemory/atomics/chains.c
 include teshsuite/mc/smemory/atomics/chains.tesh
 include teshsuite/mc/smemory/atomics/dependencies.c
@@ -2924,6 +2926,8 @@ include src/mc/mc_record.hpp
 include src/mc/mc_replay.hpp
 include src/mc/remote/AppSide.cpp
 include src/mc/remote/AppSide.hpp
+include src/mc/remote/CloneSnapshot.cpp
+include src/mc/remote/CloneSnapshot.hpp
 include src/mc/remote/Channel.cpp
 include src/mc/remote/Channel.hpp
 include src/mc/remote/Channel_test.cpp

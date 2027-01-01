@@ -353,6 +353,12 @@ simgrid::config::Flag<int> _sg_mc_befs_threshold{
     "Must be a floating point value between 0 and 100",
     0, [](int val) { xbt_assert(0 <= val and val <= 100); }};
 
+simgrid::config::Flag<bool> _sg_mc_restart_clones{
+    "model-check/restart-clones",
+    "Restore the clones of the application in place when the exploration restarts from the root, instead of forking "
+    "new ones (Linux only; a clone that cannot be restored is replaced by a new one)",
+    false};
+
 simgrid::config::Flag<bool> _sg_mc_nofork{
     "model-check/no-fork", "Forbids the use of forks to allow the verification of multithreaded applications.", false,
     [](bool val) {

@@ -26,6 +26,14 @@ class XBT_PUBLIC RemoteApp {
 private:
   std::unique_ptr<CheckerSide> checker_side_;
   std::unique_ptr<CheckerSide> application_factory_; // create checker_side_ by cloning this one
+  // Whether finalize_app() restarted the current clone in place, for the next restore from the root
+  bool restarted_ = false;
+  // The restarts asked so far and the ones refused: model-check/restart-clones is given up when most are refused
+  unsigned restarts_asked_   = 0;
+  unsigned restarts_refused_ = 0;
+  bool restart_wanted() const;
+  bool can_restart() const;
+  bool restart_in_place(bool terminate_asap);
   int master_socket_ = -1;
   std::string master_socket_name;
 

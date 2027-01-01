@@ -13,6 +13,7 @@
 #include "src/mc/mc_config.hpp"
 #include "src/mc/mc_environ.h"
 #include "src/mc/mc_replay.hpp"
+#include "src/mc/remote/CloneSnapshot.hpp"
 #include "src/mc/remote/mc_protocol.h"
 #include "src/mc/smemory/runtime/smemory_observer.h"
 #include "src/sthread/sthread.h"
@@ -416,7 +417,8 @@ void AppSide::handle_fork(const s_mc_message_fork_t* msg)
     return;
   }
 
-  int pid = fork();
+  bool snapshot = msg->snapshot; // msg does not survive the reception of other data
+  int pid       = fork();
   xbt_assert(pid >= 0, "Could not fork application sub-process: %s.", strerror(errno));
 
   if (pid == 0) { // Child
@@ -438,6 +440,14 @@ void AppSide::handle_fork(const s_mc_message_fork_t* msg)
     answer.type               = MessageType::FORK_REPLY;
     answer.value              = getpid();
     xbt_assert(channel_.send(answer) == 0, "Could not send response to FORK: %s", strerror(errno));
+    // The state to which handle_restart() brings this clone back: the message loop, right after its fork. SMPI needs
+    // SMPI_finalize() at the end of each trace, so it cannot restart.
+#if HAVE_SMPI
+    if (SMPI_is_inited())
+      snapshot = false;
+#endif
+    if (snapshot && not CloneSnapshot::take())
+      XBT_VERB("Could not save the memory of this clone: it will not restart in place");
   } else {
     XBT_VERB("App %d forks subprocess %d.", getpid(), pid);
     clones_.insert(pid);
@@ -466,6 +476,24 @@ bool AppSide::has_foreign_children() const
   closedir(tasks);
   return found;
 }
+
+void AppSide::handle_restart(const s_mc_message_int_t* msg)
+{
+  const bool ok             = CloneSnapshot::can_restore();
+  s_mc_message_int_t answer = {.type = MessageType::RESTART_REPLY, .value = ok};
+  if (not ok) { // Finalize instead, as asked by the value of the message (the same as for FINALIZE)
+    xbt_assert(channel_.send(answer) == 0, "Could not refuse to RESTART: %s", strerror(errno));
+    s_mc_message_int_t finalize = {.type = MessageType::FINALIZE, .value = msg->value};
+    handle_finalize(&finalize);
+  }
+  std::fflush(nullptr); // Keep the output of the trace, which the restore would drop from the buffers
+  coverage_checkpoint();
+  stop_transition_watchdog();
+  CloneSnapshot::restore(); // Back in the message loop of the clone, right after its fork
+  start_transition_watchdog();
+  xbt_assert(channel_.send(answer) == 0, "Could not answer to RESTART: %s", strerror(errno));
+}
+
 void AppSide::handle_wait_child(const s_mc_message_int_t* msg)
 {
   int status;
@@ -606,6 +634,11 @@ void AppSide::handle_messages()
       case FORK:
         received = channel_.receive(sizeof(s_mc_message_fork_t));
         handle_fork((s_mc_message_fork_t*)received.second);
+        break;
+
+      case RESTART:
+        received = channel_.receive(sizeof(s_mc_message_int_t));
+        handle_restart((s_mc_message_int_t*)received.second);
         break;
 
       case WAIT_CHILD:

@@ -355,7 +355,7 @@ CheckerSide::CheckerSide(int socket, CheckerSide* child_checker)
   xbt_die("The model-checker is bailing out now.");
 }
 
-std::unique_ptr<CheckerSide> CheckerSide::clone(int master_socket, const std::string& master_socket_name)
+std::unique_ptr<CheckerSide> CheckerSide::clone(int master_socket, const std::string& master_socket_name, bool snapshot)
 {
   if (is_one_way)
     return nullptr;
@@ -364,6 +364,7 @@ std::unique_ptr<CheckerSide> CheckerSide::clone(int master_socket, const std::st
   m.type                = MessageType::FORK;
   xbt_assert(master_socket_name.size() == MC_SOCKET_NAME_LEN);
   std::copy_n(begin(master_socket_name), MC_SOCKET_NAME_LEN, begin(m.socket_name));
+  m.snapshot = snapshot;
   xbt_assert(get_channel().send(m) == 0, "Could not ask the app to fork on need.");
 
   // The application answers first, with the pid of its clone, or a refusal when it has child processes of its own
@@ -686,6 +687,23 @@ void CheckerSide::execute_sequence(const KnownSequence& sequence)
   xbt_assert(not is_one_way && not sequence.steps.empty());
   // Nothing is replayed: replayed_traces_ is unchanged
   handle_replay({}, sequence.steps, replayed_traces_.size(), sequence.then_one_way, false, 0);
+}
+
+bool CheckerSide::restart(bool terminate_asap)
+{
+  s_mc_message_int_t m = {.type = MessageType::RESTART, .value = terminate_asap};
+  xbt_assert(get_channel().send(m) == 0, "Could not ask the application to restart: %s", strerror(errno));
+  const auto* answer = (s_mc_message_int_t*)get_channel().expect_message(
+      sizeof(s_mc_message_int_t), MessageType::RESTART_REPLY, "Could not receive the answer to RESTART");
+  if (answer->value == 0) { // The application refused, and finalizes as in finalize()
+    finalized_ = true;
+    get_channel().expect_message(sizeof(s_mc_message_t), MessageType::FINALIZE_REPLY,
+                                 "Could not receive answer to FINALIZE");
+    return false;
+  }
+  // The application is back to the state where it was forked
+  replayed_traces_ = child_checker_->replayed_traces_;
+  return true;
 }
 
 void CheckerSide::terminate_one_way()
