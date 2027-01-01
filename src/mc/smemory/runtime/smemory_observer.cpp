@@ -18,7 +18,10 @@
 #include <cerrno>
 #include <cstdint>
 #include <cstring>
+#include <link.h>
 #include <malloc.h>
+#include <utility>
+#include <vector>
 
 using namespace simgrid::mc::smemory;
 
@@ -26,6 +29,42 @@ XBT_LOG_EXTERNAL_DEFAULT_CATEGORY(smemory);
 
 // Whether we are inside the observer, which must not observe itself (it may allocate memory, for instance)
 static bool in_observer = false;
+
+/* The thread-local storage of the system thread that runs the actors. sthread runs all of them on one system thread, so
+ * they share its thread-local variables (errno, the thread_local variables of the application and of the libraries):
+ * real threads cannot race on these variables, so their accesses are not recorded. The range of each module is its TLS
+ * segment (PT_TLS), placed at the address of its block in this thread. The ranges are computed at the first access, so
+ * the blocks that a module loaded later by dlopen() allocates on their first use are not known. */
+static bool is_thread_local(uintptr_t where)
+{
+  struct Ranges {
+    std::vector<std::pair<uintptr_t, uintptr_t>> blocks;
+    uintptr_t low  = UINTPTR_MAX; // Bounds of all the blocks, to quickly dismiss the other addresses
+    uintptr_t high = 0;
+  };
+  static thread_local Ranges ranges;
+  static thread_local bool computed = false;
+  if (not computed) {
+    computed = true;
+    dl_iterate_phdr(
+        [](dl_phdr_info* info, size_t, void* data) {
+          auto* r = static_cast<Ranges*>(data);
+          for (int i = 0; i < info->dlpi_phnum; i++)
+            if (info->dlpi_phdr[i].p_type == PT_TLS && info->dlpi_tls_data != nullptr) {
+              auto start = reinterpret_cast<uintptr_t>(info->dlpi_tls_data);
+              auto end   = start + info->dlpi_phdr[i].p_memsz;
+              r->blocks.emplace_back(start, end);
+              r->low  = std::min(r->low, start);
+              r->high = std::max(r->high, end);
+            }
+          return 0;
+        },
+        &ranges);
+  }
+  if (where < ranges.low || where >= ranges.high)
+    return false;
+  return std::ranges::any_of(ranges.blocks, [where](auto const& b) { return b.first <= where && where < b.second; });
+}
 
 // Only the accesses of the application are observed. SimGrid runs with sthread disabled, also when the application
 // calls it, and it may still run instrumented code: the dynamic linker binds its calls to the template functions
@@ -67,7 +106,7 @@ static void create_memory_access(MemOpType type, uintptr_t where, uint64_t size)
   }
   if (issuer != nullptr && type == MemOpType::Free)
     issuer->get_memory_trace()->create_free(where, size);
-  else if (issuer != nullptr)
+  else if (issuer != nullptr && not is_thread_local(where))
     issuer->get_memory_trace()->create_memory_access(type, where, size);
   in_observer = false;
 }
