@@ -14,3 +14,11 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc ${bindir:=.}/
 > [0.000000] [mc_session/WARNING] The application has child processes before its first transition: (forked-child-ea). Each fork of the application would share them with the others instead of copying them, so the application gets restarted for each explored trace instead, as with --cfg=model-check/no-fork:on.
 > [0.000000] [mc_dfs/INFO] Start a DFS exploration. Reduction is: dpor.
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 65 unique states visited; 6 explored traces (19 transition replays, 79 states visited overall)
+
+# The child exits right away, and is a zombie when the first checkpoint is requested: the application refuses to fork,
+# as it could not wait for that child from a clone. Without this, the executions restored from a checkpoint fail in
+# waitpid(), and so does the current one if the application reaps that child when it forks.
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --cfg=model-check/exploration-algo:BeFS --cfg=model-check/befs-threshold:100 --cfg=model-check/cached-states-interval:1 ${bindir:=.}/forked-child-exits ${platfdir}/small_platform.xml --log=xbt_cfg.thresh:warning --log=no_loc
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: dpor.
+> [0.000000] [mc_session/WARNING] The application has child processes: (that already exited). A checkpoint would share them with the application instead of copying them. Disabling the checkpoints, as with --cfg=model-check/cached-states-interval:0.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 71 unique states visited; 6 explored traces (24 transition replays, 90 states visited overall)

@@ -366,6 +366,13 @@ std::unique_ptr<CheckerSide> CheckerSide::clone(int master_socket, const std::st
   std::copy_n(begin(master_socket_name), MC_SOCKET_NAME_LEN, begin(m.socket_name));
   xbt_assert(get_channel().send(m) == 0, "Could not ask the app to fork on need.");
 
+  // The application answers first, with the pid of its clone, or a refusal when it has child processes of its own
+  const auto* answer = (s_mc_message_int_t*)get_channel().expect_message(
+      sizeof(s_mc_message_int_t), MessageType::FORK_REPLY, "Could not receive the answer to FORK");
+  if (answer->value == MC_FORK_REFUSED)
+    return nullptr;
+  xbt_assert(answer->value != 0, "Error while forking the application.");
+
   /* Accept an incomming socket under a 5 seconds time limit*/
   struct sigaction action;
   memset(&action, 0, sizeof(action));

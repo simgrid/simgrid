@@ -9,7 +9,11 @@
  *
  * With FORK_EARLY, main() forks the child before the first transition. Each fork of the application would then share
  * it, so the model checker must restart the application for each explored trace instead, and reap each finished
- * execution: the checker must have no other child than the current execution. */
+ * execution: the checker must have no other child than the current execution.
+ *
+ * With CHILD_EXITS, the child exits right away, and the actor waits until it is a zombie before going on. A dead child
+ * is not copied by a checkpoint either, so the checkpoints must also stop, and the application must not reap that child
+ * itself when it forks (its own waitpid() would then fail). */
 
 #include <simgrid/s4u.hpp>
 
@@ -40,6 +44,9 @@ static void fork_child()
   child              = fork();
   xbt_assert(child >= 0, "fork() failed: %s", strerror(errno));
   if (child == 0) {
+#ifdef CHILD_EXITS
+    _exit(0);
+#endif
     prctl(PR_SET_PDEATHSIG, SIGKILL); // Do not survive a failure of the test
     if (getppid() != parent)          // The checker killed our parent before the prctl()
       _exit(0);
@@ -49,6 +56,17 @@ static void fork_child()
     pause();
     _exit(0);
   }
+#ifdef CHILD_EXITS
+  // Wait for the child to be a zombie: the state follows the command name, which is in parentheses
+  const std::string stat_path = "/proc/" + std::to_string(child) + "/stat";
+  for (bool zombie = false; not zombie;) {
+    std::ifstream stat_file(stat_path);
+    std::string stat;
+    std::getline(stat_file, stat);
+    auto name_end = stat.rfind(") ");
+    zombie        = name_end != std::string::npos && stat[name_end + 2] == 'Z';
+  }
+#endif
 }
 
 #ifdef FORK_EARLY
@@ -77,7 +95,9 @@ static void forker()
   // Create the other actor after the fork, so that all the explored interleavings start after it
   sg4::this_actor::get_host()->add_actor("worker", lock_twice, mutex);
   lock_twice(mutex);
+#ifndef CHILD_EXITS
   kill(child, SIGTERM);
+#endif
   int status;
   xbt_assert(waitpid(child, &status, 0) == child, "waitpid() failed: %s", strerror(errno));
 }

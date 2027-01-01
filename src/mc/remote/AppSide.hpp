@@ -14,6 +14,7 @@
 
 #include <memory>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace simgrid::mc {
 
@@ -26,6 +27,7 @@ private:
   Channel channel_;
   static std::unique_ptr<AppSide> instance_;
   std::unordered_map<int, int> child_statuses_;
+  std::unordered_set<int> clones_; // The processes forked by handle_fork() and not reaped yet
 
 public:
   AppSide();
@@ -41,6 +43,8 @@ private:
   [[noreturn]] void handle_finalize(const s_mc_message_int_t* msg);
   void handle_fork(const s_mc_message_fork_t* msg);
   void handle_wait_child(const s_mc_message_int_t* msg);
+  /** Whether the application has child processes of its own (not our clones), even dead ones */
+  bool has_foreign_children() const;
   void pack_actor_status(bool want_transitions); // To be sent by the caller
   void handle_actors_status(const s_mc_message_actors_status_t* msg);
   void handle_actors_maxpid();

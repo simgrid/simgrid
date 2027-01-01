@@ -27,6 +27,9 @@ XBT_DECLARE_ENUM_CLASS(MessageType, NONE, FORK, FORK_REPLY, WAIT_CHILD, WAIT_CHI
 
 constexpr unsigned MC_MESSAGE_LENGTH  = 1 * 1024 * 1024;
 constexpr unsigned MC_SOCKET_NAME_LEN = sizeof(sockaddr_un::sun_path);
+/* The answer of the application to FORK, instead of the pid of its clone, when it has child processes of its own, that
+ * a clone would not inherit */
+constexpr uint64_t MC_FORK_REFUSED = UINT64_MAX;
 
 /** Basic structure for a MC message
  *

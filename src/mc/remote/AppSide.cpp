@@ -25,11 +25,14 @@
 #include <simgrid/modelchecker.h>
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cinttypes>
 #include <cstddef>
 #include <cstdio> // setvbuf
 #include <cstdlib>
+#include <dirent.h>
+#include <fstream>
 #include <memory>
 #include <numeric>
 #include <sys/ptrace.h>
@@ -395,16 +398,30 @@ void AppSide::handle_fork(const s_mc_message_fork_t* msg)
   }
   first_time = false;
 
-  int status;
-  int pid;
-  /* Reap any zombie child, saving its status for later use in AppSide::handle_wait_child() */
-  while ((pid = waitpid(-1, &status, WNOHANG)) > 0)
-    child_statuses_[pid] = status;
+  /* Reap our dead clones, saving their status for later use in AppSide::handle_wait_child(). The other children are the
+   * ones of the application, which must find them when it waits for them. */
+  for (auto it = clones_.begin(); it != clones_.end();) {
+    int status;
+    if (waitpid(*it, &status, WNOHANG) == *it) {
+      child_statuses_[*it] = status;
+      it                   = clones_.erase(it);
+    } else
+      ++it;
+  }
 
-  pid = fork();
+  /* A clone would not inherit the children of the application, dead or alive: it could not wait for them */
+  if (has_foreign_children()) {
+    s_mc_message_int_t answer = {.type = MessageType::FORK_REPLY, .value = MC_FORK_REFUSED};
+    xbt_assert(channel_.send(answer) == 0, "Could not refuse to FORK: %s", strerror(errno));
+    return;
+  }
+
+  int pid = fork();
   xbt_assert(pid >= 0, "Could not fork application sub-process: %s.", strerror(errno));
 
   if (pid == 0) { // Child
+    clones_.clear(); // The clones of our parent are not ours
+    child_statuses_.clear();
     start_transition_watchdog();
     int sock = socket(AF_UNIX, SOCK_STREAM, 0);
 
@@ -423,7 +440,31 @@ void AppSide::handle_fork(const s_mc_message_fork_t* msg)
     xbt_assert(channel_.send(answer) == 0, "Could not send response to FORK: %s", strerror(errno));
   } else {
     XBT_VERB("App %d forks subprocess %d.", getpid(), pid);
+    clones_.insert(pid);
+    s_mc_message_int_t answer = {.type = MessageType::FORK_REPLY, .value = static_cast<uint64_t>(pid)};
+    xbt_assert(channel_.send(answer) == 0, "Could not send response to FORK: %s", strerror(errno));
   }
+}
+
+bool AppSide::has_foreign_children() const
+{
+  // The paths are built in fixed buffers, as in CheckerSide::get_foreign_children()
+  std::array<char, 64> path;
+  DIR* tasks = opendir("/proc/self/task");
+  if (tasks == nullptr) // Without /proc (not on Linux), no child is seen
+    return false;
+  bool found = false;
+  while (const dirent* task = readdir(tasks)) {
+    if (task->d_name[0] == '.')
+      continue;
+    snprintf(path.data(), path.size(), "/proc/self/task/%s/children", task->d_name);
+    std::ifstream file(path.data());
+    for (int child; file >> child;)
+      if (not clones_.contains(child))
+        found = true;
+  }
+  closedir(tasks);
+  return found;
 }
 void AppSide::handle_wait_child(const s_mc_message_int_t* msg)
 {
@@ -434,6 +475,7 @@ void AppSide::handle_wait_child(const s_mc_message_int_t* msg)
     child_statuses_.erase(search); // We only need this info once
   } else {
     waitpid(static_cast<int>(msg->value), &status, 0);
+    clones_.erase(static_cast<int>(msg->value));
   }
   xbt_assert(errno == 0, "Cannot wait on behalf of the checker: %s.", strerror(errno));
 

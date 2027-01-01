@@ -87,18 +87,20 @@ RemoteApp::RemoteApp(const std::vector<char*>& args, const std::string& addition
     checker_side_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
   } else {
     application_factory_ = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
-    if (auto children = application_factory_->get_foreign_children(); not children.empty()) {
+    // The application refuses to fork when it has child processes of its own, even dead ones
+    checker_side_ = application_factory_->clone(master_socket_, master_socket_name);
+    if (checker_side_ == nullptr) {
+      auto children = application_factory_->get_foreign_children(); // The dead ones are not listed
       XBT_WARN("The application has child processes before its first transition: %s. Each fork of the application "
                "would share them with the others instead of copying them, so the application gets restarted for each "
                "explored trace instead, as with --cfg=model-check/no-fork:on.",
-               children.c_str());
+               children.empty() ? "(that already exited)" : children.c_str());
       application_factory_->terminate();
       application_factory_.reset();
       _sg_mc_nofork                 = true;
       _sg_mc_cached_states_interval = 0;
       checker_side_                 = std::make_unique<simgrid::mc::CheckerSide>(app_args_);
-    } else
-      checker_side_ = application_factory_->clone(master_socket_, master_socket_name);
+    }
   }
 }
 
@@ -122,20 +124,24 @@ void RemoteApp::restore_checker_side(CheckerSide* from, bool finalize_app)
   } else {
     checker_side_ = from->clone(master_socket_, master_socket_name);
   }
+  // The factories fork before the application creates any child, so they never refuse
+  xbt_assert(checker_side_ != nullptr, "Could not restore the application from a checkpoint");
 }
 std::unique_ptr<CheckerSide> RemoteApp::clone_checker_side()
 {
   xbt_assert(not _sg_mc_nofork, "Cannot clone the checker_side in nofork mode");
-  // A one-way application cannot be cloned anyway
-  if (auto children = checker_side_->get_one_way() ? "" : checker_side_->get_foreign_children(); not children.empty()) {
+  XBT_DEBUG("Clone the checker side, saving an intermediate state");
+  auto clone = checker_side_->clone(master_socket_, master_socket_name);
+  // A one-way application cannot be cloned. Otherwise, the application refuses when it has child processes of its own,
+  // even dead ones: they would not be the children of the clone, which could not wait for them.
+  if (clone == nullptr && not checker_side_->get_one_way()) {
+    auto children = checker_side_->get_foreign_children(); // The dead ones are not listed
     XBT_WARN("The application has child processes: %s. A checkpoint would share them with the application instead of "
              "copying them. Disabling the checkpoints, as with --cfg=model-check/cached-states-interval:0.",
-             children.c_str());
+             children.empty() ? "(that already exited)" : children.c_str());
     _sg_mc_cached_states_interval = 0;
-    return nullptr;
   }
-  XBT_DEBUG("Clone the checker side, saving an intermediate state");
-  return checker_side_->clone(master_socket_, master_socket_name);
+  return clone;
 }
 
 unsigned long RemoteApp::get_maxpid() const
