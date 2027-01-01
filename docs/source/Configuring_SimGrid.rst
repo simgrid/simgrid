@@ -957,6 +957,13 @@ you can name other binaries to leave alone in the ``STHREAD_IGNORE_BINARY`` envi
 binary is started, or to its last components: ``make`` matches ``/usr/bin/make``, but not ``cmake``. Set
 ``STHREAD_QUIET`` to hide the message that sthread prints when it intercepts a program.
 
+By default, the simulation that sthread creates takes its options (such as ``--cfg=...`` and ``--log=...``) from the
+command line of the program, and removes them before the ``main()`` of the program runs. If the ``STHREAD_ARGS``
+environment variable is set, sthread takes its options from that variable instead, as a list separated by single
+spaces (for instance ``STHREAD_ARGS='--log=root.t:critical --cfg=model-check/replay:1x3;2'``), and leaves the command
+line of the program untouched. This is needed when the program is itself a SimGrid program, whose own options must
+reach it, as when the model checker verifies itself.
+
 .. _options_mc_perf:
 
 Verification Performance Considerations
