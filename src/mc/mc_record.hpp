@@ -36,7 +36,10 @@ public:
 
   /** Build a trace that can be replayed from a string representation */
   explicit RecordTrace(const std::string& path_string);
-  /** Make a string representation that can later be used to create a new trace */
+  /** Make a string representation that can later be used to create a new trace.
+   *
+   *  Each step is `aid` or `aid/times_considered`, and the steps are separated by `;`. A step repeated n times in a row
+   *  is written once, followed by `xn`: "1;1;1;3;2/1;2/1" is written "1x3;3;2/1x2". */
   std::string to_string() const;
 
   void push_front(Transition* t) { transitions_.push_front(t); }

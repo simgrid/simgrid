@@ -52,6 +52,8 @@ Python:
 
 Model-Checker:
  - [sthread] Intercept nanosleep(), like sleep() and usleep() (AI-assisted).
+ - The paths to replay are printed in a compact form: a step repeated n times in a row is written once followed by
+   'xn' (1;1;1;2 becomes 1x3;2). model-check/replay accepts both forms (AI-assisted).
  - [sthread] Implement an intercepter of the disk basic disk operations. They are not connected to the simulator yet,
    but allow programs requiring the disk to run in sthread (AI-assisted).
  - Merge the support to observe the race conditions into our code base rather than relying on an external repository [Mt].

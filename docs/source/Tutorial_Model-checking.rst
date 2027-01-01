@@ -404,7 +404,7 @@ Before that critical transition, SimGrid displays some information on how to rep
 .. code-block:: console
 
    [0.000000] [mc_Session/INFO] You can debug the problem (and see the whole details) by rerunning it through simgrid-mc
-                                with the same options, adding --cfg=model-check/replay:'1;1;1;1;1;2;2;3;2;3;4;3;4;5;4;5;6;5;6;6'
+                                with the same options, adding --cfg=model-check/replay:'1x5;2x2;3;2;3;4;3;4;5;4;5;6;5;6x2'
    [0.000000] [mc_dfs/INFO] DFS exploration ended. 390 unique states visited; 15 explored traces (322 transition replays, 696 states visited overall)
 
 As stated in the first message, you can rerun the faulty execution trace directly with the given extra parameter. This can be
@@ -418,10 +418,10 @@ replaying a given trace. As you can see below, that's probably more information 
 
       .. code-block:: console
 
-         $ ./simgrid.sh simgrid-mc --sthread ./philosophers 5 0 --cfg=model-check/replay:'1;1;1;1;1;2;2;3;2;3;4;3;4;5;4;5;6;5;6;6'
+         $ ./simgrid.sh simgrid-mc --sthread ./philosophers 5 0 --cfg=model-check/replay:'1x5;2x2;3;2;3;4;3;4;5;4;5;6;5;6x2'
          sthread is intercepting the execution of ./philosophers. If it's not what you want, export STHREAD_IGNORE_BINARY=./philosophers
-         [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;1;1;1;1;2;2;3;2;3;4;3;4;5;4;5;6;5;6;6'
-         [0.000000] [mc_record/INFO] path=1;1;1;1;1;2;2;3;2;3;4;3;4;5;4;5;6;5;6;6
+         [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1x5;2x2;3;2;3;4;3;4;5;4;5;6;5;6x2'
+         [0.000000] [mc_record/INFO] path=1x5;2x2;3;2;3;4;3;4;5;4;5;6;5;6x2
          [0.000000] [mc_record/INFO] ***********************************************************************************
          [0.000000] [mc_record/INFO] * Path chunk #1 '1/0' Actor main thread(pid:1): ActorCreate(-1)
          [0.000000] [mc_record/INFO] ***********************************************************************************
@@ -500,10 +500,10 @@ replaying a given trace. As you can see below, that's probably more information 
 
       .. code-block:: console
       
-         $ simgrid-mc --sthread ./philosophers 5 0 --cfg=model-check/replay:'1;1;1;1;1;2;2;3;2;3;4;3;4;5;4;5;6;5;6;6'
+         $ simgrid-mc --sthread ./philosophers 5 0 --cfg=model-check/replay:'1x5;2x2;3;2;3;4;3;4;5;4;5;6;5;6x2'
          sthread is intercepting the execution of ./philosophers. If it's not what you want, export STHREAD_IGNORE_BINARY=./philosophers
-         [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;1;1;1;1;2;2;3;2;3;4;3;4;5;4;5;6;5;6;6'
-         [0.000000] [mc_record/INFO] path=2;2;3;2;3;4;3;4;4
+         [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1x5;2x2;3;2;3;4;3;4;5;4;5;6;5;6x2'
+         [0.000000] [mc_record/INFO] path=2x2;3;2;3;4;3;4x2
          [0.000000] [mc_record/INFO] ***********************************************************************************
          [0.000000] [mc_record/INFO] * Path chunk #1 '2/0' Actor thread 1(pid:2): MUTEX_ASYNC_LOCK(mutex_id:0 owner:none)
          [0.000000] [mc_record/INFO] ***********************************************************************************
@@ -705,7 +705,7 @@ But if you run this program within the model checker, it detects the issue insta
          [0.000000] [mc_explo/INFO]   #3 Actor 2 in simcall ActorExit()     <== access 1 (WRITE by actor 2) happened before this transition
          [0.000000] [mc_explo/INFO]   #4 Actor 1 in simcall ActorJoin(target 2, no timeout)
          [0.000000] [mc_explo/INFO]   #5 Actor 3 in simcall ActorExit()     <== access 2 (WRITE by actor 3) happened before this transition
-         [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1;1;2;1;3' --cfg=model-check/watch:0x55555555803c
+         [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1x2;2;1;3' --cfg=model-check/watch:0x55555555803c
          [0.000000] [mc_dfs/INFO] DFS exploration ended. 6 unique states visited; 0 explored traces (0 transition replays, 5 states visited overall)
 
    .. group-tab:: simgrid/tuto-mc
@@ -728,7 +728,7 @@ But if you run this program within the model checker, it detects the issue insta
          [0.000000] [mc_explo/INFO]   #3 Actor 2 in simcall ActorExit()     <== access 1 (WRITE by actor 2) happened before this transition
          [0.000000] [mc_explo/INFO]   #4 Actor 1 in simcall ActorJoin(target 2, no timeout)
          [0.000000] [mc_explo/INFO]   #5 Actor 3 in simcall ActorExit()     <== access 2 (WRITE by actor 3) happened before this transition
-         [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1;1;2;1;3' --cfg=model-check/watch:0x55555555803c
+         [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1x2;2;1;3' --cfg=model-check/watch:0x55555555803c
          [0.000000] [mc_dfs/INFO] DFS exploration ended. 6 unique states visited; 0 explored traces (0 transition replays, 5 states visited overall)
 
 To see where each access is done, replay this execution as suggested by the last line of the output above. The replay must
@@ -743,7 +743,7 @@ one of the variable in the replayed execution.
       
          # From within the container, directory /source/tutorial/
       
-         $ ./simgrid.sh simgrid-mc --sthread ./plusplus --cfg=model-check/replay:'1;1;2;1;3' --cfg=model-check/watch:0x55555555803c
+         $ ./simgrid.sh simgrid-mc --sthread ./plusplus --cfg=model-check/replay:'1x2;2;1;3' --cfg=model-check/watch:0x55555555803c
          # (verbose description of the first execution steps, that are not that informative)
          [0.000000] [mc_record/INFO] ***********************************************************************************
          [0.000000] [mc_record/INFO] * Path chunk #5 '3/0' Actor thread 2(pid:3): ActorExit()
@@ -763,7 +763,7 @@ one of the variable in the replayed execution.
       
          # From within the container, directory /source/tutorial/
 
-         $ simgrid-mc --sthread ./plusplus --cfg=model-check/replay:'1;1;2;1;3' --cfg=model-check/watch:0x55555555803c
+         $ simgrid-mc --sthread ./plusplus --cfg=model-check/replay:'1x2;2;1;3' --cfg=model-check/watch:0x55555555803c
          # (verbose description of the first execution steps, that are not that informative)
          [0.000000] [mc_record/INFO] ***********************************************************************************
          [0.000000] [mc_record/INFO] * Path chunk #5 '3/0' Actor thread 2(pid:3): ActorExit()
@@ -1026,7 +1026,7 @@ now read it together. It can be split in several parts:
     .. code-block:: console
 
        [0.000000] [mc_explo/INFO] You can debug the problem (and see the whole details) by rerunning it through
-                                  simgrid-mc with the same options, adding --cfg=model-check/replay:'1;2;1;1;2;4;1;1;3;1'
+                                  simgrid-mc with the same options, adding --cfg=model-check/replay:'1;2;1x2;2;4;1x2;3;1'
 
     This is the magical string (here: ``1;2;1;1;2;4;1;1;3;1``) that you should pass to your simulator to follow the same
     execution path, but this time with many additional information. You can also add valgrind or a sanitizer to the party to
@@ -1040,14 +1040,14 @@ now read it together. It can be split in several parts:
          Valgrind is not available in this docker image, but using the Address Sanitizer is quite easy:
 
           $ ./simgrid.sh clang++ ndet-receive-s4u.cpp -lsimgrid -fsanitize=address -fno-omit-frame-pointer -o ndet
-          $ ./simgrid.sh valgrind ./ndet-receive-s4u small_platform.xml --cfg=model-check/replay:'1;2;1;1;2;4;1;1;3;1'
+          $ ./simgrid.sh valgrind ./ndet-receive-s4u small_platform.xml --cfg=model-check/replay:'1;2;1x2;2;4;1x2;3;1'
           ==402== Memcheck, a memory error detector
           ==402== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
           ==402== Using Valgrind-3.16.1 and LibVEX; rerun with -h for copyright info
           ==402== Command: ./ndet-receive-s4u small_platform.xml --cfg=model-check/replay:1;2;1;1;2;4;1;1;3;1
           ==402==
-          [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;2;1;1;2;4;1;1;3;1'
-          [0.000000] [mc_record/INFO] path=1;2;1;1;2;4;1;1;3;1
+          [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;2;1x2;2;4;1x2;3;1'
+          [0.000000] [mc_record/INFO] path=1;2;1x2;2;4;1x2;3;1
           [Jupiter:client:(2) 0.000000] [example/INFO] Sending 1
           [Bourassa:client:(3) 0.000000] [example/INFO] Sending 2
           [Ginette:client:(4) 0.000000] [example/INFO] Sending 3
@@ -1065,14 +1065,14 @@ now read it together. It can be split in several parts:
 
           .. code-block:: console
 
-          $ valgrind ./ndet-receive-s4u small_platform.xml --cfg=model-check/replay:'1;2;1;1;2;4;1;1;3;1'
+          $ valgrind ./ndet-receive-s4u small_platform.xml --cfg=model-check/replay:'1;2;1x2;2;4;1x2;3;1'
           ==402== Memcheck, a memory error detector
           ==402== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
           ==402== Using Valgrind-3.16.1 and LibVEX; rerun with -h for copyright info
           ==402== Command: ./ndet-receive-s4u small_platform.xml --cfg=model-check/replay:1;2;1;1;2;4;1;1;3;1
           ==402==
-          [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;2;1;1;2;4;1;1;3;1'
-          [0.000000] [mc_record/INFO] path=1;2;1;1;2;4;1;1;3;1
+          [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '1;2;1x2;2;4;1x2;3;1'
+          [0.000000] [mc_record/INFO] path=1;2;1x2;2;4;1x2;3;1
           [Jupiter:client:(2) 0.000000] [example/INFO] Sending 1
           [Bourassa:client:(3) 0.000000] [example/INFO] Sending 2
           [Ginette:client:(4) 0.000000] [example/INFO] Sending 3
@@ -1153,9 +1153,9 @@ you're not in the ``simgrid/mc-slim`` docker image) or to get more information.
 .. code-block:: console
 
    # With valgrind out of simgrid-mc if you're not in mc-slim
-   $ smpirun -wrapper valgrind -np 4 -platform small_platform.xml --cfg=model-check/replay:'1;2;1;1;4;1;1;3;1' ndet-receive-mpi
+   $ smpirun -wrapper valgrind -np 4 -platform small_platform.xml --cfg=model-check/replay:'1;2;1x2;4;1x2;3;1' ndet-receive-mpi
    # Still within simgrid-mc but with the full logs, the only way to go if you're in mc-slim
-   $ ./simgrid.sh smpirun -wrapper simgrid-mc -np 4 -platform small_platform.xml --cfg=model-check/replay:'1;2;1;1;4;1;1;3;1' ndet-receive-mpi
+   $ ./simgrid.sh smpirun -wrapper simgrid-mc -np 4 -platform small_platform.xml --cfg=model-check/replay:'1;2;1x2;4;1x2;3;1' ndet-receive-mpi
 
 Under the hood
 ^^^^^^^^^^^^^^

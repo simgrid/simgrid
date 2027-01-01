@@ -1070,7 +1070,9 @@ generates an identifier for this path. Here is an example of the output:
 
 The interesting line is ``Path = 1/3;1/4``, which means that you should use
 ``--cfg=model-check/replay:1/3;1/4`` to replay your application on the buggy
-execution path. All options (but the model checker related ones) must
+execution path. Each step of the path is the pid of the actor that runs, followed by ``/n`` when it takes the n-th
+variant of its transition (e.g., the n-th communication of a ``WaitAny``). A step repeated k times in a row is written
+once, followed by ``xk``: ``1;1;1;2`` is written ``1x3;2``. All options (but the model checker related ones) must
 remain the same. In particular, if you ran your application with
 ``smpirun -wrapper simgrid-mc``, then remove the ``-wrapper simgrid-mc`` part 
 (you may want to use valgrind or gdb as wrappers instead). Also remove all
@@ -1081,10 +1083,10 @@ Things are very similar if you are using sthread. Simply drop ``simgrid-mc`` fro
 
 .. code-block:: console
 
-   $ LD_PRELOAD=../../lib/libsthread.so ./pthread-mutex-simpledeadlock --cfg=model-check/replay:'2;2;3;2;3;3'
+   $ LD_PRELOAD=../../lib/libsthread.so ./pthread-mutex-simpledeadlock --cfg=model-check/replay:'2x2;3;2;3x2'
    sthread is intercepting the execution of ./pthread-mutex-simpledeadlock
-   [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '2;2;3;2;3;3'
-   [0.000000] [mc_record/INFO] path=2;2;3;2;3;3
+   [0.000000] [xbt_cfg/INFO] Configuration change: Set 'model-check/replay' to '2x2;3;2;3x2'
+   [0.000000] [mc_record/INFO] path=2x2;3;2;3x2
    All threads are started.
    [0.000000] [mc_record/INFO] ***********************************************************************************
    [0.000000] [mc_record/INFO] * Path chunk #1 '2/0' Actor thread 1(pid:2): MUTEX_ASYNC_LOCK(mutex_id:0 owner:none)

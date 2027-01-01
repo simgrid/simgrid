@@ -20,7 +20,7 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=mod
 > [0.000000] [mc_explo/INFO]   #5 Actor 1 in simcall ActorJoin(target 2, no timeout)
 > [0.000000] [mc_explo/INFO]   #6 Actor 3 in simcall AtomicLOAD(RELAXED, 4 bytes)
 > [0.000000] [mc_explo/INFO]   #7 Actor 3 in simcall ActorExit()     <== access 2 (READ by actor 3) happened before this transition
-> [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1;1;2;2;1;3;3' (the --cfg=model-check/watch option is also useful to get more information, but I cannot tell the exact option to pass because --log=no_loc is used)
+> [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1x2;2x2;1;3x2' (the --cfg=model-check/watch option is also useful to get more information, but I cannot tell the exact option to pass because --log=no_loc is used)
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 8 unique states visited; 0 explored traces (0 transition replays, 7 states visited overall)
 
 # The relaxed read-modify-write continues the release sequence, so the acquire load still synchronizes
@@ -51,5 +51,5 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/bin/simgrid-mc --log=no_loc --cfg=mod
 > [0.000000] [mc_explo/INFO]   #10 Actor 1 in simcall ActorJoin(target 3, no timeout)
 > [0.000000] [mc_explo/INFO]   #11 Actor 4 in simcall AtomicLOAD(ACQUIRE, 4 bytes)
 > [0.000000] [mc_explo/INFO]   #12 Actor 4 in simcall ActorExit()     <== access 2 (READ by actor 4) happened before this transition
-> [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1;1;1;2;2;1;3;3;3;1;4;4' (the --cfg=model-check/watch option is also useful to get more information, but I cannot tell the exact option to pass because --log=no_loc is used)
+> [0.000000] [mc_explo/INFO] To see the source line of each access, rerun this execution through simgrid-mc with the same options, adding --cfg=model-check/replay:'1x3;2x2;1;3x3;1;4x2' (the --cfg=model-check/watch option is also useful to get more information, but I cannot tell the exact option to pass because --log=no_loc is used)
 > [0.000000] [mc_dfs/INFO] DFS exploration ended. 13 unique states visited; 0 explored traces (0 transition replays, 12 states visited overall)

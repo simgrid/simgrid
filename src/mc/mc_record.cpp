@@ -20,6 +20,7 @@
 
 #include <cerrno>
 #include <csignal>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <memory>
@@ -229,15 +230,25 @@ simgrid::mc::RecordTrace::RecordTrace(const std::string& path_string)
 
   const char* current = data.c_str();
   while (*current) {
-    unsigned aid;
-    int times_considered = 0;
-
-    if (int count = sscanf(current, "%u/%d", &aid, &times_considered); count != 2 && count != 1)
+    char* end;
+    unsigned long aid = std::strtoul(current, &end, 10);
+    if (end == current)
       throw std::invalid_argument("Could not parse record path");
-    push_back(new simgrid::mc::Transition(simgrid::mc::Transition::Type::UNKNOWN, aid, times_considered));
+    long times_considered = 0;
+    if (*end == '/')
+      times_considered = std::strtol(end + 1, &end, 10);
+    unsigned long repeat = 1;
+    if (*end == 'x') {
+      repeat = std::strtoul(end + 1, &end, 10);
+      if (repeat == 0)
+        throw std::invalid_argument("Could not parse the repetition count of the record path");
+    }
+    for (unsigned long i = 0; i < repeat; i++)
+      push_back(new simgrid::mc::Transition(simgrid::mc::Transition::Type::UNKNOWN, Aid(static_cast<unsigned>(aid)),
+                                            static_cast<int>(times_considered)));
 
     // Find next chunk:
-    const char* end = std::strchr(current, ';');
+    end = std::strchr(end, ';');
     if (end == nullptr)
       break;
     else
@@ -248,14 +259,26 @@ simgrid::mc::RecordTrace::RecordTrace(const std::string& path_string)
 std::string simgrid::mc::RecordTrace::to_string() const
 {
   std::ostringstream stream;
-  for (auto i = transitions_.begin(); i != transitions_.end(); ++i) {
-    if (*i == nullptr)
+  bool first = true;
+  for (auto i = transitions_.begin(); i != transitions_.end();) {
+    if (*i == nullptr) {
+      ++i;
       continue;
-    if (i != transitions_.begin())
+    }
+    const Aid aid   = (*i)->aid_;
+    const int time  = (*i)->times_considered_;
+    unsigned repeat = 0;
+    for (; i != transitions_.end() && (*i == nullptr || ((*i)->aid_ == aid && (*i)->times_considered_ == time)); ++i)
+      if (*i != nullptr)
+        repeat++;
+    if (not first)
       stream << ';';
-    stream << static_cast<int>((*i)->aid_.value());
-    if ((*i)->times_considered_ > 0)
-      stream << '/' << (*i)->times_considered_;
+    first = false;
+    stream << static_cast<int>(aid.value());
+    if (time > 0)
+      stream << '/' << time;
+    if (repeat > 1)
+      stream << 'x' << repeat;
   }
   return stream.str();
 }
