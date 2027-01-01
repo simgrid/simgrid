@@ -36,6 +36,8 @@
 #include "src/sthread/sthread.h"
 
 #include <cmath>
+#include <string_view>
+#include <utility>
 #if __has_include(<sys/single_threaded.h>)
 #include <sys/single_threaded.h>
 #endif
@@ -64,6 +66,19 @@ static void sthread_finish(void* retval)
     self->get_iface()->set_data(retval);
   simgrid::kernel::actor::ActorExitSimcall observer{self};
   simgrid::kernel::actor::simcall_answered([] { /* The actor terminates when its function returns */ }, &observer);
+}
+
+/* Whether two names designate the same binary: they are equal, or one of them is a path whose last components are the
+ * other one (so "ls" matches "/bin/ls" and "bin/ls", but not "tls"). A leading "./" is ignored. */
+static bool same_binary(std::string_view a, std::string_view b)
+{
+  while (a.starts_with("./"))
+    a.remove_prefix(2);
+  while (b.starts_with("./"))
+    b.remove_prefix(2);
+  if (a.size() < b.size())
+    std::swap(a, b);
+  return not b.empty() && a.ends_with(b) && (a.size() == b.size() || a[a.size() - b.size() - 1] == '/');
 }
 
 int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**, char**))
@@ -96,14 +111,9 @@ int sthread_main(int argc, char** argv, char** envp, int (*raw_main)(int, char**
       binaries.emplace_back(view);
     }
   }
-  auto binary_view = std::string_view(argv[0]);
-  for (const auto& binary : binaries) {
-    // FIXME in C++20, we could use `binary_view.ends_with(binary)`
-    if (binary_view.size() >= binary.size() &&
-        binary_view.compare(binary_view.size() - binary.size(), binary.size(), binary) == 0) {
+  for (const auto& binary : binaries)
+    if (same_binary(argv[0], binary))
       return raw_main(argc, argv, envp);
-    }
-  }
 
   if (not sthread_quiet) {
     fprintf(stderr,

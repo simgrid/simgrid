@@ -4,3 +4,20 @@ $ env ASAN_OPTIONS=verify_asan_link_order=0:$ASAN_OPTIONS LD_PRELOAD=${libsthrea
 > The thread 1 is terminating.
 > User's main is terminating.
 > [0.000000] [sthread/INFO] All threads exited. Terminating the simulation.
+
+# A binary named in STHREAD_IGNORE_BINARY runs without sthread, also when it is started with a full path
+! output sort
+$ env ASAN_OPTIONS=verify_asan_link_order=0:$ASAN_OPTIONS LD_PRELOAD=${libsthread} STHREAD_IGNORE_BINARY=pthread-mutex-simple ${libdir}/../examples/sthread/pthread-mutex-simple
+> All threads are started.
+> The thread 0 is terminating.
+> The thread 1 is terminating.
+> User's main is terminating.
+
+# Only the exact name counts: a suffix of the name of the binary does not make it ignored
+! output sort
+$ env ASAN_OPTIONS=verify_asan_link_order=0:$ASAN_OPTIONS LD_PRELOAD=${libsthread} STHREAD_IGNORE_BINARY=simple ./pthread-mutex-simple
+> All threads are started.
+> The thread 0 is terminating.
+> The thread 1 is terminating.
+> User's main is terminating.
+> [0.000000] [sthread/INFO] All threads exited. Terminating the simulation.
