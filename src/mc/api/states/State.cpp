@@ -41,14 +41,17 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_state, mc, "Logging specific to MC states");
  * transition is that of the top, and it replaces the top in the children of the parent. For SleepSetState, it also
  * keeps the sleep set of its top (top_sleep_set_). With n internal transitions, a macro-state covers n + 1 positions:
  * position k < n is the internal state before internal_transitions_[k], and position n is the bottom itself.
+ * The bottom keeps the identity rather than the top, so that its children and its traversal node do not move, and an
+ * insertion point can be recorded by its distance to the bottom, which a split does not change (see Split).
  *
  * Creation. In BeFSExplorer::run, at the end of each explored trace and once its races are computed, ODPOR::compact
  * walks the states created since the stack was last restored, i.e. below the state from which this trace started. A
  * state can be fused when its outgoing transition is an atomic and nothing else is to be explored from it: one opened
  * transition and one child, no todo actor, no state factory, and none of the sequences that the current races will
- * insert starts there. Each maximal chain of such states with the same actor is fused into the state that follows it
- * (WutState::fuse, State::absorb). The fused objects leave the tree and the postfix traversal, and die when the stack
- * forgets them.
+ * insert starts there. Both atomics of a race remain transitions anyway, as all atomics are: only the states where the
+ * reduction inserts must exist as objects. Each maximal chain of such states with the same actor is fused into the
+ * state that follows it (WutState::fuse, State::absorb). The fused objects leave the tree and the postfix traversal,
+ * and die when the stack forgets them.
  *
  * Why internal states can be computed again. An internal state has a single opened transition, which is its internal
  * transition, and a single child, which is the next position. Its other fields are computed from the macro-state:
@@ -58,7 +61,19 @@ XBT_LOG_NEW_DEFAULT_SUBCATEGORY(mc_state, mc, "Logging specific to MC states");
  *  - with a single opened transition, the sleep set of a child is the one of its parent without the transitions that
  *    depend on the incoming transition of the child (see SleepSetState::child_sleep_set). The sleep set of position k
  *    is thus the sleep set of the top, filtered by the internal transitions before k (SleepSetState::sleep_set_at).
- * With model-check/debug, the fused objects are kept, and compared to the values computed from the macro-state.
+ *    The filtering can remove an actor even when no internal atomic is in a race. At a state p, let X be able to store
+ *    to L (transition q), and A to make the atomics a1 (location M), a2 (load of L), a3 (location M) and a4 (store to
+ *    L). The branch q.a1.a2.a3.a4 inserts a1.a2 at p, so q is asleep below p.a1. There, a2 removes q from the sleep
+ *    set without being in a race with it (a4 lies between them and depends on q).
+ * The sleep set of an internal state cannot be recomputed from the parent of the macro-state instead: update_opened()
+ * later replaces the placeholders of the opened transitions of the parent, and a placeholder (of type UNKNOWN) is
+ * independent of everything. These computations rely on two invariants: RemoteApp::get_actors_status() only depends
+ * on the kernel, which neither an atomic nor the code of a segment changes, and a sleep set never changes once built
+ * (the sleep sets are shared between states, see SleepSetState::child_sleep_set).
+ * With model-check/debug, the fused objects are kept, and compared to the values computed from the macro-state. One
+ * known difference is ignored there: a state created uninitialized by WutState::insert_into_tree gets its statuses in
+ * State::initialize(), which does not mark its sleeping actors done, unlike the constructors of SleepSetState, whereas
+ * the computed states mark them done. No reader uses that flag, as a sleeping actor is never explored from that state.
  *
  * Use in the races computation. The stack of BeFS holds a macro-state once per position, so that the stack and the
  * execution keep the same length. The position of an event in a macro-state is found by counting the copies of that
