@@ -35,3 +35,15 @@ $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg
 $ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg.thresh:warning --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/max-depth:12 --cfg=model-check/strategy:pct ${bindir:=.}/max-depth ${platfdir}/small_platform.xml
 > [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
 > [0.000000] [mc_befs/INFO] BeFS exploration ended. 40 unique states visited; 4 explored traces (9 transition replays, 49 states visited overall)
+
+# With the uniform strategy, BeFS restores the stack to the end of an inserted sequence without executing its first
+# transitions from their parents. The parents must count them as done, or they execute them again later, creating a
+# second child for the same transition ("I'm already in the closed_ of my parent"). The depth limit makes it happen
+# here.
+! ignore .*Max depth of 6 reached.*
+! ignore .*Any bug you may find are real.*
+! ignore .*consider changing the depth limit.*
+! ignore .*the trace ends here as if no actor could run.*
+$ $VALGRIND_NO_TRACE_CHILDREN ${bindir:=.}/../../../bin/simgrid-mc --log=xbt_cfg.thresh:warning --cfg=model-check/exploration-algo:BeFS --cfg=model-check/reduction:odpor --cfg=model-check/max-depth:6 --cfg=model-check/strategy:uniform --cfg=model-check/rand-seed:0 ${bindir:=.}/max-depth ${platfdir}/small_platform.xml
+> [0.000000] [mc_befs/INFO] Start a BeFS exploration. Reduction is: odpor.
+> [0.000000] [mc_befs/INFO] BeFS exploration ended. 18 unique states visited; 3 explored traces (1 transition replays, 16 states visited overall)

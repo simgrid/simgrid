@@ -399,9 +399,16 @@ void State::initialize(const RemoteApp& remote_app)
     actors_to_run_.at(t->aid_.value())->mark_todo();
   }
 
-  // Tell the parent we are being done (and are not "todo" anymore)
-  if (not parent_state_->actors_to_run_[incoming_transition_->aid_.value()]->has_more_to_consider())
-    parent_state_->actors_to_run_[incoming_transition_->aid_.value()]->mark_done();
+  // Tell the parent that its transition to this state was considered, and is done if it has no other variant. When the
+  // explorer replays down to this state without executing the transition from the parent (as the uniform strategy does
+  // when it restores the stack to the end of an inserted sequence), the parent did not count it, and would execute it
+  // again later, creating a second child for the same transition.
+  auto& parent_actor = parent_state_->actors_to_run_[incoming_transition_->aid_.value()];
+  while (parent_actor->get_times_considered() <= incoming_transition_->times_considered_ &&
+         parent_actor->has_more_to_consider())
+    parent_actor->do_consider();
+  if (not parent_actor->has_more_to_consider())
+    parent_actor->mark_done();
 }
 
 void State::update_incoming_transition_with_remote_app(const RemoteApp& remote_app, Aid aid, int times_considered)
