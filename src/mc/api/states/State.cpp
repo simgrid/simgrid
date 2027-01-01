@@ -189,7 +189,10 @@ State::State(SplitTag, const State& macro, size_t k)
   }
   actor_status_set_ = true;
   is_a_leaf         = false;
-  opened_.push_back(outgoing_transition_);
+  {
+    std::lock_guard lock(opened_mutex_);
+    opened_.push_back(outgoing_transition_);
+  }
   if (_sg_mc_eta_steps != 0)
     expected_of_children_.resize(
         std::max(max_actor_encountered_.load(std::memory_order_relaxed), actors_to_run_.size()), 0);
@@ -394,9 +397,12 @@ void State::initialize(const RemoteApp& remote_app)
   remote_app.get_actors_status(actors_to_run_); // We tell the remote app to get the transitions this time
   actor_status_set_ = true;
 
-  for (auto const& t : opened_) {
-    xbt_assert(t != nullptr);
-    actors_to_run_.at(t->aid_.value())->mark_todo();
+  {
+    std::lock_guard lock(opened_mutex_);
+    for (auto const& t : opened_) {
+      xbt_assert(t != nullptr);
+      actors_to_run_.at(t->aid_.value())->mark_todo();
+    }
   }
 
   // Tell the parent that its transition to this state was considered, and is done if it has no other variant. When the
@@ -425,6 +431,7 @@ void State::update_incoming_transition_with_remote_app(const RemoteApp& remote_a
 void State::update_opened(TransitionPtr transition)
 {
   xbt_assert(transition != nullptr);
+  std::lock_guard lock(opened_mutex_);
   for (auto& opened_transition : opened_) {
     if (opened_transition->aid_ != transition->aid_)
       continue;
@@ -445,11 +452,13 @@ void State::consider_one(Aid aid)
   xbt_assert(not actor.is_done(), "Tried to mark as TODO actor %d in state #%lu but it is already done", aid.c_val(),
              get_num());
   actors_to_run_[aid.value()]->mark_todo();
+  std::lock_guard lock(opened_mutex_);
   opened_.emplace_back(TransitionPtr(new Transition(Transition::Type::UNKNOWN, aid, actor.get_times_considered())));
   XBT_DEBUG("Considered actor %d at state %lu", actor.get_aid().c_val(), get_num());
 }
 
 State::PostFixTraversal State::PostFixTraversal::HEAD_;
+std::mutex State::opened_mutex_;
 State::PostFixTraversal State::PostFixTraversal::TAIL_;
 
 State::PostFixTraversal::PostFixTraversal(StatePtr state)
@@ -610,6 +619,7 @@ unsigned long State::consider_all()
     if (actor.value().is_enabled() && not actor.value().is_done()) {
       actor.value().mark_todo();
       count++;
+      std::lock_guard lock(opened_mutex_);
       opened_.push_back(TransitionPtr(
           new Transition(Transition::Type::UNKNOWN, actor.value().get_aid(), actor.value().get_times_considered())));
       XBT_DEBUG("Marked actor %d at state %lu", actor->get_aid().c_val(), get_num());
@@ -639,7 +649,8 @@ void State::update_expected_total_children(bool is_leaf)
     float explored_children  = 0;
     float scheduled_children = 0;
     double estimate_sum      = 0;
-    for (auto t : opened_) {
+    std::lock_guard lock(opened_mutex_);
+    for (auto const& t : opened_) {
       Aid aid = t->aid_;
 
       if (expected_of_children_[aid.value()] == 0)

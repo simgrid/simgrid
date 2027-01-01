@@ -125,6 +125,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
 
     bool handled   = false;
     WutState* next = nullptr;
+    std::unique_lock lock(opened_mutex_);
     for (const auto& t : state->opened_) {
       if (handled)
         break;
@@ -135,6 +136,7 @@ StatePtr WutState::insert_into_tree(odpor::PartialExecution& w, RemoteApp& remot
         handled = true;
       }
     }
+    lock.unlock();
     if (next == nullptr)
       break;
     state = next;
@@ -238,6 +240,7 @@ std::unordered_set<Aid> WutState::get_sleeping_actors(Aid after_actor) const
     actors.insert(aid);
   }
   // Access them directly to ensure the order of traversal
+  std::lock_guard lock(opened_mutex_);
   for (const auto& t : opened_) {
     if (t->aid_ == after_actor)
       break;

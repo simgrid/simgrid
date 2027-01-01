@@ -56,7 +56,11 @@ public:
   /** The sleeping actors of the internal state at position k (see get_sleeping_actors) */
   std::unordered_set<Aid> get_sleeping_actors_at(size_t k, Aid after_actor) const;
 
-  unsigned int direct_children() const { return static_cast<unsigned int>(opened_.size() - closed_.size()); }
+  unsigned int direct_children() const
+  {
+    std::lock_guard lock(opened_mutex_);
+    return static_cast<unsigned int>(opened_.size() - closed_.size());
+  }
 
   // Besides the opened children, an actor may still have variants to execute (e.g., the other communications of a
   // WaitAny), that are only opened when explored.

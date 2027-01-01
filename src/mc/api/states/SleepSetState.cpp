@@ -27,13 +27,16 @@ std::shared_ptr<const SleepSetState::SleepSet> SleepSetState::child_sleep_set(co
                                                                               const TransitionPtr& incoming_transition)
 {
   std::shared_ptr<SleepSet> copy;
-  for (auto const& transition : parent.opened_) {
-    if (transition->aid_ == incoming_transition->aid_)
-      break; // The same actor: dependent, and the transitions explored after it are not asleep
-    if (not incoming_transition->dispatch_depends(transition.get())) {
-      if (not copy)
-        copy = std::make_shared<SleepSet>();
-      copy->try_emplace(transition->aid_, transition);
+  {
+    std::lock_guard lock(opened_mutex_);
+    for (auto const& transition : parent.opened_) {
+      if (transition->aid_ == incoming_transition->aid_)
+        break; // The same actor: dependent, and the transitions explored after it are not asleep
+      if (not incoming_transition->dispatch_depends(transition.get())) {
+        if (not copy)
+          copy = std::make_shared<SleepSet>();
+        copy->try_emplace(transition->aid_, transition);
+      }
     }
   }
   for (auto it = parent.sleep_set_->begin(); it != parent.sleep_set_->end(); ++it) {

@@ -148,9 +148,14 @@ protected:
    *  revisit, but also to remember the order in which the children were visited. The latter information
    *  being important for the correction. */
   std::vector<TransitionPtr> opened_;
+  /** Protects the opened_ of all the states: the parallel explorer reads those of the ancestors of its explorers while
+   *  it adds children to them (from its explorers and from the thread that applies the races). Hold it only while
+   *  accessing opened_, without calling anything that may take it again. */
+  static std::mutex opened_mutex_;
 
   size_t get_opened_size()
   {
+    std::lock_guard lock(opened_mutex_);
     return std::ranges::count_if(opened_, [](auto const& ptr_t) { return ptr_t != nullptr; });
   }
 
@@ -296,7 +301,11 @@ public:
 
   void record_child_state(StatePtr child);
 
-  std::vector<TransitionPtr> get_opened_transitions() const { return opened_; }
+  std::vector<TransitionPtr> get_opened_transitions() const
+  {
+    std::lock_guard lock(opened_mutex_);
+    return opened_;
+  }
 
   xbt::reference_holder<State> reference_holder_;
 
