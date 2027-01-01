@@ -7,7 +7,6 @@
  * model-check/transition-timeout is exceeded, instead of waiting forever. */
 
 #include <simgrid/s4u.hpp>
-#include <atomic>
 
 namespace sg4 = simgrid::s4u;
 
@@ -15,7 +14,9 @@ static void looper(sg4::MutexPtr mutex)
 {
   mutex->lock();
   mutex->unlock();
-  std::atomic<bool> forever = true;
+  // volatile, so that the compiler keeps the loop: an infinite loop without side effect is undefined behavior, which
+  // clang removes, and so would it with a local std::atomic that nobody else can see
+  volatile bool forever = true; // NOSONAR
   while (forever) {
     // spin until this actor gets killed by the timeout
   }
