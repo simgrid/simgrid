@@ -88,7 +88,7 @@ namespace simgrid::mc {
 
 std::atomic_ulong State::expended_states_  = 0;
 std::atomic_ulong State::in_memory_states_ = 0;
-size_t State::max_actor_encountered_       = 1;
+std::atomic<size_t> State::max_actor_encountered_ = 1;
 
 State::~State()
 {
@@ -100,18 +100,25 @@ State::~State()
 State::State(const RemoteApp& remote_app, bool set_actor_status) : num_(++expended_states_)
 {
   in_memory_states_++;
+  // Relaxed: this size hint orders nothing. A single load keeps short the traces of McSim verifying itself.
+  size_t max_actors = max_actor_encountered_.load(std::memory_order_relaxed);
   if (set_actor_status) {
     remote_app.get_actors_status(actors_to_run_);
-    actor_status_set_      = true;
-    max_actor_encountered_ = std::max(max_actor_encountered_, actors_to_run_.size());
+    actor_status_set_ = true;
+
+    while (max_actors < actors_to_run_.size() && not max_actor_encountered_.compare_exchange_weak(
+                                                     max_actors, actors_to_run_.size(), std::memory_order_relaxed)) {
+      // A failed exchange loads the current value into max_actors: retry while it is still smaller
+    }
+    max_actors = std::max(max_actors, actors_to_run_.size());
   } else {
     // If the actor_status is not to be set yet, then at least, allocate a overestimated vector
-    actors_to_run_.resize(max_actor_encountered_);
+    actors_to_run_.resize(max_actors);
   }
 
-  opened_.reserve(max_actor_encountered_);
+  opened_.reserve(max_actors);
   if (_sg_mc_eta_steps != 0)
-    expected_of_children_.resize(max_actor_encountered_, 0);
+    expected_of_children_.resize(max_actors, 0);
 
   // UDPOR create state that have no parentship links at all and manage everything
   // its own way so let it cook
@@ -184,7 +191,8 @@ State::State(SplitTag, const State& macro, size_t k)
   is_a_leaf         = false;
   opened_.push_back(outgoing_transition_);
   if (_sg_mc_eta_steps != 0)
-    expected_of_children_.resize(std::max(max_actor_encountered_, actors_to_run_.size()), 0);
+    expected_of_children_.resize(
+        std::max(max_actor_encountered_.load(std::memory_order_relaxed), actors_to_run_.size()), 0);
 }
 
 void State::absorb(std::vector<State*> const& chain)

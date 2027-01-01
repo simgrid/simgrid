@@ -79,7 +79,8 @@ class XBT_PUBLIC State : public xbt::Extendable<State> {
 
   // Store the largest number of actors encountered at the same time
   // This is used to initialize the size of the actor_status_, which has to be >= than the reality in parallel mode
-  static size_t max_actor_encountered_;
+  // Atomic, as the threads of the parallel explorer create states concurrently
+  static std::atomic<size_t> max_actor_encountered_;
 
   /** A forked application stationned in this state, to quickly recreate child states w/o replaying from the beginning
    */
