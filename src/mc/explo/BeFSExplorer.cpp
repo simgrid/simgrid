@@ -53,8 +53,6 @@ RecordTrace BeFSExplorer::get_record_trace() // override
 void BeFSExplorer::restore_stack(StatePtr state)
 {
   XBT_DEBUG("Going to restore stack. Current depth is %zu; chosen state is #%lu", stack_.size(), state->get_num());
-  stack_.clear();
-  execution_seq_ = odpor::Execution();
   std::deque<State*> path;
   for (State* current_state = state.get(); current_state != nullptr; current_state = current_state->get_parent_state())
     path.push_front(current_state);
@@ -67,15 +65,43 @@ void BeFSExplorer::restore_stack(StatePtr state)
   // The internal states of a macro-state were all explored before their fusion.
   // A macro-state appears once per position, the first ones being its internal states.
   const bool branch_manner = _sg_mc_befs_threshold == 0;
+
+  // The new stack and execution: position k of the stack is the state before event k, and event k belongs to the state
+  // at position k + 1 (which tells whether its races are computed)
+  std::vector<State*> states;
+  std::vector<TransitionPtr> events;
   for (State* s : path) {
-    const bool races_computed = branch_manner and s->are_incoming_races_computed();
     if (s->get_transition_in() != nullptr)
-      execution_seq_.push_transition(s->get_transition_in(), races_computed);
+      events.push_back(s->get_transition_in());
     for (auto const& transition : s->get_internal_transitions()) {
-      stack_.emplace_back(s);
-      execution_seq_.push_transition(transition, races_computed);
+      states.push_back(s);
+      events.push_back(transition);
     }
-    stack_.emplace_back(s);
+    states.push_back(s);
+  }
+
+  // Keep the prefix that the current stack and execution share with the new ones: pushing an event scans back the
+  // events of each actor, so rebuilding the whole execution at each backtrack costs much more than rebuilding its end.
+  // Only in branch manner, where the races of a kept event are computed iff those of its state are.
+  size_t kept = 0;
+  if (branch_manner)
+    while (kept < states.size() && kept < stack_.size() && stack_[kept].get() == states[kept] &&
+           (kept == 0 ||
+            execution_seq_.get_transition_for_handle(static_cast<unsigned>(kept - 1)) == events[kept - 1].get()))
+      kept++;
+  stack_.resize(kept);
+  if (kept == 0)
+    execution_seq_ = odpor::Execution();
+  while (execution_seq_.size() + 1 > std::max<size_t>(kept, 1))
+    execution_seq_.remove_last_event();
+  for (size_t e = 0; e + 1 < kept; e++) // Their races may have been computed since they were pushed
+    if (states[e + 1]->are_incoming_races_computed())
+      execution_seq_.get_event_with_handle(static_cast<odpor::Execution::EventHandle>(e)).consider_races();
+
+  for (size_t k = kept; k < states.size(); k++) {
+    if (k > 0 && k - 1 >= execution_seq_.size())
+      execution_seq_.push_transition(events[k - 1], branch_manner and states[k]->are_incoming_races_computed());
+    stack_.emplace_back(states[k]);
   }
   compact_from_ = stack_.size() - 1;
   XBT_DEBUG("Replaced stack by %s", get_record_trace().to_string().c_str());
